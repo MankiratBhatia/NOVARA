@@ -331,10 +331,11 @@ acceptance report lists DR-17's known limit beside those of protocol section 20.
   `compute_v1`'s behaviour, for format 3 only. *Strength:* DR-15's and DR-16's refusals are stricter
   than the contract's text, never looser.
 
-### 5.2 Points of the contract found while building E3 (**not yet decided by the owner**)
+### 5.2 Points of the contract found while building E3 (accepted by the owner, 2026-12-29)
 
-The code follows the readings below until the owner decides. None came from a result. Where a reading
-is accepted, the evaluator needs it too, as one dated row in the protocol's log (proposed: DR-18).
+The owner accepted all ten readings as recorded ("Accept all", 2026-12-29). None came from a result.
+The evaluator implements the same text separately, so they also go into the protocol's log, as the row
+below the table.
 
 | # | Contract | The question | Reading in the code |
 |---|---|---|---|
@@ -348,6 +349,29 @@ is accepted, the evaluator needs it too, as one dated row in the protocol's log 
 | E3-8 | 2.4, 10.2 | Notation strings pass items 6 to 9 of 5.1, but against whose names? | The course's papers. No credit can cover one |
 | E3-9 | 1.2, 6.6 | What strict loading refuses beyond an unknown key | YAML aliases, tags, repeated or non-text keys, dates, non-finite numbers and integers over 1,024 bits; a credited name that is not plain text; a concept id that is not a slug; in a lab, an encoding other than UTF-8 and invisible or direction-changing characters |
 | E3-10 | 1.4 | A listed library lesson needed only **through** an unlisted one, and placed later | Not refused: the text covers a lesson and its own prerequisites |
+
+**Row DR-18** (**proposed**; not in the protocol until the owner approves its wording). Nothing has been
+scored under `contract_v2`.
+
+- **DR-18. Course files (contract 1.2 to 1.4, 2.4, 5.12, 6.6, 7.4, 8.1, 8.2, 8.4, 8.5, 10.2).** *Comparisons:*
+  the header, row labels and cells of a part R6 comparison are strings, not sentences: they have no
+  address and no stored claim row, and the block's `sentences` is empty. In both forms of comparison
+  with row labels, the header has one cell per column, the labels' column included. *Credits:* an entry
+  with a `line` key, null included, is removed whole and credits nothing. A Gap's `missing` may not hold
+  a credited name, since a Gap shows no credits. Notation strings are held to items 6 to 9 of 5.1
+  against the names of the course's papers, and no credit covers one. *Also `InvalidLessonFile`:* a
+  `defines` outside a definition, or in a sentence without the term; an element of another level; a
+  practice item with no objective, or one of another level; a second recap of a level; a lab that does
+  not parse, imports beyond the standard library (its tests may import `lab`), declares an encoding
+  other than UTF-8 or holds an invisible or direction-changing character; more than three quotes in a
+  finding; fewer than two derivation steps or evolution entries; a compute function not in the
+  catalogue; a credited name that is not plain text; a concept id that is not a slug. *Drops, not
+  errors:* a target that exists but is of the wrong kind, a malformed `paper_id` and an offset out of
+  range are the verifier's. *Lists:* `credit_records.yaml` or `reference_papers.yaml` that fails to load
+  or validate is `InvalidReferenceList`. *YAML:* strict loading also refuses aliases, tags, repeated or
+  non-text keys, dates, non-finite numbers and integers over 1,024 bits. *Order:* "placed later" covers a
+  lesson and its own prerequisites; a listed library lesson needed only through an unlisted one is not
+  refused.
 
 **Left for E5** (the stage): `NoLandscape`, `NoCoursePapers`, `ReservedTopicSlug`, `LibraryQuoteCap` and the
 reading of `reference_sources.yaml`; that no job, row or file is written when an error is raised (here
