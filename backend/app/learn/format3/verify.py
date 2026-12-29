@@ -749,7 +749,7 @@ class _Text:
                     made = (dated[1], dated[2]) if dated else None
                 else:
                     made = _metadata_sentence(name, meta) if meta else None
-                if made is not None and passage_text_problem(made[0]):
+                if made is not None and sentence_problem(made[0]):
                     self.lesson.entry(block.id, made[0], "plain_text")
                 elif made is not None:
                     lines.append(made)
@@ -772,7 +772,7 @@ class _Text:
 
     def _evolution_entry(self, work: Work, entry: Source) -> list[tuple[str, str, MetadataRecord]]:
         dated = self._dated(entry.paper_id, entry.record_id)
-        if dated is not None and not passage_text_problem(dated[1]):
+        if dated is not None and not sentence_problem(dated[1]):
             return [dated]
         rule: Rule = "unknown_paper" if dated is None else "plain_text"
         self.lesson.entry(work.block.id, entry.paper_id or entry.record_id or "", rule)

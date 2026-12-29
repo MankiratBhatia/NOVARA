@@ -438,7 +438,7 @@ shapes, factors, sequence and variable symbols).
 | E4-8 | 3.6, protocol 6.2.4 | How large a grid is checked? A result below zero? | A row that needs more than 20,000 points is refused, and so is an instance below zero |
 | E4-9 | 8.2, 8.3 | A credit to a stored paper with no date, whose line could state no year | `credit_unresolved` |
 | E4-10 | 8.3, 5.12 | Is a failed credit itself logged? | Yes, once, with an empty block id |
-| E4-11 | 7.5 | Which plain-text rule holds a paper's title and authors? | v1 5.6's for titles, so a stored title with `{` is shown |
+| E4-11 | 7.5 | Which plain-text rule holds a paper's title and authors? | Since DR-21, the sentence rule: a title with `{` drops its line. (DR-20 had v1 5.6's rule for titles) |
 | E4-12 | 2.3, 3.5, 5.12 | A step or justification of two sentences: which rule? | `plain_text` |
 | E4-13 | 6.4 | Is the 1 of `x_1` a number to be computed in an exercise's expression? | No; it names a symbol. In a symbolic block it is a literal the text may repeat |
 | E4-14 | 7.4 | An R6 cell whose `quote` or `record` does not exist (point 6) | `block_incomplete`; `record_invalid` |
@@ -472,10 +472,10 @@ for word. It carries points 1, 3, 4 and 5 too.
   `InvalidLessonFile`. *Known limit:* texts inside a compute record's inputs, other than a widget's, are
   held to the plain-text rule only, so a name there is not checked; the reader sees them.
 
-**Proposed row DR-21** (drafted here; **not approved, not entered**). Entering DR-20 showed the eval-engineer
-four conflicts and thirteen unclear points. Two entries change something: *Title lines* reverses a sentence of
-DR-20 and needs a small code change (E4-11), and *Known limit* corrects a claim. The rest says what
-the code already does.
+**Row DR-21**, approved by the owner ("Approve DR-21", 2026-12-29) and entered word for word. Entering
+DR-20 showed the eval-engineer four conflicts and thirteen unclear points. Two entries change something:
+*Title lines* reverses a sentence of DR-20, and the code was changed to follow it (E4-11); *Known limit*
+corrects a claim. The rest says what the code already did.
 
 - **DR-21. Clarifies DR-20.** *Known limit:* "the reader sees them" holds only in the sampled lessons;
   elsewhere an uncredited name in a compute record's inputs is not caught. *Title lines, replacing DR-20's
@@ -498,6 +498,18 @@ the code already does.
   over the cap, or the rows of a complexity block that falls with its last sentence. *Notation:* a list
   entry's names apply to the library's table only and are matched as items 7 and 8 of 5.1. *Labs:* a link is
   `://`; the authors are those of the lesson's course papers (5.1).
+
+**Open after DR-21** (found by the eval-engineer; **not decided by the owner**). To be settled in one row
+with what E5 finds, before the evaluator is written (V2-4c).
+
+| # | Contract | The question | What the code does today |
+|---|---|---|---|
+| 1 | 3.6 | "Every row of the public index stays under" the grid limit is a rule for an index that does not exist yet: seven variables with no upper bound already pass 20,000 points | Refuses such a row; V2-4c must check the index against the limit, totals included |
+| 2 | 3.7 | In a formula with `x_10`, may the text say "10 times faster"? | Yes: the 10 is a literal. Reading a subscript as a name, as in exercises, would close it |
+| 3 | 6.6 | Do the authors of a credited **record** count in a lab file? DR-21 names course papers only | They are refused if the stage passes them in (E5) |
+| 4 | 2.4, 10.2 | A name from a reviewed record in a **course's** notation table | Not checked |
+| 5 | 5.7, 7.5 | A stored work whose title line is dropped can leave R9 with too few entries, and the Gap's fixed sentence would then be untrue | The `evolution` falls; the writer needs another work |
+| 6 | 7.5 | A paper and a record of the same work are two entries | Accepted; the owner's review of the record list guards it |
 
 **Left for E5:** step 8 of 5.11 (addresses, the credits shown and their first occurrence, header lists,
 footer, completeness); the order across lessons, with `Scope.functions` and the course's quote counts

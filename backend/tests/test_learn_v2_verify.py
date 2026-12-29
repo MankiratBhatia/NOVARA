@@ -800,6 +800,25 @@ def test_an_id_must_be_stored_as_what_the_file_calls_it() -> None:
     assert dropped(verify(nothing)) == [("v1", "block_incomplete")]
 
 
+def test_a_title_that_is_no_plain_sentence_drops_its_line() -> None:
+    """Protocol DR-21: a shown line is a sentence, whatever the paper is called."""
+    base = scope().base
+    odd = replace(base.papers[PAPER], title="Loops of {n} turns")
+    within = scope(base=replace(base, papers={**base.papers, PAPER: odd}))
+    line = "Loops of {n} turns. Ada Quill (2021), arXiv:2101.00001."
+    done = verify(about_paper(paper_id=PAPER), within=within)
+    assert [(e.original, e.rule) for e in done.log] == [
+        (line, "plain_text"),
+        ("v1", "block_incomplete"),
+    ]
+    place = {"section": "research_exploration", "part": "R9"}
+    entries = [{"paper_id": PAPER}, {"paper_id": OTHER}, {"record_id": RECORD}]
+    dated = block("v1", "evolution", "metadata", **place, entries=entries)
+    done = verify(dated, within=within)
+    assert dropped(done) == [("v1", "plain_text")]
+    assert len(shown(done)["v1"]) == 2
+
+
 def test_the_same_work_twice_is_one_dated_line() -> None:
     place = {"section": "research_exploration", "part": "R9"}
     twice = block("v1", "evolution", "metadata", **place, entries=[{"paper_id": PAPER}] * 2)
