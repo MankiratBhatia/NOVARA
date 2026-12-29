@@ -13,8 +13,10 @@ import pytest
 from sqlalchemy import Engine, select, text, update
 from sqlalchemy.orm import Session
 
-from app.learn.format3.assemble import canonical_bytes, lesson_hash
+from app.learn.assemble import VOLATILE
+from app.learn.format3.assemble import canonical_bytes, lesson_hash, version_hash, with_review
 from app.learn.format3.files import Unreadable
+from app.learn.format3.models import Implements
 from app.learn.format3.reading import reading_copy
 from app.llm.types import LLMRequest
 from app.pipeline import course3_build as stage
@@ -110,6 +112,65 @@ def test_a_course_is_built_stored_and_reloaded_byte_for_byte(
     out = json.loads((data / "out" / "boats.course3.json").read_text("utf-8"))
     assert out["course"]["version_hash"] == doc.version_hash
     assert out["lessons"][LESSON] == lesson.model_dump(mode="json")
+
+
+def _named(value: Any, path: tuple[Any, ...] = ()) -> set[tuple[Any, ...]]:
+    """Every place below `value` where a key has a volatile name."""
+    if isinstance(value, dict):
+        here = {(*path, k) for k in value if k in VOLATILE}
+        return here.union(*(_named(v, (*path, k)) for k, v in value.items()))
+    if isinstance(value, list):
+        return set().union(*(_named(v, (*path, i)) for i, v in enumerate(value)))
+    return set()
+
+
+def test_the_hash_leaves_out_volatile_fields_only_at_their_own_places(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """DR-22: a name the writer chose is content, whatever it is."""
+    report = course.run(stored, db_engine, data)
+    doc, lessons = report.document, report.lessons
+    whole = {
+        "course": doc.model_dump(mode="json"),
+        "lessons": {k: d.model_dump(mode="json") for k, d in lessons.items()},
+    }
+    left_out = {("course", "version_hash")}
+    for key in lessons:
+        left_out |= {("course", "lessons", key, "review"), ("lessons", key, "review")}
+        left_out.add(("lessons", key, "footer", "review_state"))
+    assert _named(whole) == left_out
+    assert _named(json.loads(canonical_bytes(doc, lessons))) == set()
+
+    # A recorded review, or another stored hash, changes nothing.
+    reviewed = {k: with_review(d, 7) for k, d in lessons.items()}
+    entries = {k: s.model_copy(update={"review": 7}) for k, s in doc.lessons.items()}
+    other = doc.model_copy(update={"lessons": entries, "version_hash": "x"})
+    assert version_hash(other, reviewed) == doc.version_hash
+
+    # The same names, chosen by a writer, are in the hash, and so is what they hold.
+    lesson = lessons[LESSON]
+    at = next(i for i, b in enumerate(lesson.blocks) if b.kind == "code" and b.implements)
+    code = lesson.blocks[at]
+    assert code.kind == "code"
+    declared = Implements(none="A helper of the lesson")
+    changed = Implements(none="Another helper of it")
+    seen = {lesson_hash(lesson)}
+    for name in sorted(VOLATILE):
+        for value in (declared, changed):
+            block = code.model_copy(update={"implements": {**code.implements, name: value}})
+            blocks = [*lesson.blocks[:at], block, *lesson.blocks[at + 1 :]]
+            seen.add(lesson_hash(lesson.model_copy(update={"blocks": blocks})))
+    assert len(seen) == 1 + 2 * len(VOLATILE)
+    at = next(i for i, b in enumerate(lesson.blocks) if b.kind == "example")
+    example = lesson.blocks[at]
+    assert example.kind == "example"
+    first = example.records[0]
+    for name in sorted(VOLATILE):
+        record = first.model_copy(update={"inputs": {**first.inputs, name: 1}})
+        block = example.model_copy(update={"records": [record, *example.records[1:]]})
+        blocks = [*lesson.blocks[:at], block, *lesson.blocks[at + 1 :]]
+        seen.add(lesson_hash(lesson.model_copy(update={"blocks": blocks})))
+    assert len(seen) == 1 + 3 * len(VOLATILE)
 
 
 def test_every_shown_sentence_has_its_claim_row(

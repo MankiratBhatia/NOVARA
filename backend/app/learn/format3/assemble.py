@@ -11,6 +11,9 @@
 - **`many_dropped`** counts written units still shown, from the lesson, never from its log: a
   block can fall without each of its parts being logged.
 - **An unwritten lesson** has the outline's header, one Gap, and nothing listed as missing.
+- **Canonical form:** the volatile fields of v1 5.9 are left out only at their own places (the
+  course's `version_hash`, `review` of a lesson and of its summary, `review_state` of a footer),
+  never by name: a function or variable called `review` is content (DR-22).
 
 Dependency rule: `app.learn.*` and the standard library.
 """
@@ -26,7 +29,6 @@ from typing import Any, Final
 
 from app.learn import spans
 from app.learn.assemble import MANY_DROPPED, STANDARD_CAP
-from app.learn.assemble import _strip as without_volatile
 from app.learn.blocks import DEVELOPMENT_SESSION, Coverage, SupportState
 from app.learn.format3 import records
 from app.learn.format3.completeness import missing
@@ -154,7 +156,7 @@ from app.learn.format3.verify import (
 )
 from app.learn.outline import cover_spine
 
-ASSEMBLE_VERSION: Final = "assemble3_v1"
+ASSEMBLE_VERSION: Final = "assemble3_v2"
 UNWRITTEN: Final = "This lesson has not been written yet."
 WORDS_PER_MINUTE: Final = 180
 PRACTICE_MINUTES: Final = {"check": 1, "quiz": 1, "exercise": 10, "lab": 30}
@@ -934,9 +936,23 @@ def assemble_course(
 
 
 # ---------------------------------------------------------------- canonical form (1.5)
+def _lesson_object(lesson: LessonDocument) -> dict[str, Any]:
+    value = lesson.model_dump(mode="json")
+    del value["review"], value["footer"]["review_state"]
+    return value
+
+
+def _course_object(course: CourseDocument) -> dict[str, Any]:
+    value = course.model_dump(mode="json")
+    del value["version_hash"]
+    for entry in value["lessons"].values():
+        del entry["review"]
+    return value
+
+
 def _bytes(value: Any) -> bytes:
     return json.dumps(
-        without_volatile(value),
+        value,
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
@@ -947,8 +963,8 @@ def _bytes(value: Any) -> bytes:
 def canonical_bytes(course: CourseDocument, lessons: Mapping[str, LessonDocument]) -> bytes:
     return _bytes(
         {
-            "course": course.model_dump(mode="json"),
-            "lessons": {k: d.model_dump(mode="json") for k, d in lessons.items()},
+            "course": _course_object(course),
+            "lessons": {k: _lesson_object(d) for k, d in lessons.items()},
         }
     )
 
@@ -958,7 +974,7 @@ def version_hash(course: CourseDocument, lessons: Mapping[str, LessonDocument]) 
 
 
 def lesson_bytes(lesson: LessonDocument) -> bytes:
-    return _bytes(lesson.model_dump(mode="json"))
+    return _bytes(_lesson_object(lesson))
 
 
 def lesson_hash(lesson: LessonDocument) -> str:

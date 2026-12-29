@@ -499,8 +499,7 @@ corrects a claim. The rest says what the code already did.
   entry's names apply to the library's table only and are matched as items 7 and 8 of 5.1. *Labs:* a link is
   `://`; the authors are those of the lesson's course papers (5.1).
 
-**Open after DR-21** (found by the eval-engineer; **not decided by the owner**). To be settled in one row
-with what E5 finds, before the evaluator is written (V2-4c).
+**Open after DR-21** (found by the eval-engineer; settled by the owner with DR-22, section 5.4).
 
 | # | Contract | The question | What the code does today |
 |---|---|---|---|
@@ -516,9 +515,9 @@ footer, completeness); the order across lessons, with `Scope.functions` and the 
 handed from lesson to lesson; and making the checker read a format 3 lesson (`VerifiedLesson.teaching_items`
 and `research_items` have the shape it reads; its prompt is not touched).
 
-### 5.4 Points of the contract found while building E5 (**not decided by the owner**)
+### 5.4 Points of the contract found while building E5 (settled by the owner with DR-22, 2026-12-29)
 
-E5 is built. To be settled with the six points above in one row, before the evaluator is written (V2-4c).
+Settled with points 2 to 6 of "Open after DR-21" in one row, before the evaluator is written (V2-4c).
 
 | # | Contract | The question | What the code does today |
 |---|---|---|---|
@@ -537,9 +536,12 @@ E5 is built. To be settled with the six points above in one row, before the eval
 | 13 | 11 | Reference quotes and the numbers a practice item was made from | Shown: the first beside its sentence, with no address; the second marked as hidden |
 | 14 | 2.6 | Do reference quotes count toward the reading time? | No: shown sentences and the quotes of `research` and `finding` only |
 | 15 | 6.3 | How long may a trace be? | At most 1,000,000 numbers and texts in the states of one record; past that the block is dropped (`record_invalid`). The same holds for a number no float can hold |
-| 16 | 1.5 | v1 leaves names such as `review` and `seconds` out of the hash **wherever they occur**. A code function or a complexity variable with such a name is then outside the hash, and a change to its declaration goes unnoticed | As v1 says |
+| 16 | 1.5 | v1 leaves names such as `review` and `seconds` out of the hash **wherever they occur**. A code function or a complexity variable with such a name is then outside the hash, and a change to its declaration goes unnoticed | Since DR-22, left out only at their own places (it did as v1 says) |
 
-**Proposed row (DR-22, waiting for the owner).** It settles the six points of 5.3 and the sixteen above:
+**Row DR-22**, approved by the owner ("Approve DR-22", 2026-12-29) and entered in the protocol's log word
+for word. It settles the six points of 5.3 and the sixteen above. The code follows its hash clause
+(`assemble3_v2`). The clause's brackets do not list the course's own `version_hash`; that field of v1 5.9 is
+also left out, at its own place, because a hash cannot be part of what it hashes:
 
 - **DR-22. Clarifies the contract where building E5 found it open.** *As the code does today:* points 1 to
   15 of plan 5.4, and points 2 to 6 of "Open after DR-21" in plan 5.3; in a lab file the authors of a
@@ -548,6 +550,29 @@ E5 is built. To be settled with the six points above in one row, before the eval
   upper bound for a variable. *Hash, a change:* for format 3 the fields of v1 5.9 are left out only at their
   own places (`review` of a lesson and of its summary, `review_state` of a footer), so that a name a writer
   chose is always in the hash.
+
+Points 1 to 15 above and 2 to 6 of "Open after DR-21" are part of the protocol through this row: a change to
+them needs a new dated row.
+
+**Open after DR-22** (found by the eval-engineer while entering it; **not decided by the owner**). To be
+settled in one row at the start of V2-4c, before the evaluator is written.
+
+| # | Contract | The question |
+|---|---|---|
+| 1 | 3.6 | One upper bound does not bring a seven-variable row under 20,000 points: 78,125 become 59,375. Four in a chain do (about 12,900); four under one shared variable make it worse (94,875). A bound must also be true of the algorithm. And the points are counted over the variables of expressions, which the public index does not hold: V2-4c needs a worst case over all of a variant's variables, or the register's rows |
+| 2 | 2.6 | Leaving reference quotes out of the reading time changes "every shown sentence and quote"; DR-22 calls it a clarification |
+| 3 | 11 | Reference quotes have no address in the reading copy, so the evaluator cannot compare them through `data-quote` |
+| 4 | 8.2, CR14 | "Reading order", while the code takes a block's sentences before its other strings: a credit line may stand after the place a reader first sees the name |
+| 5 | 8.2 | A `follows` credit on two blocks has a line on each; 8.2 says a later one "is covered, not repeated" |
+| 6 | 6.6 | DR-22 widens DR-21's sentence on lab authors without saying that it replaces it. In DR-21 a "link" is `://`; in point 11 above it is a file system link |
+| 7 | 1.5, CR1 | The hash clause is a third change to v1 5.9, which neither text names; its brackets omit the course's `version_hash`. The evaluator's present `strip_volatile` works by name: right for format 2, not for format 3 |
+| 8 | 3.7, CS6 | "10 times faster" beside `x_10` passes 3.7, and CS6 (ii) may fail it |
+| 9 | 8.3 | What happens when a mechanism's `credit` fails |
+| 10 | 6.3 | Trace limit: do object keys count, and does it hold for `graph` and practice records? |
+| 11 | 2.6, CC6 | Which sentence a `finding`'s `span` rows belong to; the rows of synthesis and referenced Teaching |
+| 12 | 2.5 | A record used only in an `evolution`, a `metadata` line or an R6 cell is not in the course document; the evaluator must read it from the snapshot |
+| 13 | 5.7 | The time estimate of an unwritten lesson |
+| 14 | 11 | That a record's counters are still never shown outside a `trace` |
 
 ---
 
