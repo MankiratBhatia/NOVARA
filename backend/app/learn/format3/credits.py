@@ -2,16 +2,16 @@
 
 - `find_names`: every occurrence of a credited name, the longest winning at one place;
 - `resolve`: 8.3's checks of one declared credit against its stored source;
-- `uncredited`: what items 6 to 9 of 5.1 find in a text that no credit there covers.
-
-Credit lines and where they are shown are added with the verifier.
+- `uncredited`: what items 6 to 9 of 5.1 find in a text that no credit there covers;
+- `paper_reference`, `record_reference`, `credit_line`, `metadata_line`: the lines of 8.2 and 7.5,
+  built from stored records only.
 
 Dependency rule: `app.learn.*` and the standard library only.
 """
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -30,6 +30,26 @@ class CreditSource:
     authors: tuple[str, ...]
     texts: tuple[str, ...]  # the abstract and stored passages; a record's abstract, if any
     names: frozenset[str] = frozenset()  # of a record: the names on its reviewed list entry
+    reference: str = ""  # authors, year and id, as every line shows them
+
+
+def _by(authors: Sequence[str]) -> str:
+    if len(authors) > 2:
+        return f"{authors[0]} et al."
+    return " and ".join(authors)
+
+
+def paper_reference(paper_id: str, authors: Sequence[str], year: int) -> str:
+    return f"{_by(authors)} ({year}), arXiv:{paper_id}"
+
+
+def record_reference(work_id: str, authors: Sequence[str], year: int, venue: str | None) -> str:
+    where = f", {venue}" if venue else ""
+    return f"{_by(authors)} ({year}){where}. Not on arXiv; OpenAlex record {work_id}"
+
+
+def metadata_line(source: CreditSource) -> str:
+    return f"{source.title}. {source.reference}."
 
 
 @dataclass(frozen=True)
@@ -40,6 +60,11 @@ class Resolved:
     entry: CreditEntry
     rule: CreditRule | None
     name_checked: bool = True
+
+
+def credit_line(credit: Resolved, source: CreditSource) -> str:
+    unchecked = "" if credit.name_checked else " (name not checked)"
+    return f"{credit.entry.name}, {source.reference}{unchecked}"
 
 
 def _is_edge(text: str, at: int) -> bool:
@@ -86,12 +111,16 @@ def uncredited(
     detector: Detector,
     credits: Collection[Resolved],
     sources: Mapping[str, CreditSource],
+    near: Iterable[str] = (),
 ) -> str | None:
     """The first author, method, benchmark or paper named in `text` that no valid `names`
-    credit occurring in the same text covers (5.1, the exemption for credited names)."""
+    credit occurring in the same text covers (5.1, the exemption for credited names). `near` holds
+    the other strings of a string's block, whose credits it shares."""
     valid = {c.entry.name: c.entry.source for c in credits if _covers(c)}
     found = find_names(text, valid)
-    own = [sources[valid[name]] for _, _, name in found if valid[name] in sources]
+    shared = [name for other in near for _, _, name in find_names(other, valid)]
+    names = {name for _, _, name in found} | set(shared)
+    own = [sources[valid[name]] for name in sorted(names) if valid[name] in sources]
     for pattern in (*detector.authors, *detector.methods, *detector.datasets, *detector.papers):
         for match in pattern.finditer(text):
             inside = any(a <= match.start() and match.end() <= b for a, b, _ in found)

@@ -198,6 +198,9 @@ no storage, session, network or clock, and the only model call site is the exist
 | `files.py` | Outline, lesson, glossary, notation, credit list, reference-paper list, lab checks | 1, 6.6, 8, 10 |
 | `credits.py` | Occurrences, checks, credit lines | 8 |
 | `practice.py` | Practice items, made-up numbers, distractors | 6.4 |
+| `symbolic.py` | Formulas, derivations and the number rule of symbolic blocks (added in E4) | 3.4, 3.5, 3.7 |
+| `records.py` | What a block's records give, what a caption may say, visual references (added in E4) | 5.5, 6.1, 6.3, 6.5 |
+| `log.py` | The log entry and its closed set of rule ids (added in E4) | 5.12 |
 | `complexity.py` | Row checks, instances, totals | 3.6 |
 | `verify.py` | `verify_v5`: the fixed order of 5.11 and the log | 5, 7 |
 | `assemble.py` | Addresses, header lists, completeness, canonical form, hashes | 1.5, 2, 5.8 |
@@ -395,19 +398,20 @@ follow it; the verifier (E4) follows the rest.
   *Practice:* a missing objective, or one undeclared or of another level, refuses the file; every other
   breach of 6.4 is `practice_invalid`.
 
-**Still open after DR-19** (found by the eval-engineer; **not decided by the owner**). They go into one row
-with whatever E4 finds, and points 2, 7 and 8 are decided before the verifier code that depends on them.
+**Still open after DR-19** (found by the eval-engineer). The owner decided points 2, 7 and 8 on 2026-12-29,
+before the verifier was written; the others keep what the code does. All go into one row with what E4
+found (section 5.3).
 
 | # | Contract | The question | What the code does today |
 |---|---|---|---|
 | 1 | 6.4, v1 C18 | A practice item with a required field missing or empty: file error or drop? | File error |
-| 2 | 6.4, 5.12 | Do a practice item's `uncomputed_number`, `research_in_teaching`, `expression_invalid` and `final_form` keep their own ids, or become `practice_invalid`? | E4 |
+| 2 | 6.4, 5.12 | Do a practice item's `uncomputed_number`, `research_in_teaching`, `expression_invalid` and `final_form` keep their own ids, or become `practice_invalid`? | **Decided:** they keep their own; `practice_invalid` is for the item's own form |
 | 3 | 5.1, 8.4 | Do a record's names for the notation check include the `names` of its list entry? | Whatever the stage passes in (E5) |
 | 4 | 8.3 | Is a declared credit that fails still a credited name in a Gap's `missing`? | Yes: refused |
 | 5 | 6.6 | A link or an author's name in a lab file: file error or drop? | File error |
-| 6 | 7.4 | An R6 cell whose `quote` or `record` index does not exist | The file loads; the drop is E4's |
-| 7 | 7.5, 5.10 | An `evolution` left with one entry: kept or dropped? | E4 |
-| 8 | 7.1 | A `supports` link from a block that may not say it: removed, or kept without effect? | E4 |
+| 6 | 7.4 | An R6 cell whose `quote` or `record` index does not exist | Dropped: `block_incomplete` for the quote, `record_invalid` for the record |
+| 7 | 7.5, 5.10 | An `evolution` left with one entry: kept or dropped? | **Decided:** dropped whole (`block_incomplete`), so R9 is `part_missing` |
+| 8 | 7.1 | A `supports` link from a block that may not say it: removed, or kept without effect? | **Decided:** removed and logged; a block left with no link is `unlinked_research` |
 
 **Left for E5** (the stage): `NoLandscape`, `NoCoursePapers`, `ReservedTopicSlug`, `LibraryQuoteCap` and the
 reading of `reference_sources.yaml`; that no job, row or file is written when an error is raised (here
@@ -416,9 +420,61 @@ resolve `data_dir` once, refuse a link at **every** part of a path, open regular
 a few hundred KB (the only bound on some quadratic checks), return `None` only for a missing file or
 folder, and raise nothing but `Unreadable` with a fixed reason that holds no absolute path.
 
-**Left for E4:** the shown fields that are neither sentences nor `strings()` and need a grammar or the
-plain-text rule: diagram node ids, `implements`, and a complexity block's algorithm, variant, steps,
-shapes, factors, sequence and variable symbols.
+**Left for E4**, done there: the shown fields that are neither sentences nor `strings()` and need a grammar
+or the plain-text rule (diagram node ids, `implements`, and a complexity block's algorithm, variant, steps,
+shapes, factors, sequence and variable symbols).
+
+### 5.3 Points of the contract found while building E4 (**not yet accepted by the owner**)
+
+| # | Contract | The question | Reading in the code |
+|---|---|---|---|
+| E4-1 | 6.4, 5.12, DR-19 | Point 2 above. DR-19 says "every other breach of 6.4 is `practice_invalid`" | Decided: the rule the contract names; `practice_invalid` only for the item's own form |
+| E4-2 | 7.5, 5.10 | Point 7 above | Decided: dropped whole. Two entries for one work are one line |
+| E4-3 | 7.1 | Point 8 above | Decided: the link is removed and logged |
+| **E4-4** | 3.7, 5.11 | A number of a complexity block can outlive the only row that held it, when the row falls in step 7. 5.11 names no second look | The number rule is applied again in step 7b; the sentence is `uncomputed_number` |
+| **E4-5** | 2.4, 5.1 | The texts inside a compute record's inputs (BM25 documents, say) are shown, but 2.4 lists only a widget's inputs and a `computed` query | As the text says: plain text only. **So a method's name in such a document is shown without a credit** |
+| E4-6 | 3.6 | "The equality of asymptotic totals and conversions" is the evaluator's: does "asymptotic" cover the conversions? | Yes. An **exact** conversion must equal its row times the factor on the grid |
+| E4-7 | 3.6 | Must a total's rows be of its own operation? | Yes: `query.total` adds `query.*` rows |
+| E4-8 | 3.6, protocol 6.2.4 | How large a grid is checked? A result below zero? | A row that needs more than 20,000 points is refused, and so is an instance below zero |
+| E4-9 | 8.2, 8.3 | A credit to a stored paper with no date, whose line could state no year | `credit_unresolved` |
+| E4-10 | 8.3, 5.12 | Is a failed credit itself logged? | Yes, once, with an empty block id |
+| E4-11 | 7.5 | Which plain-text rule holds a paper's title and authors? | v1 5.6's for titles, so a stored title with `{` is shown |
+| E4-12 | 2.3, 3.5, 5.12 | A step or justification of two sentences: which rule? | `plain_text` |
+| E4-13 | 6.4 | Is the 1 of `x_1` a number to be computed in an exercise's expression? | No; it names a symbol. In a symbolic block it is a literal the text may repeat |
+| E4-14 | 7.4 | An R6 cell whose `quote` or `record` does not exist (point 6) | `block_incomplete`; `record_invalid` |
+
+**Known and left as in v1:** a `metadata` field with nothing stored gives no line and no log entry (a block
+left with no line is logged); a `short_name` the paper does not have becomes null; a reference quote over
+the cap goes and its sentence stays. A `follows` credit whose block is gone is removed with no entry, since
+5.12 names no rule for it. A complexity block that loses its last sentence falls with its rows, which are
+not logged one by one, so E5 counts `many_dropped` from the lesson, not from the log.
+
+**Proposed row DR-20** (drafted here; **not approved, not entered**). It carries points 1, 3, 4 and 5 too.
+
+- **DR-20. The verifier (contract 2.3, 2.4, 3.5 to 3.7, 5.1, 5.11, 5.12, 6.4, 6.6, 7.1, 7.4, 7.5, 8.2 to
+  8.4).** *Practice, replacing DR-19's last sentence:* a breach of 6.4 has the rule id the contract names
+  for it (`uncomputed_number`, `research_in_teaching`, `expression_invalid`, `undeclared_symbol`,
+  `final_form`, `plain_text`, `record_invalid`); `practice_invalid` is for the item's own form. A missing
+  objective, or one undeclared or of another level, and a required field missing or empty, refuse the
+  file. A number in a subscript of an exercise's expression names a symbol and is not held to the number
+  rule. *Complexity:* 3.7 is applied again in step 7b to a block that has lost a row. An exact conversion
+  equals its row times the factor on the grid. A total's rows are of its operation. A row that needs more
+  than 20,000 grid points, and an instance below zero, are `complexity_invalid`. *One sentence:* a step or
+  a justification of more than one is `plain_text`. *Research:* an `evolution` with fewer than two shown
+  entries is dropped (`block_incomplete`), and two entries for one work are one. A `supports` link from a
+  block that may not say it is removed and logged. A cell of a part R6 comparison whose quote does not
+  exist is `block_incomplete`; one whose record does not is `record_invalid`. A title line is held to the
+  plain-text rule for paper titles. *Credits:* a credit to a paper with no stored date is
+  `credit_unresolved`. A failed credit is logged once with an empty block id. In a Gap's `missing`, a
+  declared credit that fails is still a credited name. The names of a reviewed record for the notation
+  check include those of its list entry. *Labs:* a link or an author's name in a lab file is
+  `InvalidLessonFile`. *Known limit:* texts inside a compute record's inputs, other than a widget's, are
+  held to the plain-text rule only, so a name there is not checked; the reader sees them.
+
+**Left for E5:** step 8 of 5.11 (addresses, the credits shown and their first occurrence, header lists,
+footer, completeness); the order across lessons, with `Scope.functions` and the course's quote counts
+handed from lesson to lesson; and making the checker read a format 3 lesson (`VerifiedLesson.teaching_items`
+and `research_items` have the shape it reads; its prompt is not touched).
 
 ---
 
