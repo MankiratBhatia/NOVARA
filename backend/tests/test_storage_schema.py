@@ -12,6 +12,7 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -590,6 +591,11 @@ def test_insight_migration_downgrades_when_no_row_needs_the_new_nullability(db_u
     engine.dispose()
 
 
+def head_revision(cfg: Config) -> str | None:
+    """A command is one transaction (step E0), so a refused downgrade leaves the newest revision."""
+    return ScriptDirectory.from_config(cfg).get_current_head()
+
+
 def test_insight_migration_refuses_to_downgrade_over_rows_it_cannot_hold(db_url: str):
     cfg = _upgrade(db_url)
     engine = make_engine(db_url)
@@ -605,8 +611,8 @@ def test_insight_migration_refuses_to_downgrade_over_rows_it_cannot_hold(db_url:
     with pytest.raises(RuntimeError, match="cannot downgrade: 1 insight row"):
         command.downgrade(cfg, "0002")
 
-    with engine.connect() as conn:  # nothing was changed or deleted
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
+    with engine.connect() as conn:  # nothing was changed or deleted, later revisions included
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == head_revision(cfg)
         assert conn.scalar(text("SELECT count(*) FROM insights WHERE status = 'failed'")) == 1
     assert "status" in {c["name"] for c in inspect(engine).get_columns("insights")}
     engine.dispose()
@@ -732,8 +738,8 @@ def test_request_ledger_migration_refuses_to_downgrade_over_unknown_usage(db_url
     with pytest.raises(RuntimeError, match="cannot downgrade: 1 llm_calls row"):
         command.downgrade(cfg, "0003")
 
-    with engine.connect() as conn:  # nothing was changed or deleted
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0004"
+    with engine.connect() as conn:  # nothing was changed or deleted, later revisions included
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == head_revision(cfg)
         assert conn.scalar(text("SELECT count(*) FROM llm_calls")) == 2
     assert "attempt" in {c["name"] for c in inspect(engine).get_columns("llm_calls")}
     engine.dispose()
@@ -1151,8 +1157,8 @@ def test_sources_downgrade_refuses_while_documents_are_stored(db_url: str):
     with pytest.raises(RuntimeError, match="refusing to downgrade 0007"):
         command.downgrade(cfg, "0006")
 
-    with engine.connect() as conn:  # nothing was changed or deleted
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0007"
+    with engine.connect() as conn:  # nothing was changed or deleted, later revisions included
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == head_revision(cfg)
         assert conn.scalar(text("SELECT count(*) FROM sources")) == 1
 
     with Session(engine) as session:  # once the rows are gone, the downgrade runs

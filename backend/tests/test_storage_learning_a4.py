@@ -60,6 +60,7 @@ from app.storage.repositories import (
     TopicRepository,
 )
 from tests.test_llm_ledger_db import policy
+from tests.test_storage_schema import head_revision
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 BUILT = datetime(2026, 12, 7, tzinfo=UTC)
@@ -295,8 +296,8 @@ def test_downgrade_refuses_while_the_previous_schema_cannot_hold_a_row(
     with pytest.raises(RuntimeError, match=f"refusing to downgrade 0008: .*{message}"):
         command.downgrade(cfg, "0007")
 
-    with engine.connect() as conn:  # nothing was changed
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0008"
+    with engine.connect() as conn:  # nothing was changed, later revisions included
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == head_revision(cfg)
     assert "lessons" in inspect(engine).get_table_names()
     engine.dispose()
 

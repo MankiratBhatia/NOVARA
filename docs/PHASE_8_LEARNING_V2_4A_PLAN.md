@@ -1,0 +1,290 @@
+# NOVARA learning, step V2-4a: the format 3 engine (build plan)
+
+Date: 2026-12-16. Status: **approved by the owner on 2026-12-16 ("Approve, start E0"): E-1 to E-3, and the
+code of E-4. Writing to `data/app.db` (E-4, E-5) and every commit, push and merge need a separate yes.**
+
+Inputs: `contract_v2` (`docs/PHASE_8_LEARNING_A4_CONTRACT_V2.md`, fixed 2026-12-15), the Teaching
+Standard v2 section 7.2, the sources policy (P-3, P-4) and the engine as merged at `023f9f2`.
+
+Spend: **₹0.** No model request, no network request, no new dependency.
+
+---
+
+## 0. The short version
+
+1. **What V2-4a builds:** the code that loads, verifies, computes, stores and reloads a format 3
+   course, and prints its reading copy. No lesson, no fetch, no frontend, no evaluator.
+2. **One database change**, migration `0009` (section 3): allow course format 3, allow two new
+   labels, add one table for credit records.
+3. **A bug found while planning comes first** (section 2). Earlier migrations silently cleared
+   links in `data/app.db`, and **the API now answers 410 for all four stored landscapes.** The same
+   fault would make `0009` delete every stored support record. The lost links can be restored from
+   backups.
+4. **Six steps in one pull request** (section 5), starting with that fix.
+5. **The frozen A5 course stays as it is:** format 2 code keeps its rules, versions and hashes.
+
+## 1. Approvals this plan asks for
+
+| # | Decision | Recommendation |
+|---|---|---|
+| E-1 | Build V2-4a as the six steps of section 5 | Approve |
+| E-2 | **Schema:** migration `0009` exactly as section 3 | Approve |
+| E-3 | **Fix migrations first** (section 2.3): foreign keys off while a migration runs, then checked | Approve |
+| E-4 | **Repair `data/app.db`** (section 2.4): restore 5 landscape links and 66 request links from backups, after a new backup and a dry run shown to the owner | Approve the code now; the run is a separate yes |
+| E-5 | Apply `0009` to `data/app.db` after V2-4a is merged, with a new backup | A separate yes at that point |
+
+Approving this plan does not approve a commit, push, merge, or any write to `data/app.db`.
+
+---
+
+## 2. The bug found while planning
+
+### 2.1 What happens
+
+SQLite cannot change a CHECK constraint in place, so Alembic rebuilds the table: copy, **drop**,
+rename. The application's engine runs with foreign keys **on**, and SQLite then treats the drop as
+deleting every row. Rows that point at the table follow their delete rule:
+
+- `ON DELETE SET NULL`: the link is cleared;
+- `ON DELETE CASCADE`: **the row is deleted.**
+
+No error is raised. The tests missed it because they give Alembic an explicit database URL, and
+that path in `backend/app/storage/migrations/env.py` builds an engine with foreign keys off.
+
+### 2.2 What it has done
+
+Measured read-only on `data/app.db` and its backups. The dates are those of the backups on either
+side.
+
+| Migration | Table rebuilt | Lost |
+|---|---|---|
+| `0005` (2026-11-20 to 11-23) | `jobs` | `llm_calls.job_id` on all 46 requests then stored |
+| `0008` (2026-12-07 to 12-12) | `jobs` | `llm_calls.job_id` on the 20 later requests, and `landscapes.job_id` on all 5 landscapes |
+
+- **Effect now:** a landscape is reloaded through its job, so `GET /api/landscapes/<slug>` answers
+  **410** for `rag`, `transformers`, `hyperspectral-image-fusion` and
+  `text-to-motion-diffusion-model`. The ledger can no longer say which job a past request was for.
+- **Not affected:** the landscapes' own data, the papers, insights and graph links, the courses and
+  lessons, the v1 baseline. These two migrations deleted no row of the tables checked.
+- **What `0009` would do without the fix:** run on a scratch copy, it deleted **all 330
+  `claim_support` rows**. With foreign keys off it kept all of them, and
+  `PRAGMA foreign_key_check` was clean.
+
+### 2.3 The fix (step E0)
+
+In `env.py`, for SQLite, on both paths:
+
+1. `PRAGMA foreign_keys=OFF` on the migration's own connection, before the transaction (inside one
+   it has no effect), then read it back and stop unless it is off;
+2. open one transaction that takes the write lock first (`BEGIN IMMEDIATE`) and record the existing violations of `PRAGMA foreign_key_check`;
+3. run the migrations;
+4. check again before the commit: more violations than before between any two tables fail the
+   command and name the tables;
+5. close the connection. The application's connections always have foreign keys on.
+
+- **What the check cannot see:** a link cleared to NULL or a deleted child row, which is what this
+  bug causes. Only step 1 prevents that; the check is a second line, for links to missing rows.
+- **All or nothing:** Python's SQLite driver does not open a transaction for schema statements by
+  itself. Step E0 opens one explicitly, and tests that a migration failing halfway leaves the file
+  unchanged. A command that runs several revisions is one unit: if the last one refuses, the
+  earlier ones are undone too. Four existing downgrade tests expected the halfway version and now
+  expect the starting one.
+- **Tests** use the application's own engine, fill parent and child rows, and upgrade from `0004`
+  to the newest revision. They compare row counts and links before and after, and must fail on
+  today's `env.py`.
+- `0001` to `0008` are not edited.
+
+### 2.4 The repair
+
+`scripts/repair_job_links.py`. The backups are opened read-only.
+
+- It fills `job_id` **only where it is NULL**, and only when the backup's row has the same id and
+  the same identifying fields (topic, version and time; or purpose, model, prompt version, attempt
+  and time), and the job still exists with the same topic.
+- It prints what it would change, job by job, and stops; `--yes` applies it in one transaction.
+  The API and the worker are stopped first.
+- It writes the two columns itself, not through a repository: a one-off, so no repository gains a
+  way to set a link the pipeline never sets. It writes no `jobs` row.
+- **Tried on a scratch copy:** 5 of 5 landscape links and 66 of 66 request links restored, no
+  foreign key violation, and all four landscapes answer 200.
+
+**One consequence.** The re-run keys of the format 2 courses, all four topics, recorded the missing
+graph job as empty. Once the links are back, running the **format 2** build again would store a new
+course version, which would become the current one, instead of reusing the stored one (checked on a
+scratch copy). The frozen course row, its lessons and its `version_hash` do not change. So
+the format 2 build is not run again on `data/app.db` after the repair; nothing in V2 needs it.
+
+---
+
+## 3. The database change: migration `0009`
+
+Tables go from 30 to 31. Existing rows keep every value.
+
+### 3.1 `courses`
+
+| Constraint | Today | After |
+|---|---|---|
+| `ck_courses_format_known` | `format IN (1, 2)` | `format IN (1, 2, 3)` |
+| `ck_courses_primer_matches_format` | `(format = 1 AND primer_sha256 IS NOT NULL AND primer_reviewed IS NOT NULL) OR (format = 2 AND primer_sha256 IS NULL AND primer_reviewed IS NULL)` | the same, with `format IN (2, 3)` in the second half |
+
+Versions and the current course are already counted per topic **and format**, so a format 3 course
+sits beside the format 2 one.
+
+### 3.2 `lesson_claims`
+
+`ck_lesson_claims_claim_label` also allows `rule_of_thumb` and `practice`. The format 2 code still
+refuses both: its own label set does not change.
+
+### 3.3 New table `bibliographic_records`
+
+| Column | Type | Null | Meaning |
+|---|---|---|---|
+| `record_id` | string, primary key | no | `openalex:W…` |
+| `source` | string, CHECK `source IN ('openalex')` | no | |
+| `work_id` | string | no | `W…` |
+| `title` | text | no | |
+| `authors` | JSON list, in order | no | |
+| `year` | integer | no | |
+| `venue` | text | yes | |
+| `abstract` | text | yes | Used only to check a name; never shown |
+| `fetched_on` | date | no | |
+| `record_sha256` | string | no | Over the other fields but `fetched_on` |
+
+Also CHECK `record_id = source || ':' || work_id`. No other table points at it: a course document
+carries the records it credits. The digits of `work_id` are checked in code, because SQLite's CHECK
+has no regular expressions. The table stays empty until a record fetch is approved.
+
+### 3.4 Downgrade
+
+It refuses, changing nothing, while any format 3 course, any claim with a new label, or any
+bibliographic record exists. Otherwise it restores the old constraints and drops the empty table.
+
+### 3.5 Considered and left out
+
+- **A `format` column on `lessons`.** Not needed: the re-run key names the contract. Library
+  lessons of both formats share a key (`library/embeddings`) and one version sequence, and a course
+  names the exact version it uses, so neither format can pick up the other's lesson. A test covers
+  it.
+- **Tables for credits, findings or practice items.** They are in the lesson document, and the claim
+  rows cover every shown sentence (contract 2.6).
+
+### 3.6 How it was tried
+
+A draft of the upgrade ran on scratch copies of the real database: 17 courses, 74 lessons, 3,422
+claims and (with the fix) 330 support rows, before and after. The downgrade has not been written or
+tried.
+
+---
+
+## 4. Design
+
+### 4.1 Where the code goes
+
+A new package, `backend/app/learn/format3/`, beside the format 2 modules. It stays pure, as today:
+no storage, session, network or clock, and the only model call site is the existing checker.
+
+| Module | Contents | Contract |
+|---|---|---|
+| `lexicon.py`, `lexicons.json` | Matching, and a copy of the word lists pinned equal to `docs/contract_v2/lexicons.json` | 9 |
+| `expressions.py` | Tokeniser, three grammars, normal form, equality, MathML | 3 |
+| `code.py` | The closed code dialect, name closure, standard list (read as a syntax tree, **never run**) | 4 |
+| `compute.py` | `compute_v2`: v1's functions by import, the added functions, counters, traces | 6.1–6.3 |
+| `models.py` | File and document models, closed sets | 2, 12 |
+| `files.py` | Outline, lesson, glossary, notation, credit list, reference-paper list, lab checks | 1, 6.6, 8, 10 |
+| `credits.py` | Occurrences, checks, credit lines | 8 |
+| `practice.py` | Practice items, made-up numbers, distractors | 6.4 |
+| `complexity.py` | Row checks, instances, totals | 3.6 |
+| `verify.py` | `verify_v5`: the fixed order of 5.11 and the log | 5, 7 |
+| `assemble.py` | Addresses, header lists, completeness, canonical form, hashes | 1.5, 2, 5.8 |
+| `reading.py` | The reading copy: one HTML file, no script, SVG and MathML | 11 |
+
+File access stays in the stage, as for format 2: it hands `files.py` what it reads. The stage is a
+new `backend/app/pipeline/course3_build.py`. `build_course(..., contract=...)` keeps its default,
+`contract_v1`, and hands `contract_v2` to it.
+
+### 4.2 What is shared with format 2, and what is not
+
+- **Imported unchanged:** sentence splitting, quote location, the concept library, retrieval, the
+  compute functions, paper and allow-list loading.
+- **Shared by moving a helper out** where both formats need the same one (the v1 rules behind
+  contract 5.1 and 5.2, atomic file writing). Behaviour must not change.
+- **The checker** gets a small interface so it can read a format 3 lesson; its prompt `check_v1` is
+  not touched.
+- **Not shared:** models, verification order and assembly. One verifier with format switches would
+  put the frozen format at risk with every change.
+
+### 4.3 Protecting format 2
+
+- The contract, verifier, compute and assembly versions of format 2 do not change.
+- The existing A4 tests pass **unedited**, apart from the tests that state the table count and that
+  the storage label set equals format 2's, and the `0008` downgrade refusal, which now expects the
+  newest revision (step E0, section 2.3).
+- On a scratch copy of `data/app.db`, before the first step and after every step, each stored
+  format 2 course reloads with the same `version_hash`.
+
+### 4.4 Not served yet
+
+The API reads format 2 only, so a format 3 course appears nowhere in the product until A6. The API
+contract (`docs/api/openapi.json`) does not change.
+
+### 4.5 Command
+
+`make course-build TOPIC="rag" CONTRACT=v2` builds format 3 at zero spend and writes
+`data/out/<slug>.course3.json`; `READING=1` also writes the reading copy from the reloaded course.
+Without `CONTRACT` the command does what it does today.
+
+---
+
+## 5. The steps
+
+Each step is committed when it is done. One pull request, opened when V2-4a is complete and merged by
+the owner, holds all six (owner, 2026-12-29: pull requests at major milestones, not after each small
+step. This replaces one pull request per step).
+
+| Step | Work | Done when |
+|---|---|---|
+| **E0** Migration safety | `env.py` fix and its tests; the repair script and its tests | The tests fail on the old `env.py` and pass on the new. Then, with a separate yes: backup, dry run shown, repair, and all four landscapes answer 200 |
+| **E1** Storage | Migration `0009`, models, a `BibliographicRecordRepository`, format 3 in `CourseRepository` | Upgrade, downgrade and refusal tested on filled databases through the application's engine; no drift between models and migrations. Then, with a separate yes: backup and migrate `data/app.db` |
+| **E2** Expressions, code, compute | `lexicon`, `expressions`, `code`, `compute` | Every reference case of contract 3.3 holds; both top-k variants agree with a full sort; HNSW degree limits hold and repeated builds are identical; counters equal hand counts on small inputs |
+| **E3** Files and models | `models`, `files` | Every error of contract 1.4 has a test, and nothing is written when one is raised |
+| **E4** Verifier | `credits`, `practice`, `complexity`, `verify` | Every rule id of contract 5.12 has at least one test that triggers it and one near miss that does not; the order of 5.11 is tested, with step 7's repeats |
+| **E5** Stage and reading copy | `assemble`, `course3_build`, `reading`, the command | A small made-up course builds, reloads byte for byte, is reused on a re-run, and prints a reading copy whose sentences equal the document; a failure halfway stores nothing |
+
+**Why this order.** Most `make` targets run `migrate` first, so they apply any merged migration to
+`data/app.db`. So **E1 must never be merged without E0**, and the new backup is taken before the first
+`make` command after the merge.
+
+**Each step ends with** `make check-all` and the invariant reviewer, plus the security reviewer for
+E3 (reading files and lab folders) and E5 (HTML built from paper text). Results are reported before
+a commit is proposed.
+
+**Test content** is made up: a small world of invented lessons and papers. No real lesson is
+written, and no expected value is copied from the evaluator's register or planted cases.
+
+---
+
+## 6. Keeping the evaluation independent
+
+- The evaluator never reads `backend/app/learn/**`. It works from the protocol and the contract.
+- If building shows that the contract is ambiguous or cannot be implemented as written, work on
+  that point stops and the owner gets a proposed dated row. The engine does not settle it silently.
+- If a storage change breaks an evaluation test, the eval-engineer fixes it, not this work.
+
+## 7. Risks
+
+| Risk | What limits it |
+|---|---|
+| The engine and the evaluator read a rule differently | That is what the separate evaluator is for; a difference is settled by a dated contract row |
+| The expression normal form accepts or refuses wrongly | The contract's reference cases, and cases of my own around each rule |
+| The verifier is too strict to write lessons for | Every drop is logged with its rule and position; the pilot (V2-5) tries it on three lessons before thirty are written |
+| A shared helper changes format 2 | The hash check of section 4.3 at every step |
+| Untrusted paper text in the reading copy | Everything is escaped; no script, no outside resource |
+
+## 8. What V2-4a does not do
+
+- No lesson, outline or glossary content (V2-5), and no change to the frozen course, the sample or
+  the score sheet.
+- No paper or record fetch (V2-4b), no evaluator or registers (V2-4c), no running of lab code
+  (V2-4d).
+- No API or frontend change (A6) and no model-written lessons (A8).
+- No new dependency, and no CSP change.
