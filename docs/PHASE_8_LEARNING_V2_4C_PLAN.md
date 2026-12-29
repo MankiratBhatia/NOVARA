@@ -1,7 +1,7 @@
 # NOVARA learning, step V2-4c: the evaluator (build plan)
 
-Date: 2026-12-29. Status: **draft; rows DR-23 and DR-24 (sections 2 and 3) wait for the owner's
-approval. No evaluator code is written before it.** The owner asked to start the step ("Start V2-4c", 2026-12-29).
+Date: 2026-12-29. Status: **DR-23 and DR-24 approved by the owner on 2026-12-29 ("Approve
+both rows"); F0 done; F1 built and reviewed, its readings wait for DR-25 (section 4).** Every push and merge needs a separate yes.
 
 Inputs: the evaluation protocol (`docs/EVALUATION_PROTOCOL_COURSES_V2.md`, sections 5 to 7, 18, 23),
 `contract_v2`, and "Open after DR-22" in `docs/PHASE_8_LEARNING_V2_4A_PLAN.md` 5.4.
@@ -36,12 +36,13 @@ One pull request at the end, with the owner's yes.
   abstract only.
 - The evaluator reads papers and passages only. `data/app.db` also holds the v1 lessons, whose text is a
   forbidden source (6.3). So the main session makes it a separate copy under `data/eval/courses/v2/` that
-  holds only the paper, author, passage and bibliographic record tables; `data/app.db` is only read.
+  holds only the paper, author, passage and bibliographic record tables; `data/app.db` is only read. Made 2026-12-29: `papers.db`, 1,994 papers and
+  17,527 passages, sha256 `b2447f6db62fb490e97b0639be0d0616e466f7b45e534f794980774ac834ce17`.
 - The sealed files are gitignored and sit in this worktree. A second copy is kept under the main folder's
   `data/eval/courses/v2/`, so removing the worktree cannot lose them; the committed sha256 shows that the
   copies agree.
 
-## 2. Row DR-23 (draft): the contract
+## 2. Row DR-23 (approved): the contract
 
 It settles the fourteen points left open after DR-22, and adds the document's shape. The eval-engineer
 checked the first draft (2026-12-29); its corrections are in this text.
@@ -75,7 +76,7 @@ Grid points counted for whole variable sets, by a script independent of the engi
 | The same with K a stated constant | 6,859 |
 | Seven, no upper bounds | **78,125** (over) |
 
-**Text for the log, proposed:**
+**Text in the log:**
 
 - **DR-23. Settles the points left open after DR-22.** *Document shape:* the format 3 course and lesson
   documents, the verification log's entries and the stored claim and support rows have the field names and
@@ -118,10 +119,10 @@ Grid points counted for whole variable sets, by a script independent of the engi
   records a shown credit names; the evaluator reads one used only by an `evolution` or a `metadata` line from
   the snapshot.
 
-## 3. Row DR-24 (draft): the evaluation rules
+## 3. Row DR-24 (approved): the evaluation rules
 
 Found by the eval-engineer while checking DR-23: places that would stop the evaluator, or where two sound
-readings give different verdicts. **Three are changes the owner should weigh**, marked below.
+readings give different verdicts. **Three are changes**, marked below.
 
 | Point | In plain words |
 |---|---|
@@ -134,7 +135,7 @@ readings give different verdicts. **Three are changes the owner should weigh**, 
 | Bounds | A conversion keeps its O, Θ or Ω, and a total claims no more than its rows |
 | Forms, exercises, names | Which table or list a check reads |
 
-**Text for the log, proposed:**
+**Text in the log:**
 
 - **DR-24. Rules the evaluator needs before it is written.** *Acceptance, a change to 7.5 and 23:* at V2-4c
   the evaluator is accepted on 100% of the planted cases other than TP11.1 to TP11.5, which the record names
@@ -161,3 +162,41 @@ readings give different verdicts. **Three are changes the owner should weigh**, 
 **To watch in the pilot:** TS21 (b), read as written, fails a claim that names a rival method by its
 declared short name while quoting another paper, even when the quote names that rival. The rule stays; it is
 looked at again after the pilot.
+
+## 4. Row DR-25 (draft): what F1 showed
+
+**Not approved yet.** The evaluator's expressions, grids and `compute_v2` were written without sight of the
+engine, then compared with it by the main session on random inputs (2026-12-29): about 32,000 expressions
+and 212,000 records. Parsing, equality, exact values, grids, and the traces and counters of every algorithm
+agree. What differed, or was read two ways, is settled here.
+
+| Point | In plain words | Engine | Evaluator |
+|---|---|---|---|
+| Comparing growth rates (5.4.4) | Steps 5 and 6, as written, reject one true bound and accept one false bound. The evaluator says yes or no only with a proof, else "undecided" | Not used | As built |
+| Fusion scores | A tie in `rrf` could be decided by rounding noise (66 of 20,000 random cases put tied documents in the wrong order). The correctly rounded sum ends that | **Changes** | As built |
+| Shape of `rrf` | A list of `{id, score}`, like the other rankings | As today | Changes |
+| Ids | An id is a text; an integer is read as its text, so `1` and `"1"` are the same | As today | Changes |
+| Repeated ids | A ranking that lists an id twice is refused | **Changes** | Changes |
+| Empty or negative inputs | Refused, not computed as nothing | One change (`bm25` without documents) | Changes |
+| Order of factors | Only vectors and matrices keep their order; sets and functions do not | As today | Changes |
+| Size limits | What counts as a bracket and as 10,000 bits | One change (it refuses some allowed numbers) | As built |
+
+**Text for the log, proposed:**
+
+- **DR-25. What building the evaluator's first step showed.** *Growth rates, replacing steps 5 and 6 of
+  protocol 5.4.4:* f ∈ O(g) holds when, for each monomial of f, one set of weights meets the polynomial
+  inequalities on every extreme ray and the logarithmic ones wherever the polynomial ones are tight; it fails
+  when a family of inputs in the domain along which f/g is unbounded is found; otherwise it is undecided. In step 3, a logarithm of an expression that
+  holds only constants and held variables is 0 where that expression is 1 and a positive constant where it is
+  above 1, `min` and `max` included, where that can be shown; otherwise it is undecided.
+  *Sums (contract 6.1):* "every sum of floats is the correctly rounded sum" holds for the functions of
+  `compute_v1` too in format 3, except a BM25 score, which stays the left-to-right sum of 6.2.1. *Shapes:*
+  the output of `rrf` and its `totals` are lists of `{id, score}`; an item of `pair_counts` is
+  `{pair, count}`. *Ids and tokens:* in `rrf` and the ranking metrics an id is a text, and an integer is read
+  as its decimal text; a token is a text. A `ranking`, or a list of `lists`, that holds an id twice is
+  refused; `relevant` is a set. *Refusals:* an empty `lists`, `documents` or `words`, an empty text in a merge
+  pair, and a k below 0 in a ranking metric refuse the record. *Order of factors (3.3, rule 7):* only
+  symbols of the kinds vector and matrix keep their order; a set and a function do not, and an application of a declared function
+  keeps it only by its declared `result`. A declared set with a subscript keeps its `elements` kind for its
+  members. *Limits (DR-16):* the brackets counted are `(` and `{` together; the 10,000 bits are those of the
+  numerator and of the denominator, each on its own, of the value itself and not of an estimate.
