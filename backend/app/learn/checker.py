@@ -48,7 +48,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 from app.learn import spans
 from app.learn.blocks import Verdict
 from app.learn.retrieve import Candidate
-from app.learn.verify import Address, CheckOutcome, SentenceCheck, VerifiedLesson
+from app.learn.verify import Address, CheckOutcome, SentenceCheck
 from app.llm.client import Completion
 from app.llm.prompts.registry import Prompt
 from app.llm.schema import provider_schema
@@ -91,13 +91,29 @@ class CheckReply(_Strict):
 
 
 # ------------------------------------------------------------------------------ input
+class Keyed(Protocol):
+    @property
+    def key(self) -> str: ...
+
+
+class CheckableLesson(Protocol):
+    """What the checker reads of a verified lesson, of either course format."""
+
+    @property
+    def draft(self) -> Keyed: ...
+
+    def teaching_items(self) -> list[tuple[Address, str, list[Candidate]]]: ...
+
+    def research_items(self) -> list[tuple[Address, str, str]]: ...
+
+
 @dataclass(frozen=True)
 class CheckItems:
     teaching: tuple[tuple[Address, str, tuple[Candidate, ...]], ...]
     research: tuple[tuple[Address, str, str], ...]
 
     @classmethod
-    def of(cls, lesson: VerifiedLesson) -> CheckItems:
+    def of(cls, lesson: CheckableLesson) -> CheckItems:
         return cls(
             teaching=tuple((a, t, tuple(c)) for a, t, c in lesson.teaching_items()),
             research=tuple(lesson.research_items()),
@@ -243,7 +259,7 @@ class Checker:
     def identity(self) -> str:
         return self._client.ledger_model(self._model)
 
-    async def check(self, lesson: VerifiedLesson) -> CheckResult:
+    async def check(self, lesson: CheckableLesson) -> CheckResult:
         """Contract 5.8 for one lesson (module docstring); `fixture_key` is `check:<key>`."""
         items = CheckItems.of(lesson)
         if items.empty:

@@ -16,13 +16,14 @@ from __future__ import annotations
 
 import enum
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import (
     JSON,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -209,7 +210,8 @@ class LessonScope(enum.StrEnum):
 
 
 class ClaimLabel(enum.StrEnum):
-    """The closed label set of `contract_v1` (section 3.1)."""
+    """The labels of `contract_v1` (section 3.1) and the two `contract_v2` adds (section 2.2).
+    Each format's own closed set lives in `app.learn`; format 2 still refuses the last two."""
 
     TEACHING = "teaching"
     RESEARCH = "research"
@@ -218,6 +220,8 @@ class ClaimLabel(enum.StrEnum):
     COMPUTED = "computed"
     GAP = "gap"
     ABOUT = "about"
+    RULE_OF_THUMB = "rule_of_thumb"  # format 3 only (migration 0009)
+    PRACTICE = "practice"  # format 3 only (migration 0009)
 
 
 class SupportMethod(enum.StrEnum):
@@ -241,10 +245,16 @@ class ReviewVerdict(enum.StrEnum):
     REJECTED = "rejected"
 
 
-# `courses.format`: the B0 concept course (migration 0006) and the A4 course (migration 0008)
-# live side by side until A6; each has its own current course per topic.
+class BibliographicSource(enum.StrEnum):
+    OPENALEX = "openalex"
+
+
+# `courses.format`: the B0 concept course (migration 0006), the A4 course of `contract_v1`
+# (migration 0008) and the course of `contract_v2` (migration 0009) live side by side; each has
+# its own current course per topic.
 COURSE_FORMAT_B0 = 1
 COURSE_FORMAT_A4 = 2
+COURSE_FORMAT_V2 = 3
 
 
 def _enum(cls: type[enum.StrEnum], name: str) -> SAEnum:
@@ -720,14 +730,14 @@ class EvidenceSentence(Base):
 
 
 class Course(Base):
-    """A topic's course, in one of two formats.
+    """A topic's course, in one of three formats.
 
     Format 1 (R3.2 B0, migration 0006) is the concept course, built by fixed rules from a
     curated primer and the topic's stored abstracts; no model writes any of it. Format 2
     (learning step A4, migration 0008) is the A4 course: `document` holds its outline and
-    lesson summaries (`contract_v1` section 3.2), and the lessons are `lessons` rows. The
-    primer columns belong to format 1 only and are NULL on format 2 (a CHECK), never a
-    placeholder.
+    lesson summaries (`contract_v1` section 3.2), and the lessons are `lessons` rows. Format 3
+    (step V2-4a, migration 0009) is the same arrangement under `contract_v2`. The primer
+    columns belong to format 1 only and are NULL on the others (a CHECK), never a placeholder.
 
     `document` is the whole course as JSON, so a course reloads exactly as built. `inputs` is
     the re-run key: a build with equal inputs reuses the current course. Versions count per
@@ -740,7 +750,7 @@ class Course(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"), nullable=False)
-    # Beyond migration 0006 (0008): 1 = B0 concept course, 2 = A4 course.
+    # Beyond migration 0006 (0008, 0009): 1 = B0 concept course, 2 = contract_v1, 3 = contract_v2.
     format: Mapped[int] = mapped_column(Integer, default=COURSE_FORMAT_B0, nullable=False)
     landscape_id: Mapped[int | None] = mapped_column(
         ForeignKey("landscapes.id", ondelete="SET NULL")
@@ -758,10 +768,10 @@ class Course(Base):
     __table_args__ = (
         UniqueConstraint("topic_id", "format", "version"),
         CheckConstraint("version >= 1", name="version_positive"),
-        CheckConstraint("format IN (1, 2)", name="format_known"),
+        CheckConstraint("format IN (1, 2, 3)", name="format_known"),
         CheckConstraint(
             "(format = 1 AND primer_sha256 IS NOT NULL AND primer_reviewed IS NOT NULL)"
-            " OR (format = 2 AND primer_sha256 IS NULL AND primer_reviewed IS NULL)",
+            " OR (format IN (2, 3) AND primer_sha256 IS NULL AND primer_reviewed IS NULL)",
             name="primer_matches_format",
         ),
         Index(
@@ -1164,4 +1174,34 @@ class DeepInsight(Base):
             " OR (status <> 'failed' AND document IS NOT NULL)",
             name="document_matches_status",
         ),
+    )
+
+
+class BibliographicRecord(Base):
+    """A work that is not on arXiv, which a lesson may credit for a name it introduced (migration
+    0009, `contract_v2` section 8.4, sources policy P-4).
+
+    It backs a credit, a metadata line or a dated line, and nothing else: it is never quoted and
+    never a Research source. `abstract` only checks that the work contains the credited name and
+    is **never shown**. No table points here: a course document carries the records it credits.
+    `record_sha256` covers every other field but `fetched_on`.
+    """
+
+    __tablename__ = "bibliographic_records"
+
+    record_id: Mapped[str] = mapped_column(String, primary_key=True)  # "openalex:W<digits>"
+    source: Mapped[BibliographicSource] = mapped_column(
+        _enum(BibliographicSource, "bibliographic_source"), nullable=False
+    )
+    work_id: Mapped[str] = mapped_column(String, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    authors: Mapped[list[str]] = mapped_column(JSON, nullable=False)  # in the source's order
+    year: Mapped[int] = mapped_column(Integer, nullable=False)
+    venue: Mapped[str | None] = mapped_column(Text)
+    abstract: Mapped[str | None] = mapped_column(Text)
+    fetched_on: Mapped[date] = mapped_column(Date, nullable=False)
+    record_sha256: Mapped[str] = mapped_column(String, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("record_id = source || ':' || work_id", name="id_matches_work"),
     )

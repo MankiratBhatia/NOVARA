@@ -14,12 +14,13 @@ Dependency rule: may import only `app.storage.*`.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import unicodedata
 from collections import Counter
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol, TypeVar, cast
 from uuid import UUID
 
@@ -32,8 +33,11 @@ from sqlalchemy.orm.attributes import set_committed_value
 from app.storage.models import (
     COURSE_FORMAT_A4,
     COURSE_FORMAT_B0,
+    COURSE_FORMAT_V2,
     AliasSource,
     Author,
+    BibliographicRecord,
+    BibliographicSource,
     ClaimLabel,
     ClaimSupport,
     Concept,
@@ -2024,9 +2028,10 @@ class EvidenceSentenceRepository:
 
 class CourseRepository:
     """Versioned courses, counted per topic and format (`COURSE_FORMAT_B0` = 1, the concept
-    course; `COURSE_FORMAT_A4` = 2). At most one course per topic and format is current (a
-    partial unique index guarantees it): `create` retires the previous current course of the
-    same format first, in the same transaction, and never touches the other format's."""
+    course; `COURSE_FORMAT_A4` = 2; `COURSE_FORMAT_V2` = 3). At most one course per topic and
+    format is current (a partial unique index guarantees it): `create` retires the previous
+    current course of the same format first, in the same transaction, and never touches another
+    format's."""
 
     def __init__(self, session: Session) -> None:
         self._s = session
@@ -2067,13 +2072,14 @@ class CourseRepository:
         primer_sha256: str | None = None,
         primer_reviewed: bool | None = None,
     ) -> Course:
-        """A B0 course needs its primer's sha256 and review flag; an A4 course has neither."""
+        """A B0 course needs its primer's sha256 and review flag; the others have neither."""
         if format == COURSE_FORMAT_B0:
             if primer_sha256 is None or primer_reviewed is None:
                 raise ValueError("a B0 course needs primer_sha256 and primer_reviewed")
-        elif format == COURSE_FORMAT_A4:
+        elif format in (COURSE_FORMAT_A4, COURSE_FORMAT_V2):
             if primer_sha256 is not None or primer_reviewed is not None:
-                raise ValueError("an A4 course has no primer")
+                which = "an A4" if format == COURSE_FORMAT_A4 else "a format 3"
+                raise ValueError(f"{which} course has no primer")
         else:
             raise ValueError(f"unknown course format {format!r}")
         self._s.execute(
@@ -2734,4 +2740,94 @@ class DeepInsightRepository:
                 .execution_options(synchronize_session="fetch")
             )
             self._s.add(row)
+        return row
+
+
+# ----------------------------------------------------------- bibliographic records (V2-4a)
+_OPENALEX_WORK = re.compile(r"W[0-9]+")
+
+
+class BibliographicRecordConflict(ValueError):
+    """The stored record of this work has other content."""
+
+
+@dataclass(frozen=True)
+class BibliographicFields:
+    """What a source says about one work that is not on arXiv (`contract_v2` section 8.4)."""
+
+    work_id: str  # "W<digits>"
+    title: str
+    authors: tuple[str, ...]  # in the source's order
+    year: int
+    venue: str | None = None
+    abstract: str | None = None  # checks a name; never shown
+    source: BibliographicSource = BibliographicSource.OPENALEX
+
+    @property
+    def record_id(self) -> str:
+        return f"{self.source.value}:{self.work_id}"
+
+    @property
+    def sha256(self) -> str:
+        """Over the canonical JSON (contract 1.5) of every field but `fetched_on`."""
+        fields = {
+            "record_id": self.record_id,
+            "source": self.source.value,
+            "work_id": self.work_id,
+            "title": self.title,
+            "authors": list(self.authors),
+            "year": self.year,
+            "venue": self.venue,
+            "abstract": self.abstract,
+        }
+        canonical = json.dumps(
+            fields, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+class BibliographicRecordRepository:
+    """Works a lesson may credit that are not on arXiv.
+
+    A stored record is never changed: the lines built from it must stay reproducible. Storing
+    the same content again keeps the row and its first `fetched_on`; other content is refused.
+    One exception is owed and not built: the sources policy (section 6) deletes an abstract on
+    request. What `record_sha256` covers after that is settled before the first record fetch.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get_many(self, record_ids: Collection[str]) -> dict[str, BibliographicRecord]:
+        found: dict[str, BibliographicRecord] = {}
+        for chunk in _chunks(sorted(set(record_ids))):
+            stmt = select(BibliographicRecord).where(BibliographicRecord.record_id.in_(chunk))
+            found.update({row.record_id: row for row in self._s.scalars(stmt)})
+        return found
+
+    def store(self, fields: BibliographicFields, *, fetched_on: date) -> BibliographicRecord:
+        # The CHECK ties the id to the work; SQLite's CHECK has no pattern for the digits.
+        if _OPENALEX_WORK.fullmatch(fields.work_id) is None:
+            raise ValueError(f"not an OpenAlex work id: {fields.work_id!r}")
+        row = self._s.get(BibliographicRecord, fields.record_id)
+        if row is not None:
+            if row.record_sha256 != fields.sha256:
+                raise BibliographicRecordConflict(
+                    f"{fields.record_id} is stored with other content; it is never overwritten"
+                )
+            return row
+        row = BibliographicRecord(
+            record_id=fields.record_id,
+            source=fields.source,
+            work_id=fields.work_id,
+            title=fields.title,
+            authors=list(fields.authors),
+            year=fields.year,
+            venue=fields.venue,
+            abstract=fields.abstract,
+            fetched_on=fetched_on,
+            record_sha256=fields.sha256,
+        )
+        self._s.add(row)
+        self._s.flush()
         return row

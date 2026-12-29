@@ -183,11 +183,11 @@ import re
 import tempfile
 import time
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Literal, overload
 from uuid import UUID
 
 import numpy as np
@@ -321,6 +321,9 @@ from app.storage.repositories import (
     TopicRepository,
 )
 
+if TYPE_CHECKING:
+    from app.pipeline.course3_build import Course3BuildReport
+
 log = structlog.get_logger(__name__)
 
 COURSE_BUILD_VERSION = "course_build_v1"
@@ -370,6 +373,12 @@ class InvalidOutline(CourseNotReady):
 
 class InvalidReferenceList(CourseNotReady):
     message = "The reference allow-list is invalid."
+
+
+class InvalidGlossary(CourseNotReady):
+    """Format 3 only (`contract_v2` 1.4)."""
+
+    message = "A glossary or notation file is invalid."
 
 
 class ReservedTopicSlug(CourseNotReady):
@@ -846,19 +855,30 @@ def _passage_candidate(p: PassageFacts) -> Candidate:
 
 
 def _build_retrieval(plan: _Plan, embedder: Embedder) -> _Retrieval:
+    cited = {p for d in plan.drafts.values() for p in _cited(d)}
+    return build_retrieval(
+        plan.papers, set(plan.course_paper_ids) | cited, plan.reference_ids, embedder
+    )
+
+
+def build_retrieval(
+    papers: Mapping[str, StoredPaper],
+    paper_ids: Collection[str],
+    reference_ids: Sequence[str],
+    embedder: Embedder,
+) -> _Retrieval:
     """Course-paper candidates (passages and abstract sentences of every course and cited
     paper; each lesson's retrieval is scoped to its own course papers), reference candidates
     (passages of the allow-listed sources) and the paper ranker of `computed` blocks. Stored
     passage vectors of the embedding model are reused; everything else is encoded now, before
     any write (SQLite's write lock is never held while the model works)."""
-    cited = {p for d in plan.drafts.values() for p in _cited(d)}
-    retrieval_ids = sorted(p for p in set(plan.course_paper_ids) | cited if p in plan.papers)
+    retrieval_ids = sorted(p for p in set(paper_ids) if p in papers)
     course: list[Candidate] = []
     reference: list[Candidate] = []
     stored: dict[int, np.ndarray] = {}
 
     def add_passages(pid: str, into: list[Candidate]) -> None:
-        sp = plan.papers[pid]
+        sp = papers[pid]
         for p in sp.passages:
             into.append(_passage_candidate(p))
             vec = sp.vectors.get(p.passage_id)
@@ -871,11 +891,11 @@ def _build_retrieval(plan: _Plan, embedder: Embedder) -> _Retrieval:
 
     for pid in retrieval_ids:
         add_passages(pid, course)
-        abstract = plan.papers[pid].facts.abstract
+        abstract = papers[pid].facts.abstract
         if abstract is not None:
             for start, end in split_sentences(abstract):
                 course.append(Candidate(paper_id=pid, text=abstract, start=start, end=end))
-    for pid in plan.reference_ids:
+    for pid in reference_ids:
         add_passages(pid, reference)
 
     needed = [
@@ -885,7 +905,7 @@ def _build_retrieval(plan: _Plan, embedder: Embedder) -> _Retrieval:
     ]
     ranked_ids = sorted(set(retrieval_ids))
     paper_texts = {
-        pid: paper_text(plan.papers[pid].facts.title, plan.papers[pid].facts.abstract or "")
+        pid: paper_text(papers[pid].facts.title, papers[pid].facts.abstract or "")
         for pid in ranked_ids
     }
     try:
@@ -1209,8 +1229,11 @@ def _write_file(settings: Settings, slug: str, loaded: LoadedCourse) -> Path:
     """Write the reload to `<slug>.course2.json` through a temporary file unique to this
     write, in the same folder, then an atomic replace; the temporary file is removed on any
     failure. Raises `CourseFileNotWritten` (the rows are already committed)."""
-    out = out_file(settings, slug)
     text = json.dumps(course_file_object(loaded), indent=2, ensure_ascii=False) + "\n"
+    return write_atomically(out_file(settings, slug), text)
+
+
+def write_atomically(out: Path, text: str) -> Path:
     partial: Path | None = None
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -1334,6 +1357,7 @@ def _persist(
     return loaded, stored
 
 
+@overload
 def build_course(
     topic: str,
     session: Session,
@@ -1342,11 +1366,50 @@ def build_course(
     client_factory: Callable[[Settings], Provider] | None,
     embedder: Embedder,
     now: datetime,
-) -> CourseBuildReport:
+    contract: Literal["contract_v1"] = "contract_v1",
+) -> CourseBuildReport: ...
+
+
+@overload
+def build_course(
+    topic: str,
+    session: Session,
+    *,
+    settings: Settings,
+    client_factory: Callable[[Settings], Provider] | None,
+    embedder: Embedder,
+    now: datetime,
+    contract: Literal["contract_v2"],
+) -> Course3BuildReport: ...
+
+
+def build_course(
+    topic: str,
+    session: Session,
+    *,
+    settings: Settings,
+    client_factory: Callable[[Settings], Provider] | None,
+    embedder: Embedder,
+    now: datetime,
+    contract: Literal["contract_v1", "contract_v2"] = "contract_v1",
+) -> CourseBuildReport | Course3BuildReport:
     """Contract CC1 (module docstring). Raises a `CourseNotReady` subclass before any job,
     request, row or file; any later failure rolls the whole build back and stores nothing.
     With a client this runs `build_course_async` in a new event loop (call that one from a
-    running loop)."""
+    running loop). `contract="contract_v2"` builds format 3 (`app.pipeline.course3_build`)."""
+    if contract == "contract_v2":
+        from app.pipeline.course3_build import build_course3  # it imports this module's helpers
+
+        return build_course3(
+            topic,
+            session,
+            settings=settings,
+            client_factory=client_factory,
+            embedder=embedder,
+            now=now,
+        )
+    if contract != "contract_v1":
+        raise ValueError(f"unknown contract {contract!r}")
     if client_factory is None:
         return _build_development(topic, session, settings=settings, embedder=embedder, now=now)
     return asyncio.run(
