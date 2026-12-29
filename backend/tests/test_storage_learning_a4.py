@@ -336,7 +336,7 @@ def test_course_primer_columns_match_the_format(session: Session):
     session.rollback()
     topic = _topic(session)
     session.add(
-        Course(topic_id=topic.id, format=3, version=1, inputs={}, document={}, built_at=BUILT)
+        Course(topic_id=topic.id, format=4, version=1, inputs={}, document={}, built_at=BUILT)
     )
     with pytest.raises(IntegrityError):
         session.flush()
@@ -568,7 +568,7 @@ def test_course_create_refuses_primer_values_that_do_not_fit_the_format(session:
             inputs={},
             document={},
             built_at=BUILT,
-            format=3,
+            format=4,
         )
 
 

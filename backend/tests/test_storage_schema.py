@@ -124,7 +124,7 @@ PLAN_COLUMNS: dict[str, set[str]] = {
     "courses": {
         "id",
         "topic_id",
-        "format",  # migration 0008: 1 = B0 concept course, 2 = A4 course
+        "format",  # 1 = B0 concept course, 2 = A4 course (0008), 3 = contract_v2 (0009)
         "landscape_id",
         "version",
         "is_current",
@@ -297,6 +297,19 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "error",
         "created_at",
     },
+    # Beyond plan 6.2: learning step V2-4a's table (migration 0009).
+    "bibliographic_records": {
+        "record_id",
+        "source",
+        "work_id",
+        "title",
+        "authors",
+        "year",
+        "venue",
+        "abstract",
+        "fetched_on",
+        "record_sha256",
+    },
     # Beyond plan 6.2: learning step A4's seven tables (migration 0008).
     "curriculum_concepts": {
         "id",
@@ -416,7 +429,8 @@ def make_insight(paper_id: str, prompt: str = "extract_v1", model: str = "m") ->
 def test_migration_creates_exactly_the_plan_tables(engine: Engine):
     tables = set(inspect(engine).get_table_names()) - {"alembic_version"}
     assert tables == set(PLAN_COLUMNS)
-    assert len(tables) == 30  # the plan's 15, learning 2 (0006), sources 6 (0007), A4 7 (0008)
+    # the plan's 15, learning 2 (0006), sources 6 (0007), A4 7 (0008), V2-4a 1 (0009)
+    assert len(tables) == 31
 
 
 @pytest.mark.parametrize("table", sorted(PLAN_COLUMNS))
@@ -439,8 +453,8 @@ def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
     cfg = _upgrade(db_url)
     engine = make_engine(db_url)
     assert (
-        len(inspect(engine).get_table_names()) == 31
-    )  # 15 + 2 (0006) + 6 (0007) + 7 (0008) + alembic_version
+        len(inspect(engine).get_table_names()) == 32
+    )  # 15 + 2 (0006) + 6 (0007) + 7 (0008) + 1 (0009) + alembic_version
 
     command.downgrade(cfg, "base")
     assert inspect(engine).get_table_names() == ["alembic_version"]
@@ -454,7 +468,7 @@ def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
         assert leftovers == []
 
     command.upgrade(cfg, "head")
-    assert len(inspect(engine).get_table_names()) == 31
+    assert len(inspect(engine).get_table_names()) == 32
     engine.dispose()
 
 

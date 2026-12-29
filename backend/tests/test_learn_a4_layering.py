@@ -121,7 +121,8 @@ def test_every_a4_module_states_its_import_rule() -> None:
 
 
 def test_the_closed_sets_equal_the_storage_enums() -> None:
-    assert set(blocks.LABELS) == {e.value for e in ClaimLabel}
+    format_3_only = {ClaimLabel.RULE_OF_THUMB, ClaimLabel.PRACTICE}  # migration 0009
+    assert set(blocks.LABELS) == {e.value for e in ClaimLabel} - {e.value for e in format_3_only}
     assert set(get_args(blocks.Label)) == set(blocks.LABELS)
     assert set(blocks.SUPPORT_METHODS) == {e.value for e in SupportMethod}
     assert set(get_args(blocks.SupportMethodValue)) == set(blocks.SUPPORT_METHODS)

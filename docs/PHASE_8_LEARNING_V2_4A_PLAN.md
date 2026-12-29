@@ -152,11 +152,16 @@ refuses both: its own label set does not change.
 
 Also CHECK `record_id = source || ':' || work_id`. No other table points at it: a course document
 carries the records it credits. The digits of `work_id` are checked in code, because SQLite's CHECK
-has no regular expressions. The table stays empty until a record fetch is approved.
+has no regular expressions. The table stays empty until a record fetch is approved. A stored record
+is never overwritten: storing other content for the same id is refused.
+
+**Open, for V2-4b, before any record is fetched:** the sources policy (section 6) deletes a stored
+abstract on request. That needs a method, and a rule for what `record_sha256` then covers; if the
+rule changes contract 8.4, the owner gets a proposed dated row.
 
 ### 3.4 Downgrade
 
-It refuses, changing nothing, while any format 3 course, any claim with a new label, or any
+Built and tested in E1. It refuses, changing nothing, while any format 3 course, any claim with a new label, or any
 bibliographic record exists. Otherwise it restores the old constraints and drops the empty table.
 
 ### 3.5 Considered and left out
@@ -171,8 +176,8 @@ bibliographic record exists. Otherwise it restores the old constraints and drops
 ### 3.6 How it was tried
 
 A draft of the upgrade ran on scratch copies of the real database: 17 courses, 74 lessons, 3,422
-claims and (with the fix) 330 support rows, before and after. The downgrade has not been written or
-tried.
+claims and (with the fix) 330 support rows, before and after. The
+downgrade was written and tried in E1.
 
 ---
 
@@ -217,8 +222,9 @@ new `backend/app/pipeline/course3_build.py`. `build_course(..., contract=...)` k
 
 - The contract, verifier, compute and assembly versions of format 2 do not change.
 - The existing A4 tests pass **unedited**, apart from the tests that state the table count and that
-  the storage label set equals format 2's, and the `0008` downgrade refusal, which now expects the
-  newest revision (step E0, section 2.3).
+  the storage label set equals format 2's, the `0008` downgrade refusal, which now expects the
+  newest revision (step E0, section 2.3), and the two tests that an unknown course format is
+  refused, which now use 4 because 3 is known (step E1).
 - On a scratch copy of `data/app.db`, before the first step and after every step, each stored
   format 2 course reloads with the same `version_hash`.
 
