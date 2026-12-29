@@ -350,8 +350,8 @@ below the table.
 | E3-9 | 1.2, 6.6 | What strict loading refuses beyond an unknown key | YAML aliases, tags, repeated or non-text keys, dates, non-finite numbers and integers over 1,024 bits; a credited name that is not plain text; a concept id that is not a slug; in a lab, an encoding other than UTF-8 and invisible or direction-changing characters |
 | E3-10 | 1.4 | A listed library lesson needed only **through** an unlisted one, and placed later | Not refused: the text covers a lesson and its own prerequisites |
 
-**Row DR-18** (**proposed**; not in the protocol until the owner approves its wording). Nothing has been
-scored under `contract_v2`.
+**Row DR-18**, approved by the owner ("Approve DR-18", 2026-12-29) and entered in the protocol's log word
+for word. Nothing has been scored under `contract_v2`.
 
 - **DR-18. Course files (contract 1.2 to 1.4, 2.4, 5.12, 6.6, 7.4, 8.1, 8.2, 8.4, 8.5, 10.2).** *Comparisons:*
   the header, row labels and cells of a part R6 comparison are strings, not sentences: they have no
@@ -372,6 +372,28 @@ scored under `contract_v2`.
   non-text keys, dates, non-finite numbers and integers over 1,024 bits. *Order:* "placed later" covers a
   lesson and its own prerequisites; a listed library lesson needed only through an unlisted one is not
   refused.
+
+**Row DR-19** (**proposed**; not in the protocol until the owner approves its wording). Entering DR-18
+showed two conflicts with the contract and six unclear points. Only the library notation table needs a
+code change (`check_notation`), made once the row is approved; the verifier (E4) follows the rest.
+
+- **DR-19. Clarifies DR-18.** *Comparisons:* contract 7.4, not the general rule for strings in 2.4,
+  says what the texts of a part R6 comparison are held to; so a quote cell may hold a number its quote
+  holds. *Notation:* the library's table is held to the names of the papers and records on the reviewed
+  lists of 8.4 and 8.5, so no course can change whether it is valid; a course's own table is held to
+  the names of the topic's map and foundation papers, with the topic's own name and aliases exempt as in
+  5.1. *Terms:* "the term" in a `defines` sentence means the term or a declared variant. *Written credit
+  lines:* an entry removed for its `line` is as if never declared: it is not a failed credit under 8.3
+  and does not count toward two sources for one name; a name it would have covered is judged by 5.1
+  alone. *Gaps:* "a credited name" means one credited in the same lesson, matched as in 8.2; one in
+  `missing` is `InvalidLessonFile`. *Rule ids of the drops:* a malformed `paper_id` is `unknown_paper`;
+  an offset out of range is `span`; a link to a block of the wrong kind or label is removed as
+  `unlinked_research`; a synthesis or disagreement resting on one is `synthesis_links`; a `final` that is
+  not a formula is `final_form`; an R6 cell from one, and a `code_block` that is not code, are
+  `block_incomplete`. *Labs:* "parses" and "standard library" are Python 3.11's. The refused characters
+  are Unicode categories Cc, except tab, line feed and a carriage return before a line feed, and Cf.
+  *Practice:* a missing objective, or one undeclared or of another level, refuses the file; every other
+  breach of 6.4 is `practice_invalid`.
 
 **Left for E5** (the stage): `NoLandscape`, `NoCoursePapers`, `ReservedTopicSlug`, `LibraryQuoteCap` and the
 reading of `reference_sources.yaml`; that no job, row or file is written when an error is raised (here
