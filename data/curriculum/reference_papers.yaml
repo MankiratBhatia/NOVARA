@@ -1,38 +1,38 @@
 # Library reference papers (`contract_v2` 8.5, `docs/SOURCES_POLICY.md` P-3): papers a shared
 # library lesson cites or credits that no topic's map brings in. At most 30.
 #
-# STATUS: AWAITING THE OWNER'S REVIEW. The owner approved these nine ids in principle (decision B5,
-# 2026-12-14). The titles below were written from memory. `make reference-papers ARGS=--look`
-# prints arXiv's own titles and authors; an entry becomes `reviewed: true` only after the owner has
-# compared them, and only reviewed entries are ever stored.
+# STATUS: all nine REVIEWED by the owner on 2026-12-29 ("Yes, store all nine"), after the dry run of
+# the same day showed arXiv's own titles and authors. A new entry starts as `reviewed: false`, and
+# only the owner changes that, after a dry run (`make reference-papers ARGS=--look`). Only reviewed
+# entries are ever stored. Titles below are arXiv's.
 #
 # Being on this list does not make a paper a Teaching reference (that is
 # `data/reference_sources.yaml`, P-2).
 papers:
   - arxiv_id: "1603.09320"
-    reason: "HNSW (pilot). Expected: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs; Malkov, Yashunin"
-    reviewed: false
+    reason: "HNSW (pilot); no arXiv HTML, so abstract only. Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs; Malkov, Yashunin"
+    reviewed: true
   - arxiv_id: "1908.10084"
-    reason: "Pooled sentence embeddings (pilot). Expected: Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks; Reimers, Gurevych"
-    reviewed: false
+    reason: "Pooled sentence embeddings (pilot). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks; Reimers, Gurevych"
+    reviewed: true
   - arxiv_id: "1508.07909"
-    reason: "Byte-pair encoding. Expected: Neural Machine Translation of Rare Words with Subword Units; Sennrich, Haddow, Birch"
-    reviewed: false
+    reason: "Byte-pair encoding. Neural Machine Translation of Rare Words with Subword Units; Sennrich, Haddow, Birch"
+    reviewed: true
   - arxiv_id: "1702.08734"
-    reason: "FAISS and index families (pilot). Expected: Billion-scale similarity search with GPUs; Johnson, Douze, Jégou"
-    reviewed: false
+    reason: "Product quantisation at scale, IVFADC (pilot); its text does not name FAISS. Billion-scale similarity search with GPUs; Johnson, Douze, Jégou"
+    reviewed: true
   - arxiv_id: "2104.08663"
-    reason: "Out-of-domain retrieval (pilot). Expected: BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models; Thakur et al."
-    reviewed: false
+    reason: "Out-of-domain retrieval (pilot). BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models; Thakur et al."
+    reviewed: true
   - arxiv_id: "2112.09118"
-    reason: "Contriever (pilot). Expected: Unsupervised Dense Information Retrieval with Contrastive Learning; Izacard et al."
-    reviewed: false
+    reason: "Contriever (pilot). Unsupervised Dense Information Retrieval with Contrastive Learning; Izacard et al."
+    reviewed: true
   - arxiv_id: "2212.03533"
-    reason: "E5 (pilot). Expected: Text Embeddings by Weakly-Supervised Contrastive Pre-training; Wang et al."
-    reviewed: false
+    reason: "E5 (pilot). Text Embeddings by Weakly-Supervised Contrastive Pre-training; Wang et al."
+    reviewed: true
   - arxiv_id: "2401.05856"
-    reason: "The failure taxonomy (RAG debugging). Expected: Seven Failure Points When Engineering a Retrieval Augmented Generation System; Barnett et al."
-    reviewed: false
+    reason: "The failure taxonomy (RAG debugging). Seven Failure Points When Engineering a Retrieval Augmented Generation System; Barnett et al."
+    reviewed: true
   - arxiv_id: "1807.03748"
-    reason: "The InfoNCE loss. Expected: Representation Learning with Contrastive Predictive Coding; van den Oord, Li, Vinyals"
-    reviewed: false
+    reason: "The InfoNCE loss. Representation Learning with Contrastive Predictive Coding; van den Oord, Li, Vinyals"
+    reviewed: true

@@ -92,6 +92,7 @@ Backups taken before the database was changed (gitignored, this machine only):
 | `data/app.db.backup-2026-12-12-pre-a5` (before learning step A5: `make curriculum-sync` and the A4 course builds of the four topics) | `1a2cb48a228516cb65931365fbc73c6e26a9a07e4803a5f11d68bf23d83e39bd` |
 | `data/app.db.backup-2026-12-13-pre-a5-v4` (before the A5 courses were rebuilt under `verify_v4`) | `de4a89b46a47998e318aff123aa252f019d60a17493890627f80b57e3c18e0f4` |
 | `data/app.db.backup-2026-12-29-pre-0009` (before the job-link repair and migration `0009`, learning step V2-4a) | `7c56991a61f11b5e75f6da0ab5b2d2c4464d31f0377f9b13fdd9855cc8b5d9f9` |
+| `data/app.db.backup-2026-12-29-pre-v2-4b` (before the nine library reference papers were stored, learning step V2-4b) | `23a45aadab6722c9e3ddd253c0a51ac09449db67cce99e1919195a234df46dbe` |
 
 Courses (2026-12-04, migration `0006`, zero spend): `make course` built version 1 for `rag`
 (with `dense-retrieval`), `transformers`, `hyperspectral-image-fusion` and
@@ -111,6 +112,11 @@ backups of 2026-11-20 and 2026-12-07, and migration `0009` was applied. All four
 before equals the backup, except those links and the migration version. **Do not run
 `make course-build` without `CONTRACT=v2` on this database:** the format 2 re-run keys recorded the
 missing links, so it would store a new current version instead of reusing the frozen course.
+
+Library reference papers (2026-12-29, V2-4b, zero spend): after a dry run of 19 free arXiv requests
+and the owner's review, `make reference-papers ARGS=--yes` stored the nine papers of
+`data/curriculum/reference_papers.yaml`. Eight have full text (700 passages); 1603.09320 (HNSW) has no
+arXiv HTML and is stored abstract-only. Rows were only added; no topic, map or course changed.
 
 ## Things a client must know about seeded landscapes
 
