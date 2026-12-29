@@ -315,8 +315,10 @@ protocol's log word for word. Nothing has been scored under `contract_v2`.
   more than 1,000 characters, a computed value of more than 10,000 bits, and a `chunk_spans` record
   of more than 10,000 steps (n divided by size minus overlap, rounded down).
 
-**Draft row DR-17. Not in force until the owner approves it.** Entering the rows showed that they
-leave some things unclear. It describes what the code does already and changes no behaviour.
+**Row DR-17**, approved by the owner ("Approve DR-17", 2026-12-29) and entered word for word.
+Entering the first three rows showed that they left some things unclear. It describes what the code
+does already and changes no behaviour. The evaluator applies the same limits (V2-4c), and an
+acceptance report lists DR-17's known limit beside those of protocol section 20.
 
 - **DR-17. Clarifies DR-14 and DR-16.** *Known limit:* DR-14's "a reader judges such a formula" holds
   only in the sampled lessons; elsewhere a formula wrongly found equal for the reasons in DR-14 is not
