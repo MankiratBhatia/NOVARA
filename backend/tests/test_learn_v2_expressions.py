@@ -167,7 +167,7 @@ def test_an_undefined_or_huge_statement_has_no_normal_form(text: str) -> None:
 
 def test_the_known_limit_of_rule_5() -> None:
     """Not a wish: rule 5 as written makes these equal, though at x = y = -1 they are 1 and -1.
-    Open for the owner (plan section 5.1, E2-9); this test changes with that decision."""
+    The owner kept the rule (plan section 5.1, E2-9)."""
     assert equal("sqrt(-x)*sqrt(-y)", "-sqrt(x*y)")
 
 

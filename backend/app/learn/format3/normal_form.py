@@ -6,10 +6,12 @@ of vector and matrix factors (in the order written). Everything else is one fact
 
 Sound under ordinary algebra where everything under a root is non-negative. With a negative number
 under a root, rule 5 of the contract itself finds unequal things equal (`sqrt(-x)*sqrt(-y)` and
-`-sqrt(x*y)`); the evaluator implements the same text, so this is an open contract point, not
-changed here. On purpose not complete: a product is never distributed over a sum.
+`-sqrt(x*y)`); the evaluator implements the same text, so the rule stays as written
+(owner, 2026-12-29). The same holds where the kind rule calls a vector scalar, as it does an
+`argmin` over vectors: a product's order is then ignored. On purpose not complete: a product is
+never distributed over a sum.
 
-Some points the contract's text leaves to the reader (all open ones: section 5.1 of
+Some points the contract's text leaves to the reader (all of them: section 5.1 of
 `docs/PHASE_8_LEARNING_V2_4A_PLAN.md`):
 a number 1 under a root is dropped; an opaque power whose exponents add up to an integer is read
 again as that power (`sqrt(x^2)*sqrt(x^2)` is `x^2`); a statement with no relation is compared as

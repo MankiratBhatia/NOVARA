@@ -267,11 +267,11 @@ a commit is proposed.
 **Test content** is made up: a small world of invented lessons and papers. No real lesson is
 written, and no expected value is copied from the evaluator's register or planted cases.
 
-### 5.1 Points of the contract found while building E2 (open: the owner decides)
+### 5.1 Points of the contract found while building E2 (accepted by the owner, 2026-12-29)
 
-The contract leaves these open. The code takes the reading shown so that E2 could be finished;
-none is agreed yet, and each may need a dated row, because the evaluator implements the same text
-separately. None came from a result.
+The contract leaves these open. The owner accepted all fifteen readings as recorded ("Accept all",
+2026-12-29). The evaluator implements the same text separately, so they also go into the protocol's
+deviation log (section 25); the draft rows are below the table. None came from a result.
 
 | # | Contract | The question | Reading in the code |
 |---|---|---|---|
@@ -290,6 +290,30 @@ separately. None came from a result.
 | E2-13 | 6.2.1, 6.2.5 | `bm25_terms` with no documents, and an empty word | Refused |
 | E2-14 | 6.2.5 | The keys of the `words` output | `symbols`, `count` |
 | E2-15 | 6.1 | Negative zero | Shown as 0.0 |
+
+**Draft rows for the protocol's log. Not in force until the owner approves this wording; the
+eval-engineer then enters them.** Nothing has been scored under `contract_v2`, and no rule changes.
+
+- **DR-14. Expressions and code (contract 3.1 to 3.3, 4.1).** *Soundness:* 3.3's "sound under ordinary
+  algebra on the domain where both sides are defined" holds only where everything under a root (a
+  fractional power) is non-negative and the kind rule calls nothing scalar that is really a vector or
+  matrix. It does so for an `argmin` over vectors, and for a name bound over an undeclared set of
+  vectors. Outside that, rule 5 and the kind rule can find unequal things equal; both rules stay as written,
+  and a reader judges such a formula. *Readings:* 1 to any power is 1, and 0 to a positive power
+  is 0; other numbers to a fractional power stay symbolic. An opaque factor whose exponents add up to
+  an integer is read again as that power. A product of equal vector or matrix factors is not
+  their power. An expression with no relation never equals a statement with one. A binder other than
+  `sum` and `prod` is scalar. A name bound with `in` over anything but a declared set is scalar. More
+  subscripts than a kind has leave the kind unchanged. A bare subscript may be a reserved name when
+  the symbol is declared whole (`x_max`); inside braces it may not. `**` in a dict is refused.
+- **DR-15. Computed records (contract 6.1 to 6.3).** The keys of the HNSW `layers` are node ids as
+  text. In a build state, `kept` is ascending, `entry_point` is the one after the insertion, and a
+  layer the node creates has no entry in `links`. `bm25_terms` with no documents, and an empty word in
+  either BPE function, refuse the record. Each item of the BPE `words` output is
+  `{symbols, count}`. A negative zero is shown as 0.0.
+- **DR-16. Size limits (contract 3.1, 3.3, 6.1).** Refused: brackets nested deeper than 40, a number of
+  more than 1,000 characters, a computed value of more than 10,000 bits, and a `chunk_spans` record
+  of more than 10,000 steps (n divided by size minus overlap, rounded down).
 
 ---
 
