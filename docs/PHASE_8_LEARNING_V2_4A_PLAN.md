@@ -191,7 +191,7 @@ no storage, session, network or clock, and the only model call site is the exist
 | Module | Contents | Contract |
 |---|---|---|
 | `lexicon.py`, `lexicons.json` | Matching, and a copy of the word lists pinned equal to `docs/contract_v2/lexicons.json` | 9 |
-| `expressions.py` | Tokeniser, three grammars, normal form, equality, MathML | 3 |
+| `expressions.py`, `normal_form.py`, `mathml.py` | Tokeniser and three grammars; normal form and equality; display | 3 |
 | `code.py` | The closed code dialect, name closure, standard list (read as a syntax tree, **never run**) | 4 |
 | `compute.py` | `compute_v2`: v1's functions by import, the added functions, counters, traces | 6.1–6.3 |
 | `models.py` | File and document models, closed sets | 2, 12 |
@@ -266,6 +266,30 @@ a commit is proposed.
 
 **Test content** is made up: a small world of invented lessons and papers. No real lesson is
 written, and no expected value is copied from the evaluator's register or planted cases.
+
+### 5.1 Points of the contract found while building E2 (open: the owner decides)
+
+The contract leaves these open. The code takes the reading shown so that E2 could be finished;
+none is agreed yet, and each may need a dated row, because the evaluator implements the same text
+separately. None came from a result.
+
+| # | Contract | The question | Reading in the code |
+|---|---|---|---|
+| E2-1 | 3.2 | A subscript may be any name, but a reserved name can never be a symbol. Is `x_max` allowed? | Yes, bare and declared whole. `x_{max}` is refused |
+| E2-2 | 3.3 rule 5 | A number to a fractional power is a symbolic factor. Is `sqrt(1)` one? | No: 1 to any power is 1, and 0 to a positive power is 0. `sqrt(4)` stays symbolic and is not `2` |
+| E2-3 | 3.3 rule 5 | `sqrt(x^2)*sqrt(x^2)`: the opaque factor's exponents add up to 1 | It is `x^2` again |
+| E2-4 | 3.3 rules 4, 5 | Is `A*A` equal to `A^2` for a matrix? The rules combine scalar factors only | No. Two factors are not one |
+| E2-5 | 3.3 | Is an expression with no relation ever equal to an equation? | No |
+| E2-6 | 4.1 | `{**d}` uses allowed nodes only; `**` is refused for arguments | Refused |
+| E2-7 | 3.1, 3.3, 6.1 | No limit is given on size | Refused: brackets deeper than 40, a number over 1,000 digits, a value over 10,000 bits, `chunk_spans` with over 10,000 spans. No real lesson comes near |
+| E2-8 | 6.2.3 | `layers` is `{node: linked ids}`, and JSON keys are text | Node ids as text keys, as numbers inside the lists |
+| **E2-9** | 3.3 rule 5 | **A defect of the rule, not a reading.** The section says the comparison is sound wherever both sides are defined. It is not when a negative number stands under a root: `sqrt(-x)*sqrt(-y)` equals `-sqrt(x*y)` by the rule, but at x = y = -1 they are 1 and -1 | The rule as written, pinned by a test. **Proposed row:** state that the comparison is sound where everything under a root is non-negative, and change no rule |
+| E2-10 | 3.3 | The kind of `argmin(c in C, ...)` over a set of vectors: "every other function is scalar" | Scalar, as written, though the result is a vector |
+| E2-11 | 3.3 | The kind of a name bound over anything but a declared set; of a vector with two subscripts or a matrix with three | Scalar; unchanged by the subscripts |
+| E2-12 | 6.3 | In `hnsw_build_trace`: the order of `kept`, whether `entry_point` is before or after the insertion, and a node's new layers | Ascending; after; not listed in `links`, having none |
+| E2-13 | 6.2.1, 6.2.5 | `bm25_terms` with no documents, and an empty word | Refused |
+| E2-14 | 6.2.5 | The keys of the `words` output | `symbols`, `count` |
+| E2-15 | 6.1 | Negative zero | Shown as 0.0 |
 
 ---
 

@@ -47,6 +47,8 @@ include = ["app*"]
 [tool.setuptools.package-data]
 # Versioned LLM prompts are read at runtime, so a non-editable install must ship them.
 "app.llm.prompts" = ["*.txt"]
+# The word lists of course format 3 (`contract_v2` section 9).
+"app.learn.format3" = ["*.json"]
 
 # -----------------------------------------------------------------------------
 # ruff — linter + formatter
