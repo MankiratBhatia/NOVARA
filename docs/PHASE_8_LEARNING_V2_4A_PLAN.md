@@ -331,6 +331,35 @@ acceptance report lists DR-17's known limit beside those of protocol section 20.
   `compute_v1`'s behaviour, for format 3 only. *Strength:* DR-15's and DR-16's refusals are stricter
   than the contract's text, never looser.
 
+### 5.2 Points of the contract found while building E3 (**not yet decided by the owner**)
+
+The code follows the readings below until the owner decides. None came from a result. Where a reading
+is accepted, the evaluator needs it too, as one dated row in the protocol's log (proposed: DR-18).
+
+| # | Contract | The question | Reading in the code |
+|---|---|---|---|
+| **E3-1** | 2.4, 7.4 | Are the header, row labels and cells of a part R6 comparison sentences? 2.4 says every block stores its texts as sentences and makes no exception; 5.3, 5.4 and 7.4 treat "an R6 text" as a thing of its own | No. They are strings: no address and no stored claim row. A cell is `{text, source}` |
+| E3-2 | 2.4, 7.4 | Does a comparison's header have a cell above its row labels? | Yes, in both forms: the header has one cell per column, the labels' included |
+| E3-3 | 8.1 | "An entry with a `line` key is removed": the entry, or its line? | The entry. It credits nothing, so a header string or a mechanism that needs it refuses the file |
+| E3-4 | 2.4, 8.2 | May a Gap's `missing` name a credited thing? 8.2 never scans a Gap, so its credit could not show | No: `InvalidLessonFile` |
+| E3-5 | 1.4 | Breaches with no stated outcome | `InvalidLessonFile`: a `defines` outside a definition, or whose sentence lacks the term; an element of another level; a practice item with no objective or one of another level; a second recap of a level; a lab that does not parse, or imports beyond the standard library; four quotes in a finding; fewer than two derivation steps or evolution entries; a compute function not in the catalogue |
+| E3-6 | 1.4, 5.12 | "An unknown link target": what of a target that exists but is of the wrong kind? | The file loads and the verifier drops the block or link. The same for a malformed `paper_id` and an offset out of range, as v1 |
+| E3-7 | 1.4, 8.4, 8.5 | Which error has a bad `credit_records.yaml` or `reference_papers.yaml`? | v1's `InvalidReferenceList` |
+| E3-8 | 2.4, 10.2 | Notation strings pass items 6 to 9 of 5.1, but against whose names? | The course's papers. No credit can cover one |
+| E3-9 | 1.2, 6.6 | What strict loading refuses beyond an unknown key | YAML aliases, tags, repeated or non-text keys, dates, non-finite numbers and integers over 1,024 bits; a credited name that is not plain text; a concept id that is not a slug; in a lab, an encoding other than UTF-8 and invisible or direction-changing characters |
+| E3-10 | 1.4 | A listed library lesson needed only **through** an unlisted one, and placed later | Not refused: the text covers a lesson and its own prerequisites |
+
+**Left for E5** (the stage): `NoLandscape`, `NoCoursePapers`, `ReservedTopicSlug`, `LibraryQuoteCap` and the
+reading of `reference_sources.yaml`; that no job, row or file is written when an error is raised (here
+the reader cannot write at all); using only `reviewed: true` entries; and the real `Reader`. It must
+resolve `data_dir` once, refuse a link at **every** part of a path, open regular files only, read at most
+a few hundred KB (the only bound on some quadratic checks), return `None` only for a missing file or
+folder, and raise nothing but `Unreadable` with a fixed reason that holds no absolute path.
+
+**Left for E4:** the shown fields that are neither sentences nor `strings()` and need a grammar or the
+plain-text rule: diagram node ids, `implements`, and a complexity block's algorithm, variant, steps,
+shapes, factors, sequence and variable symbols.
+
 ---
 
 ## 6. Keeping the evaluation independent
