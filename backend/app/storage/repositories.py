@@ -1368,6 +1368,10 @@ class LLMCallRepository:
     def __init__(self, session: Session) -> None:
         self._s = session
 
+    def count(self) -> int:
+        """Every request ever recorded: a stage that sends none can prove it."""
+        return self._s.scalar(select(func.count()).select_from(LLMCall)) or 0
+
     def open_request(
         self,
         *,

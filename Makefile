@@ -5,7 +5,7 @@ PYTHON ?= python
 BACKEND := backend
 FRONTEND := frontend
 
-.PHONY: help setup migrate ingest truth rank extract graph landscape course curriculum-sync course-build foundations fulltext references worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape course curriculum-sync course-build foundations fulltext references reference-papers worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -22,6 +22,7 @@ help:
 	@echo "foundations   Foundation papers, citation counts and references via OpenAlex (network, no LLM): make foundations TOPIC=\"rag\""
 	@echo "fulltext      Fetch, parse and embed a topic's arXiv full text (network, no LLM): make fulltext TOPIC=\"rag\" [ARGS=--purge]"
 	@echo "references    Fetch the allow-listed Wikipedia articles at pinned revisions (network, no LLM; needs WIKIMEDIA_CONTACT): make references [FORCE=1] [ARGS=--purge]"
+	@echo "reference-papers  Library papers of data/curriculum/reference_papers.yaml by arXiv id: the plan; ARGS=--look asks arXiv and writes no database row; ARGS=--yes stores the reviewed ones (network, no LLM)"
 	@echo "openapi       Write docs/api/openapi.json (the frontend's API contract)"
 	@echo "e2e-fixtures  Zero-spend end-to-end run on recorded data (server + worker, no network)"
 	@echo "import-recorded  Copy extracted topics from a recorded dev run (no model request)"
@@ -124,6 +125,13 @@ fulltext: migrate
 # ARGS=--purge deletes every stored reference article.
 references: migrate
 	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.references $(if $(filter 1,$(FORCE)),--force,) $(ARGS)
+
+# reference-papers: the library papers of data/curriculum/reference_papers.yaml, by id (P-3).
+# Alone it prints the plan (no request, no write); ARGS=--look is the dry run (network, no
+# database row); ARGS=--yes stores the reviewed entries (back up the database first). It does not
+# migrate: the plan and the dry run never write to the database.
+reference-papers:
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.reference_papers $(ARGS)
 
 # No model request, no network: copies extracted topics from a recorded development run
 # (SOURCE=data/eval/runs/pilot-3); refuses held-out data. Then run seed-offline per topic.

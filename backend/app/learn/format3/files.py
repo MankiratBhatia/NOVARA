@@ -591,6 +591,11 @@ def _read_credit_records(files: _Files) -> tuple[CreditRecord, ...]:
     return tuple(records)
 
 
+def read_reference_papers(reader: Reader) -> tuple[ReferencePaper, ...]:
+    """The reviewed list of 8.5 on its own, for the fetch command. A missing file is empty."""
+    return _read_reference_papers(_Files(reader))
+
+
 def _read_reference_papers(files: _Files) -> tuple[ReferencePaper, ...]:
     found = files.model(REFERENCE_PAPERS, _ReferencePapers, ListFileError)
     papers = found[0].papers if found else []
