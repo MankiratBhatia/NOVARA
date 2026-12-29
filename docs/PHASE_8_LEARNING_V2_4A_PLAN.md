@@ -271,7 +271,7 @@ written, and no expected value is copied from the evaluator's register or plante
 
 The contract leaves these open. The owner accepted all fifteen readings as recorded ("Accept all",
 2026-12-29). The evaluator implements the same text separately, so they also go into the protocol's
-deviation log (section 25); the draft rows are below the table. None came from a result.
+deviation log (section 25), as the rows below the table. None came from a result.
 
 | # | Contract | The question | Reading in the code |
 |---|---|---|---|
@@ -281,7 +281,7 @@ deviation log (section 25); the draft rows are below the table. None came from a
 | E2-4 | 3.3 rules 4, 5 | Is `A*A` equal to `A^2` for a matrix? The rules combine scalar factors only | No. Two factors are not one |
 | E2-5 | 3.3 | Is an expression with no relation ever equal to an equation? | No |
 | E2-6 | 4.1 | `{**d}` uses allowed nodes only; `**` is refused for arguments | Refused |
-| E2-7 | 3.1, 3.3, 6.1 | No limit is given on size | Refused: brackets deeper than 40, a number over 1,000 digits, a value over 10,000 bits, `chunk_spans` with over 10,000 spans. No real lesson comes near |
+| E2-7 | 3.1, 3.3, 6.1 | No limit is given on size | Refused: brackets deeper than 40, a number over 1,000 characters, a value over 10,000 bits, `chunk_spans` with over 10,000 steps. No real lesson comes near |
 | E2-8 | 6.2.3 | `layers` is `{node: linked ids}`, and JSON keys are text | Node ids as text keys, as numbers inside the lists |
 | **E2-9** | 3.3 rule 5 | **A defect of the rule, not a reading.** The section says the comparison is sound wherever both sides are defined. It is not when a negative number stands under a root: `sqrt(-x)*sqrt(-y)` equals `-sqrt(x*y)` by the rule, but at x = y = -1 they are 1 and -1 | The rule as written, pinned by a test. **Proposed row:** state that the comparison is sound where everything under a root is non-negative, and change no rule |
 | E2-10 | 3.3 | The kind of `argmin(c in C, ...)` over a set of vectors: "every other function is scalar" | Scalar, as written, though the result is a vector |
@@ -291,8 +291,8 @@ deviation log (section 25); the draft rows are below the table. None came from a
 | E2-14 | 6.2.5 | The keys of the `words` output | `symbols`, `count` |
 | E2-15 | 6.1 | Negative zero | Shown as 0.0 |
 
-**Draft rows for the protocol's log. Not in force until the owner approves this wording; the
-eval-engineer then enters them.** Nothing has been scored under `contract_v2`, and no rule changes.
+**Rows DR-14 to DR-16**, approved by the owner ("Approve the rows", 2026-12-29) and entered in the
+protocol's log word for word. Nothing has been scored under `contract_v2`.
 
 - **DR-14. Expressions and code (contract 3.1 to 3.3, 4.1).** *Soundness:* 3.3's "sound under ordinary
   algebra on the domain where both sides are defined" holds only where everything under a root (a
@@ -314,6 +314,20 @@ eval-engineer then enters them.** Nothing has been scored under `contract_v2`, a
 - **DR-16. Size limits (contract 3.1, 3.3, 6.1).** Refused: brackets nested deeper than 40, a number of
   more than 1,000 characters, a computed value of more than 10,000 bits, and a `chunk_spans` record
   of more than 10,000 steps (n divided by size minus overlap, rounded down).
+
+**Draft row DR-17. Not in force until the owner approves it.** Entering the rows showed that they
+leave some things unclear. It describes what the code does already and changes no behaviour.
+
+- **DR-17. Clarifies DR-14 and DR-16.** *Known limit:* DR-14's "a reader judges such a formula" holds
+  only in the sampled lessons; elsewhere a formula wrongly found equal for the reasons in DR-14 is not
+  caught. `argmin` and undeclared sets are examples there, not a complete list: `argmax`, and any
+  function the contract calls scalar when its argument is a vector, are the same. *Powers:*
+  "any power" in DR-14 means any rational power; `1^n` and `0^n` stay opaque factors. *Limits:* the
+  bracket and number limits make an expression fail to parse; the 10,000-bit limit is on values in the
+  exact arithmetic of 3.3 and 3.6, and an expression over it has no normal form or value, so it fails
+  its check; the `chunk_spans` limit refuses the record (`record_invalid`) and is an addition to
+  `compute_v1`'s behaviour, for format 3 only. *Strength:* DR-15's and DR-16's refusals are stricter
+  than the contract's text, never looser.
 
 ---
 
