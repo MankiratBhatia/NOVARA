@@ -18,7 +18,7 @@ help:
 	@echo "landscape     Build a topic's landscape (LLM: labels and overview); writes data/out/<slug>.json: make landscape TOPIC=\"rag\" [FORCE=1]"
 	@echo "course        Build a topic's concept course from its primer and abstracts, no LLM; writes data/out/<slug>.course.json: make course TOPIC=\"rag\" [FORCE=1]"
 	@echo "curriculum-sync  Write data/curriculum/concepts.yaml into the database, no LLM, no network"
-	@echo "course-build  Build a topic's A4 course from its lesson files, no LLM, no network; writes data/out/<slug>.course2.json: make course-build TOPIC=\"rag\""
+	@echo "course-build  Build a topic's A4 course from its lesson files, no LLM, no network; writes data/out/<slug>.course2.json: make course-build TOPIC=\"rag\" [CONTRACT=v2 [READING=1]]"
 	@echo "foundations   Foundation papers, citation counts and references via OpenAlex (network, no LLM): make foundations TOPIC=\"rag\""
 	@echo "fulltext      Fetch, parse and embed a topic's arXiv full text (network, no LLM): make fulltext TOPIC=\"rag\" [ARGS=--purge]"
 	@echo "references    Fetch the allow-listed Wikipedia articles at pinned revisions (network, no LLM; needs WIKIMEDIA_CONTACT): make references [FORCE=1] [ARGS=--purge]"
@@ -100,10 +100,11 @@ curriculum-sync: migrate
 # course-build: the topic's A4 course from development-session files (data/curriculum/,
 # data/courses/<slug>/), verified by code, stored in one transaction and written to
 # data/out/<slug>.course2.json (needs a current landscape). Uses the local embedding model,
-# kept offline. An unchanged re-run stores nothing.
+# kept offline. An unchanged re-run stores nothing. CONTRACT=v2 builds format 3 from its own files
+# and writes data/out/<slug>.course3.json; READING=1 (exactly 1) also writes the reading copy.
 course-build: migrate
-	@test -n "$(TOPIC)" || (echo 'usage: make course-build TOPIC="rag"' >&2; exit 2)
-	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.course_build "$(TOPIC)"
+	@test -n "$(TOPIC)" || (echo 'usage: make course-build TOPIC="rag" [CONTRACT=v2 [READING=1]]' >&2; exit 2)
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.course_build "$(TOPIC)" $(if $(CONTRACT),--contract "$(CONTRACT)",) $(if $(filter 1,$(READING)),--reading,)
 
 # Learning step A3 (docs/SOURCES_POLICY.md). These use the NETWORK (free; no model request).
 # foundations: OpenAlex (<= 1 request/s) for the map papers' counts and references, then arXiv

@@ -644,6 +644,21 @@ def _edges(lessons: Mapping[str, LessonFile]) -> dict[str, list[str]]:
     }
 
 
+def required_lessons(lessons: Mapping[str, LessonFile]) -> dict[str, set[str]]:
+    """The lessons with a file that each lesson requires, directly or through another."""
+    edges = _edges(lessons)
+    closure: dict[str, set[str]] = {}
+    for key in lessons:
+        found = closure[key] = set()
+        todo = [key]
+        while todo:
+            for needed in edges[todo.pop()]:
+                if needed not in found:
+                    found.add(needed)
+                    todo.append(needed)
+    return closure
+
+
 def _check_order(
     parts: Outline,
     lessons: Mapping[str, LessonFile],
@@ -691,25 +706,14 @@ def _check_course_credits(parts: Outline, lessons: Mapping[str, LessonFile]) -> 
 def _check_code_references(lessons: Mapping[str, LessonFile]) -> None:
     """A complexity block names a `code` block of its lesson or of a prerequisite lesson, and a
     function that does not declare `none` there (3.6, 4.1)."""
-    edges = _edges(lessons)
-
-    def required(key: str) -> set[str]:
-        found: set[str] = set()
-        todo = [key]
-        while todo:
-            for needed in edges[todo.pop()]:
-                if needed not in found:
-                    found.add(needed)
-                    todo.append(needed)
-        return found
-
+    required = required_lessons(lessons)
     for key, lesson in lessons.items():
         for block in lesson.blocks:
             if not isinstance(block, Complexity) or block.code_block is None:
                 continue
             where = f"{lesson_path(key)}: block {block.id}"
             other, mark, block_id = block.code_block.block.rpartition("#")
-            if mark and other not in required(key):
+            if mark and other not in required[key]:
                 raise LessonFileError(f"{where}: {other!r} is not a prerequisite lesson")
             blocks = lessons[other if mark else key].blocks
             code = next((b for b in blocks if b.id == block_id), None)

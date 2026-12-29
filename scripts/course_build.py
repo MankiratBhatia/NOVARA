@@ -8,6 +8,11 @@ is verified by code, every Teaching sentence stays "standard, not checked", the 
 in one transaction and written to data/out/<slug>.course2.json. An unchanged re-run stores
 nothing.
 
+`CONTRACT=v2` (`--contract v2`) builds format 3 from its own files (section 1.2 of
+docs/PHASE_8_LEARNING_A4_CONTRACT_V2.md) and writes data/out/<slug>.course3.json, just as free of
+requests, network and jobs. `READING=1` (`--reading`, v2 only) then also writes the reading copy of
+the stored course, data/out/<slug>.course3.html.
+
 It refuses to start unless HF_HUB_OFFLINE=1 is set (`make course-build` sets it): the embedding
 model must already be cached and is never downloaded. Failures print one fixed line and exit
 non-zero, never a traceback.
@@ -30,6 +35,10 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.core.topic import TopicError  # noqa: E402
 from app.ml.embedder import get_embedder  # noqa: E402
+from app.pipeline.course3_build import (  # noqa: E402
+    Course3BuildReport,
+    write_reading_copy,
+)
 from app.pipeline.course_build import (  # noqa: E402
     CourseBuildError,
     CourseBuildReport,
@@ -39,6 +48,38 @@ from app.pipeline.course_build import (  # noqa: E402
 )
 from app.storage.db import make_engine  # noqa: E402
 from app.storage.models import utcnow  # noqa: E402
+
+
+def render3(r: Course3BuildReport) -> str:
+    state = "reused (inputs unchanged; nothing stored)" if r.reused else "built"
+    cov = r.document.coverage
+    lines = [
+        f"topic '{r.slug}'  format 3 course v{r.version} {state}  (no model requests, no job)",
+        f"lessons: {cov.lessons} ({cov.shared} shared, {cov.unwritten} unwritten)  "
+        f"part gaps: {cov.part_gaps} of 14  needs review: {cov.needs_review}",
+        f"stored now: {', '.join(r.lessons_stored) or 'none'}",
+        f"reused: {', '.join(r.lessons_reused) or 'none'}",
+        *(f"plan: {problem}" for problem in r.plan_problems),
+    ]
+    for name, missing in (
+        ("allow-listed reference papers with no stored full text", r.reference_missing),
+        ("reviewed bibliographic records not stored", r.records_missing),
+    ):
+        if missing:
+            lines.append(f"{name}: {', '.join(missing)}")
+    for key, lesson in r.lessons.items():
+        absent = Counter(m.rule for m in lesson.completeness)
+        listed = ", ".join(f"{rule} {n}" for rule, n in sorted(absent.items())) or "nothing"
+        written = "written" if lesson.written else "not written"
+        lines.append(f"  {key:<32} v{lesson.version}  {written}  missing: {listed}")
+    outcomes = Counter((e.rule, e.outcome) for e in r.verification_log)
+    if outcomes:
+        lines.append(
+            "verification log: "
+            + ", ".join(f"{rule}/{outcome} {n}" for (rule, outcome), n in sorted(outcomes.items()))
+        )
+    lines += [f"wrote {r.out_path}", f"{r.seconds:.1f}s"]
+    return "\n".join(lines)
 
 
 def render(r: CourseBuildReport) -> str:
@@ -96,7 +137,10 @@ RACE = (
 IO_FAILED = "error: a file could not be read or written; nothing was stored; run it again"
 
 
-def main(topic: str) -> int:
+def main(topic: str, contract: str = "v1", *, reading: bool = False) -> int:
+    if reading and contract != "v2":
+        print("refused: only a format 3 course (CONTRACT=v2) has a reading copy", file=sys.stderr)
+        return 2
     # The script entry point is the one place that reads the environment for this (CLAUDE.md:
     # app modules go through `get_settings()`); huggingface_hub reads the same variable.
     if os.environ.get("HF_HUB_OFFLINE") != "1":
@@ -106,14 +150,30 @@ def main(topic: str) -> int:
     engine = make_engine()
     with Session(engine) as session:
         try:
-            report = build_course(
-                topic,
-                session,
-                settings=settings,
-                client_factory=None,
-                embedder=get_embedder(),
-                now=utcnow(),
-            )
+            if contract == "v2":
+                built = build_course(
+                    topic,
+                    session,
+                    settings=settings,
+                    client_factory=None,
+                    embedder=get_embedder(),
+                    now=utcnow(),
+                    contract="contract_v2",
+                )
+                text = render3(built)
+                if reading:
+                    page = write_reading_copy(session, built.slug, settings=settings)
+                    text += f"\nwrote {page}"
+            else:
+                report = build_course(
+                    topic,
+                    session,
+                    settings=settings,
+                    client_factory=None,
+                    embedder=get_embedder(),
+                    now=utcnow(),
+                )
+                text = render(report)
         except CourseNotReady as exc:
             print(f"not ready ({type(exc).__name__}): {exc} {exc.detail}", file=sys.stderr)
             return 1
@@ -129,7 +189,7 @@ def main(topic: str) -> int:
         except OSError:
             print(IO_FAILED, file=sys.stderr)
             return 1
-    print(render(report))
+    print(text)
     return 0
 
 
@@ -139,5 +199,7 @@ if __name__ == "__main__":
         "model request."
     )
     parser.add_argument("topic", help='topic text, e.g. "rag"')
+    parser.add_argument("--contract", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--reading", action="store_true", help="v2: write the reading copy too")
     args = parser.parse_args()
-    sys.exit(main(args.topic))
+    sys.exit(main(args.topic, args.contract, reading=args.reading))

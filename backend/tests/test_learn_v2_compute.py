@@ -641,3 +641,24 @@ def test_counters_are_sorted_and_everything_is_json() -> None:
 def test_rounding_shows_no_negative_zero() -> None:
     shown = round_outputs({"a": [-0.001, 1.26], "n": 3, "t": "x", "b": True}, 1)
     assert json.dumps(shown) == '{"a": [0.0, 1.3], "n": 3, "t": "x", "b": true}'
+
+
+# ------------------------------------------------------------------------- limits (E5 review)
+def test_a_number_no_float_can_hold_is_no_result() -> None:
+    huge = {"n": 10**200, "d": 10**200, "bytes_per_value": 10**200}
+    with pytest.raises(ComputeError, match="finite"):
+        run("memory_bytes", huge)
+    with pytest.raises(ComputeError, match="finite"):
+        run("memory_bytes", {**huge, "n": 10**400})
+
+
+def test_a_trace_has_a_limit_and_stops_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    vectors = [[float(i)] for i in range(400)]
+    given = {"query": [0.0], "vectors": vectors, "metric": "l2", "variant": "heap"}
+    monkeypatch.setattr("app.learn.format3.compute.MAX_TRACE", 5_000)
+    assert run("topk_brute", {**given, "k": 2}).states
+    with pytest.raises(ComputeError, match="more than"):
+        run("topk_brute", {**given, "k": 400})
+    monkeypatch.setattr("app.learn.format3.compute.MAX_TRACE", 3)
+    with pytest.raises(ComputeError, match="more than"):  # a trace that is made in one go
+        run("softmax", {"x": [1.0, 2.0]})

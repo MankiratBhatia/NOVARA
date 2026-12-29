@@ -272,7 +272,11 @@ class VerifiedLesson:
     def __post_init__(self) -> None:
         self.by_id: dict[str, Work] = {w.block.id: w for w in self.work}
 
-    # --- for the support check (the interface the checker reads) ---
+    # --- for the support check (`app.learn.checker.CheckableLesson`) ---
+    @property
+    def draft(self) -> LessonFile:
+        return self.lesson
+
     def teaching_items(self) -> list[tuple[Address, str, list[Candidate]]]:
         """Each Teaching sentence the checker may judge: (block id, position), text, passages."""
         return [

@@ -12,6 +12,7 @@ Dependency rule: standard library only.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import unicodedata
 from collections.abc import Iterator, Mapping, Sequence
@@ -19,9 +20,10 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final
 
-_DATA: Final[dict[str, Any]] = json.loads(
-    Path(__file__).with_name("lexicons.json").read_text(encoding="utf-8")
-)
+_FILE: Final = Path(__file__).with_name("lexicons.json").read_bytes()
+_DATA: Final[dict[str, Any]] = json.loads(_FILE)
+
+LEXICONS_SHA256: Final = hashlib.sha256(_FILE).hexdigest()
 
 LEXICON_VERSION: Final[str] = _DATA["version"]
 VERBS: Final[Mapping[str, Mapping[str, str]]] = MappingProxyType(

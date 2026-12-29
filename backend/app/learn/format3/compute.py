@@ -27,10 +27,31 @@ from app.learn.compute import ComputeError, dot, softmax
 
 COMPUTE_VERSION: Final = "compute_v2"
 MAX_SPANS: Final = 10_000  # far above any lesson; keeps a typing error from filling the memory
+MAX_TRACE: Final = 1_000_000  # numbers and texts in the states of one record, for the same reason
 
 Vector = list[float]
 Entry = tuple[float, int]  # (score or distance, id)
 State = dict[str, Any]
+
+
+def _size(value: Any) -> int:
+    if isinstance(value, Mapping):
+        return sum(map(_size, value.values()))
+    return sum(map(_size, value)) if isinstance(value, list | tuple) else 1
+
+
+class _States(list[State]):
+    """The states of a trace as they are made; past `MAX_TRACE` it is refused at once."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._held = 0
+
+    def append(self, state: State) -> None:
+        self._held += _size(state)
+        if self._held > MAX_TRACE:
+            raise ComputeError(f"a trace of more than {MAX_TRACE} values")
+        super().append(state)
 
 
 @dataclass(frozen=True)
@@ -147,8 +168,12 @@ def _same_length(key: str, *vectors: Vector) -> None:
 
 
 def _finite(value: Any) -> bool:
-    if isinstance(value, float):
-        return math.isfinite(value)
+    """Whether every number is one a float can hold: they are compared, and drawn, as floats."""
+    if isinstance(value, int | float):
+        try:
+            return math.isfinite(value)
+        except OverflowError:
+            return False
     if isinstance(value, Mapping):
         return all(_finite(v) for v in value.values())
     if isinstance(value, list | tuple):
@@ -452,7 +477,7 @@ def _topk_brute(i: _Inputs) -> Run:
             counters.append(Count(step, "entries", n, shape))
     else:
         heap: list[Entry] = []
-        states = []
+        states = _States()
         for at, score in enumerate(scores):
             action = "skip"
             if len(heap) < k:
@@ -489,7 +514,7 @@ class _Search:
     visited: int = 0  # peaks of one layer
     candidates: int = 0
     results: int = 0
-    states: list[State] = field(default_factory=list)
+    states: list[State] = field(default_factory=_States)
 
     def sizes(self, candidates: list[Entry], results: list[Entry]) -> None:
         self.candidates = max(self.candidates, len(candidates))
@@ -515,7 +540,7 @@ class _Graph:
         self.entry = 0
         self.search = _Search()  # of the build
         self.shrink_evaluations = 0
-        self.states: list[State] = []
+        self.states: list[State] = _States()
         for node in range(len(self.vectors)):
             self._insert(node)
 
@@ -656,7 +681,7 @@ def _ivf_assign(i: _Inputs) -> Run:
     distance = _distance(i.choice("metric", ("l2", "dot"), "l2"))
     n, c, d = len(vectors), len(centroids), len(vectors[0])
     _same_length("centroids", vectors[0], centroids[0])
-    states: list[State] = []
+    states: list[State] = _States()
     lists: list[list[int]] = [[] for _ in centroids]
     for at, vector in enumerate(vectors):
         distances = [distance(vector, centroid) for centroid in centroids]
@@ -682,7 +707,7 @@ def _pq_encode(i: _Inputs) -> Run:
     n, d, m, size = len(vectors), len(vectors[0]), len(books), len(books[0])
     if d % m or size < 2 or any(len(b) != size or len(b[0]) != d // m for b in books):
         raise ComputeError("codebooks must be m books of K >= 2 vectors of length d/m")
-    states: list[State] = []
+    states: list[State] = _States()
     reconstructions: list[Vector] = []
     for at, vector in enumerate(vectors):
         codes: list[int] = []
@@ -751,7 +776,7 @@ def _bpe_train_trace(i: _Inputs) -> Run:
         return [{"symbols": symbols, "count": count} for symbols, count in words]
 
     merges: list[State] = []
-    states: list[State] = []
+    states: list[State] = _States()
     for _ in range(limit):
         pairs: Counter[tuple[str, str]] = Counter()
         for symbols, count in words:
@@ -779,7 +804,8 @@ def _bpe_encode(i: _Inputs) -> Run:
     if not word:
         raise ComputeError("word is empty")
     symbols = [*word, _marker(i, [word])]
-    states: list[State] = [{"symbols": symbols}]
+    states: list[State] = _States()
+    states.append({"symbols": symbols})
     for item in i.items("merges", empty=True):
         pair = _words(item, "merges")
         if len(pair) != 2 or not all(pair):
@@ -860,6 +886,8 @@ def run(function: str, inputs: Mapping[str, Any]) -> Run:
         raise ComputeError(f"{function} has no finite result: {exc}") from exc
     if not _finite(result.outputs) or not _finite(result.states):
         raise ComputeError(f"{function} has no finite result")
+    if _size(result.states or ()) > MAX_TRACE:  # the traces that are not made one by one
+        raise ComputeError(f"a trace of more than {MAX_TRACE} values")
     counters = sorted(result.counters, key=lambda c: (c.step, c.unit, c.shape or ""))
     return Run(result.outputs, tuple(counters), result.states)
 

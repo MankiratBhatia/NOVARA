@@ -511,10 +511,43 @@ with what E5 finds, before the evaluator is written (V2-4c).
 | 5 | 5.7, 7.5 | A stored work whose title line is dropped can leave R9 with too few entries, and the Gap's fixed sentence would then be untrue | The `evolution` falls; the writer needs another work |
 | 6 | 7.5 | A paper and a record of the same work are two entries | Accepted; the owner's review of the record list guards it |
 
-**Left for E5:** step 8 of 5.11 (addresses, the credits shown and their first occurrence, header lists,
+**Left for E5** (done there): step 8 of 5.11 (addresses, the credits shown and their first occurrence, header lists,
 footer, completeness); the order across lessons, with `Scope.functions` and the course's quote counts
 handed from lesson to lesson; and making the checker read a format 3 lesson (`VerifiedLesson.teaching_items`
 and `research_items` have the shape it reads; its prompt is not touched).
+
+### 5.4 Points of the contract found while building E5 (**not decided by the owner**)
+
+E5 is built. To be settled with the six points above in one row, before the evaluator is written (V2-4c).
+
+| # | Contract | The question | What the code does today |
+|---|---|---|---|
+| 1 | 8.2 | The order in which a name's first occurrence is found | The header first, then block by block; in a block, its sentences before its other strings |
+| 2 | 8.2 | Is a mechanism's `credit` an occurrence? | Yes, in the header, after the header strings |
+| 3 | 8.2 | Where a `follows` credit stands on a block with no sentence, and with two blocks | On the block itself; each has its line |
+| 4 | 2.4 | Values of `synthesis` and `links` on an ordinary sentence | Teaching: false and an empty list. Any other label: null |
+| 5 | 2.6 | What `taught_by` lists | Every shown block outside practice that has the objective's tag, whatever its label or level; `objective_untaught` is stricter (5.8) |
+| 6 | 5.8 | The `id` of each missing item | An objective, level, part or term: itself. `m1:D3`, `m1:failure`, `core:predict`, `deeper:quiz`, `deeper:problem`, `deeper:application`, `m1:core:example`, `quiz` (recall share), `deeper` (evidence) |
+| 7 | 5.8 | Does a waiver of D4 also waive the element `visual`? And the other way? | Yes; no |
+| 8 | 6.5 | The links and visits of a `graph` | Links as stored, from and to; visits numbered from 1 within the layer; a one-dimensional vector has y = 0 |
+| 9 | 2.5 | Which records the course document lists | Only those a shown credit names |
+| 10 | 5.7 | Fields of an unwritten lesson | The outline's header, one Gap block with the id `unwritten` in Core, nothing listed as missing |
+| 11 | 6.6 | A link in a lab folder that is not one of its three files | Refused too, at any depth |
+| 12 | 2.6, CC6 | The support rows of the new kinds | One `span` per quote of a `finding`; `computed` for an example or computed sentence, except a widget's; `metadata`; none for a rule of thumb, practice, Gap, disagreement or R6 comparison |
+| 13 | 11 | Reference quotes and the numbers a practice item was made from | Shown: the first beside its sentence, with no address; the second marked as hidden |
+| 14 | 2.6 | Do reference quotes count toward the reading time? | No: shown sentences and the quotes of `research` and `finding` only |
+| 15 | 6.3 | How long may a trace be? | At most 1,000,000 numbers and texts in the states of one record; past that the block is dropped (`record_invalid`). The same holds for a number no float can hold |
+| 16 | 1.5 | v1 leaves names such as `review` and `seconds` out of the hash **wherever they occur**. A code function or a complexity variable with such a name is then outside the hash, and a change to its declaration goes unnoticed | As v1 says |
+
+**Proposed row (DR-22, waiting for the owner).** It settles the six points of 5.3 and the sixteen above:
+
+- **DR-22. Clarifies the contract where building E5 found it open.** *As the code does today:* points 1 to
+  15 of plan 5.4, and points 2 to 6 of "Open after DR-21" in plan 5.3; in a lab file the authors of a
+  credited record count as those of a course paper do. *Grid limit:* V2-4c checks every row of the public
+  index, totals included, against the 20,000 points before the index is frozen; a row over it gets an
+  upper bound for a variable. *Hash, a change:* for format 3 the fields of v1 5.9 are left out only at their
+  own places (`review` of a lesson and of its summary, `review_state` of a footer), so that a name a writer
+  chose is always in the hash.
 
 ---
 

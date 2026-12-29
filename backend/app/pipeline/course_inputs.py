@@ -294,17 +294,21 @@ def load_allow_list(path: Path) -> AllowList:
         return AllowList(sha256=None, reviewed=(), unreviewed=())
     except OSError as exc:
         raise ReferenceListError(f"{path.name}: {exc.strerror}") from exc
+    return parse_allow_list(data, path.name)
+
+
+def parse_allow_list(data: bytes, name: str) -> AllowList:
     try:
         raw = yaml.safe_load(data.decode("utf-8"))
     except (yaml.YAMLError, UnicodeDecodeError) as exc:
-        raise ReferenceListError(f"{path.name}: not valid YAML") from exc
+        raise ReferenceListError(f"{name}: not valid YAML") from exc
     if raw is not None and not isinstance(raw, dict):
-        raise ReferenceListError(f"{path.name}: expected a mapping")
+        raise ReferenceListError(f"{name}: expected a mapping")
     entries = (raw or {}).get("arxiv", [])
     if entries is None:
         entries = []
     if not isinstance(entries, list):
-        raise ReferenceListError(f"{path.name}: `arxiv` must be a list")
+        raise ReferenceListError(f"{name}: `arxiv` must be a list")
     reviewed: set[str] = set()
     unreviewed: set[str] = set()
     for i, entry in enumerate(entries):
