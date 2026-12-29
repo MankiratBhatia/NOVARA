@@ -727,7 +727,6 @@ def _check(root: Path, change: Change, sources: dict[str, CreditSource] | None =
     contents = world()
     change(contents)
     course = read(root, contents)
-    f.check_notation(course, DETECTOR)
     f.check_names(
         course, LESSON, detector=DETECTOR, sources=SOURCES if sources is None else sources
     )
@@ -797,6 +796,22 @@ def test_a_failed_credit_inside_a_longer_valid_one_is_not_an_occurrence(tmp_path
     )
 
 
-def test_a_notation_string_names_nothing_of_a_paper(tmp_path: Path) -> None:
+NOBODY = Detector(NameLists((), (), (), (), ()))
+
+
+@pytest.mark.parametrize("field", ["meaning", "units"])
+@pytest.mark.parametrize("path", ["curriculum/notation_v2.yaml", NOTATION])
+def test_each_notation_table_is_held_to_its_own_papers(
+    tmp_path: Path, path: str, field: str
+) -> None:
+    contents = world()
+    contents[path]["symbols"][0][field] = "GripLoop radius"
+    course = read(tmp_path, contents)
+    shared = path != NOTATION
+    f.check_notation(
+        course, library=NOBODY if shared else DETECTOR, own=DETECTOR if shared else NOBODY
+    )
     with pytest.raises(f.GlossaryFileError, match="GripLoop"):
-        _check(tmp_path, _set(NOTATION, "symbols", 0, "meaning", to="GripLoop radius"))
+        f.check_notation(
+            course, library=DETECTOR if shared else NOBODY, own=NOBODY if shared else DETECTOR
+        )

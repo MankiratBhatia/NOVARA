@@ -1044,9 +1044,12 @@ def check_names(
                 raise LessonFileError(f"{file.path}: holds an author's name")
 
 
-def check_notation(course: CourseFiles, detector: Detector) -> None:
-    """2.4 for the notation tables. `detector` holds the names of the course's papers."""
-    for entry in (*course.library_notation, *course.course_notation):
-        for text in (entry.meaning, entry.units):
-            if text is not None and (name := uncredited(text, detector, (), {})):
-                raise GlossaryFileError(f"notation: {entry.symbol!r}: {text!r} names {name!r}")
+def check_notation(course: CourseFiles, *, library: Detector, own: Detector) -> None:
+    """2.4 for the notation tables (protocol DR-19). `library` holds the names of the papers and
+    records on the reviewed lists, so no course can change whether the shared table is valid;
+    `own` those of the topic's map and foundation papers, the topic's own name exempt."""
+    for table, detector in ((course.library_notation, library), (course.course_notation, own)):
+        for entry in table:
+            for text in (entry.meaning, entry.units):
+                if text is not None and (name := uncredited(text, detector, (), {})):
+                    raise GlossaryFileError(f"notation: {entry.symbol!r}: {text!r} names {name!r}")

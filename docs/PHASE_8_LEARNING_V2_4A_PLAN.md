@@ -346,7 +346,7 @@ below the table.
 | E3-5 | 1.4 | Breaches with no stated outcome | `InvalidLessonFile`: a `defines` outside a definition, or whose sentence lacks the term; an element of another level; a practice item with no objective or one of another level; a second recap of a level; a lab that does not parse, or imports beyond the standard library; four quotes in a finding; fewer than two derivation steps or evolution entries; a compute function not in the catalogue |
 | E3-6 | 1.4, 5.12 | "An unknown link target": what of a target that exists but is of the wrong kind? | The file loads and the verifier drops the block or link. The same for a malformed `paper_id` and an offset out of range, as v1 |
 | E3-7 | 1.4, 8.4, 8.5 | Which error has a bad `credit_records.yaml` or `reference_papers.yaml`? | v1's `InvalidReferenceList` |
-| E3-8 | 2.4, 10.2 | Notation strings pass items 6 to 9 of 5.1, but against whose names? | The course's papers. No credit can cover one |
+| E3-8 | 2.4, 10.2 | Notation strings pass items 6 to 9 of 5.1, but against whose names? | The course's papers (since DR-19: the library's table, the reviewed lists' papers). No credit can cover one |
 | E3-9 | 1.2, 6.6 | What strict loading refuses beyond an unknown key | YAML aliases, tags, repeated or non-text keys, dates, non-finite numbers and integers over 1,024 bits; a credited name that is not plain text; a concept id that is not a slug; in a lab, an encoding other than UTF-8 and invisible or direction-changing characters |
 | E3-10 | 1.4 | A listed library lesson needed only **through** an unlisted one, and placed later | Not refused: the text covers a lesson and its own prerequisites |
 
@@ -373,9 +373,9 @@ for word. Nothing has been scored under `contract_v2`.
   lesson and its own prerequisites; a listed library lesson needed only through an unlisted one is not
   refused.
 
-**Row DR-19** (**proposed**; not in the protocol until the owner approves its wording). Entering DR-18
-showed two conflicts with the contract and six unclear points. Only the library notation table needs a
-code change (`check_notation`), made once the row is approved; the verifier (E4) follows the rest.
+**Row DR-19**, approved by the owner ("Approve DR-19", 2026-12-29) and entered word for word. Entering
+DR-18 showed two conflicts with the contract and six unclear points. `check_notation` was changed to
+follow it; the verifier (E4) follows the rest.
 
 - **DR-19. Clarifies DR-18.** *Comparisons:* contract 7.4, not the general rule for strings in 2.4,
   says what the texts of a part R6 comparison are held to; so a quote cell may hold a number its quote
@@ -394,6 +394,20 @@ code change (`check_notation`), made once the row is approved; the verifier (E4)
   are Unicode categories Cc, except tab, line feed and a carriage return before a line feed, and Cf.
   *Practice:* a missing objective, or one undeclared or of another level, refuses the file; every other
   breach of 6.4 is `practice_invalid`.
+
+**Still open after DR-19** (found by the eval-engineer; **not decided by the owner**). They go into one row
+with whatever E4 finds, and points 2, 7 and 8 are decided before the verifier code that depends on them.
+
+| # | Contract | The question | What the code does today |
+|---|---|---|---|
+| 1 | 6.4, v1 C18 | A practice item with a required field missing or empty: file error or drop? | File error |
+| 2 | 6.4, 5.12 | Do a practice item's `uncomputed_number`, `research_in_teaching`, `expression_invalid` and `final_form` keep their own ids, or become `practice_invalid`? | E4 |
+| 3 | 5.1, 8.4 | Do a record's names for the notation check include the `names` of its list entry? | Whatever the stage passes in (E5) |
+| 4 | 8.3 | Is a declared credit that fails still a credited name in a Gap's `missing`? | Yes: refused |
+| 5 | 6.6 | A link or an author's name in a lab file: file error or drop? | File error |
+| 6 | 7.4 | An R6 cell whose `quote` or `record` index does not exist | The file loads; the drop is E4's |
+| 7 | 7.5, 5.10 | An `evolution` left with one entry: kept or dropped? | E4 |
+| 8 | 7.1 | A `supports` link from a block that may not say it: removed, or kept without effect? | E4 |
 
 **Left for E5** (the stage): `NoLandscape`, `NoCoursePapers`, `ReservedTopicSlug`, `LibraryQuoteCap` and the
 reading of `reference_sources.yaml`; that no job, row or file is written when an error is raised (here
