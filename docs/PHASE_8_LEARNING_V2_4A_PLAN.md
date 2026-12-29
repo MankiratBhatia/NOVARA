@@ -424,7 +424,7 @@ folder, and raise nothing but `Unreadable` with a fixed reason that holds no abs
 or the plain-text rule (diagram node ids, `implements`, and a complexity block's algorithm, variant, steps,
 shapes, factors, sequence and variable symbols).
 
-### 5.3 Points of the contract found while building E4 (**not yet accepted by the owner**)
+### 5.3 Points of the contract found while building E4 (accepted by the owner with DR-20, 2026-12-29)
 
 | # | Contract | The question | Reading in the code |
 |---|---|---|---|
@@ -449,7 +449,8 @@ the cap goes and its sentence stays. A `follows` credit whose block is gone is r
 5.12 names no rule for it. A complexity block that loses its last sentence falls with its rows, which are
 not logged one by one, so E5 counts `many_dropped` from the lesson, not from the log.
 
-**Proposed row DR-20** (drafted here; **not approved, not entered**). It carries points 1, 3, 4 and 5 too.
+**Row DR-20**, approved by the owner ("Approve DR-20", 2026-12-29) and entered in the protocol's log word
+for word. It carries points 1, 3, 4 and 5 too.
 
 - **DR-20. The verifier (contract 2.3, 2.4, 3.5 to 3.7, 5.1, 5.11, 5.12, 6.4, 6.6, 7.1, 7.4, 7.5, 8.2 to
   8.4).** *Practice, replacing DR-19's last sentence:* a breach of 6.4 has the rule id the contract names
@@ -470,6 +471,33 @@ not logged one by one, so E5 counts `many_dropped` from the lesson, not from the
   check include those of its list entry. *Labs:* a link or an author's name in a lab file is
   `InvalidLessonFile`. *Known limit:* texts inside a compute record's inputs, other than a widget's, are
   held to the plain-text rule only, so a name there is not checked; the reader sees them.
+
+**Proposed row DR-21** (drafted here; **not approved, not entered**). Entering DR-20 showed the eval-engineer
+four conflicts and thirteen unclear points. Two entries change something: *Title lines* reverses a sentence of
+DR-20 and needs a small code change (E4-11), and *Known limit* corrects a claim. The rest says what
+the code already does.
+
+- **DR-21. Clarifies DR-20.** *Known limit:* "the reader sees them" holds only in the sampled lessons;
+  elsewhere an uncredited name in a compute record's inputs is not caught. *Title lines, replacing DR-20's
+  sentence:* a generated `metadata` or `evolution` line, with its title, authors and venue, is held to the
+  plain-text rule for sentences, so that no shown sentence can fail CS8; a line that breaks it is dropped
+  (`plain_text`). *Contract text replaced:* 6.4's "A breach is `practice_invalid`", and 5.10's list, to which
+  an `evolution` with fewer than two shown entries is added. TP6.2 joins DR-10's E-level only list, since an
+  option with no `why` refuses the file. *Grid limit:* the 20,000 points are counted over the variables of the
+  expressions compared and those that bound them; every row of the public index stays under it. "An
+  instance below zero" means its result. *One sentence:* "a step" is one of a `steps` block and "a
+  justification" one of a `derivation`; a quiz `why` of more than one sentence is `practice_invalid`.
+  *Practice:* an empty list where the contract needs an item refuses the file; one too short or too long is
+  `practice_invalid`. A subscript's number written in the item's text is held to the number rule; in a
+  symbolic block it is a literal of the expression. *Research:* one work is one id; a paper and a record
+  are never matched. A removed `supports` link is `unlinked_research`. A cell naming a block the lesson
+  does not have refuses the file. An `evolution` entry for a paper with no stored date is `unknown_paper`;
+  a title line for one is not made. *Log:* a failed credit's entry has the name as `original` and a null
+  `position`, and does not count toward `many_dropped`. No entry is written for a `follows` credit whose
+  block is gone, a `short_name` made null, a metadata field with nothing stored, a reference quote
+  over the cap, or the rows of a complexity block that falls with its last sentence. *Notation:* a list
+  entry's names apply to the library's table only and are matched as items 7 and 8 of 5.1. *Labs:* a link is
+  `://`; the authors are those of the lesson's course papers (5.1).
 
 **Left for E5:** step 8 of 5.11 (addresses, the credits shown and their first occurrence, header lists,
 footer, completeness); the order across lessons, with `Scope.functions` and the course's quote counts
