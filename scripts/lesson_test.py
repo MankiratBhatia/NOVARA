@@ -234,7 +234,9 @@ def _items(texts: list[str | None], tag: str) -> str:
 
 def render_block(block: Any) -> str:
     kind = block.kind
-    text = _items(block.sentences, "p")
+    # These kinds repeat their own fields in `sentences` (a check would show its answer).
+    repeats = kind in ("comparison", "diagram", "check", "misconception")
+    text = "" if repeats else _items(block.sentences, "p")
     if kind == "steps":
         text = f"<ol>{_items(block.sentences, 'li')}</ol>"
     elif kind == "comparison":
@@ -243,7 +245,7 @@ def render_block(block: Any) -> str:
         text += f"<table><tr>{head}</tr>{rows}</table>"
     elif kind == "diagram":
         names = {n.id: n.text or "?" for n in block.nodes}
-        text += f"<ul>{_items([n.text for n in block.nodes], 'li')}</ul><ul>"
+        text += f"<p>Diagram: {html.escape(', '.join(names.values()))}</p><ul>"
         text += _items(
             [
                 f"{names.get(e.source, '?')} → {names.get(e.to, '?')}"
