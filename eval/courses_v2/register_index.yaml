@@ -1,0 +1,1400 @@
+# Public register index (protocol 6.5; DR-8, DR-23, DR-24). Written by the eval-engineer; lesson
+# writers read it and never open the sealed registers it belongs to.
+#
+# - algorithms: use exactly these ids, symbols, bounds and steps in a `complexity` block. `lower` is an
+#   integer and `upper` a variable that bounds it, or null. A step with several units needs a row in at
+#   least one of them. A step marked optional needs a row or a `not_applicable` with its reason.
+# - signature: a function calls the algorithm when it calls one name of `requires` and none of
+#   `excludes`; variants are tried in the order of `priority`. An empty `requires` is never inferred.
+# - constants: values that are fixed, not variables.
+# - attribution: names that need a credit. `not_usable_yet`: no lesson may use the name outside a
+#   quote until its source is stored.
+version: 1
+frozen_on: '2026-12-30'
+stage: before any v2 lesson existed
+distributions:
+- id: hnsw_level_draws
+  text: The vectors, their order and the query are any fixed ones; each node's level is drawn independently,
+    as the procedure of contract 6.2.3 draws it. The mean is over the level draws.
+sequences: []
+algorithms:
+- id: topk_brute
+  names:
+  - brute-force search
+  - exact top-k search
+  - exhaustive search
+  variants:
+  - id: heap
+    priority: 1
+    signature:
+      requires:
+      - heappush
+      - heappushpop
+      - heapreplace
+      excludes: []
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    operations:
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+      - unit: distance_evaluations
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+    - id: query.heap
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.order_result
+      status: optional
+      units:
+      - unit: scalar_comparisons
+    - id: query.order_copy
+      status: optional
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.order_auxiliary
+      status: optional
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+    - id: space.ids
+      status: required
+      units:
+      - unit: entries
+        shape: id
+  - id: full_sort
+    priority: 2
+    signature:
+      requires:
+      - sort
+      - sorted
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+      - heapify
+      - nlargest
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    operations:
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+      - unit: distance_evaluations
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.sorted_copy
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.sort_auxiliary
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+    - id: space.ids
+      status: required
+      units:
+      - unit: entries
+        shape: id
+- id: dot_product
+  names:
+  - dot product
+  - inner product
+  variants:
+  - id: direct
+    priority: 1
+    signature:
+      requires: []
+      excludes: []
+    variables:
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    constants: []
+    operations:
+      query: required
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+- id: l2_distance
+  names:
+  - Euclidean distance
+  - L2 distance
+  variants:
+  - id: direct
+    priority: 1
+    signature:
+      requires: []
+      excludes: []
+    variables:
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    constants: []
+    operations:
+      query: required
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+- id: hnsw
+  names:
+  - HNSW
+  - Hierarchical Navigable Small World
+  variants:
+  - id: simple_neighbours
+    priority: 1
+    signature:
+      requires:
+      - search_layer
+      excludes: []
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: M
+      meaning: links a new node makes on a layer
+      lower: 2
+      upper: null
+    - symbol: ef_construction
+      meaning: size of the result list while building
+      lower: 1
+      upper: null
+    - symbol: ef
+      meaning: size of the result list while searching
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    operations:
+      build: required
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: build.search
+      status: required
+      units:
+      - unit: distance_evaluations
+      - unit: node_visits
+    - id: build.shrink
+      status: required
+      units:
+      - unit: distance_evaluations
+    - id: query.search
+      status: required
+      units:
+      - unit: distance_evaluations
+      - unit: node_visits
+    - id: query.visited
+      status: required
+      units:
+      - unit: entries
+        shape: id
+    - id: query.candidates
+      status: required
+      units:
+      - unit: entries
+        shape: distance,id
+    - id: query.results
+      status: required
+      units:
+      - unit: entries
+        shape: distance,id
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+    - id: space.links
+      status: required
+      units:
+      - unit: entries
+        shape: id
+    - id: space.levels
+      status: required
+      units:
+      - unit: entries
+        shape: level
+- id: ivf
+  names:
+  - inverted file index
+  - inverted-file index
+  variants:
+  - id: flat
+    priority: 1
+    signature:
+      requires:
+      - probe_lists
+      - assign_list
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: C
+      meaning: number of centroids, one list each
+      lower: 1
+      upper: null
+    - symbol: nprobe
+      meaning: number of lists searched
+      lower: 1
+      upper: C
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    operations:
+      build: required
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: build.assign
+      status: required
+      units:
+      - unit: distance_evaluations
+      - unit: multiply_adds
+      - unit: scalar_comparisons
+    - id: query.probe
+      status: required
+      units:
+      - unit: distance_evaluations
+      - unit: multiply_adds
+    - id: query.centroid_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.select_lists
+      status: required
+      units:
+      - unit: scalar_comparisons
+    - id: query.scan
+      status: required
+      units:
+      - unit: distance_evaluations
+      - unit: multiply_adds
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+    - id: space.centroids
+      status: required
+      units:
+      - unit: bytes
+    - id: space.lists
+      status: required
+      units:
+      - unit: entries
+        shape: id
+- id: pq
+  names:
+  - product quantization
+  - product quantisation
+  variants:
+  - id: adc
+    priority: 1
+    signature:
+      requires:
+      - encode_subvector
+      - distance_table
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: m
+      meaning: number of sub-vectors; divides d
+      lower: 1
+      upper: d
+    - symbol: K
+      meaning: codewords per codebook
+      lower: 2
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    operations:
+      build: required
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: build.encode
+      status: required
+      units:
+      - unit: distance_evaluations
+      - unit: multiply_adds
+      - unit: scalar_comparisons
+    - id: query.table
+      status: required
+      units:
+      - unit: distance_evaluations
+      - unit: multiply_adds
+    - id: query.table_memory
+      status: required
+      units:
+      - unit: entries
+        shape: distance
+    - id: query.scan
+      status: required
+      units:
+      - unit: distance_evaluations
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: space.codes
+      status: required
+      units:
+      - unit: bytes
+    - id: space.codebooks
+      status: required
+      units:
+      - unit: bytes
+- id: full_attention
+  names:
+  - full attention
+  - self-attention
+  - scaled dot-product attention
+  variants:
+  - id: no_mask
+    priority: 1
+    signature:
+      requires:
+      - attention_weights
+      excludes: []
+    variables:
+    - symbol: n
+      meaning: number of tokens
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: width of a token vector, over all heads
+      lower: 1
+      upper: null
+    - symbol: h
+      meaning: number of heads; divides d
+      lower: 1
+      upper: d
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    operations:
+      query: required
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+    - id: query.combine
+      status: required
+      units:
+      - unit: multiply_adds
+    - id: query.score_matrix
+      status: required
+      units:
+      - unit: entries
+        shape: score
+      - unit: bytes
+- id: bm25
+  names:
+  - BM25
+  - Okapi BM25
+  variants:
+  - id: inverted_index
+    priority: 1
+    signature:
+      requires:
+      - postings
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+    variables:
+    - symbol: N
+      meaning: number of documents
+      lower: 1
+      upper: null
+    - symbol: T
+      meaning: 'postings in the index: pairs of a term and a document that holds it'
+      lower: 1
+      upper: null
+    - symbol: V
+      meaning: distinct terms in the index
+      lower: 1
+      upper: T
+    - symbol: P
+      meaning: postings of the terms of the query
+      lower: 1
+      upper: T
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants: []
+    operations:
+      build: optional
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+      - unit: scalar_writes
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.accumulators
+      status: required
+      units:
+      - unit: entries
+        shape: score
+    - id: space.postings
+      status: required
+      units:
+      - unit: entries
+        shape: id,tf
+    - id: space.dictionary
+      status: required
+      units:
+      - unit: entries
+        shape: df,term
+    - id: space.lengths
+      status: required
+      units:
+      - unit: entries
+        shape: length
+  - id: exhaustive
+    priority: 2
+    signature:
+      requires:
+      - term_frequency
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+    variables:
+    - symbol: N
+      meaning: number of documents
+      lower: 1
+      upper: null
+    - symbol: u
+      meaning: distinct terms of the query
+      lower: 1
+      upper: null
+    - symbol: W
+      meaning: tokens in all documents
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants: []
+    operations:
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: space.documents
+      status: required
+      units:
+      - unit: entries
+        shape: token
+- id: rrf
+  names:
+  - reciprocal rank fusion
+  - rank fusion
+  variants:
+  - id: dictionary
+    priority: 1
+    signature:
+      requires: []
+      excludes: []
+    variables:
+    - symbol: L
+      meaning: number of ranked lists
+      lower: 1
+      upper: null
+    - symbol: U
+      meaning: distinct ids over all lists
+      lower: 1
+      upper: null
+    - symbol: n
+      meaning: length of each list
+      lower: 1
+      upper: U
+    constants: []
+    operations:
+      query: required
+    steps:
+    - id: query.accumulate
+      status: required
+      units:
+      - unit: scalar_writes
+    - id: query.totals
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+    - id: query.order_totals
+      status: required
+      units:
+      - unit: scalar_comparisons
+attribution:
+- name: RAG
+  aliases:
+  - Retrieval-Augmented Generation
+  - retrieval-augmented generation
+  - Retrieval Augmented Generation
+  - retrieval augmented generation
+  kind: method
+- name: RAG-Sequence
+  aliases: []
+  kind: method
+- name: RAG-Token
+  aliases: []
+  kind: method
+- name: Fusion-in-Decoder
+  aliases:
+  - FiD
+  kind: method
+- name: DPR
+  aliases:
+  - Dense Passage Retriever
+  - Dense Passage Retrieval
+  kind: method
+- name: FLARE
+  aliases: []
+  kind: method
+- name: Self-RAG
+  aliases:
+  - SELF-RAG
+  kind: method
+- name: Ragas
+  aliases:
+  - RAGAS
+  - RAGAs
+  kind: framework
+- name: BEIR
+  aliases:
+  - Benchmarking-IR
+  kind: benchmark
+- name: TriviaQA
+  aliases: []
+  kind: dataset
+- name: HotpotQA
+  aliases:
+  - HotPotQA
+  - HotPotQa
+  kind: dataset
+- name: HNSW
+  aliases:
+  - Hierarchical NSW
+  - Hierarchical Navigable Small World
+  kind: method
+- name: InfoNCE
+  aliases: []
+  kind: loss
+- name: Contrastive Predictive Coding
+  aliases:
+  - CPC
+  kind: method
+- name: Sentence-BERT
+  aliases:
+  - SBERT
+  kind: method
+- name: Contriever
+  aliases: []
+  kind: method
+- name: E5
+  aliases: []
+  kind: method
+- name: CCPairs
+  aliases: []
+  kind: dataset
+- name: BERT
+  aliases: []
+  kind: architecture
+- name: T5
+  aliases:
+  - Text-to-Text Transfer Transformer
+  kind: architecture
+- name: GPT-3
+  aliases: []
+  kind: architecture
+- name: GPT-4
+  aliases: []
+  kind: architecture
+- name: Llama 2
+  aliases: []
+  kind: architecture
+- name: Llama 3
+  aliases: []
+  kind: architecture
+- name: Longformer
+  aliases: []
+  kind: architecture
+- name: Transformer
+  aliases:
+  - transformer
+  kind: architecture
+- name: Scaled Dot-Product Attention
+  aliases:
+  - scaled dot-product attention
+  kind: method
+- name: Multi-Head Attention
+  aliases:
+  - multi-head attention
+  kind: method
+- name: chain-of-thought prompting
+  aliases:
+  - Chain-of-thought prompting
+  - Chain-of-Thought Prompting
+  - chain-of-thought
+  - Chain-of-Thought
+  - CoT
+  kind: method
+- name: Adam
+  aliases: []
+  kind: method
+- name: layer normalization
+  aliases:
+  - Layer Normalization
+  - LayerNorm
+  kind: method
+- name: BPE
+  aliases:
+  - byte pair encoding
+  - byte-pair encoding
+  - Byte Pair Encoding
+  kind: method
+- name: Naive RAG
+  aliases: []
+  kind: taxonomy
+- name: Advanced RAG
+  aliases: []
+  kind: taxonomy
+- name: Modular RAG
+  aliases: []
+  kind: taxonomy
+- name: Seven Failure Points
+  aliases:
+  - seven failure points
+  kind: taxonomy
+- name: RGB
+  aliases: []
+  kind: benchmark
+- name: MultiHop-RAG
+  aliases: []
+  kind: dataset
+- name: MIRAGE
+  aliases: []
+  kind: benchmark
+- name: MedRAG
+  aliases: []
+  kind: framework
+- name: RAGGED
+  aliases: []
+  kind: framework
+- name: Blended RAG
+  aliases: []
+  kind: method
+- name: LoRAG
+  aliases: []
+  kind: framework
+- name: DuetRAG
+  aliases: []
+  kind: framework
+- name: SAM-RAG
+  aliases: []
+  kind: method
+- name: CalibRAG
+  aliases: []
+  kind: method
+- name: VISA
+  aliases: []
+  kind: method
+- name: DH-RAG
+  aliases: []
+  kind: method
+- name: SCAN
+  aliases: []
+  kind: method
+- name: HIRAG
+  aliases: []
+  kind: method
+- name: CARE
+  aliases: []
+  kind: method
+- name: HetaRAG
+  aliases: []
+  kind: framework
+- name: RAC
+  aliases: []
+  kind: framework
+- name: DF-RAG
+  aliases: []
+  kind: method
+- name: IGMiRAG
+  aliases: []
+  kind: framework
+- name: MASS-RAG
+  aliases: []
+  kind: method
+- name: ClusterRAG
+  aliases: []
+  kind: method
+- name: ISO-RAG
+  aliases: []
+  kind: framework
+- name: SA-RAG
+  aliases: []
+  kind: method
+- name: O-RAG
+  aliases:
+  - Opinion-Aware RAG
+  kind: method
+- name: VideoRAG
+  aliases: []
+  kind: framework
+- name: GFM-RAG
+  aliases: []
+  kind: method
+- name: KG-Infused RAG
+  aliases: []
+  kind: framework
+- name: Auto-RAG
+  aliases: []
+  kind: method
+- name: MAIN-RAG
+  aliases: []
+  kind: framework
+- name: Vendi-RAG
+  aliases: []
+  kind: framework
+- name: Stop-RAG
+  aliases: []
+  kind: method
+- name: FAIR-RAG
+  aliases: []
+  kind: framework
+- name: LitSearch
+  aliases: []
+  kind: benchmark
+- name: OP-RAG
+  aliases: []
+  kind: method
+- name: CommunityKG-RAG
+  aliases: []
+  kind: framework
+- name: Collab-RAG
+  aliases: []
+  kind: framework
+- name: PA-RAG
+  aliases: []
+  kind: method
+- name: RAG-Star
+  aliases: []
+  kind: method
+- name: SimGRAG
+  aliases: []
+  kind: method
+- name: Embodied-RAG
+  aliases: []
+  kind: framework
+- name: ALoFTRAG
+  aliases: []
+  kind: framework
+- name: L-RAG
+  aliases: []
+  kind: framework
+- name: Q-RAG
+  aliases: []
+  kind: method
+- name: MedRGB
+  aliases: []
+  kind: benchmark
+- name: LOFT
+  aliases: []
+  kind: benchmark
+- name: LaPraDoR
+  aliases: []
+  kind: method
+- name: SPAR
+  aliases: []
+  kind: method
+- name: Tevatron
+  aliases: []
+  kind: framework
+- name: AR-RAG
+  aliases: []
+  kind: method
+- name: RAGO
+  aliases: []
+  kind: framework
+- name: WavRAG
+  aliases: []
+  kind: framework
+- name: CG-RAG
+  aliases: []
+  kind: framework
+- name: DoTA-RAG
+  aliases: []
+  kind: method
+- name: CDF-RAG
+  aliases: []
+  kind: framework
+- name: MetRag
+  aliases: []
+  kind: framework
+- name: QA-RAG
+  aliases: []
+  kind: method
+- name: RAGPart
+  aliases: []
+  kind: method
+- name: RAGMask
+  aliases: []
+  kind: method
+- name: Reward-RAG
+  aliases: []
+  kind: method
+- name: R2AG
+  aliases:
+  - R^2AG
+  kind: method
+- name: T-RAG
+  aliases: []
+  kind: framework
+- name: CoRAG
+  aliases: []
+  kind: framework
+- name: RAG-Stack
+  aliases: []
+  kind: framework
+- name: BM25
+  aliases:
+  - Okapi BM25
+  kind: method
+  not_usable_yet: true
+- name: TF-IDF
+  aliases:
+  - tf-idf
+  kind: method
+  not_usable_yet: true
+- name: Reciprocal Rank Fusion
+  aliases:
+  - reciprocal rank fusion
+  - RRF
+  kind: method
+  not_usable_yet: true
+- name: product quantization
+  aliases:
+  - Product Quantization
+  - product quantisation
+  - PQ
+  kind: method
+  not_usable_yet: true
+- name: IVFADC
+  aliases:
+  - IVFPQ
+  - IVF-PQ
+  kind: method
+  not_usable_yet: true
+- name: OPQ
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: FAISS
+  aliases:
+  - Faiss
+  kind: framework
+  not_usable_yet: true
+- name: dual encoder
+  aliases:
+  - dual-encoder
+  - bi-encoder
+  kind: architecture
+  not_usable_yet: true
+- name: NSW
+  aliases:
+  - Navigable Small World
+  kind: method
+  not_usable_yet: true
+- name: HyDE
+  aliases:
+  - hypothetical document embeddings
+  - Hypothetical Document Embeddings
+  kind: method
+  not_usable_yet: true
+- name: Rewrite-Retrieve-Read
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RAG-Fusion
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Step-back Prompting
+  aliases:
+  - Step-Back Prompting
+  - step-back prompting
+  kind: method
+  not_usable_yet: true
+- name: CRAG
+  aliases:
+  - Corrective RAG
+  kind: method
+  not_usable_yet: true
+- name: IRCoT
+  aliases:
+  - IR-CoT
+  kind: method
+  not_usable_yet: true
+- name: ITER-RETGEN
+  aliases:
+  - Iter-RetGen
+  kind: method
+  not_usable_yet: true
+- name: ReAct
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Self-Ask
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Demonstrate-Search-Predict
+  aliases:
+  - DSP
+  kind: framework
+  not_usable_yet: true
+- name: Adaptive-RAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: GraphRAG
+  aliases:
+  - Graph RAG
+  kind: method
+  not_usable_yet: true
+- name: LightRAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: PathRAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: HippoRAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RAPTOR
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: MetaRAG
+  aliases:
+  - Metacognitive Retrieval Augmented Generation
+  kind: framework
+  not_usable_yet: true
+- name: ARES
+  aliases: []
+  kind: framework
+  not_usable_yet: true
+- name: RAGChecker
+  aliases: []
+  kind: framework
+  not_usable_yet: true
+- name: MTEB
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: MS MARCO
+  aliases:
+  - MSMARCO
+  - MS-MARCO
+  kind: dataset
+  not_usable_yet: true
+- name: Natural Questions
+  aliases:
+  - NaturalQuestions
+  - NQ
+  kind: dataset
+  not_usable_yet: true
+- name: WebQuestions
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: SQuAD
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: PopQA
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: KILT
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: FEVER
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: MuSiQue
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: 2WikiMultihopQA
+  aliases:
+  - 2WikiMultiHopQA
+  kind: dataset
+  not_usable_yet: true
+- name: ALCE
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: TruthfulQA
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: ColBERT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: ColBERTv2
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: SPLADE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: monoBERT
+  aliases:
+  - MonoBERT
+  kind: method
+  not_usable_yet: true
+- name: RankGPT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: ANCE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RocketQA
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: REALM
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RETRO
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: kNN-LM
+  aliases:
+  - KNN-LM
+  kind: method
+  not_usable_yet: true
+- name: Atlas
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: REPLUG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RA-DIT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RAFT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RECOMP
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: LLMLingua
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: LongLLMLingua
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Toolformer
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: WebGPT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: SimCSE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: MoCo
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: BGE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Matryoshka Representation Learning
+  aliases:
+  - MRL
+  kind: method
+  not_usable_yet: true
+- name: CLIP
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: ColPali
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: word2vec
+  aliases:
+  - Word2Vec
+  kind: method
+  not_usable_yet: true
+- name: GloVe
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RoBERTa
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: BART
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: GPT-2
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: LLaMA
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: WordPiece
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: SentencePiece
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: LoRA
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RoPE
+  aliases:
+  - Rotary Positional Embedding
+  - rotary positional embeddings
+  kind: method
+  not_usable_yet: true
+- name: ALiBi
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: FlashAttention
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: BERTScore
+  aliases: []
+  kind: metric
+  not_usable_yet: true
+- name: ROUGE
+  aliases: []
+  kind: metric
+  not_usable_yet: true
+- name: BLEU
+  aliases: []
+  kind: metric
+  not_usable_yet: true
+- name: Maximal Marginal Relevance
+  aliases:
+  - MMR
+  - maximal marginal relevance
+  kind: method
+  not_usable_yet: true
