@@ -28,6 +28,7 @@ TERMS = (
     "benchmark",
     "ablation",
 )
+LESSON = ("relevance score", "attention weight", "attention")
 AXES = {
     "SANS": "font-weight:400 700;font-stretch:75% 100%",
     "SERIF": "font-weight:200 800",
@@ -69,14 +70,15 @@ def terms(topic: str, wanted: tuple[str, ...]) -> str:
     return json.dumps([[w, found[w]] for w in wanted], ensure_ascii=False)
 
 
-def main(map_file: str, out: str) -> None:
+def main(map_file: str, out: str, only: str = "*") -> None:
     target = Path(out)
     target.mkdir(parents=True, exist_ok=True)
-    for source in sorted(HERE.glob("*.src.html")):
+    for source in sorted(HERE.glob(f"{only}.src.html")):
         page = source.read_text()
         page = re.sub(r"/\*FONT:(\w+)\*/", lambda m: face(m[1]), page)
         page = page.replace("/*PAPERS*/", papers(map_file))
         page = page.replace("/*LESSONS*/", lessons("transformers"))
+        page = page.replace("/*LESSON*/", terms("transformers", LESSON))
         page = page.replace("/*TERMS*/", terms("transformers", TERMS))
         page = re.sub(
             r"art/([\w-]+)\.webp",
@@ -94,4 +96,4 @@ def main(map_file: str, out: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])
