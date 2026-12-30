@@ -53,7 +53,7 @@ async function confirm(user: ReturnType<typeof userEvent.setup>) {
 
 describe("Atlas: stored landscapes", () => {
   it("lists every stored landscape in the register with its /api/topics fields", async () => {
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(
       await screen.findByRole("heading", { level: 1, name: /Understand a research field/ }),
     ).toBeVisible();
@@ -70,7 +70,7 @@ describe("Atlas: stored landscapes", () => {
 
   it("filters as you type, by topic text and by slug, ignoring case", async () => {
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), "TRANSFORM");
     const rows = await registerRows();
     expect(rows).toHaveLength(1);
@@ -94,7 +94,7 @@ describe("Atlas: stored landscapes", () => {
   it("opens a stored landscape from its register row without any POST", async () => {
     const posts = postTripwire();
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.click(within(rowOf(await registerRows(), "rag")).getByRole("link", { name: "rag" }));
     expect(router.state.location.pathname).toBe("/l/rag");
     expect(posts).toEqual([]);
@@ -103,7 +103,7 @@ describe("Atlas: stored landscapes", () => {
   it("opens an exact match on Enter without any POST, whichever the case", async () => {
     const posts = postTripwire();
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.type(await box(), "  Hyperspectral Image Fusion {Enter}");
     expect(router.state.location.pathname).toBe("/l/hyperspectral-image-fusion");
     expect(posts).toEqual([]);
@@ -111,7 +111,7 @@ describe("Atlas: stored landscapes", () => {
 
   it("offers real stored topics as examples that fill the box", async () => {
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await registerRows();
     const chip = screen.getByRole("button", { name: "transformers" });
     await user.click(chip);
@@ -122,7 +122,7 @@ describe("Atlas: stored landscapes", () => {
 
   it("shows an empty state when nothing is stored", async () => {
     server.use(http.get("*/api/topics", () => replay(build.topicsEmpty)));
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(await screen.findByText("No landscapes are stored yet.")).toBeVisible();
     expect(screen.queryByText("Examples:")).not.toBeInTheDocument();
   });
@@ -130,7 +130,7 @@ describe("Atlas: stored landscapes", () => {
   it("explains a failed load with a fixed sentence and a retry that recovers", async () => {
     server.use(http.get("*/api/topics", () => HttpResponse.error()));
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("could not reach the API");
     server.resetHandlers();
@@ -143,7 +143,7 @@ describe("Atlas: mapping a topic", () => {
   it("refuses a blank topic before any request and caps the length", async () => {
     const posts = postTripwire();
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     const input = await box();
     expect(screen.getByRole("button", { name: "Map this topic" })).toBeDisabled();
     await user.type(input, "   {Enter}");
@@ -155,7 +155,7 @@ describe("Atlas: mapping a topic", () => {
     const seen: Seen[] = [];
     server.use(recordedHandler(build.postPaused, { seen }));
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.type(await box(), "speculative decoding");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     expect(seen).toEqual([]);
@@ -168,13 +168,13 @@ describe("Atlas: mapping a topic", () => {
     expect(seen).toEqual([
       { body: { topic: "speculative decoding", force_refresh: false }, cancelToken: null },
     ]);
-    expect(router.state.location.pathname).toBe("/");
+    expect(router.state.location.pathname).toBe("/atlas");
     // The stored landscapes are still there to open.
     expect(rowOf(await registerRows(), "rag")).toBeVisible();
   });
 
   it("states the pause from health before any request", async () => {
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(await screen.findByText(recorded.health.body.generation.detail)).toBeVisible();
   });
 
@@ -183,7 +183,7 @@ describe("Atlas: mapping a topic", () => {
     // the question goes to the server, which is the authority; it answers 200 while paused.
     server.use(recordedHandler(build.postCachedVariant));
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.type(await box(), `${HYPER}.`);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await confirm(user);
@@ -205,7 +205,7 @@ describe("Atlas: mapping a topic", () => {
       recordedHandler(build.postCached),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await confirm(user);
@@ -221,7 +221,7 @@ describe("Atlas: mapping a topic", () => {
       }),
     );
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.type(await box(), "rag{Enter}");
     await vi.waitFor(() => {
       expect(router.state.location.pathname).toBe("/l/rag");
@@ -236,7 +236,7 @@ describe("Atlas: mapping a topic", () => {
       recordedHandler(build.postPaused, { seen }),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), "speculative decoding{Enter}");
     await confirm(user);
     expect(await screen.findByRole("status", { name: "New builds are paused" })).toBeVisible();
@@ -252,7 +252,7 @@ describe("Atlas: mapping a topic", () => {
       emptyWorld(),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await screen.findByText(recorded.health.body.generation.detail);
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
@@ -264,7 +264,7 @@ describe("Atlas: mapping a topic", () => {
   it("confirms even while paused, quoting the pause, and sends nothing on Cancel", async () => {
     const posts = postTripwire();
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), "speculative decoding");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     const dialog = await screen.findByRole("dialog", { name: "Build a new landscape" });
@@ -283,7 +283,7 @@ describe("Atlas: mapping a topic", () => {
       emptyWorld(),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
 
@@ -304,7 +304,7 @@ describe("Atlas: mapping a topic", () => {
       emptyWorld(),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     const dialog = await screen.findByRole("dialog");
@@ -321,7 +321,7 @@ describe("Atlas: mapping a topic", () => {
       ),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await screen.findByText(recorded.health.body.generation.detail);
     await user.type(await box(), "speculative decoding");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
@@ -335,7 +335,7 @@ describe("Atlas: mapping a topic", () => {
       emptyWorld(),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     expect(await screen.findByRole("dialog", { name: "Build a new landscape" })).toBeVisible();
@@ -351,7 +351,7 @@ describe("Atlas: mapping a topic", () => {
       sequenceHandler(`/api/jobs/${job.job_id}`, [build.jobQueued]).handler,
     );
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await user.click(
@@ -381,7 +381,7 @@ describe("Atlas: mapping a topic", () => {
       sequenceHandler(`/api/jobs/${job.job_id}`, [build.jobRunningSearch]).handler,
     );
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await user.click(
@@ -400,7 +400,7 @@ describe("Atlas: mapping a topic", () => {
     // the API's own, so answer a topic the client does allow with it.
     server.use(recordedHandler(build.postInvalidTopic, { matchBody: false }));
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), "x y");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await confirm(user);
@@ -414,7 +414,7 @@ describe("Atlas: mapping a topic", () => {
     expect(wait).toBeGreaterThan(60);
     server.use(recordedHandler(build.postRateLimited));
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), "graph neural networks");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await confirm(user);
@@ -438,7 +438,7 @@ describe("Atlas: mapping a topic", () => {
   it("shows a fixed sentence when the API cannot be reached, and retries", async () => {
     server.use(http.post("*/api/landscapes", () => HttpResponse.error()));
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), "speculative decoding");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await confirm(user);
@@ -457,7 +457,7 @@ describe("Atlas: mapping a topic", () => {
       http.post("*/api/landscapes", () => HttpResponse.error()),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await user.click(
@@ -482,14 +482,14 @@ describe("Atlas: mapping a topic", () => {
   it("keeps the 429 wait when the person opens a landscape and comes back", async () => {
     server.use(recordedHandler(build.postRateLimited));
     const user = userEvent.setup();
-    const first = renderRoute("/");
+    const first = renderRoute("/atlas");
     await user.type(await box(), "graph neural networks");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await confirm(user);
     await screen.findByRole("status", { name: "Too many requests" });
     first.unmount();
 
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(await screen.findByRole("status", { name: "Too many requests" })).toHaveTextContent(
       build.postRateLimited.body.detail,
     );
@@ -502,7 +502,7 @@ describe("Atlas: mapping a topic", () => {
     // The recorded 429 with its header left out: the case the client must still handle.
     server.use(recordedHandler({ ...build.postRateLimited, headers: {} }));
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await box(), "graph neural networks");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await confirm(user);
@@ -520,13 +520,13 @@ describe("Atlas: mapping a topic", () => {
 
   it("prefills the box from ?topic= without submitting, and ignores an over-long value", async () => {
     const posts = postTripwire();
-    renderRoute(`/?topic=${encodeURIComponent("origami folding robotics")}`);
+    renderRoute(`/atlas?topic=${encodeURIComponent("origami folding robotics")}`);
     expect(await box()).toHaveValue("origami folding robotics");
     expect(posts).toEqual([]);
   });
 
   it("ignores an over-long ?topic=", async () => {
-    renderRoute(`/?topic=${"a".repeat(1001)}`);
+    renderRoute(`/atlas?topic=${"a".repeat(1001)}`);
     expect(await box()).toHaveValue("");
   });
 });
@@ -534,7 +534,7 @@ describe("Atlas: mapping a topic", () => {
 describe("Atlas: keyboard", () => {
   it("reaches the box, the examples and the cards by Tab, and submits with Enter", async () => {
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await screen.findByRole("list");
     await user.click(document.body);
     await user.tab(); // skip link

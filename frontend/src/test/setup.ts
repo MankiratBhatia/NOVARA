@@ -6,7 +6,7 @@ import { forgetAllBuilds } from "../features/build/buildSessions";
 import { server, unhandled } from "./server";
 import { forgetVisit } from "../lib/storage";
 
-// jsdom lacks three browser features the shell uses. These stand-ins are for tests only; the
+// jsdom lacks a few browser features the pages use. These stand-ins are for tests only; the
 // browser tests (e2e/) run the real ones.
 if (typeof window !== "undefined") {
   if (typeof HTMLDialogElement !== "undefined") {
@@ -37,6 +37,9 @@ if (typeof window !== "undefined") {
       dispatchEvent: () => false,
     };
   };
+  // No drawing and no scrolling: the landing page's film does not start without a canvas.
+  HTMLCanvasElement.prototype.getContext = () => null;
+  window.scrollTo = () => undefined;
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}

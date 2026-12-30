@@ -17,7 +17,7 @@ describe("generation badge (from /api/health only)", () => {
   }
 
   it("says builds are paused for the recorded Development Mode health", async () => {
-    renderRoute("/");
+    renderRoute("/atlas");
     const b = await screen.findByRole("link", { name: "Builds paused" });
     expect(b).toHaveAttribute("data-badge", "paused");
     expect(b).toHaveAttribute("href", "/status");
@@ -25,7 +25,7 @@ describe("generation badge (from /api/health only)", () => {
 
   it("says builds are available when the API says so", async () => {
     server.use(http.get("*/api/health", () => replay(recorded.healthAvailable)));
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(await screen.findByRole("link", { name: "Builds available" })).toHaveAttribute(
       "data-badge",
       "available",
@@ -34,7 +34,7 @@ describe("generation badge (from /api/health only)", () => {
 
   it("says the worker is unavailable for that reason, not paused", async () => {
     server.use(http.get("*/api/health", () => replay(recorded.healthWorkerStopped)));
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(await screen.findByRole("link", { name: "Worker unavailable" })).toHaveAttribute(
       "data-badge",
       "worker-unavailable",
@@ -43,7 +43,7 @@ describe("generation badge (from /api/health only)", () => {
 
   it("shows a neutral unknown state, not a crash, when health fails", async () => {
     server.use(http.get("*/api/health", () => HttpResponse.error()));
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(await screen.findByRole("link", { name: "Status unknown" })).toHaveAttribute(
       "data-badge",
       "unknown",
@@ -54,7 +54,7 @@ describe("generation badge (from /api/health only)", () => {
   });
 
   it("is checking before health answers", () => {
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(screen.getByRole("link", { name: "Checking status" })).toBeVisible();
   });
 });
@@ -62,7 +62,7 @@ describe("generation badge (from /api/health only)", () => {
 describe("theme switch", () => {
   it("sets data-theme and remembers the choice", async () => {
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.click(screen.getByRole("button", { name: "Dark theme" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     expect(window.localStorage.getItem("novara-theme")).toBe("dark");
@@ -78,7 +78,7 @@ describe("theme switch", () => {
 
   it("starts from the stored preference", () => {
     window.localStorage.setItem("novara-theme", "dark");
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(screen.getByRole("button", { name: "Dark theme" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -93,7 +93,7 @@ describe("theme switch", () => {
       throw new DOMException("denied", "SecurityError");
     });
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(screen.getByRole("button", { name: "Match system theme" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -106,7 +106,7 @@ describe("theme switch", () => {
 describe("command palette", () => {
   it("opens with Ctrl+K, lists landscapes and pages, and Escape closes it", async () => {
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await user.keyboard("{Control>}k{/Control}");
     const dialog = await screen.findByRole("dialog", { name: "Jump to" });
@@ -126,7 +126,7 @@ describe("command palette", () => {
 
   it("also opens with Cmd+K and from the app bar button", async () => {
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.keyboard("{Meta>}k{/Meta}");
     expect(await screen.findByRole("dialog", { name: "Jump to" })).toBeVisible();
     await user.keyboard("{Escape}");
@@ -136,7 +136,7 @@ describe("command palette", () => {
 
   it("navigates to a landscape with the keyboard only", async () => {
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.keyboard("{Control>}k{/Control}");
     const dialog = await screen.findByRole("dialog", { name: "Jump to" });
     await within(dialog).findByRole("option", { name: /transformers/ });

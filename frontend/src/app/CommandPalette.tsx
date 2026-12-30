@@ -109,7 +109,7 @@ export function CommandPalette({
               value="page Atlas home"
               className={ITEM}
               onSelect={() => {
-                go("/");
+                go("/atlas");
               }}
             >
               Atlas

@@ -45,7 +45,7 @@ const plural = (n: number, one: string) => `${String(n)} ${n === 1 ? one : `${on
 const NO_TOPICS: never[] = [];
 
 /**
- * The Atlas (`/`, R5.3): the statement and search, the featured landscape, the register of all
+ * The Atlas (`/atlas`, R5.3): the statement and search, the featured landscape, the register of all
  * stored landscapes, open problems across maps and what this browser remembers. Search opens a
  * stored landscape or asks for a topic that is not stored. Opening a stored landscape never
  * sends a request that could build. "Map this topic" always asks the server
@@ -71,7 +71,7 @@ export function Atlas() {
   const [recent] = useState(() => readRecent());
   const [persisted] = useState(() => BROWSER.available());
   const progress = useMemo(() => new Map(all.map((t) => [t.slug, doneCount(t.slug)])), [all]);
-  // `/?topic=` prefills the box (the Build page's "Try again"); it is plain text, length-checked,
+  // `/atlas?topic=` prefills the box (the Build page's "Try again"); it is plain text, length-checked,
   // and never submitted by itself.
   const [text, setText] = useState(() => {
     const prefill = params.get("topic");
@@ -198,7 +198,7 @@ export function Atlas() {
     const p2 = change.problems === undefined ? problemFilter : change.problems;
     if (p2 !== null) next.set("problems", p2);
     const q = next.toString();
-    return q === "" ? "/" : `/?${q}`;
+    return q === "" ? "/atlas" : `/atlas?${q}`;
   }
 
   return (
