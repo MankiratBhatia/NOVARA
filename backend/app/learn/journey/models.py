@@ -80,7 +80,10 @@ class PlannedLesson(_Strict):
     visual: Text | None = None
     numbers: Text | None = None
     math: Math = "none"
-    passages: list[str] = Field(default_factory=list)  # `p<passage id>`
+    # `p<passage id>`
+    passages: list[Annotated[str, StringConstraints(pattern=r"^p[0-9]+$")]] = Field(
+        default_factory=list
+    )
 
 
 class JourneyPlan(_Strict):

@@ -4,6 +4,7 @@ Every rule is shown to fire: a check that never fails proves nothing about a les
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,13 @@ from app.learn.journey.models import Calculation, JourneyLesson, JourneyPlan
 from app.learn.verify import Detector, PaperFacts, PassageFacts, VerifyScope, build_name_lists
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy, InMemoryLedger
-from app.pipeline.journey import JourneyWorld, load_lessons, load_plan, write_journey
+from app.pipeline.journey import (
+    JourneyWorld,
+    load_lessons,
+    load_plan,
+    open_world,
+    write_journey,
+)
 
 JOURNEYS = Path(__file__).resolve().parents[2] / "data" / "curriculum" / "journeys"
 LESSON = "how-a-word-finds-words"
@@ -403,3 +410,41 @@ async def test_a_plan_with_faults_is_asked_for_once_more(plan):
     made = await author.plan("transformers", "sheet", [PAPER], [])
     assert made is not None and made.lessons == plan.lessons
     assert "no lesson teaches this idea" in provider.requests[1].user
+
+
+# ------------------------------------------------------------------- the written journey
+def test_every_written_lesson_passes_what_can_be_checked_without_the_papers(plan):
+    """The quotes need the stored papers (`scripts/journey.py` checks them); all else is here."""
+    lessons = load_lessons(JOURNEYS, plan)
+    assert list(lessons) == [x.id for x in plan.lessons]
+    for lesson in lessons.values():
+        found = lesson_faults(plan, lesson, passages={}, detector=detector())
+        assert {f.rule for f in found if f.severity == "serious"} <= {"unknown_source"}, lesson.id
+
+
+def test_a_plan_naming_papers_that_are_not_stored_is_refused(plan, db_session):
+    with pytest.raises(ValueError, match="passages are not stored"):
+        open_world(db_session, plan, [])
+
+
+def _script() -> Any:
+    path = JOURNEYS.parents[2] / "scripts" / "journey.py"
+    spec = importlib.util.spec_from_file_location("journey_script", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_page_shows_every_lesson_and_escapes_its_text(plan):
+    script = _script()
+    lessons = load_lessons(JOURNEYS, plan)
+    lessons[LESSON] = changed(lessons[LESSON], "question", sentences=["<script>x</script>"])
+    html = script.page(plan, list(lessons.values()), {"p16753": "<b>Title</b>"})
+    assert all(f'<article id="{x.id}">' in html for x in plan.lessons)
+    assert "<script" not in html and "<b>Title" not in html
+    assert "not written" not in html
+
+
+def test_a_quote_loses_only_its_typesetting_codes():
+    assert _script().readable("values of $d_{k}$, by $2.0$ BLEU .") == "values of d_k, by 2.0 BLEU."

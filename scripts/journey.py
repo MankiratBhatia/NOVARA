@@ -10,6 +10,7 @@ ends with an error.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from collections.abc import Sequence
 from html import escape
@@ -21,7 +22,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from app.learn.format3.expressions import parse_general  # noqa: E402
+from app.learn.format3.expressions import parse_general, parse_symbol  # noqa: E402
 from app.learn.format3.mathml import to_mathml  # noqa: E402
 from app.learn.journey.calc import Computed, compute  # noqa: E402
 from app.learn.journey.models import (  # noqa: E402
@@ -87,10 +88,18 @@ font-size:14px}svg .dim{fill:var(--soft);font-size:12.5px}.bar,.dot{fill:var(--m
 .axis{stroke:var(--soft);stroke-width:1;fill:none}.ring{fill:var(--card);stroke:var(--mark);stroke-width:3}
 .node{fill:var(--wash);stroke:var(--mark);stroke-width:1}.flow{stroke:var(--soft);
 stroke-width:1.5;fill:none}.tip{fill:var(--soft)}
+a{color:var(--mark)}article{border-top:1px solid var(--line);margin-top:3.5rem;
+padding-top:2rem}
 summary{cursor:pointer;font-size:.92rem;font-weight:600;color:var(--mark);padding:.25rem 0}
 summary:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
-.q p.ask{font-weight:600}ol.plan{padding-left:1.4rem}ol.plan li{margin:.25rem 0}
+.q p.ask{font-weight:600}ol.plan{padding-left:2.2rem}ol.plan li{margin:.25rem 0}
 """
+
+
+def readable(quote: str) -> str:
+    """The quote without the paper's typesetting codes for symbols; its words stay as they are."""
+    plain = re.sub(r"\$([^$]*)\$", lambda m: re.sub(r"[{}\\]", "", m[1]), quote)
+    return re.sub(r" \.$", ".", plain)
 
 
 def paragraphs(sentences: Sequence[str]) -> str:
@@ -181,7 +190,10 @@ def table(block: Calculation, done: Computed) -> str:
         return f"<tr{css}><{kind}>{first}</{kind}>{body}</tr>"
 
     if block.function == "blend":
-        rows = [row(["", "share", *(f"share × {escape(n)}" for n in names)], "th")]
+        # Weights that add up to 1 are shares; otherwise the lists are simply added.
+        shares = abs(sum(block.weights) - 1) < 0.02
+        amount = "share" if shares else "times"
+        rows = [row(["", amount, *(f"{amount} × {escape(n)}" for n in names)], "th")]
         for item, weight, parts in zip(block.items, block.weights, done.parts, strict=True):
             sums = [
                 f"{number(weight, d)} × {number(v, d)} = {number(p, d)}"
@@ -190,7 +202,7 @@ def table(block: Calculation, done: Computed) -> str:
             rows.append(row([escape(item.label), number(weight, d), *sums]))
         rows.append(row(["added up", "", *(number(t, d) for t in done.total)], css=' class="sum"'))
     else:
-        rows = [row(["", *(escape(n) for n in names), escape(block.function)], "th")]
+        rows = [row(["", *(escape(n) for n in names), "result"], "th")]
         if block.query is not None:
             rows.append(
                 row([escape(block.query.label), *(number(v, d) for v in block.query.values), ""])
@@ -221,32 +233,36 @@ def heat(block: Calculation, done: Computed) -> str:
 
 
 def diagram(block: Diagram) -> str:
-    """The nodes from top to bottom; an arrow between neighbours carries its label beside it."""
-    at = {n.id: 10 + i * 92 for i, n in enumerate(block.nodes)}
+    """The nodes from top to bottom. An arrow between neighbours carries its label beside it; any
+    other goes round the right-hand side, further out the longer it is."""
+    step = 92
+    at = {n.id: 10 + i * step for i, n in enumerate(block.nodes)}
+    far = [e for e in block.edges if at[e.target] - at[e.source] != step]
+    width = 330 if far else 440
+    middle, edge = 60 + width // 2, 60 + width
     out = [
         '<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8"'
         ' markerHeight="8" orient="auto"><path class="tip" d="M0 0L8 4L0 8z"/></marker></defs>'
     ]
     for n in block.nodes:
         out.append(
-            f'<rect class="node" x="70" y="{at[n.id]}" width="440" height="46" rx="8"/>'
-            f'<text x="290" y="{at[n.id] + 28}" text-anchor="middle">{escape(n.text)}</text>'
+            f'<rect class="node" x="60" y="{at[n.id]}" width="{width}" height="46" rx="8"/>'
+            f'<text x="{middle}" y="{at[n.id] + 28}" text-anchor="middle">{escape(n.text)}</text>'
         )
     for e in block.edges:
         a, b = at[e.source], at[e.target]
-        if b - a == 92:
-            path, x, y, anchor = f"M290 {a + 46}V{b - 2}", 304, a + 74, "start"
-        else:  # a longer or upward arrow goes round the right-hand side
-            path = f"M510 {a + 23}C560 {a + 23} 560 {b + 23} 512 {b + 23}"
-            x, y, anchor = 556, (a + b) // 2 + 23, "start"
+        if e not in far:
+            path, x, y = f"M{middle} {a + 46}V{b - 2}", middle + 14, a + 74
+        else:
+            start, end = (a + 31, b + 15) if b > a else (a + 15, b + 31)
+            out_by = edge + 20 + 22 * abs(b - a) // step
+            path = f"M{edge} {start}C{out_by + 14} {start} {out_by + 14} {end} {edge + 2} {end}"
+            x, y = out_by + 10, (start + end) // 2 + 4
         out.append(f'<path class="flow" marker-end="url(#tip)" d="{path}"/>')
         if e.text:
-            out.append(
-                f'<text class="dim" x="{x}" y="{y}" text-anchor="{anchor}">{escape(e.text)}</text>'
-            )
-    height = at[block.nodes[-1].id] + 56
+            out.append(f'<text class="dim" x="{x}" y="{y}">{escape(e.text)}</text>')
     label = escape(block.caption, quote=True)
-    return svg(580, height, label, "".join(out))
+    return svg(600, at[block.nodes[-1].id] + 56, label, "".join(out))
 
 
 def calculation(block: Calculation) -> str:
@@ -260,6 +276,14 @@ def calculation(block: Calculation) -> str:
         f"<p><strong>{escape(block.question)}</strong></p>{picture}{detail}"
         f"{paragraphs(block.sentences)}</figure>"
     )
+
+
+def symbol_list(block: Formula) -> str:
+    rows = "".join(
+        f"<dt>{to_mathml(parse_symbol(s.symbol), s.symbol)}</dt><dd>{escape(s.meaning)}</dd>"
+        for s in block.symbols
+    )
+    return f"<dl>{rows}</dl>"
 
 
 def definitions(rows: Sequence[tuple[str, str]]) -> str:
@@ -294,7 +318,7 @@ def show(block: object, plan: JourneyPlan, titles: dict[str, str]) -> str:
         return (
             f'<figure class="box"><p><strong>{escape(block.question)}</strong></p>'
             f'<p style="font-size:1.3em">{shown}</p>'
-            f"{definitions([(s.symbol, s.meaning) for s in block.symbols])}<br>"
+            f"{symbol_list(block)}<br>"
             f"{paragraphs(block.sentences)}</figure>"
         )
     if isinstance(block, Part):
@@ -322,7 +346,7 @@ def show(block: object, plan: JourneyPlan, titles: dict[str, str]) -> str:
         source = titles.get(block.source, "")
         return (
             f'<section class="box paper"><span class="tag">From the paper: {escape(source)}</span>'
-            f"<blockquote>“{escape(block.quote)}”</blockquote>{definitions(rows)}</section>"
+            f"<blockquote>“{escape(readable(block.quote))}”</blockquote>{definitions(rows)}</section>"
         )
     if isinstance(block, Misconception):
         rows = [
@@ -350,9 +374,6 @@ def lesson_html(plan: JourneyPlan, lesson: JourneyLesson, titles: dict[str, str]
     out = [
         f'<article id="{lesson.id}"><p class="ui">{escape(plan.title)} · {LEVELS[planned.level]}'
         f" · Lesson {count} of {len(plan.lessons)}</p><h1>{escape(lesson.title)}</h1>"
-        '<p class="ui">Written by an AI. Quotes are checked word for word against the paper, and '
-        "calculations are done by a program. The explanations have not been checked by an "
-        "independent expert.</p>"
     ]
     for block in lesson.blocks:
         body = show(block, plan, titles)
@@ -367,18 +388,31 @@ def lesson_html(plan: JourneyPlan, lesson: JourneyLesson, titles: dict[str, str]
 
 
 def page(plan: JourneyPlan, lessons: Sequence[JourneyLesson], titles: dict[str, str]) -> str:
-    rows = "".join(
-        f'<li>{escape(x.title)} <span class="ui">Level {x.level}'
-        f"{'' if any(w.id == x.id for w in lessons) else ' · not written yet'}</span></li>"
-        for x in plan.lessons
-    )
-    body = "".join(lesson_html(plan, x, titles) for x in lessons)
+    written = {x.id for x in lessons}
+    contents = []
+    for level, name in LEVELS.items():
+        items = []
+        for number, x in enumerate(plan.lessons, 1):
+            if x.level != level:
+                continue
+            title = escape(x.title)
+            shown = (
+                f'<a href="#{x.id}">{title}</a>' if x.id in written else f"{title} (not written)"
+            )
+            items.append(f'<li value="{number}">{shown}</li>')
+        contents.append(f'<h3>{name}</h3><ol class="plan">{"".join(items)}</ol>')
+    basics = [(c.label, c.meaning) for c in plan.concepts if c.basics is not None]
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>{escape(plan.title)}</title><style>{CSS}</style></head><body><main>{body}"
-        f'<section><h2>The whole journey</h2><ol class="plan">{rows}</ol></section>'
-        "</main></body></html>\n"
+        f"<title>{escape(plan.title)}</title><style>{CSS}</style></head><body><main>"
+        f'<header id="top"><h1>{escape(plan.title)}: from the idea to the paper</h1>'
+        '<p class="ui">Written by an AI. Quotes are checked word for word against the papers, and '
+        "calculations are done by a program. The explanations have not been checked by an "
+        f"independent expert.</p>{''.join(contents)}"
+        f'<section class="box"><span class="tag">Before you start, you should know these</span>'
+        f"{definitions(basics)}</section></header>"
+        f"{''.join(lesson_html(plan, x, titles) for x in lessons)}</main></body></html>\n"
     )
 
 
@@ -407,6 +441,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ready.append(lesson)
         titles = {
             f"p{p.passage_id}": paper.facts.title
+            + (f" ({day.year})" if (day := paper.metadata.published_on) else "")
             for paper in world.papers.values()
             for p in paper.passages
         }

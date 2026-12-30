@@ -211,7 +211,7 @@ def mentions(name: str, text: str) -> bool:
 
 def _without(text: str, names: Iterable[str]) -> str:
     """The text without the plan's own terms: "attention weights" is no use of "weights"."""
-    for name in names:
+    for name in sorted(names, key=len, reverse=True):  # "attention weight" before "attention"
         text = _term(name).sub(" ", text)
     return text
 

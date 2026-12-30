@@ -1,0 +1,224 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: what-is-unsolved
+title: What is still unsolved
+writer: development session
+terms:
+- concept: open-questions
+  meaning: A question that published work has not settled, although one can say what an answer would look
+    like.
+  block: open
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - 'You have come a long way: from why "it" is hard for a computer to judging experiments. Is there anything
+    left to find out about Transformers?'
+  - Plenty. This lesson shows three questions, with papers that disagree or admit what they do not know.
+- id: answer
+  kind: prose
+  sentences:
+  - We still argue about what attention weights tell us. We still look for ways around the cost of long
+    texts. And we lack a good account of what these models can and cannot do.
+  - For each, we will ask what kind of evidence would bring us closer to an answer.
+- id: open
+  kind: prose
+  heading: What an open question is
+  sentences:
+  - First, what counts as a good question? "Are Transformers intelligent?" is hard to work on, because
+    nobody can say what result would settle it.
+  - An open problem in research is a question that published work has not settled, but for which you can
+    say what an answer would look like.
+  - Turning a vague question into one like that is half of the work.
+- id: q-one
+  kind: prose
+  heading: 'First question: do attention weights explain anything?'
+  sentences:
+  - 'In lesson 3 we looked at shares and saw that "it" took most from "ball". It is tempting to say: that
+    is why the model answered "the ball".'
+  - May we? The paper that introduced the Transformer was hopeful.
+- id: hope
+  kind: paper
+  source: p16795
+  quote: As side benefit, self-attention could yield more interpretable models.
+  says:
+  - Self-attention could give more interpretable models, as a side benefit.
+  plain:
+  - '"Interpretable" means that a person can see why the model gave an answer.'
+  - The hope is that we can read the shares as reasons.
+  matters: If it were true, we could check a model's reasons by looking at its attention weights, for
+    example before trusting it in medicine.
+  connects: It is the thought you may have had when you saw the bars in lesson 3.
+  limits: The word is "could", so this is a hope and not a finding.
+- id: turn
+  kind: prose
+  sentences:
+  - Later work looked closer. Here is how a survey written some years afterwards sums it up.
+- id: doubt
+  kind: paper
+  source: p6769
+  quote: Furthermore, relying solely on attention weights can result in fragmented explanations that overlook
+    most other computations.
+  says:
+  - Explanations that rely only on attention weights can be fragmented.
+  - They overlook most of the other computations.
+  plain:
+  - '"Fragmented" means in pieces. "Overlook most other computations" points to everything beside attention.'
+  - 'You know what that is: the values, the small networks, the old numbers being added back, and all
+    the other heads and layers.'
+  matters: It does not say that attention weights are worthless. It says that they are one part of a long
+    calculation, so a story built on them alone leaves most of it out.
+  connects: Lesson 3 warned that a share is not an answer, and that a model makes many mixtures side by
+    side. This is the same warning from research.
+  limits: The same passage says that attention weights alone are unreliable predictors of importance.
+- id: settle-one
+  kind: prose
+  sentences:
+  - What would help to settle it? Use lesson 9. Take away what an explanation calls important, and see
+    whether the answer changes. If a word had the largest share, but the answer stays the same without
+    it, the share was no reason.
+  - People argue about how to do this fairly, because a sentence with a missing word is a strange sentence.
+    So the question stays open.
+- id: try-doctor
+  kind: exercise
+  type: scenario
+  question: 'A hospital tests a model that reads patient notes. The maker shows that the word "smoker"
+    had the largest attention weight in a note and says: "So you can see why it predicted a risk." You
+    may ask for one experiment before you believe it. Which one?'
+  hint: Change one thing, and keep everything else.
+  answer: 'For example: replace "smoker" with "non-smoker" in many notes and see whether the predictions
+    change. Do the same with words that had small shares, for comparison.'
+  why: If the prediction changes only with "smoker", the explanation gains support. If it hardly changes,
+    or if words with small shares matter just as much, the largest share was not the reason.
+- id: q-two
+  kind: prose
+  heading: 'Second question: can the cost of length be avoided?'
+  sentences:
+  - 'You know the bill for long texts: twice the words, four times the scores. That has kept many people
+    busy.'
+- id: cost
+  kind: paper
+  source: p12177
+  quote: A well-known concern with self-attention is the quadratic time and memory complexity, which can
+    hinder model scalability in many settings. There has been an overwhelming influx of model variants
+    proposed recently that address this problem.
+  says:
+  - The quadratic cost in time and memory is a well-known concern with self-attention.
+  - Very many variants have been proposed to address it.
+  plain:
+  - '"Hinder scalability" means that it is hard to use the model for bigger things, such as longer texts.'
+  - '"An overwhelming influx" is a polite way of saying that there are more proposals than anyone can
+    keep up with.'
+  matters: Many proposals for one problem is a sign. If one of them were best in every case, people would
+    have stopped inventing new ones.
+  connects: It is the square from lesson 8, seen from the side of the people who try to get rid of it.
+- id: settle-two
+  kind: prose
+  sentences:
+  - 'Most of these variants save work by leaving something out: words that are far away, or small differences
+    between shares. The question is what is lost, and when.'
+  - To settle it you need more than speed. You need tests in which the answer depends on something far
+    away. A cheap model can look just as good on tests that never ask for it.
+- id: try-cheap
+  kind: exercise
+  type: spot_the_error
+  question: A paper presents a cheaper kind of attention. It is ten times faster and scores the same as
+    full attention on a test with short news items. The authors conclude that it can replace full attention
+    for long documents. What is missing?
+  hint: What does the test ask of the model?
+  answer: A test with long documents in which distant parts matter. Short items cannot show what the cheaper
+    method loses over long distances.
+  why: The saving was bought by giving something up. A test that never needs the part that was given up
+    cannot notice that it is gone.
+- id: q-three
+  kind: prose
+  heading: 'Third question: what can they do, and what not?'
+  sentences:
+  - The third question is the largest. We can build these models, and they work. Do we know what they
+    are able to do in principle, and what they will never manage however long they are trained?
+- id: meager
+  kind: paper
+  source: p6149
+  quote: The advent of transformers has in recent years led to powerful and revolutionary Large Language
+    Models (LLMs). Despite this, our understanding on the capability of transformers is still meager.
+  says:
+  - Transformers have led to powerful large language models.
+  - Even so, our understanding of what they are capable of is still meager.
+  plain:
+  - '"Meager" means thin, much less than we would like.'
+  - '"Capability" here means what a Transformer could do at best, whatever its training.'
+  matters: It is unusual to have a tool so widely used and so little understood. It also means that there
+    is room for new people.
+  connects: You know every part of the machine. This says that knowing the parts is not the same as knowing
+    what the whole can do.
+- id: settle-three
+  kind: prose
+  sentences:
+  - Two kinds of work help here. One proves with mathematics that a certain task is possible or impossible
+    for such a model. The other builds small, clean tasks, such as checking whether brackets are properly
+    closed, and looks for the point at which the model breaks.
+  - A single failure shows only that this model failed. A single success shows only that this one managed.
+    The question is about all of them.
+- id: own
+  kind: prose
+  heading: Making a question of your own
+  sentences:
+  - You can use the same steps for a question of your own.
+- id: steps
+  kind: steps
+  sentences:
+  - Start from something that surprised you or that a paper only suspects.
+  - Say it as a claim that could turn out to be false.
+  - Find out what others have measured, and under which conditions.
+  - Choose one thing to change, and keep the rest the same.
+  - Write down before you start which result would change your mind.
+- id: three
+  kind: comparison
+  header:
+  - Question
+  - What we have
+  - What would help
+  rows:
+  - - Do attention weights explain answers?
+    - A hope, and findings that speak against it
+    - Experiments that remove what is called important
+  - - Can the cost of length be avoided?
+    - Many cheaper variants
+    - Tests that need links over long distances
+  - - What can Transformers do at all?
+    - Powerful models and little theory
+    - Proofs, and clean tasks that show where they break
+- id: old-news
+  kind: misconception
+  belief: The newest paper has the right answer, so I only need to read that one.
+  tempting: Later work can build on everything before it.
+  truth: A later paper can be wrong, or can be about other conditions. When two papers disagree, look
+    for what they did differently. That difference is often the most interesting thing in both.
+- id: try-vague
+  kind: exercise
+  type: apply
+  question: 'Turn this vague question into one that could be worked on: Do Transformers understand order?'
+  hint: Lesson 4 tells you how order gets in. Lesson 9 tells you how to measure what a part contributes.
+  answer: 'For example: does a model that was trained on sentences of up to 50 words still get "who did
+    what" right in sentences of 100 words, with fixed and with learned position signals?'
+  why: The new question names a task, a condition, something to change and something to measure. You can
+    imagine an answer that would surprise you, and that is a good sign.
+- id: try-hope-doubt
+  kind: exercise
+  type: read_the_paper
+  question: Compare the first two quotes of this lesson. Do they contradict each other? Look closely at
+    the words "could" and "solely".
+  hint: What exactly does each sentence claim?
+  answer: Not strictly. The first says that self-attention could make models easier to interpret. The
+    second says that attention weights are not enough when they are used alone. Both would be true if
+    attention weights are useful as one clue among several.
+  why: Papers often seem to disagree more than they do. Small words such as "could", "solely", "often"
+    and "in our setting" say how far a claim reaches.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now name open questions about Transformers and say what evidence would bring an answer closer.
+  - Two questions to carry into every paper from here on. What do the authors know, and what do they only
+    hope? And what would you try next?
+  - You began this journey with one small word, "it". You can now read the paper that changed how computers
+    handle it. Read it, and expect to go slowly. Everyone does.

@@ -1,0 +1,283 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: choices-and-costs
+title: Several heads, and what attention costs
+writer: development session
+terms:
+- concept: multi-head
+  meaning: Several attention calculations side by side, each with its own queries, keys and values, so
+    each can look for something else.
+  block: heads
+- concept: self-attention
+  meaning: 'Attention among the words of one and the same text: queries, keys and values all come from
+    it.'
+  block: self
+- concept: cost
+  meaning: 'The number of scores grows with the square of the length: twice the words, four times the
+    scores.'
+  block: square
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - Every design buys something and pays for it. You know how one attention calculation works.
+  - Why do real models run several at once? And what does attention cost when the text gets long?
+- id: answer
+  kind: prose
+  sentences:
+  - Several calculations at once let a word look for several things without having to compromise. That
+    is almost free.
+  - Length is the expensive part. Twice as many words mean four times as many scores.
+- id: two-needs
+  kind: prose
+  heading: One word, two questions
+  sentences:
+  - Take the word "dropped" in our sentence. To understand it, the model needs to know who dropped something,
+    and what was dropped. The first points to "dog", the second to "ball".
+  - With one attention calculation, "dropped" has one query and one set of shares. It has to look for
+    both things at once.
+- id: head-one
+  kind: calculation
+  function: shares
+  question: Who dropped something? The first calculation looks for that.
+  columns:
+  - score
+  items:
+  - label: dog
+    values:
+    - 3
+  - label: ball
+    values:
+    - 1
+  view: bars
+  sentences:
+  - The scores are made up. This calculation gives "dog" 0.88 and "ball" 0.12.
+- id: head-two
+  kind: calculation
+  function: shares
+  question: What was dropped? A second calculation looks for that.
+  columns:
+  - score
+  items:
+  - label: dog
+    values:
+    - 1
+  - label: ball
+    values:
+    - 3
+  view: bars
+  sentences:
+  - 'Now the shares are the other way round: "ball" 0.88 and "dog" 0.12.'
+- id: one-only
+  kind: calculation
+  function: shares
+  question: And if a single calculation has to serve both questions?
+  columns:
+  - score
+  items:
+  - label: dog
+    values:
+    - 2
+  - label: ball
+    values:
+    - 2
+  view: bars
+  sentences:
+  - We gave it the average of the two scores. The result is half and half.
+  - The new vector is an even mixture of "dog" and "ball". Which one dropped the other can no longer be
+    read from it.
+- id: heads
+  kind: prose
+  sentences:
+  - So models run several calculations side by side. Each has its own parameters for making queries, keys
+    and values, so each can learn to look for something else. The results are placed next to each other
+    and combined into one vector.
+  - This is called multi-head attention, and each calculation is an attention head.
+  - Nobody tells a head what to look for. "Who" and "what" are our names, chosen to make the point. What
+    a real head has learned must be found out afterwards, and often it has no simple name.
+- id: heads-cost
+  kind: prose
+  sentences:
+  - Do eight heads cost eight times as much? No, because each one works with shorter vectors. If a word
+    has 512 numbers, each of eight heads works with queries, keys and values of 64.
+  - Eight small calculations are then about as much work as one large one. What you pay is that each head
+    sees a shorter description of every word.
+- id: paper-heads
+  kind: paper
+  source: p16772
+  quote: Multi-head attention allows the model to jointly attend to information from different representation
+    subspaces at different positions. With a single attention head, averaging inhibits this.
+  says:
+  - Several heads let the model attend to different kinds of information at different positions, all at
+    once.
+  - With a single head, averaging gets in the way.
+  plain:
+  - '"Jointly" means at the same time. A "subspace" is one shorter version of a word''s numbers, the one
+    that a single head works with.'
+  - '"Inhibits" means holds back. The averaging is what you saw in the half-and-half picture.'
+  matters: It gives the reason for the design, in one sentence.
+  connects: It belongs to the three small calculations above. The first two are the heads, the third is
+    the averaging.
+- id: try-heads
+  kind: exercise
+  type: apply
+  question: 'Think of the word "gave" in: Anna gave Ben a book. What would you want different heads to
+    look for? Say what one single head would have to do.'
+  hint: What questions does the word "gave" raise?
+  answer: For example who gave, who received, and what was given. A single head would have to spread its
+    shares over all three words and would blur them into one mixture.
+  why: Each question points to a different word. Separate shares keep the answers apart, and one set of
+    shares has to average them.
+- id: self
+  kind: prose
+  heading: Who looks at whom
+  sentences:
+  - In all our examples the words of a sentence looked at each other. Queries, keys and values all came
+    from the same text. This is called self-attention.
+  - It need not be so. When a Transformer translates, its writing part also looks at the text being translated.
+    Then the queries come from the new text, and the keys and values from the old one.
+  - The calculation is the same in both cases. What changes is where the three vectors come from.
+- id: square
+  kind: prose
+  heading: What length costs
+  sentences:
+  - Now the bill. In self-attention every word gets a score for every word. Ten words need ten times ten
+    scores.
+  - Doubling the words doubles both sides, so the number of scores becomes four times as large. A cost
+    that grows with the square like this is called a quadratic cost.
+- id: growth
+  kind: comparison
+  header:
+  - Words in the text
+  - Scores in one head of one layer
+  rows:
+  - - '10'
+    - '100'
+  - - '100'
+    - 10,000
+  - - 1,000
+    - 1,000,000
+  - - 100,000
+    - 10,000,000,000
+- id: compare-text
+  kind: prose
+  sentences:
+  - 'How does this compare with a recurrent network? It takes one step for each word, so ten times the
+    words is only ten times the steps. But each step is heavy: it combines a whole memory with a whole
+    word, so its work grows with the square of the vector length.'
+  - One design is expensive in long texts, the other in long vectors. Written as formulas, you can see
+    it at a glance.
+- id: attention-work
+  kind: formula
+  question: Roughly how much work is one layer of self-attention?
+  expression: A = n^2 * d
+  symbols:
+  - symbol: A
+    meaning: the amount of work, counted in multiplications
+  - symbol: n
+    meaning: how many words the text has
+  - symbol: d
+    meaning: how many numbers each word has
+  sentences:
+  - There are n times n scores, and each takes d multiplications.
+  - The square is on the length. Double the text and the work is four times as large.
+- id: recurrent-work
+  kind: formula
+  question: And one layer of a recurrent network?
+  expression: R = n * d^2
+  symbols:
+  - symbol: R
+    meaning: the amount of work, counted in multiplications
+  - symbol: n
+    meaning: how many words the text has
+  - symbol: d
+    meaning: how many numbers each word and the memory have
+  sentences:
+  - There are n steps, and each combines d numbers with d numbers.
+  - Here the square is on the vector length. Double the text and the work only doubles.
+  - Both formulas leave out fixed factors. They tell you how the work grows, not how many seconds it takes.
+- id: who-wins
+  kind: comparison
+  header:
+  - Text, with 512 numbers for each word
+  - Self-attention
+  - Recurrent network
+  rows:
+  - - 50 words
+    - 1,280,000
+    - 13,107,200
+  - - 512 words
+    - 134,217,728
+    - 134,217,728
+  - - 5,000 words
+    - 12,800,000,000
+    - 1,310,720,000
+- id: read-table
+  kind: prose
+  sentences:
+  - For a sentence, self-attention is the cheaper one. They meet when the text has as many words as the
+    vectors have numbers. Beyond that, self-attention becomes more and more expensive.
+  - 'And remember the other half of the story: its work can be done at the same time, while a recurrent
+    network has to go step by step.'
+- id: paper-cost
+  kind: paper
+  source: p16793
+  quote: In terms of computational complexity, self-attention layers are faster than recurrent layers
+    when the sequence length $n$ is smaller than the representation dimensionality $d$, which is most
+    often the case with sentence representations used by state-of-the-art models in machine translations,
+    such as word-piece [38] and byte-pair [31] representations.
+  says:
+  - Self-attention layers are faster than recurrent layers when the sequence is shorter in tokens than
+    the vectors are in numbers.
+  - In machine translation this is most often the case.
+  plain:
+  - '"Computational complexity" is how the amount of work grows, which is what our two formulas say.'
+  - 'The two letters are ours as well: n for the length of the text and d for the length of the vectors.'
+  matters: It shows what the claim rests on. Translation deals with single sentences, so the comparison
+    comes out well for attention.
+  connects: 'It is the middle row of the table: the point where both are equal.'
+  limits: The authors say that for very long sequences attention could be restricted to a neighborhood
+    around each position.
+- id: more-heads
+  kind: misconception
+  belief: More heads always make a model better.
+  tempting: Each head can look for something else, so more should mean more.
+  truth: Each head gets a smaller part of the numbers. With too many heads, every one of them sees too
+    little. The next lesson shows a measurement of this.
+- id: try-triple
+  kind: exercise
+  type: calculate
+  question: A text becomes three times as long. What happens to the number of scores in a layer of self-attention?
+    And to the number of steps in a recurrent network?
+  hint: Both sides of the table of scores become three times as long.
+  answer: Nine times as many scores, and three times as many steps.
+  why: Three times three is nine. The steps grow with the length itself, the scores with its square.
+- id: try-legal
+  kind: exercise
+  type: scenario
+  question: A company wants to search contracts of 100,000 words with a Transformer. An engineer suggests
+    that each word looks only at the 200 words around it. What does this save, and in what kind of contract
+    would it go wrong?
+  hint: Count the scores for one word before and after. Then remember lesson 1.
+  answer: Each word needs 200 scores instead of 100,000, so the work is five hundred times smaller. It
+    goes wrong when words far apart belong together, for example when a term is defined on the first page
+    and used on the last.
+  why: The saving is bought by giving up the direct look over any distance, the very thing attention was
+    introduced for. Several layers can pass information on from neighbour to neighbour, but then it travels
+    in steps again.
+- id: try-claim
+  kind: exercise
+  type: read_the_paper
+  question: Look at the quote about being "faster". A colleague cites it to argue that Transformers are
+    faster than recurrent networks for whole books. Does the sentence support that?
+  hint: Find the condition in the sentence and put in the numbers for a book.
+  answer: No. The sentence holds when the text is shorter than the vectors are long. A book has far more
+    words than a vector has numbers, so the condition is not met.
+  why: A claim in a paper is only as wide as its condition. The words after "when" are part of the claim.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now weigh what a design choice buys against what it costs.
+  - Two questions to carry into a paper. When it says "faster" or "cheaper", under which condition? And
+    what did the design give up to get there?
+  - Next you will read the results of the paper that introduced the Transformer and judge what they show.

@@ -216,7 +216,7 @@ through the quality gate to meet the date.
 | Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v1`, `journey_review_v1`, `journey_revise_v1` |
 | Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
 | The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
-| The Transformers plan (ten lessons) and one lesson, "How one word finds the words it needs" | `data/curriculum/journeys/transformers/` |
+| The Transformers journey: the plan and all ten lessons, written in development sessions at no cost | `data/curriculum/journeys/transformers/` |
 
 Different from the proposal:
 
@@ -225,7 +225,10 @@ Different from the proposal:
 - The hidden-message and "checked" faults are fixed by the new format. **The 37 older RAG lessons
   still have them** and are to be replaced by the RAG journey, not repaired.
 
-Not done yet: the other nine Transformers lessons, the RAG journey, the website's screens for journeys,
+The owner read lesson 3 and approved writing the rest. The other nine have passed the program checks and
+the author's own reading only; the owner has not read them yet.
+
+Not done yet: the RAG journey, the website's screens for journeys,
 building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
 tested with scripted replies, so how well a model follows them is **not known**.
 

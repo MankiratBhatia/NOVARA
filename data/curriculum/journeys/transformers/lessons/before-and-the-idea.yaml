@@ -1,0 +1,240 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: before-and-the-idea
+title: What people tried before, and the new idea
+writer: development session
+terms:
+- concept: recurrent-network
+  meaning: An older kind of model that reads one word after another and keeps a running memory.
+  block: memory
+- concept: attention
+  meaning: Letting every word look directly at every other word and take more from the useful ones.
+  block: look
+- concept: transformer
+  meaning: A model built around attention, with no word-by-word running memory.
+  block: drop
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - The last lesson ended with two needs. The other words must shape the meaning of each word, and this
+    must work even when they are far apart.
+  - 'How would you build that? The obvious answer is to read as people seem to do: from left to right,
+    remembering what came before.'
+- id: answer
+  kind: prose
+  sentences:
+  - That was the leading approach for years, and it works. But its memory fades over long texts, and it
+    has to read one word at a time.
+  - 'The new idea is simple to say: do not carry the words along in a memory. Let each word look back
+    at the others directly.'
+- id: memory
+  kind: prose
+  heading: Reading with a running memory
+  sentences:
+  - Begin with what the computer has. Each word is stored as its embedding, a list of numbers that reflects
+    its meaning.
+  - Now add a second list of numbers, a running memory. Read the first word and write something about
+    it into the memory. Read the second word, combine it with the memory, and get a new memory. Go on
+    to the end.
+  - A model that works this way is called a recurrent network. "Recurrent" means that the same step happens
+    again and again, once for each word.
+- id: chain
+  kind: diagram
+  caption: A recurrent network reading our sentence. The only thing passed from word to word is the memory.
+  nodes:
+  - id: dog
+    text: reads "dog"
+  - id: dropped
+    text: reads "dropped"
+  - id: ball
+    text: reads "ball"
+  - id: it
+    text: reads "it"
+  edges:
+  - source: dog
+    target: dropped
+    text: memory
+  - source: dropped
+    target: ball
+    text: memory, changed
+  - source: ball
+    target: it
+    text: memory, changed again
+- id: works
+  kind: prose
+  sentences:
+  - When the network reaches "it", the memory still holds something about the dog and the ball. So the
+    earlier words can shape the meaning of "it". That is the first need, met.
+- id: fades
+  kind: prose
+  heading: 'First problem: the memory fades'
+  sentences:
+  - The second need is the trouble. The memory has a fixed size, but the text does not. Every new word
+    is written into the same small space.
+  - After three words, a lot of "dog" is still there. After three hundred, very little may be left. Nobody
+    deleted it. It was written over, a little at each step.
+  - Improved versions were built to forget less, and they helped. The information still had to pass through
+    every step in between.
+- id: game
+  kind: prose
+  role: analogy
+  sentences:
+  - Think of the game in which a message is whispered from one person to the next. The first person knows
+    exactly what was said. The tenth has only what survived nine whispers.
+  - 'The match: anything the last word learns about the first has been through everyone in between.'
+  - 'Where the picture stops working: people mishear by accident. A network is trained, so it learns what
+    is worth keeping. It fails because the space is too small, not because it is careless.'
+- id: waits
+  kind: prose
+  heading: 'Second problem: everyone has to wait'
+  sentences:
+  - To read word ten, the network needs the memory from word nine. For that it needs word eight, and so
+    on.
+  - So the words must be handled strictly one after another. That is a pity, because the computers used
+    for this work are built to do thousands of calculations at the same time.
+  - A long text means a long wait, both when the model is trained and when it is used.
+- id: try-steps
+  kind: exercise
+  type: calculate
+  question: A sentence has twelve words. In a recurrent network, how many times is the memory rewritten
+    between reading word 1 and reading word 12, counting the reading of word 12 itself? What does that
+    mean for the information about word 1?
+  hint: Word 2 rewrites the memory once. Then count on.
+  answer: Eleven times. What the network knows about word 1 when it has read word 12 is whatever survived
+    eleven rewrites.
+  why: Each new word changes the memory once, and there are eleven words after the first. In a text of
+    a thousand words it would be 999 rewrites.
+- id: look
+  kind: prose
+  heading: 'The new idea: look directly'
+  sentences:
+  - Now drop the picture of one memory being handed along. Keep the numbers of every word where they are,
+    within reach.
+  - 'When we come to "it", let it look at all the words directly: at "dog", at "dropped", at "ball". It
+    takes a lot from the words that help and little from the rest.'
+  - This is called attention.
+  - '"dog" is now one step from "it", and so is every other word. It makes no difference whether three
+    words stand between them or three hundred.'
+- id: star
+  kind: diagram
+  caption: The same sentence with attention. "it" reaches each word in one step, and no word has to pass
+    a message on for another.
+  nodes:
+  - id: it
+    text: '"it"'
+  - id: dog
+    text: '"dog"'
+  - id: dropped
+    text: '"dropped"'
+  - id: ball
+    text: '"ball"'
+  edges:
+  - source: it
+    target: dog
+    text: looks
+  - source: it
+    target: dropped
+    text: looks
+  - source: it
+    target: ball
+    text: takes most
+- id: drop
+  kind: prose
+  heading: 'The bold step: drop the memory'
+  sentences:
+  - At first, attention was added to recurrent networks as a helper. The network still read word by word,
+    and attention let it look back.
+  - Then came a bold question. If every word can look at every other word, do we need the running memory
+    at all?
+  - The model that answered "no" is the Transformer. It is built around attention and has no memory that
+    is handed from word to word.
+  - That removes the waiting as well. No word needs another word to finish first, so all of them can be
+    worked on at the same time.
+- id: compare
+  kind: comparison
+  header:
+  - Question
+  - Recurrent network
+  - Transformer
+  rows:
+  - - How does a word learn about another?
+    - Through a memory that passes every word in between
+    - By looking at it directly
+  - - What if they are far apart?
+    - The information may have faded
+    - It is still one step away
+  - - Can words be worked on at the same time?
+    - No, each one waits for the one before
+    - 'Yes'
+  - - What does it cost?
+    - One step for each word
+    - Every word is compared with every other, which becomes a lot of work in long texts
+- id: fair
+  kind: prose
+  sentences:
+  - The last row matters. Attention is not free, and long texts are where it becomes expensive. Lesson
+    8 comes back to this.
+  - Both kinds of model learn in the same general way, by adjusting internal numbers during training.
+    What differs is how one word gets at another.
+- id: paper
+  kind: paper
+  source: p16754
+  quote: In this work we propose the Transformer, a model architecture eschewing recurrence and instead
+    relying entirely on an attention mechanism to draw global dependencies between input and output.
+  says:
+  - The authors propose the Transformer.
+  - It avoids recurrence and relies entirely on attention to connect input and output.
+  plain:
+  - '"Eschewing recurrence" means doing without the word-by-word memory.'
+  - '"Global dependencies" are links between any two places, near or far. The input might be an English
+    sentence and the output its translation.'
+  matters: The important word is "entirely". Attention was already known as a helper. The new claim is
+    that it can do the job alone.
+  connects: This one sentence is the bold step you have just read about, in the words of the people who
+    took it.
+  limits: The result the passage reports is for translation only.
+- id: aware
+  kind: misconception
+  belief: Attention means that the computer concentrates, or is aware of something.
+  tempting: The name is borrowed from people, and we know what paying attention feels like.
+  truth: It is a calculation that decides how much of each word's numbers to take. The name describes
+    the effect and says nothing about a mind. The next lesson shows the whole calculation.
+- id: try-letter
+  kind: exercise
+  type: scenario
+  question: A tool reads long letters and answers questions about them. It is good on the last paragraph,
+    but often wrong about who wrote the letter, which is said in the first line. Which kind of model would
+    you suspect, and how could you test your suspicion?
+  hint: What could you move, without changing what the letter says?
+  answer: A recurrent network whose memory has faded. To test it, move the line with the name to the end
+    of the letter and ask again. If the answers are now right, distance was the problem.
+  why: The test changes only one thing, how far the name has to travel. If the tool still gets the name
+    wrong when it is close, then fading memory is not the cause.
+- id: try-fast
+  kind: exercise
+  type: spot_the_error
+  question: 'A friend says: "Transformers are quicker because they do less work." What is wrong with that?'
+  hint: Read the last two rows of the table together.
+  answer: They may do more work, since every word is compared with every other. They finish sooner because
+    the work can be done at the same time.
+  why: Amount of work and waiting time are different things. Ten people can finish a big job sooner than
+    one person finishes a small one, as long as nobody has to wait for anybody else.
+- id: try-explain
+  kind: exercise
+  type: explain
+  question: Explain the difference between the two kinds of model to a friend, using a group of people
+    who have to answer a question about a long story.
+  hint: In one version each person hears only the person before. In the other, everyone can do something
+    different.
+  answer: 'One good answer: in the first group each person hears the story only through the person before
+    them, so the last one knows a worn-down version. In the second group everybody has the whole story
+    on the table, and each person reads the parts that help with their question.'
+  why: 'A good answer shows both differences: the information is not worn down on the way, and nobody
+    has to wait for a turn.'
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now say what reading word by word loses, and what attention changes.
+  - But we skipped the most important part. "It takes a lot from the words that help." How does a word
+    know which ones help? That is the next lesson.

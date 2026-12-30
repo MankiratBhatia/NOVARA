@@ -1,0 +1,151 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: why-sentences-are-hard
+title: Why is a simple sentence hard for a computer?
+writer: development session
+terms:
+- concept: context
+  meaning: The surrounding words, which a reader uses to decide what a word means here.
+  block: context
+- concept: long-link
+  meaning: Two words that belong together although many words stand between them.
+  block: far
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - 'Read this sentence: The dog dropped the ball because it was slippery.'
+  - What was slippery? You thought of the ball at once, without any effort.
+  - A computer has no such reflex. This lesson shows what makes the sentence hard. The next one shows
+    what people tried, and the idea that changed the field.
+- id: answer
+  kind: prose
+  sentences:
+  - 'The short answer: a word does not carry its whole meaning with it. Part of the meaning sits in the
+    other words, and those can be far away.'
+  - So a computer cannot understand a sentence by looking up its words one at a time.
+- id: dictionary
+  kind: prose
+  heading: 'First idea: look every word up'
+  sentences:
+  - Suppose you give the computer a perfect dictionary. It looks up "dog", "dropped" and "ball", and gets
+    good answers.
+  - Then it looks up "it". The best a dictionary can say is "the thing we were talking about". Which thing?
+    The dictionary was printed long before our sentence was written, so it cannot know.
+- id: pair
+  kind: comparison
+  header:
+  - The sentence
+  - '"it" means'
+  - What told you
+  rows:
+  - - The dog dropped the ball because it was slippery.
+    - the ball
+    - Slippery things are easily dropped.
+  - - The dog dropped the ball because it was tired.
+    - the dog
+    - A dog can be tired. A ball cannot.
+- id: context
+  kind: prose
+  heading: The meaning moves when the neighbours change
+  sentences:
+  - The two sentences differ in one word, and that word is not "it". Yet the meaning of "it" jumped from
+    the ball to the dog.
+  - The surrounding words that a reader uses to decide what a word means are called its context.
+  - Notice how much you did. You found the two things "it" could be, you noticed the last word, and you
+    used what you know about balls and dogs.
+- id: clue
+  kind: diagram
+  caption: How "it" gets its meaning in the first sentence. The clue comes from one word and the meaning
+    from another.
+  nodes:
+  - id: slippery
+    text: '"slippery"'
+  - id: it
+    text: '"it"'
+  - id: ball
+    text: '"ball"'
+  - id: dog
+    text: '"dog"'
+  edges:
+  - source: slippery
+    target: it
+    text: gives the clue
+  - source: it
+    target: ball
+    text: 'fits: a ball can be slippery'
+  - source: it
+    target: dog
+    text: fits badly
+- id: rule
+  kind: prose
+  heading: 'Second idea: write a rule'
+  sentences:
+  - 'You might suggest a rule: "it" means the nearest thing mentioned before it.'
+  - Try it. In the first sentence the nearest thing is the ball, and the rule is right. In the second
+    the nearest thing is still the ball, and the rule is wrong.
+  - You could add a second rule to repair the first. Soon another sentence breaks that one too, because
+    the answer depends on meaning and not on position.
+- id: try-cup
+  kind: exercise
+  type: apply
+  question: The cup would not fit in the box because it was too big. What does "it" mean? Now change one
+    word so that "it" means the other thing.
+  hint: Ask which of the two things would have to be big to cause the problem.
+  answer: '"it" means the cup. Change "big" to "small", and "it" means the box.'
+  why: A cup that is too big does not fit, and a box that is too small does not hold it. Again one word
+    of context moved the meaning, while "it" and its position stayed the same.
+- id: far
+  kind: prose
+  heading: The word that matters may be far away
+  sentences:
+  - There is a second difficulty. The word that matters may be a long way off.
+  - 'Read this: The keys that I left on the table next to the letters and the old newspaper are missing.'
+  - Why "are" and not "is"? Because of "keys". But fourteen words stand between "keys" and "are", and
+    the word just before "are" is "newspaper", which would need "is".
+  - Two words that belong together although many words stand between them form a long-range link. Ordinary
+    writing is full of them.
+- id: model
+  kind: prose
+  sentences:
+  - This matters for a language model, the kind of program that has learned which words tend to follow
+    which.
+  - Give it "The keys that I left on the table next to the letters and the old newspaper" and ask for
+    the next word. To say "are", it must connect back to "keys", across everything in between.
+  - 'So a good model needs two abilities: to let the other words shape the meaning of each word, and to
+    do so over any distance.'
+- id: bigger
+  kind: misconception
+  belief: A bigger dictionary would solve the problem.
+  tempting: Many mistakes do come from missing words, so more entries sound like the cure.
+  truth: A bigger dictionary lists more possible meanings for each word. It still does not say which one
+    is meant here. That choice needs the rest of the sentence.
+- id: try-window
+  kind: exercise
+  type: scenario
+  question: 'A simple program guesses the next word by looking at the last five words only. It has to
+    continue: The children who played in the garden behind the old house. Its choice is "was" or "were".
+    What will it probably choose, and why?'
+  hint: Write down the only five words it can see.
+  answer: Probably "was". It sees "garden behind the old house", where everything is single. The word
+    that calls for "were" is "children", and it is outside the five words.
+  why: The link between "children" and "were" is longer than what the program can see. Showing it a few
+    more words would repair this sentence, and a longer sentence would break it again.
+- id: try-translate
+  kind: exercise
+  type: spot_the_error
+  question: 'A friend plans a translation program: look up each word, write down its translation, go to
+    the next word. "If a word has several meanings," the friend says, "I will always use the most common
+    one." What goes wrong?'
+  hint: Think of a word whose meaning you could not decide without reading on.
+  answer: The most common meaning is the same in every sentence, but the right meaning is not. "it", "bank"
+    or "light" need the surrounding words before a translation can be chosen.
+  why: The plan never looks at context. It will be right whenever the common meaning happens to fit and
+    wrong whenever it does not, and it cannot tell the two cases apart.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - 'You can now say why a word''s meaning cannot be looked up on its own: it depends on context, and
+    the context that matters may be far away.'
+  - So how can a computer let every word be shaped by the others? The next lesson starts with the obvious
+    way, reading from left to right, and shows where it struggles.

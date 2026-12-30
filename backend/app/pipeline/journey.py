@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.learn.journey.author import Author, Outcome, split_lesson
@@ -21,6 +22,7 @@ from app.learn.journey.checks import Fault, lesson_faults, plan_faults
 from app.learn.journey.models import JourneyLesson, JourneyPlan
 from app.learn.verify import Detector, PassageFacts, VerifyScope, build_name_lists
 from app.pipeline.course_inputs import StoredPaper, load_papers
+from app.storage.models import Passage, Source
 
 
 def _read(path: Path) -> Any:
@@ -63,8 +65,21 @@ class JourneyWorld:
 
 
 def open_world(session: Session, plan: JourneyPlan, paper_ids: Sequence[str]) -> JourneyWorld:
-    """`paper_ids`: other papers of the topic, beside the plan's founding ones."""
-    papers = load_papers(session, {*plan.founding_papers, *paper_ids})
+    """`paper_ids`: other papers of the topic, beside the founding ones and those whose passages
+    the plan names."""
+    named = {int(r[1:]) for x in plan.lessons for r in x.passages}
+    found = {
+        passage_id: paper_id
+        for passage_id, paper_id in session.execute(
+            select(Passage.id, Source.paper_id)
+            .join(Source, Source.id == Passage.source_id)
+            .where(Passage.id.in_(named))
+        )
+        if paper_id is not None
+    }
+    if named - set(found):
+        raise ValueError(f"passages are not stored: {sorted(named - set(found))}")
+    papers = load_papers(session, {*plan.founding_papers, *paper_ids, *found.values()})
     missing = sorted(set(plan.founding_papers) - set(papers))
     if missing:
         raise ValueError(f"founding papers are not stored: {', '.join(missing)}")

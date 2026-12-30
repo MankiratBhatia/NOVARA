@@ -19,6 +19,8 @@ concepts:
      meaning: "A program that has learned from a great deal of text which words tend to follow which."}
   - {id: training, label: training, basics: language-models, needs: [language-model],
      meaning: "The stage in which a model's internal numbers are adjusted until its predictions improve; when it is used afterwards they stay fixed."}
+  - {id: parameter, label: parameter, basics: language-models, needs: [training],
+     meaning: "One of the internal numbers that training adjusts and use leaves alone."}
   - {id: token, label: token, basics: tokens-and-context, needs: [language-model],
      meaning: "A small piece of text, often a word or part of a word, that a language model handles as one unit."}
   - {id: vector, label: vector, basics: vectors-and-similarity,
@@ -55,12 +57,12 @@ concepts:
      meaning: "Adding a round's result to what was there before, so nothing is lost."}
   - {id: prediction-error, label: prediction error, also: [loss], needs: [layer, training],
      meaning: "A number that says how far a prediction was from the word that really came next."}
-  - {id: parameter, label: parameter, also: [weights of the model], needs: [prediction-error],
-     meaning: "One of the internal numbers that training adjusts and use leaves alone."}
+  - {id: gradient, label: gradient, needs: [prediction-error, parameter],
+     meaning: "How much the prediction error changes when one parameter is nudged; training follows it."}
   - {id: decoder, label: decoder, also: [encoder], needs: [layer],
      meaning: "The part that writes text one token at a time; the encoder is the part that reads."}
   # Level 3
-  - {id: query-key-value, label: query, also: [query vector, key vector, value vector], needs: [context-vector, parameter],
+  - {id: query-key-value, label: "query, key and value", also: [query, query vector, key vector, value vector], needs: [context-vector, parameter],
      meaning: "Three vectors made from each word, for asking, for being found, and for what is passed on."}
   - {id: softmax, label: softmax, needs: [attention-weight],
      meaning: "The formula that turns any scores into shares that add up to 1."}
@@ -104,7 +106,7 @@ lessons:
     teaches: [recurrent-network, attention, transformer]
     uses: [context, long-link, embedding]
     visual: A chain of words passing one memory along, beside every word linked to every word.
-    passages: [p16751, p16754]
+    passages: [p16754]
   - id: how-a-word-finds-words
     level: 2
     title: How one word finds the words it needs
@@ -126,7 +128,7 @@ lessons:
     visual: Two sentences with the same words in another order, with and without the signal.
     numbers: A word's vector before and after its position is added.
     math: arithmetic
-    passages: [p16784]
+    passages: [p16788]
   - id: a-full-layer
     level: 2
     title: From one step of attention to a full layer
@@ -135,24 +137,26 @@ lessons:
     uses: [context-vector, positional-encoding]
     components: [small-network, carry-over]
     visual: One word's numbers moving through a layer.
+    numbers: The small network spotting two things at once, and old numbers added back.
     math: arithmetic
-    passages: [p16762, p16780]
+    passages: [p16780]
   - id: predicting-and-training
     level: 2
     title: How it predicts a word, and how it learned to
     outcome: Say for any step whether it belongs to training or to use, and what is fixed in each.
-    teaches: [prediction-error, parameter, decoder]
-    uses: [layer, token, training]
+    teaches: [decoder, prediction-error, gradient]
+    uses: [layer, token, training, parameter]
     components: [adjuster, next-token]
-    visual: The same model in training and in use, side by side.
+    visual: The loop in which each new word is added to the text.
+    numbers: Shares for the next word before and after one small step of training.
     math: arithmetic
-    passages: [p16760, p16783]
+    passages: [p16760]
   - id: the-attention-formula
     level: 3
     title: Reading the attention formula
     outcome: Work the attention formula through by hand and say what each symbol is for.
     teaches: [query-key-value, softmax, scaling]
-    uses: [relevance-score, attention-weight, context-vector, dot-product, parameter]
+    uses: [relevance-score, attention-weight, context-vector, dot-product, parameter, gradient]
     visual: Scores and shares with and without scaling.
     numbers: One query against three keys, scaled and turned into shares.
     math: formula
@@ -163,8 +167,8 @@ lessons:
     outcome: Weigh what a design choice buys against what it costs.
     teaches: [multi-head, self-attention, cost]
     uses: [scaling, recurrent-network]
-    visual: How the number of scores grows with the length of the text.
-    numbers: The number of scores for short and long texts.
+    visual: What two heads each take from the same words.
+    numbers: Two heads with different scores, and one head that has to compromise.
     math: formula
     passages: [p16756, p16772, p16793]
   - id: reading-the-paper
@@ -172,13 +176,13 @@ lessons:
     title: Reading the paper that introduced it
     outcome: Read the paper's results and its variations table and judge what they support.
     teaches: [benchmark, ablation]
-    uses: [multi-head, decoder, training]
-    math: arithmetic
+    uses: [multi-head, decoder, training, positional-encoding]
+    math: none
     passages: [p16806, p16812, p16813]
   - id: what-is-unsolved
     level: 3
     title: What is still unsolved
     outcome: Name an open question and say what evidence would answer it.
     teaches: [open-questions]
-    uses: [cost, ablation, self-attention]
-    passages: [p16795, p16822]
+    uses: [cost, ablation, self-attention, attention-weight]
+    passages: [p16795, p6769, p12177, p6149]
