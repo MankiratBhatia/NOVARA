@@ -1,6 +1,7 @@
 # How NOVARA should teach: audit and proposal
 
-30 December 2026. **Proposal: nothing here is built yet, and nothing was spent.** It answers the owner's
+30 December 2026. **Approved and built on 30 December 2026 as `app/learn/journey/`; see section 11 for what
+exists and what does not. Nothing was spent.** It answers the owner's
 review of the five test lessons. The four new prompts are in `docs/teaching_v2/`.
 
 ## 1. The short version
@@ -203,3 +204,30 @@ unchecked explanation.
 **Risk to the date.** This is more than the plan's N3 allowed for. If the two journeys are not ready by
 20 January, we publish Levels 1 and 2 first and add Level 3 after the release. Lessons are never rushed
 through the quality gate to meet the date.
+
+## 11. What was built (30 December 2026)
+
+| Built | Where |
+|---|---|
+| Journey plan and lesson blocks (no block can carry an internal message) | `app/learn/journey/models.py` |
+| Calculations, always computed by the program | `calc.py` |
+| Plan and lesson checks | `checks.py` |
+| Briefs, founding papers first | `brief.py` |
+| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v1`, `journey_review_v1`, `journey_revise_v1` |
+| Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
+| The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
+| The Transformers plan (ten lessons) and one lesson, "How one word finds the words it needs" | `data/curriculum/journeys/transformers/` |
+
+Different from the proposal:
+
+- Journeys are a **new format beside the old one**, not new blocks in it: stored courses and their
+  hashes stay exactly as they are. They live in files, so no database change was needed.
+- The hidden-message and "checked" faults are fixed by the new format. **The 37 older RAG lessons
+  still have them** and are to be replaced by the RAG journey, not repaired.
+
+Not done yet: the other nine Transformers lessons, the RAG journey, the website's screens for journeys,
+building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
+tested with scripted replies, so how well a model follows them is **not known**.
+
+The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or
+true. The review's scores only hold lessons back and are never reported as evidence.

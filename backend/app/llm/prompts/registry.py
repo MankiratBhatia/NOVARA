@@ -51,6 +51,13 @@ GUIDE_LESSON_PROMPT_VERSION = GUIDE_LESSON_V1
 CHECK_V1 = "check_v1"
 CHECK_PROMPT_VERSION = CHECK_V1
 
+# Teaching method v2 (docs/TEACHING_METHOD_V2.md): plan a journey, write, review and correct a
+# lesson. A correction is sent `journey_revise_v1` followed by `journey_lesson_v1`.
+JOURNEY_PLAN_V1 = "journey_plan_v1"
+JOURNEY_LESSON_V1 = "journey_lesson_v1"
+JOURNEY_REVIEW_V1 = "journey_review_v1"
+JOURNEY_REVISE_V1 = "journey_revise_v1"
+
 # Version -> sha256 of the file's text (newlines normalised to "\n").
 PINNED_DIGESTS: dict[str, str] = {
     EXTRACT_V1: "59b1c2b8abf0d27907c5d2940dad93ea2e54f0bec0daf1cc3d8f5a1397dddc40",
@@ -63,6 +70,10 @@ PINNED_DIGESTS: dict[str, str] = {
     LESSON_V1: "e4f183d0c42de7f6116d5d119af504cbecf82757652acf01e26dfa7ec2428a03",
     GUIDE_LESSON_V1: "1837894b5ebd9a31d8cb63f8e0749ab3c315de0559da58210dd6b1ece340471f",
     CHECK_V1: "c1964f869b5bd477077b81ee89593eaff0f493d80a32d2d4b119d710e32eb2fa",
+    JOURNEY_PLAN_V1: "d7694e69b25d3e89fbbe5df0727e9a016489cb16ca99b05c38dfe0a941c0a9e8",
+    JOURNEY_LESSON_V1: "4e134cecbc368090d686497a58662a0927e26d1a564f3d2a11f6be4099e19ebd",
+    JOURNEY_REVIEW_V1: "3dff2e1468efa5336d54d43d77b1dd106f17ece21abe0739dcfd93cca530784f",
+    JOURNEY_REVISE_V1: "59c013d3ebf2f517b112abf90d83bbb9d9f90f620248822723f7a21d330057db",
 }
 
 

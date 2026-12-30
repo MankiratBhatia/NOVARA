@@ -1,0 +1,184 @@
+# The Transformers journey (teaching method v2, docs/TEACHING_METHOD_V2.md).
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+topic: transformers
+title: Transformers
+writer: development session
+founding_papers: ["1706.03762"]
+
+running_example:
+  situation: A computer reads a sentence and has to work out what the word "it" refers to.
+  input: The dog dropped the ball because it was slippery.
+  result: '"it" refers to the ball.'
+  why_unambiguous: >-
+    A slippery ball explains why it was dropped. A slippery dog would not explain why the dog
+    dropped something.
+
+concepts:
+  # Taught by the shared basics lessons
+  - {id: language-model, label: language model, also: [LLM, large language model], basics: language-models,
+     meaning: "A program that has learned from a great deal of text which words tend to follow which."}
+  - {id: training, label: training, basics: language-models, needs: [language-model],
+     meaning: "The stage in which a model's internal numbers are adjusted until its predictions improve; when it is used afterwards they stay fixed."}
+  - {id: token, label: token, basics: tokens-and-context, needs: [language-model],
+     meaning: "A small piece of text, often a word or part of a word, that a language model handles as one unit."}
+  - {id: vector, label: vector, basics: vectors-and-similarity,
+     meaning: "An ordered list of numbers."}
+  - {id: dot-product, label: dot product, also: [cosine similarity], basics: vectors-and-similarity, needs: [vector],
+     meaning: "One number worked out from two vectors that is large when they point the same way."}
+  - {id: embedding, label: embedding, basics: embeddings, needs: [vector, token],
+     meaning: "The vector a model has learned for a word, so that words with similar meanings have similar vectors."}
+  # Level 1
+  - {id: context, label: context, needs: [language-model],
+     meaning: "The surrounding words, which a reader uses to decide what a word means here."}
+  - {id: long-link, label: long-range link, also: [long-range dependency, long-distance dependency], needs: [context],
+     meaning: "Two words that belong together although many words stand between them."}
+  - {id: recurrent-network, label: recurrent network, also: [recurrent neural network, RNN, recurrence], needs: [embedding, context],
+     meaning: "An older kind of model that reads one word after another and keeps a running memory."}
+  - {id: attention, label: attention, also: [attention mechanism], needs: [recurrent-network, long-link],
+     meaning: "Letting every word look directly at every other word and take more from the useful ones."}
+  - {id: transformer, label: Transformer, needs: [attention],
+     meaning: "A model built around attention, with no word-by-word running memory."}
+  # Level 2
+  - {id: relevance-score, label: relevance score, needs: [attention, embedding],
+     meaning: "A number that says how useful one word is for understanding another."}
+  - {id: attention-weight, label: attention weight, needs: [relevance-score],
+     meaning: "The share of attention one word gives another; the shares of one word add up to 1."}
+  - {id: context-vector, label: context-aware vector, needs: [attention-weight, embedding],
+     meaning: "A word's new list of numbers, blended from the words it attends to."}
+  - {id: positional-encoding, label: positional encoding, needs: [context-vector],
+     meaning: "Numbers added to each word's vector that say where in the sentence it stands."}
+  - {id: neural-network, label: neural network, also: [feed-forward network], needs: [vector],
+     meaning: "A calculation with many adjustable numbers that turns one list of numbers into another."}
+  - {id: layer, label: layer, needs: [context-vector, neural-network],
+     meaning: "One full round of attention followed by a small network; a model repeats many rounds."}
+  - {id: residual, label: residual connection, needs: [layer],
+     meaning: "Adding a round's result to what was there before, so nothing is lost."}
+  - {id: prediction-error, label: prediction error, also: [loss], needs: [layer, training],
+     meaning: "A number that says how far a prediction was from the word that really came next."}
+  - {id: parameter, label: parameter, also: [weights of the model], needs: [prediction-error],
+     meaning: "One of the internal numbers that training adjusts and use leaves alone."}
+  - {id: decoder, label: decoder, also: [encoder], needs: [layer],
+     meaning: "The part that writes text one token at a time; the encoder is the part that reads."}
+  # Level 3
+  - {id: query-key-value, label: query, also: [query vector, key vector, value vector], needs: [context-vector, parameter],
+     meaning: "Three vectors made from each word, for asking, for being found, and for what is passed on."}
+  - {id: softmax, label: softmax, needs: [attention-weight],
+     meaning: "The formula that turns any scores into shares that add up to 1."}
+  - {id: scaling, label: scaled dot-product attention, needs: [query-key-value, softmax],
+     meaning: "Dividing scores by a fixed number so the shares do not become extreme."}
+  - {id: multi-head, label: multi-head attention, also: [attention head], needs: [scaling],
+     meaning: "Several attention calculations side by side, each free to look for something else."}
+  - {id: self-attention, label: self-attention, needs: [scaling],
+     meaning: "Attention among the words of one and the same text."}
+  - {id: cost, label: quadratic cost, also: [algorithmic complexity], needs: [scaling],
+     meaning: "Twice as many words mean four times as many scores to work out."}
+  - {id: benchmark, label: benchmark, also: [BLEU, baseline], needs: [decoder],
+     meaning: "A fixed test that lets different models be compared."}
+  - {id: ablation, label: ablation, needs: [benchmark, multi-head],
+     meaning: "Changing or removing one part to see what it was contributing."}
+  - {id: open-questions, label: open problem, needs: [cost, ablation],
+     meaning: "A question that published work has not settled."}
+
+components:
+  - {id: scorer, label: The scorer, concept: relevance-score, phase: both}
+  - {id: sharer, label: The step from scores to shares, concept: attention-weight, phase: both}
+  - {id: blender, label: The blender, concept: context-vector, phase: both}
+  - {id: position-signal, label: The position signal, concept: positional-encoding, phase: both}
+  - {id: small-network, label: The small network in each layer, concept: neural-network, phase: both}
+  - {id: carry-over, label: The carry-over, concept: residual, phase: both}
+  - {id: adjuster, label: The adjustment step, concept: prediction-error, phase: training}
+  - {id: next-token, label: The next-token step, concept: decoder, phase: both}
+
+lessons:
+  - id: why-sentences-are-hard
+    level: 1
+    title: Why is a simple sentence hard for a computer?
+    outcome: Explain why a word's meaning cannot be looked up on its own.
+    teaches: [context, long-link]
+    uses: [language-model]
+    visual: Lines from "it" to the words it could refer to.
+  - id: before-and-the-idea
+    level: 1
+    title: What people tried before, and the new idea
+    outcome: Explain what reading word by word loses, and what attention changes.
+    teaches: [recurrent-network, attention, transformer]
+    uses: [context, long-link, embedding]
+    visual: A chain of words passing one memory along, beside every word linked to every word.
+    passages: [p16751, p16754]
+  - id: how-a-word-finds-words
+    level: 2
+    title: How one word finds the words it needs
+    outcome: Calculate how a word shares out its attention, and predict what changes when a score changes.
+    teaches: [relevance-score, attention-weight, context-vector]
+    uses: [attention, recurrent-network, vector, embedding, training]
+    components: [scorer, sharer, blender]
+    visual: The shares as bars, and the word's numbers moving towards the word it refers to.
+    numbers: Scores turned into shares, then the shares used to blend the words' numbers.
+    math: arithmetic
+    passages: [p16753]
+  - id: word-order
+    level: 2
+    title: How the model knows the order of the words
+    outcome: Predict what attention alone would confuse, and say how the position signal prevents it.
+    teaches: [positional-encoding]
+    uses: [context-vector]
+    components: [position-signal]
+    visual: Two sentences with the same words in another order, with and without the signal.
+    numbers: A word's vector before and after its position is added.
+    math: arithmetic
+    passages: [p16784]
+  - id: a-full-layer
+    level: 2
+    title: From one step of attention to a full layer
+    outcome: Follow one word through a complete layer and say what each part changes.
+    teaches: [neural-network, layer, residual]
+    uses: [context-vector, positional-encoding]
+    components: [small-network, carry-over]
+    visual: One word's numbers moving through a layer.
+    math: arithmetic
+    passages: [p16762, p16780]
+  - id: predicting-and-training
+    level: 2
+    title: How it predicts a word, and how it learned to
+    outcome: Say for any step whether it belongs to training or to use, and what is fixed in each.
+    teaches: [prediction-error, parameter, decoder]
+    uses: [layer, token, training]
+    components: [adjuster, next-token]
+    visual: The same model in training and in use, side by side.
+    math: arithmetic
+    passages: [p16760, p16783]
+  - id: the-attention-formula
+    level: 3
+    title: Reading the attention formula
+    outcome: Work the attention formula through by hand and say what each symbol is for.
+    teaches: [query-key-value, softmax, scaling]
+    uses: [relevance-score, attention-weight, context-vector, dot-product, parameter]
+    visual: Scores and shares with and without scaling.
+    numbers: One query against three keys, scaled and turned into shares.
+    math: formula
+    passages: [p16764, p16765, p16767, p16769]
+  - id: choices-and-costs
+    level: 3
+    title: Several heads, and what attention costs
+    outcome: Weigh what a design choice buys against what it costs.
+    teaches: [multi-head, self-attention, cost]
+    uses: [scaling, recurrent-network]
+    visual: How the number of scores grows with the length of the text.
+    numbers: The number of scores for short and long texts.
+    math: formula
+    passages: [p16756, p16772, p16793]
+  - id: reading-the-paper
+    level: 3
+    title: Reading the paper that introduced it
+    outcome: Read the paper's results and its variations table and judge what they support.
+    teaches: [benchmark, ablation]
+    uses: [multi-head, decoder, training]
+    math: arithmetic
+    passages: [p16806, p16812, p16813]
+  - id: what-is-unsolved
+    level: 3
+    title: What is still unsolved
+    outcome: Name an open question and say what evidence would answer it.
+    teaches: [open-questions]
+    uses: [cost, ablation, self-attention]
+    passages: [p16795, p16822]

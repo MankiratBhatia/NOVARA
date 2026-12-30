@@ -44,6 +44,11 @@ model writer. The other nine parts are presented as "not in a short guide", neve
 
 Every guide is labelled as written by a model and **not independently evaluated**.
 
+**Changed on 30 December 2026:** after the lesson test the owner approved journeys instead of the
+five-lesson guide (`docs/TEACHING_METHOD_V2.md`). RAG and Transformers get full journeys at launch. The
+release date does not move: 31 January 2027. If the journeys are not ready by 20 January, Levels 1 and 2
+launch first and Level 3 follows.
+
 ## 3. Work by date
 
 Dates include the owner's decisions and reading. The first date to protect is **6 January**.
