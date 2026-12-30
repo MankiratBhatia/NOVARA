@@ -80,6 +80,11 @@ on 8 January. **No new feature starts after 23 January.**
 - **Prices** were checked on the official page on 2026-12-30: Haiku 5.5 $0.10 / $0.50 and Sonnet 5.6
   $2 / $10 per million input / output tokens. The test uses Sonnet 5.6, released on 21 December at
   the price of 5.5.
+- **N2 was run on 2026-12-30.** Five of six lessons were written; one reply was cut off at the output
+  limit twice, so that lesson counts as not written. The answered requests cost **$0.257**. The
+  spending file counts $0.444, because two requests that failed to connect (a fault in the test
+  script, since fixed) stay at their worst case. The Anthropic console shows the true figure. The
+  owner's reading decides the result (section 5).
 - **The cap is enforced in code** (`app/llm/spend_cap.py`): each request's worst case is reserved in
   `data/release/spend.json` before it is sent, and a request that might not fit is not sent.
 - **N2's worst case:** $0.56 if all 12 requests are answered at full length the first time; retries

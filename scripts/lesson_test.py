@@ -192,9 +192,12 @@ def run_model(
     model: str, folder: Path, main: Path, provider: Provider | None, cap: SpendCap
 ) -> tuple[list[Written], list[str]]:
     settings = settings_for(folder, model, main, rehearsal=provider is not None)
-    if provider is None:
-        provider = CappedProvider(make_provider(settings), cap, STEP)
-    used: Provider = provider
+
+    def client(_: Settings) -> Provider:
+        """A new real provider for each build: its connections belong to that build's event loop,
+        and reusing them fails the next build's first request (which then counts in full)."""
+        return provider or CappedProvider(make_provider(settings), cap, STEP)
+
     database = settings.data_dir / "app.db"
     if not database.exists():
         copy_database(main / "data" / "app.db", database)
@@ -208,7 +211,7 @@ def run_model(
                     topic,
                     session,
                     settings=settings,
-                    client_factory=lambda _: used,
+                    client_factory=client,
                     embedder=get_embedder(),
                     now=utcnow(),
                     guide=Guide(lessons),
@@ -302,7 +305,13 @@ def write_reading(folder: Path, written: list[Written], *, rehearsal: bool) -> N
         )
         for label, item in zip("AB", versions, strict=False):
             name = f"{lesson_key} · version {label}"
-            key[name] = {"model": item.model, "dropped": dict(item.dropped)}
+            key[name] = {
+                "model": item.model,
+                "written": item.lesson.written,
+                "dropped": dict(item.dropped),
+            }
+            if not item.lesson.written:
+                continue  # nothing to read; the key says so
             body = "".join(render_block(b) for b in item.lesson.blocks)
             pages.append(
                 f"<article><p class=s>{html.escape(name)}</p>"
