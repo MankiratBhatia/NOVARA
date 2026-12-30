@@ -228,7 +228,11 @@ Different from the proposal:
 The owner read lesson 3 and approved writing the rest. The other nine have passed the program checks and
 the author's own reading only; the owner has not read them yet.
 
-Not done yet: the RAG journey, the website's screens for journeys,
+The RAG journey (ten lessons, `data/curriculum/journeys/rag/`) was written the same way on 2026-12-30.
+It needed one addition to the format: a part can work in the `preparation` phase, before the first
+question. The owner has not read it yet.
+
+Not done yet: the website's screens for journeys,
 building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
 tested with scripted replies, so how well a model follows them is **not known**.
 

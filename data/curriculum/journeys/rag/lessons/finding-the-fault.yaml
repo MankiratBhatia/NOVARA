@@ -1,0 +1,236 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: finding-the-fault
+title: Measuring, and finding the fault
+writer: development session
+terms:
+- concept: test-set
+  meaning: Questions with known answers and known sources, kept aside for checking the system.
+  block: test
+- concept: recall
+  meaning: The share of what should have been found that really was found.
+  block: recall
+- concept: faithfulness
+  meaning: The share of an answer's statements that the passages support.
+  block: faithful
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - 'The shop''s assistant tells a customer that opened headphones can be exchanged for another colour.
+    The answer is wrong. The team says: "We need a better language model."'
+  - Do they? How would you find out?
+- id: answer
+  kind: prose
+  sentences:
+  - 'A RAG system is a chain, and any link can break. From outside, all the breaks look the same: a wrong
+    answer.'
+  - So you look at what each step handed to the next, and you measure the finding and the writing separately.
+- id: trace
+  kind: prose
+  heading: From the wrong answer back to its cause
+  sentences:
+  - Take one wrong answer and walk back through the chain. At each step ask one question that can be answered
+    with yes or no.
+- id: steps
+  kind: steps
+  sentences:
+  - Is the right rule in the folder at all? If not, no part of the system can help. The rule has to be
+    written.
+  - Is there a chunk that states the rule completely? If not, the cutting is at fault.
+  - Was that chunk among the first results of the search? If not, the search is at fault.
+  - Did it reach the prompt? If not, k was too small, or the second look put it too far down.
+  - Was it in the prompt, and the answer is still wrong? Only now is the writer at fault.
+- id: tree
+  kind: diagram
+  caption: Walk down as long as the answer is yes. The first "no" is the place to repair.
+  nodes:
+  - id: a
+    text: Is the rule in the folder?
+  - id: b
+    text: Is it whole in one chunk?
+  - id: c
+    text: Did the search find that chunk?
+  - id: d
+    text: Did it reach the prompt?
+  - id: e
+    text: Then look at the writer
+  edges:
+  - source: a
+    target: b
+    text: 'yes'
+  - source: b
+    target: c
+    text: 'yes'
+  - source: c
+    target: d
+    text: 'yes'
+  - source: d
+    target: e
+    text: 'yes'
+- id: repairs
+  kind: comparison
+  header:
+  - What you see
+  - Where it broke
+  - What to try
+  rows:
+  - - The folder says nothing about it
+    - Documents
+    - Write the rule, and make the system say "not found"
+  - - The chunk begins with "This does not apply"
+    - Cutting
+    - Cut by subject, keep the heading
+  - - The right chunk is not in the list
+    - Search
+    - Add the other kind of search
+  - - It stands in twelfth place
+    - Order
+    - Raise k, or add a second look
+  - - It is in the prompt, and the answer ignores it
+    - Writer
+    - Fewer passages, clearer instructions, another model
+- id: try-trace
+  kind: exercise
+  type: scenario
+  question: 'A customer asks how long gift cards are valid. The system says two years, and the right answer
+    is three. In the prompt you find a chunk that reads: "They are valid for three years." Above it stands
+    another: "Repairs are free for two years." Which step broke first?'
+  hint: Read the first chunk with the eyes of someone who has seen nothing else.
+  answer: The cutting. "They" no longer tells anybody that this is about gift cards. The writer chose
+    badly too, but it was given a chunk that nobody could understand on its own.
+  why: Look for the earliest break. A better model might have guessed correctly here, and the next chunk
+    of the same kind would fail again.
+- id: test
+  kind: prose
+  heading: From one answer to many
+  sentences:
+  - One answer tells you about one answer. To know how the system does, you need many questions.
+  - So you write a list of questions and note for each the right answer and the chunk that contains it.
+    The list is kept aside. If you improve the system by looking at these questions again and again, you
+    will end up with a system that is good at these questions.
+  - Such a list is called a test set. Put in some questions that the folder does not answer. You learned
+    why in lesson 6.
+- id: test-why
+  kind: prose
+  sentences:
+  - Why write down the chunk as well as the answer? Because with it, the test set lets you check the search
+    without the writer.
+- id: recall
+  kind: prose
+  heading: One number for each half
+  sentences:
+  - 'For the search, ask: how much of what should have been found was found? This is called recall.'
+  - Say ten questions each have one right chunk, and for seven of them it is among the first five results.
+    Then the recall for the first five is seven out of ten.
+  - Notice what this tells you. For the other three questions, the writer never had a chance. No better
+    language model can repair them.
+- id: faithful
+  kind: prose
+  sentences:
+  - 'For the writer, ask: how much of what it said is supported by the passages it was given? Split the
+    answer into single statements, check each one, and take the share that is supported. This is called
+    faithfulness.'
+  - The answer about the headphones has two statements. "Not once the seal is broken" is supported, and
+    "you can exchange them" is not. So its faithfulness is one half.
+- id: not-true
+  kind: prose
+  sentences:
+  - Faithful is not the same as correct. If the folder contains an old rule and the answer repeats it
+    word for word, the faithfulness is perfect and the answer is wrong.
+  - The reverse happens as well. A model can give the right answer from its own memory while the passages
+    say nothing about it. That is correct and not faithful. It is luck you cannot check.
+- id: four
+  kind: comparison
+  header:
+  - Right chunk found?
+  - Answer follows the passages?
+  - What it means
+  rows:
+  - - 'Yes'
+    - 'Yes'
+    - The system works as intended
+  - - 'Yes'
+    - 'No'
+    - The writer is at fault
+  - - 'No'
+    - 'Yes'
+    - The writer faithfully repeats the wrong page
+  - - 'No'
+    - 'No'
+    - Repair the search first, then look again
+- id: paper-faith
+  kind: paper
+  source: p1220
+  quote: Faithfulness is calculated as the proportion of claims in the model’s answer that are directly
+    supported by the retrieved context.
+  says:
+  - Faithfulness is the proportion of claims in the answer that are directly supported by the retrieved
+    context.
+  plain:
+  - '"Proportion" means share, and "claims" are our single statements.'
+  - '"Retrieved context" is the set of passages that were found.'
+  matters: A definition like this lets two teams measure the same thing. Without it, "faithful" could
+    mean anything.
+  connects: It is the calculation you did for the two statements about the headphones.
+  limits: It measures whether the generator is inventing information.
+- id: paper-extract
+  kind: paper
+  source: p17458
+  quote: Typically, this occurs when there is too much noise or contradicting information in the context.
+  says:
+  - This occurs typically when there is too much noise or contradicting information in the context.
+  plain:
+  - '"This" is a failure the authors call not extracted: the right text was in the prompt, and the model
+    still did not give the right answer.'
+  - '"Noise" is text that does not help with the question.'
+  matters: It tells you that even a fault of the writer can have its cause further up. Too many passages
+    make its job harder.
+  connects: It is the last row of the table of repairs, and the reason why "fewer passages" stands there.
+  limits: The answer is present in the context, but the large language model failed to extract the correct
+    answer.
+- id: one-number
+  kind: misconception
+  belief: One overall mark for the answers is enough.
+  tempting: In the end only the answers matter to the customer.
+  truth: It tells you that something is wrong and not where. If you then replace the writer while the
+    search is at fault, you spend money and nothing gets better.
+- id: try-recall
+  kind: exercise
+  type: calculate
+  question: A test has twenty questions. For fifteen of them the right chunk is among the first five results.
+    The system answers twelve questions correctly, all of them among those fifteen. How many failures
+    come from the search and how many from the writer?
+  hint: Split the eight wrong answers into two groups.
+  answer: Five come from the search, because the right chunk was missing. Three come from the writer,
+    because it had the chunk and still failed.
+  why: A perfect writer could bring you to fifteen and no further. A better search is needed for the last
+    five.
+- id: try-faithful-wrong
+  kind: exercise
+  type: spot_the_error
+  question: 'A team reports: "Faithfulness is almost perfect, so our answers can be trusted." Describe
+    a situation in which this is true and customers still get wrong answers.'
+  hint: What is faithfulness compared with?
+  answer: For example, the folder contains last year's prices. The answers repeat them exactly, so the
+    faithfulness is perfect and every price is wrong.
+  why: Faithfulness compares the answer with the passages, not with the world. Somebody has to look after
+    the passages.
+- id: try-paper-def
+  kind: exercise
+  type: read_the_paper
+  question: 'Look at the definition in the first quote. An answer says: "I could not find this in the
+    documents." What would its faithfulness be? What does that tell you about using this measurement alone?'
+  hint: How many claims about the subject does this answer contain?
+  answer: There is hardly any claim to support, so the measurement says little or cannot be worked out.
+    A system that always refuses would never be unfaithful, and it would be useless.
+  why: A measurement rewards what it counts. Always ask how somebody could get a good value with a bad
+    system.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now trace a wrong answer to the step that caused it and name a measurement that would have
+    shown it.
+  - Two questions to carry into a paper. Did they measure the finding and the writing separately? And
+    could a bad system score well on their measurement?
+  - With these in hand, you are ready for the results of the paper that started it all.

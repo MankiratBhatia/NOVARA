@@ -1,0 +1,156 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: why-good-models-get-it-wrong
+title: Why does a good model give a wrong answer?
+writer: development session
+terms:
+- concept: hallucination
+  meaning: An answer that sounds right but has nothing true behind it.
+  block: name
+- concept: cutoff
+  meaning: The day a model's training text ends. It has read nothing written later.
+  block: cutoff
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - 'A shop lets a language model answer its customers. Someone asks: Can I return headphones after opening
+    the box?'
+  - 'The model replies at once: "Yes, you can return them within thirty days." It is friendly, clear and
+    wrong. This shop does not take headphones back once the seal is broken.'
+  - The model is a good one. So what happened?
+- id: answer
+  kind: prose
+  sentences:
+  - 'The short answer: nobody ever showed the model this shop''s rules. It wrote what such an answer usually
+    looks like.'
+  - A language model always has something to say. That is different from having something to go on.
+- id: how
+  kind: prose
+  heading: What the model did
+  sentences:
+  - Think about what the model is. It learned from a great deal of text which words tend to follow which.
+  - Many shops let you return things within thirty days, and many web pages say so. After a question about
+    returns, words like "yes" and "thirty days" are a very likely way to go on.
+  - So the model did its job. It produced likely words. Nothing in that job asks whether the words are
+    true for this shop.
+- id: student
+  kind: prose
+  role: analogy
+  sentences:
+  - Imagine a student in an oral exam who has read widely but missed one chapter. Asked about that chapter,
+    the student does not stay silent. An answer comes out that sounds like all the other answers.
+  - 'The match: both fill a hole with something that fits the style.'
+  - 'Where the picture stops working: the student knows that the chapter was missed. The model has no
+    list of what it has read, so it gets no warning.'
+- id: name
+  kind: prose
+  sentences:
+  - An answer that sounds right but has nothing true behind it is called a hallucination.
+  - The word can mislead you. The model is not confused, and nothing has broken. A true answer and a made-up
+    one are produced in exactly the same way. That is why they sound equally sure.
+- id: try-sure
+  kind: exercise
+  type: spot_the_error
+  question: 'A colleague says: "I can tell when the model is making things up. It starts to sound unsure."
+    What is wrong with relying on that?'
+  hint: How is a true answer produced, and how is a made-up one produced?
+  answer: Both are made the same way, by choosing likely words. A made-up answer can use the same firm
+    tone, because firm answers are common in the text the model learned from.
+  why: The tone tells you how such answers are usually written. It does not tell you whether this one
+    has anything behind it.
+- id: three
+  kind: prose
+  heading: Which questions are risky
+  sentences:
+  - When is the danger large? Look at what the model has to go on. There are three cases.
+  - The first is something that many texts agree on, such as the capital of France. The model has met
+    it again and again.
+  - The second is something that happened after the model was trained.
+  - The third is something that was never public, such as this shop's rules.
+- id: cutoff
+  kind: prose
+  sentences:
+  - Take the second case. A model learns from text that was collected up to some day. That day is its
+    knowledge cutoff. After training, its internal numbers stay fixed, and so does what it knows.
+  - Ask who won a match last week, and it cannot have read about it. It may still answer.
+- id: cases
+  kind: diagram
+  caption: What the model has to go on. Only in the first case does its training help.
+  nodes:
+  - id: a
+    text: Written about in many places
+  - id: b
+    text: Happened after the cutoff
+  - id: c
+    text: Never made public
+  - id: r
+    text: A sure-sounding answer
+  edges:
+  - source: a
+    target: r
+    text: often right
+  - source: b
+    target: r
+    text: a guess
+  - source: c
+    target: r
+    text: a guess
+- id: table
+  kind: comparison
+  header:
+  - Question
+  - What the model has to go on
+  - Risk
+  rows:
+  - - What is the capital of France?
+    - Countless texts that agree
+    - Low
+  - - Who won the match last week?
+    - Nothing, it came too late
+    - High
+  - - Can I return opened headphones here?
+    - Only what other shops do
+    - High
+- id: try-sort
+  kind: exercise
+  type: apply
+  question: Sort these three questions by risk, and give a reason for each. How do plants use light? What
+    is the phone number of my dentist? What does our contract say about notice periods?
+  hint: For each one, ask who has written about it, and when.
+  answer: The first is low, because it is explained in many places. The other two are high. A dentist's
+    number is hardly ever mentioned and may have changed, and the contract was never public.
+  why: The topic does not decide the risk. What decides it is whether the answer was in the training text,
+    often enough and still up to date.
+- id: retrain
+  kind: prose
+  heading: A tempting repair
+  sentences:
+  - Could the shop simply train the model on its rules?
+  - It can help, but it is slow and costly, and the rules change. After every change you would have to
+    train again. And even then the model would hand you likely words, without a page you could check.
+  - There is a simpler way. It is the subject of the next lesson.
+- id: bigger
+  kind: misconception
+  belief: A larger model would know the answer.
+  tempting: Larger models do get more questions right, so it seems a matter of size.
+  truth: No size helps with something that was never in the training text. A larger model may even make
+    the wrong answer sound better.
+- id: try-phone
+  kind: exercise
+  type: scenario
+  question: A town's website uses a language model. In March the town changes the opening hours of its
+    swimming pool. In April the model still gives the old hours, and it does so politely and firmly. What
+    is the cause, and would asking the model to "be more careful" help?
+  hint: When did the model learn, and what has changed since?
+  answer: The model learned from text written before the change. Asking for caution does not help, because
+    the new hours are not in the model at all.
+  why: Caution can only help you use what you have. Here something is missing, and it has to be brought
+    in from outside.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now explain why a language model can sound sure and be wrong, and you can tell which questions
+    are risky.
+  - Here is a thought to take along. If you worked in the shop and did not know the rule, what would you
+    do? You would look it up. That is the idea of the next lesson.

@@ -24,7 +24,8 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Id = Annotated[str, StringConstraints(pattern=ID.pattern)]
 Layer = Literal["core", "deeper"]
 Role = Literal["explanation", "analogy", "example", "assumption"]
-Phase = Literal["training", "use", "both"]
+# `preparation`: once, before the first question (filing documents, for example)
+Phase = Literal["preparation", "training", "use", "both"]
 Math = Literal["none", "arithmetic", "formula"]
 ExerciseType = Literal[
     "explain", "apply", "scenario", "calculate", "spot_the_error", "read_the_paper"

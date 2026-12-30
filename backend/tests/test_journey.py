@@ -413,8 +413,11 @@ async def test_a_plan_with_faults_is_asked_for_once_more(plan):
 
 
 # ------------------------------------------------------------------- the written journey
-def test_every_written_lesson_passes_what_can_be_checked_without_the_papers(plan):
+@pytest.mark.parametrize("topic", ["transformers", "rag"])
+def test_every_written_lesson_passes_what_can_be_checked_without_the_papers(topic):
     """The quotes need the stored papers (`scripts/journey.py` checks them); all else is here."""
+    plan = load_plan(JOURNEYS, topic)
+    assert plan_faults(plan) == []
     lessons = load_lessons(JOURNEYS, plan)
     assert list(lessons) == [x.id for x in plan.lessons]
     for lesson in lessons.values():

@@ -53,8 +53,9 @@ EXERCISES = {
     "read_the_paper": "Read the paper",
 }
 PHASES = {
+    "preparation": "before the first question",
     "training": "during training",
-    "use": "when you use the model",
+    "use": "each time it is used",
     "both": "in training and in use",
 }
 CSS = """
@@ -116,7 +117,9 @@ def svg(width: int, height: int, label: str, body: str) -> str:
 
 
 def bars(block: Calculation, done: Computed) -> str:
-    left, width, row = 100, 330, 44
+    # Room for the longest label, at about 8 units a character; the bars get what is left.
+    left = max(100, 20 + 8 * max(len(i.label) for i in block.items))
+    width, row = 430 - left, 44
     top = max([abs(v) for v in done.results] + [1.0])
     out = []
     for i, (item, value) in enumerate(zip(block.items, done.results, strict=True)):
@@ -166,13 +169,21 @@ def plane(block: Calculation, done: Computed) -> str:
         f'<text class="dim" x="530" y="312" text-anchor="end">more {escape(names[0])}</text>',
         f'<text class="dim" x="60" y="12">more {escape(names[1])}</text>',
     ]
+    if block.function == "cosine":  # cosine compares directions, so the directions are drawn
+        out += [
+            f'<path class="axis" d="M{x(0):.1f} {y(0):.1f}L{x(a):.1f} {y(b):.1f}"/>'
+            for _, (a, b), _ in points
+        ]
     for label, (a, b), special in points:
         kind = 'class="ring" r="8"' if special else 'class="dot" r="6"'
         where = f"{number(a, block.decimals)}, {number(b, block.decimals)}"
+        # About 8 units a character: a long label near the right edge goes to the left of its dot.
+        left = x(a) + 13 + 8 * len(f"{label} ({where})") > 600 and x(a) > 300
+        side = f'x="{x(a) - 13:.1f}" text-anchor="end"' if left else f'x="{x(a) + 13:.1f}"'
         out.append(
             f"<g><title>{escape(label)}: {where}</title>"
             f'<circle {kind} cx="{x(a):.1f}" cy="{y(b):.1f}"/>'
-            f'<text x="{x(a) + 13:.1f}" y="{y(b) + 5:.1f}">{escape(label)}'
+            f'<text {side} y="{y(b) + (-12 if left else 5):.1f}">{escape(label)}'
             f' <tspan class="dim">({where})</tspan></text></g>'
         )
     label = escape(block.question, quote=True)

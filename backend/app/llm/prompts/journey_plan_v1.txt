@@ -8,7 +8,7 @@ Plan in this order.
 
 1. concepts. List every idea the learner needs, from the most basic to the research level. For each: a short id (lower-case letters, digits and hyphens), its label, also (other words a text uses for the same idea, or an empty list), its meaning in one everyday sentence, needs (the ids of the ideas that must be understood first) and basics. Follow needs down to things a school leaver knows. If a shared basics lesson teaches an idea, put that lesson's key in basics and plan no lesson for it; otherwise basics is null.
 
-2. components. List the working parts of the method. For each: an id, its label, concept (the idea it is taught with) and phase: "training" (while the model learns), "use" (while it answers) or "both".
+2. components. List the working parts of the method. For each: an id, its label, concept (the idea it is taught with) and phase: "preparation" (once, before the first question, such as filing documents), "training" (while the model learns), "use" (while it answers) or "both".
 
 3. running_example. Choose one small everyday situation that can be followed through every step of the method. Give the situation, the exact input, the correct result, and why a careful reader could not reasonably reach a different result. Refuse an example with a pronoun, word or fact that could be read two ways, unless that ambiguity is the point being taught. If the example uses another language, it must be correct and natural in that language.
 

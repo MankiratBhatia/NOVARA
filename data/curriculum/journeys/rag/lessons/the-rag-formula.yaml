@@ -1,0 +1,286 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: the-rag-formula
+title: Reading the formula of the first RAG paper
+writer: development session
+terms:
+- concept: two-memories
+  meaning: What a model holds in its parameters, as opposed to what it can look up in an index. The second
+    kind is called non-parametric memory.
+  block: memories
+- concept: softmax
+  meaning: A formula that turns any scores into positive shares that add up to 1.
+  block: softmax
+- concept: marginalising
+  meaning: Working out an answer's chance under each passage, then adding these up by the passages' shares.
+  block: marginal
+- concept: joint-training
+  meaning: Training the finder and the writer together, from questions and good answers alone.
+  block: joint
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - You can explain RAG in plain words. The paper that introduced it does so in one line of mathematics.
+  - This lesson takes you to that line. When you get there, every symbol will stand for something you
+    have worked out by hand. You will also see that the first RAG system was not quite the one you met
+    in the last lessons.
+- id: answer
+  kind: prose
+  sentences:
+  - 'The line says: ask the model once for each passage found, and count each reply by how well its passage
+    fits the question.'
+  - So the search does not only choose passages. Its confidence becomes part of the answer.
+- id: memories
+  kind: prose
+  heading: Two kinds of memory
+  sentences:
+  - First two words that the paper uses all the time. What the model knows from training sits in its parameters.
+    The authors call this parametric memory.
+  - What it can look up sits in the index, outside the parameters. They call this non-parametric memory.
+  - 'For our shop: "most shops take things back" is in the parametric memory. The rule for headphones
+    is in the non-parametric one.'
+- id: paper-memory
+  kind: paper
+  source: p3918
+  quote: A key feature of our memory is that it is comprised of raw text rather distributed representations,
+    which makes the memory both (i) human-readable, lending a form of interpretability to our model, and
+    (ii) human-writable, enabling us to dynamically update the model’s memory by editing the document
+    index.
+  says:
+  - The memory is comprised of raw text.
+  - That makes it human-readable and human-writable.
+  - The memory can be updated by editing the document index.
+  plain:
+  - '"Raw text" is ordinary text, as in the shop''s folder. The alternative the authors mention is knowledge
+    spread over many numbers that no person can read.'
+  - '"Interpretability" means that a person can see what an answer was based on.'
+  matters: 'It gives the two practical reasons for a second memory: you can read it, and you can change
+    it.'
+  connects: 'They are the last two rows of the table in lesson 2: change the page, and open the passage.'
+- id: choose
+  kind: prose
+  heading: How much to trust each passage
+  sentences:
+  - 'Now the formula. The search finds three passages for our question: the rule for headphones, the general
+    page on returns, and the page on repairs. Each gets a score from comparing vectors. Say the scores
+    are 3, 2 and 1.'
+  - A score is not a share. To say "I trust this passage with so much of the whole", we need positive
+    numbers that add up to 1.
+- id: softmax
+  kind: formula
+  question: How large is the share of passage i?
+  expression: r_i = exp(s_i) / sum(j = 1 .. n, exp(s_j))
+  symbols:
+  - symbol: r_i
+    meaning: the share of passage number i
+  - symbol: s_i
+    meaning: the score of passage number i
+  - symbol: s_j
+    meaning: the score of passage number j, where j runs through all the passages found
+  - symbol: n
+    meaning: how many passages were found, which is the k from lesson 4
+  sentences:
+  - This formula is called softmax. "exp" turns each score into a positive amount that becomes almost
+    three times as large with every extra point.
+  - The bottom adds up the amounts of all passages. Dividing by it makes the shares add up to 1.
+- id: trust
+  kind: calculation
+  function: shares
+  question: What shares do the scores 3, 2 and 1 give?
+  columns:
+  - score
+  items:
+  - label: headphones rule
+    values:
+    - 3
+  - label: general returns
+    values:
+    - 2
+  - label: repairs
+    values:
+    - 1
+  view: bars
+  sentences:
+  - The scores are made up. The rule for headphones gets 0.67, the general page 0.24, and the page on
+    repairs 0.09.
+  - So the search is fairly sure of its first choice, and it keeps some doubt.
+- id: each
+  kind: prose
+  heading: One reply for each passage
+  sentences:
+  - 'Next, the writer. The first RAG system did not put all passages into one prompt. It asked the model
+    separately for each passage: if this passage were all you had, how likely would each answer be?'
+  - With the rule for headphones, "No" is very likely. With the general page, which says that things can
+    be returned, "Yes" is more likely. The page on repairs says little either way.
+- id: mix
+  kind: calculation
+  function: blend
+  question: How likely is each answer when all three passages have their say?
+  columns:
+  - 'No'
+  - 'Yes'
+  items:
+  - label: headphones rule
+    values:
+    - 0.9
+    - 0.1
+  - label: general returns
+    values:
+    - 0.2
+    - 0.8
+  - label: repairs
+    values:
+    - 0.4
+    - 0.6
+  weights:
+  - 0.67
+  - 0.24
+  - 0.09
+  view: table
+  sentences:
+  - 'The chances for each passage are made up: with the rule for headphones, 0.90 for "No" and 0.10 for
+    "Yes". The shares are the ones from above.'
+  - '"No" ends with 0.69 and "Yes" with 0.31. The passage with the largest share had the most influence,
+    and the others pulled the result a little their way.'
+- id: marginal
+  kind: prose
+  sentences:
+  - This way of working is called marginalising. You do not know which passage is the right one. So you
+    work out the answer's chance under each of them and add these up by the passages' shares.
+  - 'People do the same. Will you be late? You think: if the train is on time, hardly. If it is delayed,
+    surely. Then you weigh the two by how likely a delay is.'
+- id: rag-formula
+  kind: formula
+  question: How likely is an answer over all?
+  expression: P = sum(i = 1 .. n, r_i * g_i)
+  symbols:
+  - symbol: P
+    meaning: the chance of the answer, given the question
+  - symbol: r_i
+    meaning: the share of passage number i, from the search
+  - symbol: g_i
+    meaning: the chance of the answer if passage number i is read, from the writer
+  - symbol: n
+    meaning: how many passages were found
+  sentences:
+  - 'The letters come from the two parts: r for the retriever and g for the generator, which is the paper''s
+    word for the writer.'
+  - The paper writes a p for every chance and says in brackets what it is the chance of. It calls the
+    question x, the passage z and the answer y. If you replace our P, r and g in this way, you have its
+    formula.
+- id: paper-models
+  kind: paper
+  source: p3880
+  quote: We propose two models that marginalize over the latent documents in different ways to produce
+    a distribution over generated text.
+  says:
+  - The authors propose two models that marginalize over the documents in different ways.
+  plain:
+  - The word before "documents" means hidden. Nobody tells the system which document is the right one.
+  - '"A distribution over generated text" is a chance for every possible answer.'
+  matters: It shows that the idea of adding up over passages is the centre of the design, and that there
+    is more than one way to do it.
+  connects: 'You have just worked through the first way: one passage for the whole answer.'
+  limits: In one approach the model uses the same document to predict each target token. The second approach
+    can predict each target token based on a different document.
+- id: two-ways
+  kind: prose
+  layer: deeper
+  sentences:
+  - In the first way, each passage is used for a whole answer, and the answers are added up at the end.
+    In the second, the adding up happens at every token, so one part of a sentence can lean on one passage
+    and the next part on another.
+  - The second helps when an answer joins facts from several passages.
+- id: joint
+  kind: prose
+  heading: Why add up at all?
+  sentences:
+  - There is one more reason for the formula. It makes the search trainable.
+  - 'Suppose you have many questions with good answers, but nobody has marked which passage is the right
+    one. Training wants to raise the chance of the good answer. Look at the formula: that chance grows
+    if the writer gets better at using a passage. It also grows if a passage that leads to the good answer
+    gets a larger share.'
+  - So the search learns to prefer passages that turn out to be useful. Training both parts together from
+    the final answer alone is called end-to-end training.
+- id: paper-train
+  kind: paper
+  source: p3886
+  quote: We jointly train the retriever and generator components without any direct supervision on what
+    document should be retrieved.
+  says:
+  - The retriever and the generator are trained jointly, without direct supervision on what document should
+    be retrieved.
+  plain:
+  - '"Without direct supervision" means that no person marked the right document for each question.'
+  - The final answer is the only teacher.
+  matters: Marking the right passage for many thousands of questions is expensive. This avoids it.
+  connects: 'It is what the formula makes possible: the share of a useful passage grows because the answer
+    gets better.'
+  limits: The passage adds that the document encoder and the index are kept fixed.
+- id: today
+  kind: comparison
+  header:
+  - What
+  - First RAG system
+  - The system of lessons 3 to 6
+  rows:
+  - - How passages reach the model
+    - One at a time
+    - All in one prompt
+  - - How the search counts
+    - Its shares enter the formula
+    - It only chooses and sorts
+  - - Training
+    - Search and writer together
+    - Often none, both are used as they are
+- id: today-text
+  kind: prose
+  sentences:
+  - Why the change? Later models can read long prompts and follow instructions, so you can hand them all
+    passages at once. It is simpler, and it works with a model you cannot train yourself.
+  - Something is lost. The model no longer knows how sure the search was. When you read a newer paper,
+    ask which of the two it means by RAG.
+- id: same
+  kind: misconception
+  belief: RAG always means putting passages into a prompt.
+  tempting: That is how most tutorials present it today.
+  truth: The name comes from a system that asked the model once for each passage and trained search and
+    writer together. The idea of finding first and writing second is the same. The mechanics are not.
+- id: try-equal
+  kind: exercise
+  type: calculate
+  question: Suppose the three passages had equal scores. What share does each get, and is "No" still the
+    more likely answer? Use the chances 0.9, 0.2 and 0.4 for "No".
+  hint: Equal scores give equal shares. What is the average of the three chances?
+  answer: Each gets one third. The three chances add up to one and a half, and a third of that is one
+    half. "No" and "Yes" are now exactly level.
+  why: The writer did not change at all. The answer became a coin toss because the search no longer knew
+    which passage to trust.
+- id: try-wrong-share
+  kind: exercise
+  type: apply
+  question: The search is very sure of itself and gives the general page almost the whole share. The writer
+    is excellent. What does the system answer, and which part would you improve?
+  hint: Look at the chance of "No" under the general page.
+  answer: It answers "Yes", because nearly all the influence comes from a page that says things can be
+    returned. The search has to improve.
+  why: In the formula, the shares and the replies are multiplied. An excellent reply under the right passage
+    does not count when that passage has almost no share.
+- id: try-supervision
+  kind: exercise
+  type: read_the_paper
+  question: 'Read the last quote again. Someone claims: "So nobody had to mark any passages for this system."
+    Does the sentence support that? What would you look for in the rest of the paper?'
+  hint: Which training is the sentence about?
+  answer: It supports the claim only for this joint training. The search may have been trained earlier
+    in another way. You would look for where the retriever came from.
+  why: A sentence describes one step. In fact, the paper starts from a retriever that had already been
+    trained with marked passages, and says so elsewhere.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now work the RAG formula through by hand and say how today's systems differ from it.
+  - 'Two questions to carry into a paper. How do the passages reach the model: one at a time or all together?
+    And which parts were trained, with what kind of examples?'
+  - 'Next: what to do when an answer is wrong.'

@@ -1,0 +1,197 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: preparing-the-documents
+title: Preparing the documents
+writer: development session
+terms:
+- concept: chunk
+  meaning: One of the pieces a document is cut into, small enough to be found and read on its own.
+  block: chunk
+- concept: index
+  meaning: The prepared collection of all chunks, each with its vector and its origin.
+  block: index
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - The shop's folder has hundreds of pages. A customer waits. Reading the whole folder for every question
+    would take far too long.
+  - So the work is done in advance. What exactly has to be prepared, and what can go wrong while nobody
+    is watching?
+- id: answer
+  kind: prose
+  sentences:
+  - Before the first question, each document is cut into pieces, each piece is turned into a vector, and
+    all of them are filed so that they can be found quickly.
+  - The cutting looks like a detail. It decides what can be found at all.
+- id: why-cut
+  kind: prose
+  heading: Why whole documents are too big
+  sentences:
+  - 'Why cut at all? Suppose the shop has one long page about everything: opening hours, returns, repairs,
+    gift cards.'
+  - If that page were found as a whole, the model would have to pick one line out of all that. And the
+    search would have trouble too. A single vector for the whole page has to stand for hours, returns,
+    repairs and gift cards at once. It is a bit like everything and very much like nothing.
+- id: chunk
+  kind: prose
+  sentences:
+  - So we cut the page into pieces and give each piece its own vector. Such a piece is called a chunk.
+  - A chunk that is only about headphones gets a vector that says "headphones and returns" loud and clear.
+- id: small
+  kind: prose
+  heading: Why tiny pieces fail too
+  sentences:
+  - 'Then why not cut very small, one sentence at a time? Look at the shop''s page once more: "Headphones
+    can only be returned while the seal is unbroken. Once it is broken we cannot take them back."'
+  - 'Cut it between the two sentences. The second piece now reads: "Once it is broken we cannot take them
+    back." What is broken? What cannot be taken back? The piece no longer says.'
+  - You know the answer because you have just read the sentence before. The search and the model see only
+    the piece.
+- id: cuts
+  kind: comparison
+  header:
+  - Way of cutting
+  - What the piece says
+  - What goes wrong
+  rows:
+  - - The whole page
+    - Hours, returns, repairs, gift cards
+    - Its vector fits no question well
+  - - Single sentences
+    - '"Once it is broken we cannot take them back."'
+    - '"It" and "them" have lost their meaning'
+  - - One rule, with its heading
+    - '"Headphones: can only be returned while the seal is unbroken. Once it is broken we cannot take
+      them back."'
+    - Nothing, it can be read on its own
+- id: test
+  kind: prose
+  sentences:
+  - This gives you a simple test for any chunk. Hand it to a stranger who has seen nothing else. Can they
+    tell what it is about, and is the statement complete?
+  - Three habits help. Cut where the text itself changes its subject, for example at headings. Keep the
+    heading with every piece. And let neighbouring pieces overlap by a sentence or two, so that nothing
+    important falls exactly on a cut.
+- id: part-splitter
+  kind: part
+  component: splitter
+  phase: preparation
+  receives: The documents, one after another.
+  does: It cuts each document into chunks, usually up to a set length, and tries to cut where the subject
+    changes.
+  passes_on: A list of chunks, each with a note saying which document and which place it came from.
+  purpose: It makes pieces that are about one thing, so that they can be found, and complete, so that
+    they can be used.
+  without: The rule about headphones could be cut in two, and the half that is found might not mention
+    headphones at all.
+- id: try-cut
+  kind: exercise
+  type: spot_the_error
+  question: 'A handbook says: "Employees may work from home on two days a week. This does not apply during
+    the first three months." Someone cuts it into single sentences. A new employee asks how often they
+    may work from home. The search finds the first sentence only. What will the answer be, and which step
+    made the mistake?'
+  hint: Read the found sentence as if you had never seen the second one.
+  answer: The answer will be "two days a week", which is wrong for a new employee. The mistake was made
+    by the cutting, before the question was even asked.
+  why: The exception stood in its own piece and began with "this". Nothing in the first piece hints that
+    something is missing, so neither the search nor the model could notice.
+- id: vector
+  kind: prose
+  heading: From pieces to a searchable collection
+  sentences:
+  - Now each chunk gets a vector. A model for embeddings reads the chunk and gives back a list of numbers,
+    so that chunks with similar meanings get similar lists.
+  - This model was trained beforehand. Here it is only used, and its parameters stay as they are.
+- id: index
+  kind: prose
+  sentences:
+  - The chunks, their vectors and their origins are stored together. This prepared collection is called
+    the index.
+  - Think of the index at the back of a book. You do not read the book to find a word. Somebody did the
+    reading earlier and wrote down where to look.
+- id: pipeline
+  kind: diagram
+  caption: The preparation. All of this happens once, before the first question, and again only for documents
+    that change.
+  nodes:
+  - id: doc
+    text: The page about returns
+  - id: chunk
+    text: 'Chunk: the rule for headphones'
+  - id: vec
+    text: Its vector
+  - id: idx
+    text: The index
+  edges:
+  - source: doc
+    target: chunk
+    text: is cut
+  - source: chunk
+    target: vec
+    text: is turned into
+  - source: vec
+    target: idx
+    text: is filed
+  - source: chunk
+    target: idx
+    text: text and origin
+- id: part-filing
+  kind: part
+  component: filing
+  phase: preparation
+  receives: The chunks with their origins.
+  does: It has a vector made for each chunk and stores vector, text and origin together, arranged so that
+    similar vectors can be found quickly.
+  passes_on: The index, ready to be searched.
+  purpose: It moves the slow work to a time when nobody is waiting.
+  without: Every question would have to wait until the whole folder had been read and turned into vectors.
+- id: paper
+  kind: paper
+  source: p17444
+  quote: If chunks are too small certain questions cannot be answered, if the chunks are too long then
+    the answers include generated noise.
+  says:
+  - If chunks are too small, certain questions cannot be answered.
+  - If they are too long, the answers include noise.
+  plain:
+  - The authors built several such systems and wrote down what went wrong.
+  - '"Noise" is everything in the text that has nothing to do with the question.'
+  matters: It says that there is no size that is always right. Each choice trades one kind of trouble
+    for another.
+  connects: The first half is our cut through the rule for headphones. The second half is the page about
+    everything.
+  limits: The passage calls this a design decision and gives no best size.
+- id: once
+  kind: misconception
+  belief: Once the index is built, the work is done.
+  tempting: Building it feels like the big job, and afterwards everything runs by itself.
+  truth: The index is a copy. When the shop changes a page, the old chunk stays in the index until somebody
+    replaces it. The system will then give the old rule and even name a source.
+- id: try-two-embedders
+  kind: exercise
+  type: scenario
+  question: A team finds a better model for embeddings and uses it for all new documents and for the questions.
+    The old chunks keep their old vectors. Since then, old documents are hardly ever found. Why?
+  hint: What do the numbers of a vector mean, and who decides that?
+  answer: The two models give their numbers different meanings. Comparing a vector from one with a vector
+    from the other tells you nothing. All old chunks need new vectors from the new model.
+  why: Vectors can be compared only when the same model, or a matching pair, made them. That is why changing
+    the model means building the index again.
+- id: try-faq
+  kind: exercise
+  type: apply
+  question: You prepare a page with forty questions and answers for customers. How would you cut it, and
+    what would you keep with each piece?
+  hint: Use the test with the stranger.
+  answer: One chunk for each question with its answer, never the two apart. Keep the page title and the
+    section with each, and a note of where it came from.
+  why: An answer such as "Yes, within a week" means nothing without its question. Together they pass the
+    test.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now prepare documents and predict what a bad cut will break.
+  - The folder is ready. Next, a question arrives, and the search has a moment to find the one chunk that
+    matters.
