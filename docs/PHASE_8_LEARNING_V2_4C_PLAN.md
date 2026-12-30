@@ -2,8 +2,8 @@
 
 Date: 2026-12-29. Status: **DR-23 and DR-24 approved by the owner on 2026-12-29 ("Approve
 both rows"); F0 done; F1 done, with its readings settled by
-DR-25, approved by the owner on 2026-12-30 (section 4); F2 written and frozen, its open readings
-wait for DR-26 (section 5).** Every push and merge needs a separate yes.
+DR-25, approved by the owner on 2026-12-30 (section 4); F2 done, with its open readings settled
+by DR-26, approved by the owner on 2026-12-30 (section 5).** Every push and merge needs a separate yes.
 
 Inputs: the evaluation protocol (`docs/EVALUATION_PROTOCOL_COURSES_V2.md`, sections 5 to 7, 18, 23),
 `contract_v2`, and "Open after DR-22" in `docs/PHASE_8_LEARNING_V2_4A_PLAN.md` 5.4.
@@ -209,11 +209,11 @@ DR-14 makes it scalar, and it now is.
   members. *Limits (DR-16):* the brackets counted are `(` and `{` together; the 10,000 bits are those of the
   numerator and of the denominator, each on its own, of the value itself and not of an estimate.
 
-## 5. Row DR-26 (draft): what F2 showed
+## 5. Row DR-26 (approved): what F2 showed
 
-**Not approved yet; nothing in it is applied.** Drafted by the eval-engineer on 2026-12-30, after the registers
-were written and reviewed. Its parts are independent: any of them can be dropped. If it is approved, the index
-and the sealed files change by a dated entry in `eval/courses_v2/register_changes.md`.
+Approved by the owner on 2026-12-30. Drafted by the eval-engineer after the registers were written and reviewed.
+The index and the sealed files follow it by a second dated entry in `eval/courses_v2/register_changes.md`. Its
+rules for TS15, TS21, TS22, the pre-draw review and the planted cases are built in F3 to F5.
 
 | Point | In plain words | Strength |
 |---|---|---|
@@ -229,7 +229,7 @@ and the sealed files change by a dated entry in `eval/courses_v2/register_change
 | Own names | `rrf`, `dot` and `l2_distance` are recognised by the function's own name; today no lesson with that code can pass | **Change**, looser |
 | Selection | `ivf`, `pq` and `bm25` select by sorting; heaps need a new variant | Neutral |
 
-**Text for the log, proposed:**
+**Text in the log:**
 
 - **DR-26. What writing the registers showed.** *Component, a change to 6.5:* the public index gives the
   component of each unit of a step. *Assumptions, a change to 6.5:* the public index gives, for each
