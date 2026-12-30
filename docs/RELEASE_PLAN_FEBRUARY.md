@@ -77,7 +77,13 @@ on 8 January. **No new feature starts after 23 January.**
 - **Measured:** reading a topic's papers for the map has cost $0.03 to $0.05 (`llm_calls`, November).
 - **Estimates:** everything else, from the per-lesson assumptions in
   `docs/PHASE_8_LEARNING_COURSE_ARCHITECTURE.md` section 11. N2 replaces them with measured figures.
-- Prices were last checked on 2026-10-31. Check them again in N1.
+- **Prices** were checked on the official page on 2026-12-30: Haiku 5.5 $0.10 / $0.50 and Sonnet 5.6
+  $2 / $10 per million input / output tokens. The test uses Sonnet 5.6, released on 21 December at
+  the price of 5.5.
+- **The cap is enforced in code** (`app/llm/spend_cap.py`): each request's worst case is reserved in
+  `data/release/spend.json` before it is sent, and a request that might not fit is not sent.
+- **N2's worst case:** $0.56 if all 12 requests are answered at full length the first time; retries
+  can add to it, up to the cap of $0.90.
 - Each step stops at its cap. A step that needs more waits for the owner.
 - Development, tests and rehearsals use recorded replies and cost nothing.
 - **Hosting is not in this budget** (section 7).
@@ -116,6 +122,10 @@ If this is not finished and reviewed by 23 January, it is left out and follows a
 
 Building a topic loads the embedding model, and the plan's figure for that is 600–800 MB of memory
 (`docs/IMPLEMENTATION_PLAN.md` section 23.4). A typical free host gives 512 MB.
+
+**Measured on 2026-12-30** (local, a copy of `data/app.db` with four topics, worker off): 111 MB at
+start and at most 185 MB under parallel requests. Serving stored topics fits 512 MB. Building was not
+measured.
 
 | Option | Cost | Own key |
 |---|---|---|

@@ -42,6 +42,8 @@ Dependency rule: `app.learn.*`, `app.llm.*`, the standard library and Pydantic (
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -331,6 +333,24 @@ class WriteOutcome:
     draft: DraftLesson | None  # None: the lesson is unwritten (CS18)
     repaired: bool = False
     events: list[WriteEvent] = field(default_factory=list)
+    reused: bool = False  # the draft came from the store: no request was sent
+
+
+class DraftStore(Protocol):
+    """Accepted drafts by `draft_key` (`app.pipeline.draft_store`)."""
+
+    def get(self, key: str) -> DraftLesson | None: ...
+
+    def put(self, key: str, draft: DraftLesson) -> None: ...
+
+
+def draft_key(
+    *, identity: str, prompt_sha256: str, effort: str, max_tokens: int, brief: LessonBrief
+) -> str:
+    """Everything that decides a writer's reply to a lesson's first request."""
+    parts = [identity, prompt_sha256, effort, max_tokens, brief.key, render_brief(brief)]
+    parts.append(list(brief.concept_ids))
+    return hashlib.sha256(json.dumps(parts).encode("utf-8")).hexdigest()
 
 
 class LessonCompleter(Protocol):
@@ -350,6 +370,7 @@ class Writer:
         model: str,
         effort: Effort,
         max_tokens: int,
+        store: DraftStore | None = None,
     ) -> None:
         self._client = client
         self._prompt = prompt
@@ -357,6 +378,7 @@ class Writer:
         self._effort: Effort = effort
         self._max_tokens = max_tokens
         self._schema = provider_schema(LessonReply)
+        self._store = store
 
     @property
     def identity(self) -> str:
@@ -377,7 +399,26 @@ class Writer:
         )
 
     async def write(self, brief: LessonBrief, *, prerequisites: Sequence[str]) -> WriteOutcome:
-        """One lesson (module docstring); `fixture_key` is `lesson:<key>` (contract CC7)."""
+        """One lesson (module docstring); `fixture_key` is `lesson:<key>` (contract CC7).
+        With a store, a draft already accepted for the same inputs is returned with no request,
+        and a new one is kept as soon as it is accepted."""
+        kept = ""
+        if self._store is not None:
+            kept = draft_key(
+                identity=self.identity,
+                prompt_sha256=self._prompt.sha256,
+                effort=self._effort,
+                max_tokens=self._max_tokens,
+                brief=brief,
+            )
+            found = self._store.get(kept)
+            if (
+                found is not None
+                and found.key == brief.key
+                and found.writer == self.identity
+                and found.prerequisites == list(prerequisites)
+            ):
+                return WriteOutcome(found, reused=True)
         parse = make_parser(brief=brief, writer=self.identity, prerequisites=prerequisites)
         first_user = render_brief(brief)
         user, purpose = first_user, PURPOSE_LESSON
@@ -407,5 +448,7 @@ class Writer:
             except BudgetExhausted as exc:
                 events.append(WriteEvent(purpose, "budget", str(exc)))
                 return WriteOutcome(None, call > 1, events)
+            if self._store is not None:
+                self._store.put(kept, done.value)
             return WriteOutcome(done.value, call > 1, events)
         raise AssertionError("unreachable: the second call always returns")

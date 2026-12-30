@@ -170,6 +170,13 @@ a stored lesson is reused only when this build would store exactly it.
 # of the course has `support_state` checked or partly_checked; a course whose every check fell
 # back (the refusing stand-in) names no checker.
 
+**A short guide** (`guide=Guide(...)`, February release N1, `app.learn.guide`): the model path with
+the guide's fixed outline and entries instead of an outline file or a planner. The topic's own
+outline and lesson files are not read; the outline's sha256 in the re-run key is the guide's.
+Each brief's research passages come from the guide's own queries (`pick_passages`). The course is
+stored as the topic's next format 2 version, so it replaces a full course as the current one.
+`draft_store` (any model-path build) keeps each accepted draft before anything else can fail.
+
 Layering: `app/pipeline/` is the only place that touches storage and `app.learn` together.
 """
 
@@ -198,6 +205,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.core.topic import DEFAULT_ALIASES_PATH, expand_topic
+from app.learn import guide as guide_rules
 from app.learn.assemble import (
     ASSEMBLE_VERSION,
     assemble_course,
@@ -224,6 +232,7 @@ from app.learn.blocks import (
 from app.learn.checker import PURPOSE_CHECK, Checker
 from app.learn.compute import COMPUTE_VERSION
 from app.learn.curriculum import SLUG, Library, LibraryError, load_library
+from app.learn.guide import Guide
 from app.learn.lessonfile import LessonFileError, check_prerequisites, load_lesson
 from app.learn.outline import (
     LIBRARY_PREFIX,
@@ -269,6 +278,7 @@ from app.learn.verify import (
 from app.learn.writer import (
     PURPOSE_LESSON,
     PURPOSE_LESSON_REPAIR,
+    DraftStore,
     LessonBrief,
     PacketItem,
     Prerequisite,
@@ -463,7 +473,7 @@ class CourseBuildReport:
     seconds: float = 0.0
     # The model path (A4.5); defaults on the development-session path.
     job_id: UUID | None = None
-    outline_source: str = "file"  # file | model | fallback
+    outline_source: str = "file"  # file | model | fallback | guide
     written: list[str] = field(default_factory=list)  # lessons the writer wrote in this build
     unwritten: list[str] = field(default_factory=list)  # lessons left unwritten (CS18)
     events: list[str] = field(default_factory=list)  # each model fallback, as "<call>: <kind>"
@@ -495,6 +505,7 @@ class _Plan:
     aliases_sha: str
     # The model path (A4.5).
     planned: bool = False  # no outline file: the planner decides the outline
+    guide: bool = False  # the outline is a short guide's
     entries: dict[str, PlannedEntry] = field(default_factory=dict)  # lessons to write
     themes: list[str] = field(default_factory=list)
     foundation_titles: list[str] = field(default_factory=list)
@@ -547,6 +558,12 @@ def _graph_job_id(session: Session, landscape: Landscape) -> str | None:
     return None if value is None else str(value)
 
 
+def _guide_name(topic: Topic) -> str:
+    """The topic's name in a guide: its long form when the alias table knows one."""
+    expanded = expand_topic(topic.raw_query)
+    return next(iter(expanded.phrases), expanded.display)
+
+
 def _exempt_names(topic: Topic) -> tuple[str, ...]:
     expanded = expand_topic(topic.raw_query)
     names = [topic.raw_query, expanded.display, *(expanded.phrases)]
@@ -593,7 +610,12 @@ def _default_entry(key: str, library: Library) -> PlannedEntry:
 
 
 def _read(
-    topic_text: str, session: Session, settings: Settings, *, with_client: bool = False
+    topic_text: str,
+    session: Session,
+    settings: Settings,
+    *,
+    with_client: bool = False,
+    guide: Guide | None = None,
 ) -> _Plan:
     """Steps 1 to 3 of the module docstring: reads only, raises `CourseNotReady`."""
     slug = expand_topic(topic_text).slug
@@ -607,7 +629,7 @@ def _read(
     if landscape is None or landscape.status is not LandscapeStatus.COMPLETE:
         raise NoLandscape(f"topic {slug!r} has no current complete landscape")
     outline_path = outline_file(settings, slug)
-    planned = not outline_path.is_file()
+    planned = guide is None and not outline_path.is_file()
     if planned and not with_client:
         raise NoOutline(f"no {outline_path}")
     try:
@@ -615,7 +637,9 @@ def _read(
     except LibraryError as exc:
         raise InvalidLibrary(str(exc)) from exc
     outline_sha: str | None = None
-    if planned:
+    if guide is not None:
+        outline, outline_sha = guide.outline(slug), guide.sha256
+    elif planned:
         outline = Outline(topic=slug, parts={})
     else:
         try:
@@ -629,7 +653,9 @@ def _read(
     entries: dict[str, PlannedEntry] = {}
     if planned:
         drafts, shas = _all_lesson_files(settings, slug, library)
-    for key in keys:
+    if guide is not None:  # every lesson is written: no lesson file is read
+        entries = guide.entries(slug, _guide_name(topic))
+    for key in keys if guide is None else []:
         path = _lesson_path(settings, slug, library, key)
         if with_client and not path.is_file():
             entries[key] = _default_entry(key, library)
@@ -710,6 +736,7 @@ def _read(
         exempt=_exempt_names(topic),
         aliases_sha=aliases_sha,
         planned=planned,
+        guide=guide is not None,
         entries=entries,
         themes=themes,
         foundation_titles=foundation_titles,
@@ -1367,6 +1394,8 @@ def build_course(
     embedder: Embedder,
     now: datetime,
     contract: Literal["contract_v1"] = "contract_v1",
+    guide: Guide | None = None,
+    draft_store: DraftStore | None = None,
 ) -> CourseBuildReport: ...
 
 
@@ -1392,11 +1421,15 @@ def build_course(
     embedder: Embedder,
     now: datetime,
     contract: Literal["contract_v1", "contract_v2"] = "contract_v1",
+    guide: Guide | None = None,
+    draft_store: DraftStore | None = None,
 ) -> CourseBuildReport | Course3BuildReport:
     """Contract CC1 (module docstring). Raises a `CourseNotReady` subclass before any job,
     request, row or file; any later failure rolls the whole build back and stores nothing.
     With a client this runs `build_course_async` in a new event loop (call that one from a
     running loop). `contract="contract_v2"` builds format 3 (`app.pipeline.course3_build`)."""
+    if guide is not None and (contract != "contract_v1" or client_factory is None):
+        raise ValueError("a short guide is a contract_v1 course written by a model")
     if contract == "contract_v2":
         from app.pipeline.course3_build import build_course3  # it imports this module's helpers
 
@@ -1420,6 +1453,8 @@ def build_course(
             client_factory=client_factory,
             embedder=embedder,
             now=now,
+            guide=guide,
+            draft_store=draft_store,
         )
     )
 
@@ -1651,7 +1686,15 @@ def _brief(plan: _Plan, world: _Retrieval, key: str) -> LessonBrief:
     concepts = plan.library.by_slug()
     labels = tuple(concepts[c].label for c in entry.concept_ids if c in concepts)
     query = " ".join(part for part in (entry.title, entry.aim, *labels) if part).strip() or key
-    research = world.hybrid.course(query, plan.course_paper_ids)
+    if plan.guide:
+        research = guide_rules.pick_passages(
+            [
+                world.hybrid.course(q, plan.course_paper_ids, top=guide_rules.POOL)
+                for q in guide_rules.queries(key, min(plan.exempt, key=len))
+            ]
+        )
+    else:
+        research = world.hybrid.course(query, plan.course_paper_ids)
     reference = world.hybrid.reference(query)
 
     def describe(prereq: str) -> Prerequisite:
@@ -1724,13 +1767,17 @@ async def build_course_async(
     client_factory: Callable[[Settings], Provider] | None,
     embedder: Embedder,
     now: datetime,
+    guide: Guide | None = None,
+    draft_store: DraftStore | None = None,
 ) -> CourseBuildReport:
     """`build_course` for a running event loop (module docstring, "The model path")."""
     if client_factory is None:
+        if guide is not None:
+            raise ValueError("a short guide is written by a model")
         return _build_development(topic, session, settings=settings, embedder=embedder, now=now)
     started = time.monotonic()
     try:
-        plan = _read(topic, session, settings, with_client=True)
+        plan = _read(topic, session, settings, with_client=True, guide=guide)
         models = _models(client_factory(settings), settings)
         ids = _model_identities(models, settings, embedder.model_name)
         inputs = course_inputs(plan, embedder.model_name, ids=ids)
@@ -1761,7 +1808,18 @@ async def build_course_async(
     job_id = job.id
     try:
         built = await _run_with_client(
-            session, job_id, plan, world, models, ids, policy, settings, embedder, inputs, now
+            session,
+            job_id,
+            plan,
+            world,
+            models,
+            ids,
+            policy,
+            settings,
+            embedder,
+            inputs,
+            now,
+            draft_store,
         )
     except asyncio.CancelledError:
         session.rollback()
@@ -1827,6 +1885,7 @@ async def _run_with_client(
     embedder: Embedder,
     inputs: Mapping[str, Any],
     now: datetime,
+    draft_store: DraftStore | None = None,
 ) -> _Built:
     """Steps 1 to 4 of "The model path"; commits only the job's progress until the one
     transaction that stores the course and completes the job."""
@@ -1840,7 +1899,7 @@ async def _run_with_client(
     effort, max_tokens = settings.course_effort, settings.course_max_tokens
     events: list[str] = []
     planner_log: dict[str, list[LogEntry]] = {}
-    outline_source = "file"
+    outline_source = "guide" if plan.guide else "file"
 
     # 1. Plan.
     if plan.planned:
@@ -1861,7 +1920,12 @@ async def _run_with_client(
 
     # 2. Write every lesson without a file.
     writer = Writer(
-        client, lesson_p, model=settings.course_writer_model, effort=effort, max_tokens=max_tokens
+        client,
+        lesson_p,
+        model=settings.course_writer_model,
+        effort=effort,
+        max_tokens=max_tokens,
+        store=draft_store,
     )
     steps = max(1, len(plan.missing) + len(plan.keys))
     written: dict[str, DraftLesson | None] = {}
@@ -1872,6 +1936,8 @@ async def _run_with_client(
         _renew(session, jobs, job_id, 0.1 + 0.8 * n / steps)
         result = await writer.write(brief, prerequisites=plan.entries[key].prerequisites)
         events.extend(f"{e.call} {key}: {e.kind}" for e in result.events)
+        if result.reused:
+            events.append(f"lesson {key}: draft reused")
         written[key] = result.draft
 
     # 3. Verify, check and cap, library lessons first, then topic lessons.
