@@ -44,7 +44,7 @@ from app.learn.guide import Guide  # noqa: E402
 from app.llm.pricing import FIXTURE_PREFIX  # noqa: E402
 from app.llm.providers import Provider, make_provider  # noqa: E402
 from app.llm.spend_cap import STEP_CAPS_USD, CappedProvider, SpendCap  # noqa: E402
-from app.llm.types import LLMConfigError, LLMRequest, ProviderReply, TokenUsage  # noqa: E402
+from app.llm.types import LLMError, LLMRequest, ProviderReply, TokenUsage  # noqa: E402
 from app.ml.embedder import get_embedder  # noqa: E402
 from app.pipeline.course_build import CourseBuildReport, build_course  # noqa: E402
 from app.pipeline.draft_store import FileDraftStore  # noqa: E402
@@ -375,7 +375,7 @@ def main(argv: list[str] | None = None) -> int:
             if canned is not None:
                 sizes = [r.size_bytes() for r in canned.sent if r.purpose == "lesson"]
                 print(f"  writer requests: {len(sizes)}, largest {max(sizes, default=0)} bytes")
-    except LLMConfigError as exc:
+    except LLMError as exc:
         print(f"stopped: {exc}", file=sys.stderr)
         return 1
     write_reading(folder, written, rehearsal=args.rehearse)
