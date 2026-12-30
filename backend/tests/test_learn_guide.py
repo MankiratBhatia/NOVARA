@@ -122,6 +122,7 @@ def test_a_guide_is_built_and_no_lesson_is_paid_for_twice(
     drafts = tmp_path / "drafts"
     first = by_purpose(lesson=writer)
     report = build(stored, db_engine, data, first, Guide(GUIDE_IDS[:1]), drafts)
+    assert {r.prompt_version for r in first.requests} == {"guide_lesson_v1", "check_v1"}
     assert list(report.lessons) == [f"rag/{GUIDE_IDS[0]}"] and lessons_asked(first) == 1
     assert report.outline_source == "guide" and report.unwritten == []
 

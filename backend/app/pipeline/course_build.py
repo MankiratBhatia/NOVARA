@@ -173,7 +173,8 @@ a stored lesson is reused only when this build would store exactly it.
 **A short guide** (`guide=Guide(...)`, February release N1, `app.learn.guide`): the model path with
 the guide's fixed outline and entries instead of an outline file or a planner. The topic's own
 outline and lesson files are not read; the outline's sha256 in the re-run key is the guide's.
-Each brief's research passages come from the guide's own queries (`pick_passages`). The course is
+The writer's prompt is `guide_lesson_v1`, and each brief's research passages come from the
+guide's own queries (`pick_passages`). The course is
 stored as the topic's next format 2 version, so it replaces a full course as the current one.
 `draft_store` (any model-path build) keeps each accepted draft before anything else can fail.
 
@@ -288,7 +289,13 @@ from app.learn.writer import (
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy
 from app.llm.pricing import worst_case_usd
-from app.llm.prompts.registry import Prompt, check_prompt, lesson_prompt, plan_prompt
+from app.llm.prompts.registry import (
+    Prompt,
+    check_prompt,
+    guide_lesson_prompt,
+    lesson_prompt,
+    plan_prompt,
+)
 from app.llm.providers import Provider
 from app.ml.embedder import Embedder, paper_text, text_hash
 from app.pipeline.course_inputs import (
@@ -1552,10 +1559,14 @@ class _Models:
     checker: str
 
 
-def _models(provider: Provider, settings: Settings) -> _Models:
+def _models(provider: Provider, settings: Settings, *, guide: bool = False) -> _Models:
     return _Models(
         provider=provider,
-        prompts=(plan_prompt(), lesson_prompt(), check_prompt()),
+        prompts=(
+            plan_prompt(),
+            guide_lesson_prompt() if guide else lesson_prompt(),
+            check_prompt(),
+        ),
         planner=provider.ledger_model(settings.course_planner_model),
         writer=provider.ledger_model(settings.course_writer_model),
         checker=provider.ledger_model(settings.course_checker_model),
@@ -1778,7 +1789,7 @@ async def build_course_async(
     started = time.monotonic()
     try:
         plan = _read(topic, session, settings, with_client=True, guide=guide)
-        models = _models(client_factory(settings), settings)
+        models = _models(client_factory(settings), settings, guide=guide is not None)
         ids = _model_identities(models, settings, embedder.model_name)
         inputs = course_inputs(plan, embedder.model_name, ids=ids)
         current = CourseRepository(session).current_for_topic(
