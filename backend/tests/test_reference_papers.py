@@ -308,7 +308,9 @@ async def test_the_run_after_the_dry_run_repeats_no_request(
     )
     assert statuses(kept) == {HNSW: "stored", OLD: "no_html"}
     assert sum(kept.requests.values()) == 0
-    again = await fetch_reference_papers(world, LIST, store=True, settings=settings)
+    again = await fetch_reference_papers(
+        world, LIST, store=True, settings=settings, embedder=embedder(), now=NOW
+    )
     assert statuses(again) == {HNSW: "held", OLD: "no_html"}
     assert sum(again.requests.values()) == 0
 
