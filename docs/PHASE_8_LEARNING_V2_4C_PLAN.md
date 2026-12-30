@@ -2,7 +2,8 @@
 
 Date: 2026-12-29. Status: **DR-23 and DR-24 approved by the owner on 2026-12-29 ("Approve
 both rows"); F0 done; F1 done, with its readings settled by
-DR-25, approved by the owner on 2026-12-30 (section 4).** Every push and merge needs a separate yes.
+DR-25, approved by the owner on 2026-12-30 (section 4); F2 written and frozen, its open readings
+wait for DR-26 (section 5).** Every push and merge needs a separate yes.
 
 Inputs: the evaluation protocol (`docs/EVALUATION_PROTOCOL_COURSES_V2.md`, sections 5 to 7, 18, 23),
 `contract_v2`, and "Open after DR-22" in `docs/PHASE_8_LEARNING_V2_4A_PLAN.md` 5.4.
@@ -207,3 +208,59 @@ DR-14 makes it scalar, and it now is.
   keeps it only by its declared `result`. A declared set with a subscript keeps its `elements` kind for its
   members. *Limits (DR-16):* the brackets counted are `(` and `{` together; the 10,000 bits are those of the
   numerator and of the denominator, each on its own, of the value itself and not of an estimate.
+
+## 5. Row DR-26 (draft): what F2 showed
+
+**Not approved yet; nothing in it is applied.** Drafted by the eval-engineer on 2026-12-30, after the registers
+were written and reviewed. Its parts are independent: any of them can be dropped. If it is approved, the index
+and the sealed files change by a dated entry in `eval/courses_v2/register_changes.md`.
+
+| Point | In plain words | Strength |
+|---|---|---|
+| Component | The index shows each unit's component; a writer must match it and cannot see it today | **Change**, shows more |
+| Assumptions | The index says, in words, which procedure is assumed and what is not counted | **Change**, shows more |
+| Spellings | Each spelling needs its own credit; a spelling its paper does not contain may not be used (12 now); a capital at the start of a sentence still counts | Stricter |
+| Generic names | A name absent from the index needs no credit | Neutral |
+| `fetch_pending` | It means "not stored yet", with or without an approved fetch | Stricter |
+| One name, two works | Either paper is accepted, one per course; a reader checks which is meant | Looser where two rules contradicted each other |
+| No accepted bound | A provable weaker bound is a note for the reader, not a row | Neutral |
+| Tight claims | A claim tighter than the register can confirm passes only with a justification that Reader 1 accepts; today it fails even when true | **Change**, looser |
+| Grid inputs | The seed text and the random values, stated exactly | Neutral |
+| Own names | `rrf`, `dot` and `l2_distance` are recognised by the function's own name; today no lesson with that code can pass | **Change**, looser |
+| Selection | `ivf`, `pq` and `bm25` select by sorting; heaps need a new variant | Neutral |
+
+**Text for the log, proposed:**
+
+- **DR-26. What writing the registers showed.** *Component, a change to 6.5:* the public index gives the
+  component of each unit of a step. *Assumptions, a change to 6.5:* the public index gives, for each
+  variant, the procedure assumed and what is not counted, in words, with no expression, case, bound or
+  source. *Spellings (TS15, 6.1, 6.5):* each spelling of a name is credited on its own (contract 8.1). The
+  index marks an alias that no accepted source contains as not creditable; it occurs in no shown sentence
+  outside a quote. In TS15 (e) and (f), a listed form that begins with a lower-case letter also matches with
+  a capital at the start of a sentence or string. A plural of a listed form is listed for HR4, report-only.
+  *Generic names (6.1, 6.5):* a name the evaluator judged generic is kept in the sealed register with its
+  reason and is not in the public index; a name absent from the index needs no credit under TS15 (e).
+  *`fetch_pending` (6.1):* the introducing work is not stored, whether or not its fetch is approved. *One
+  name, two works (TS15 (d), TS21):* when two stored papers each introduced a different thing under one
+  name, both are accepted. Within a course the name is credited to one of them (TS21 (c)), a credit to that
+  one satisfies TS21 (b), and the HR4 list marks the name so that the reader judges which is meant. A
+  Research claim cites a quote of either paper. *No accepted bound (6.2.5, DR-7):* where a step has no
+  accepted bound but a weaker one can be proved, the weaker one is a sealed note shown with the row for HR6,
+  not a register row. *Tight claims (5.4.5 (d), 5.4.6), a change:* a lesson row that is not comparable only
+  because the register's bound is not known to be tight satisfies (d) when it carries a `justification` and
+  Reader 1 records accept in the pre-draw review (5.7); a reject, an unsure or no verdict fails TS22. With
+  no justification, (d) is unchanged. *Grid inputs (6.2.4):* `point` in the seed string is `symbol=value`
+  for each of the variant's variables, joined by commas with no space, in the index's order. One generator,
+  Python's `random.Random` seeded with that string, gives the three random inputs in turn; their values are
+  uniform in [-1, 1]. *Own names (6.2.2, 5.4.5 (e) and (g), DR-6, contract 4.1), a change:* a signature may
+  also list `own_names`. A function defined with one of them meets that signature, whatever its `requires`,
+  if it meets `excludes`. This counts for (e), and when an `implements` entry names that algorithm in place
+  of another one its calls infer; the duty of (g) then applies to the named algorithm. It never triggers (g)
+  (i) by itself, and a call of such a function does not count. The own names are `rrf` for `rrf`, `dot` for
+  `dot_product` and `l2_distance` for `l2_distance`. In contract 4.1, "the function's calls also meet that
+  variant's signature" is read with this. *Selection:* the variants of `ivf`, `pq` and `bm25` select by
+  sorting; a lesson that selects with a heap there needs a new variant, added under 6.5. *Planted cases
+  added:* a function named `rrf` that calls `sort`, with a correct `rrf` block, PASS; the same function
+  under another name, FAIL (TS22 (e)); a tight claim with a justification, LISTED, then PASS on accept and
+  FAIL otherwise; the same with no justification, FAIL (TS22 (d)); a lower-case register name capitalised at
+  the start of a sentence with no credit, FAIL (TS15 (e)).
