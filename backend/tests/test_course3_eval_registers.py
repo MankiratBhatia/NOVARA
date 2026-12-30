@@ -25,16 +25,17 @@ VARIANT: dict[str, Any] = {
         {"symbol": "d", "meaning": "length", "lower": 1, "upper": None},
         {"symbol": "k", "meaning": "results", "lower": 1, "upper": "N"},
     ],
+    "assumptions": [{"id": "A1", "text": "vectors are stored as 32-bit floats"}],
     "operations": {"query": "required", "insert": "optional"},
-    "signature": {"requires": ["sort"], "excludes": ["heappush"]},
+    "signature": {"requires": ["sort"], "excludes": ["heappush"], "own_names": ["by_sort"]},
 }
 
 
-def step(name: str, *units: str) -> dict[str, Any]:
+def step(name: str, component: str, *units: str) -> dict[str, Any]:
     listed = []
     for text in units:
         unit, _, shape = text.partition(":")
-        listed.append({"unit": unit, "shape": shape} if shape else {"unit": unit})
+        listed.append({"unit": unit, "component": component} | ({"shape": shape} if shape else {}))
     return {"id": name, "status": "required", "units": listed}
 
 
@@ -47,14 +48,14 @@ def row(name: str, at: str, component: str, unit: str, **more: Any) -> dict[str,
 
 def make_index() -> dict[str, Any]:
     steps = [
-        step("query.score", "multiply_adds", "distance_evaluations"),
-        step("query.select", "scalar_comparisons"),
-        step("query.score_buffer", "entries:id,score"),
-        step("query.sorted_copy", "entries:id,score"),
-        step("query.sort_auxiliary", "entries:id,score"),
-        step("query.result", "entries:id,score"),
-        step("space.vectors", "bytes"),
-        step("space.ids", "entries:id"),
+        step("query.score", "work", "multiply_adds", "distance_evaluations"),
+        step("query.select", "auxiliary_work", "scalar_comparisons"),
+        step("query.score_buffer", "overhead", "entries:id,score"),
+        step("query.sorted_copy", "overhead", "entries:id,score"),
+        step("query.sort_auxiliary", "overhead", "entries:id,score"),
+        step("query.result", "overhead", "entries:id,score"),
+        step("space.vectors", "payload", "bytes"),
+        step("space.ids", "overhead", "entries:id"),
     ]
     variant = {"id": "full_sort", "priority": 1, "constants": [], "steps": steps, **VARIANT}
     return {
@@ -65,7 +66,12 @@ def make_index() -> dict[str, Any]:
         "sequences": [],
         "algorithms": [{"id": "topk_brute", "names": ["exact search"], "variants": [variant]}],
         "attribution": [
-            {"name": "Foobar", "aliases": ["foobar net"], "kind": "method"},
+            {
+                "name": "Foobar",
+                "aliases": ["foobar net"],
+                "kind": "method",
+                "not_creditable": ["foobar net"],
+            },
             {"name": "Bazqux", "aliases": [], "kind": "dataset", "not_usable_yet": True},
         ],
     }
@@ -98,7 +104,6 @@ def make_complexity() -> dict[str, Any]:
         "algorithm": "topk_brute",
         "variant": "full_sort",
         "catalogue_functions": ["topk_brute"],
-        "assumptions": [{"id": "A1", "text": "4 bytes per value"}],
         "grid": {"rule": "6.2.4", "points": 95},
         "rows": rows,
         **copy.deepcopy(VARIANT),
@@ -199,7 +204,7 @@ def test_sound_registers_pass_every_check(check: Callable[..., registers.Report]
     assert counts["counted rows compared"] == 8
     assert counts["counters compared"] == 95 * 5 * 8  # every point, five inputs, eight rows
     assert counts["growing sets decided"] == 4  # N with or without d and k
-    assert counts["aliases no accepted paper holds"] == 1
+    assert counts["spellings not creditable"] == 1
     assert counts["names not usable yet"] == 1
 
 
@@ -240,10 +245,34 @@ def amortised(sequence: str) -> Callable[[Files], None]:
     return change
 
 
-def generic(**more: Any) -> Callable[[Files], None]:
-    """The first name as a generic term: no work, no paper, no evidence."""
-    empty = {"introduced_by": None, "accepted": [], "evidence": [], "tempting_wrong": []}
-    return name_edit(0, credit_status="generic", **{**empty, **more})
+GENERIC = {"credit_status": "generic", "introduced_by": None, "accepted": [], "evidence": []}
+GENERIC |= {"tempting_wrong": []}
+OWN = {"requires": [], "excludes": ["heappush"], "own_names": ["by_sort"]}
+
+
+def generic(files: Files) -> None:
+    """The first name as a generic term: no work, paper or evidence, and not in the index."""
+    name_edit(0, **GENERIC)(files)
+    files["index"]["attribution"].pop(0)
+
+
+def listed_edit(**more: Any) -> Callable[[Files], None]:
+    return lambda files: files["index"]["attribution"][0].update(more)
+
+
+def signature_edit(**more: Any) -> Callable[[Files], None]:
+    return index_edit(signature={**VARIANT["signature"], **more})
+
+
+def assume(text: str) -> Callable[[Files], None]:
+    return index_edit(assumptions=[{"id": "A1", "text": text}])
+
+
+def unit_edit(**more: Any) -> Callable[[Files], None]:
+    def change(files: Files) -> None:
+        files["index"]["algorithms"][0]["variants"][0]["steps"][0]["units"][0].update(more)
+
+    return change
 
 
 @pytest.mark.parametrize(
@@ -253,7 +282,11 @@ def generic(**more: Any) -> Callable[[Files], None]:
         edit(2, source=paper_source(SPAN)),
         add_row(case="expected", distribution="some_draws"),
         amortised("appends"),
-        generic(),
+        generic,
+        lambda f: (
+            f["complexity"]["entries"][0]["signature"].update(copy.deepcopy(OWN))
+            or index_edit(signature=OWN)(f)
+        ),
     ],
 )
 def test_other_sound_forms_pass(
@@ -291,16 +324,16 @@ def test_other_sound_forms_pass(
         (edit(0, component=[SECRET]), f"{AT} R1: schema (stopped by TypeError)"),
         (edit(0, id=SECRET), f"{AT} a row: schema"),
         (edit(3, shape="score,id"), f"{AT} R4: schema"),
-        (edit(3, status="optional"), f"{AT}: index (steps, statuses, units or shapes)"),
+        (edit(3, status="optional"), f"{AT}: index (steps, statuses, units, shapes or components)"),
         (add_row(), f"{AT} R10: key (repeated)"),
         (add_row(case="expected", distribution="some_draws", component="work"), "key (repeated)"),
         (
             lambda f: rows_of(f).append({**rows_of(f)[0], "id": "R10", "expression": "N"}),
             f"{AT} R1: key (repeated)",
         ),
-        (lambda f: rows_of(f).pop(), f"{AT}: index (steps, statuses, units or shapes)"),
+        (lambda f: rows_of(f).pop(), f"{AT}: index (steps, statuses, units, shapes or components)"),
         (lambda f: f["complexity"]["entries"].clear(), "complexity.yaml: index (its variants)"),
-        (index_edit(operations={"query": "required"}), "index (variables, operations or"),
+        (index_edit(operations={"query": "required"}), f"{AT}: index (operations)"),
         (index_edit(operations={"insert": "optional"}), "its operation is not listed"),
         (index_edit(priority=2), "priorities"),
         (index_edit(variables=FREE), "78125 grid points, over 20000"),
@@ -315,7 +348,21 @@ def test_other_sound_forms_pass(
         (name_edit(0, tempting_wrong=["0001.00001"]), "name 'Foobar': credit"),
         (name_edit(0, credit_status="fetch_pending"), "name 'Foobar': credit"),
         (name_edit(0, introduced_by=None), "name 'Foobar': credit"),
-        (generic(introduced_by={"not_stored": "x"}), "name 'Foobar': credit"),
+        (name_edit(0, **{**GENERIC, "introduced_by": {"not_stored": "x"}}), "'Foobar': credit"),
+        (name_edit(0, **GENERIC), "attribution.yaml: index (names)"),
+        (listed_edit(not_creditable=["Foobar"]), "not a list of aliases of a usable name"),
+        (listed_edit(not_creditable=[]), "not a list of aliases of a usable name"),
+        (lambda f: f["index"]["attribution"][0].pop("not_creditable"), "index (not_creditable)"),
+        (signature_edit(own_names=["other"]), f"{AT}: index (signature)"),
+        (signature_edit(own_names=["sort"]), "not three separate lists of names"),
+        (signature_edit(requires=[], own_names=[]), "no code can meet it"),
+        (assume("vectors are stored as 64-bit floats"), f"{AT}: index (assumptions)"),
+        (assume("at most k entries are held"), "not in words, or it states a bound"),
+        (assume("this costs N*d"), "not in words, or it states a bound"),
+        (index_edit(assumptions=[]), "none, or an id twice"),
+        (unit_edit(component="overhead"), f"{AT}: index (steps, statuses, units, shapes or comp"),
+        (unit_edit(component="space"), "query.score: component"),
+        (lambda f: rows_of(f)[0].update(component="overhead"), f"{AT}: index (steps, statuses,"),
         (name_edit(1, evidence=[]), "name 'Bazqux': evidence"),
         (name_edit(1, credit_status=[SECRET]), "name 'Bazqux': schema (stopped by TypeError)"),
     ],
@@ -391,6 +438,32 @@ def test_the_change_log_must_end_with_the_files_hashes(
     problem = "register_changes.md: not the sha256 of register_index.yaml"
     assert check(log=lambda text: text + stale).problems == [problem]
     assert len(check(log=lambda text: "").problems) == 3  # the index and both registers
+
+
+def test_the_change_log_gives_the_latest_hash_of_each_file_on_its_own(tmp_path: Path) -> None:
+    """An entry gives the new hash first, then the old one, and only for the files it changed."""
+    files = [tmp_path / name for name in ("a.yaml", "b.yaml")]
+    for path in files:
+        path.write_text(path.name)
+    a, b = map(registers.sha256, files)
+    log = tmp_path / "log.md"
+    first = f"- `a.yaml`\n  `{'0' * 64}`\n- `b.yaml`\n  `{b}`\n"
+    log.write_text(f"{first}\n- `a.yaml`, new sha256\n  `{a}`, old sha256 `{'0' * 64}`\n")
+    assert registers.check_log(log, files).problems == []
+    log.write_text(f"{first}\n- `a.yaml`, new sha256 `{'0' * 64}`, old sha256 `{a}`\n")
+    assert registers.check_log(log, files).problems == ["log.md: not the sha256 of a.yaml"]
+
+
+def test_only_three_variants_have_an_own_name() -> None:
+    """DR-26. Every other variant of the committed index is recognised by its calls."""
+    index = registers.load(registers.INDEX_PATH)
+    own = {
+        a["id"]: v["signature"]["own_names"]
+        for a in index["algorithms"]
+        for v in a["variants"]
+        if v["signature"]["own_names"]
+    }
+    assert own == {"rrf": ["rrf"], "dot_product": ["dot"], "l2_distance": ["l2_distance"]}
 
 
 @pytest.mark.parametrize("error", [ValueError(SECRET), KeyError(SECRET), RecursionError(SECRET)])
@@ -522,13 +595,13 @@ def test_every_variant_of_the_committed_index_is_within_the_grid_limit() -> None
 
 
 def test_the_index_shows_only_public_fields() -> None:
-    """Protocol 6.5, DR-8, DR-23, DR-24: nothing that is sealed has a place in the index."""
+    """Protocol 6.5, DR-8, DR-23, DR-24, DR-26: nothing that is sealed has a place in the index."""
     index = registers.load(registers.INDEX_PATH)
     text = registers.INDEX_PATH.read_text(encoding="utf-8")
     for word in ("expression", "must_grow", "accepted:", "credit_status", "derivation", "arxiv"):
         assert word not in text
     assert all(
-        set(entry) <= {"name", "aliases", "kind", "not_usable_yet"}
+        set(entry) <= {"name", "aliases", "kind", "not_usable_yet", "not_creditable"}
         for entry in index["attribution"]
     )
 

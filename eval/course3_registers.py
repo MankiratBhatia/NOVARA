@@ -76,6 +76,12 @@ SOURCES = frozenset({"counted", "derived", "paper"})
 STEP = re.compile(r"(build|query|insert|delete|space)\.[a-z_]+")  # contract 3.6
 SLUG = re.compile(r"[a-z][a-z0-9_]*")
 SHAPE = re.compile(r"[a-z]+(,[a-z]+)*")
+# DR-26: an assumption of the index holds no expression, bound, case or source of a row
+NOT_IN_WORDS = re.compile(
+    r"[*^=<>+/]|\b(O|Theta|Omega)\(|\d{4}\.\d{4,5}|"
+    r"\b(at most|at least|worst[- ]case|on average|expected|amorti[sz]ed)\b",
+    re.IGNORECASE,
+)
 ROW_ID = re.compile(r"[A-Z]+[0-9]+")
 MAX_WORKERS = 8
 INPUTS_PER_POINT = 5  # 6.2.4
@@ -168,8 +174,16 @@ def check_index(index: Loaded) -> Report:
             _check_algorithm(report, algorithm)
     names = [n for a in index["algorithms"] for n in {x.casefold() for x in (a["id"], *a["names"])}]
     report.need(not _repeated(names), "index", "two algorithms share an id or a name")
+    if not report.problems:
+        own = [n for a in index["algorithms"] for v in a["variants"] for n in _own_names(v)]
+        report.need(not _repeated(own), "index", "two variants share an own name")
     _check_public_names(report, index["attribution"])
     return report
+
+
+def _own_names(variant: Mapping[str, Any]) -> list[str]:
+    names: list[str] = variant["signature"]["own_names"]
+    return names
 
 
 def _check_algorithm(report: Report, algorithm: Mapping[str, Any]) -> None:
@@ -179,7 +193,7 @@ def _check_algorithm(report: Report, algorithm: Mapping[str, Any]) -> None:
     report.need(_texts(algorithm["names"]), where, "names is not a list of texts")
     ids, priorities = [], []
     for variant in algorithm["variants"]:
-        fields = "id priority signature variables constants operations steps"
+        fields = "id priority signature variables constants assumptions operations steps"
         if _keys(report, variant, f"{where}, a variant", fields):
             ids.append(variant["id"])
             priorities.append(variant["priority"])
@@ -191,10 +205,20 @@ def _check_algorithm(report: Report, algorithm: Mapping[str, Any]) -> None:
 def _check_variant(report: Report, where: str, variant: Mapping[str, Any]) -> None:
     report.counts["variants"] += 1
     signature = variant["signature"]
-    if _keys(report, signature, f"{where} signature", "requires excludes"):
-        both = [*signature["requires"], *signature["excludes"]]
-        ok = _texts(both) and all(x.isidentifier() for x in both) and not _repeated(both)
-        report.need(ok, f"{where} signature", "not two separate lists of call names")
+    if _keys(report, signature, f"{where} signature", "requires excludes own_names"):
+        listed = [x for part in signature.values() for x in part]
+        ok = _texts(listed) and all(x.isidentifier() for x in listed) and not _repeated(listed)
+        report.need(ok, f"{where} signature", "not three separate lists of names")
+        ok = bool(signature["requires"] or signature["own_names"])
+        report.need(ok, f"{where} signature", "no code can meet it (DR-26)")
+    ids = []
+    for assumption in variant["assumptions"]:
+        if _keys(report, assumption, f"{where} assumptions", "id text"):
+            ids.append(assumption["id"])
+            ok = _texts([assumption["text"]]) and not NOT_IN_WORDS.search(assumption["text"])
+            report.need(ok, f"{where} assumptions", "not in words, or it states a bound (DR-26)")
+            report.counts["assumptions"] += 1
+    report.need(bool(ids) and not _repeated(ids), f"{where} assumptions", "none, or an id twice")
     for v in variant["variables"]:
         if _keys(report, v, f"{where} variables", "symbol meaning lower upper"):
             ok = isinstance(v["lower"], int) and v["lower"] >= 1
@@ -228,7 +252,8 @@ def _check_variant(report: Report, where: str, variant: Mapping[str, Any]) -> No
         report.need(head == "space" or head in operations, at, "its operation is not listed")
         report.need(bool(step["units"]), at, "no unit")
         for unit in step["units"]:
-            if _keys(report, unit, at, "unit", "shape"):
+            if _keys(report, unit, at, "unit component", "shape"):
+                report.need(unit["component"] in COMPONENTS, at, "component")
                 report.need(_unit_ok(unit["unit"], unit.get("shape")), at, "a unit or its shape")
     report.need(not _repeated(seen), where, "a step is listed twice")
     for operation, status in operations.items():
@@ -244,10 +269,13 @@ def _unit_ok(unit: Any, shape: Any) -> bool:
     return bool(fields) and fields == sorted(set(fields))
 
 
+_MARKS = "not_usable_yet not_creditable"
+
+
 def _check_public_names(report: Report, entries: Sequence[Any]) -> None:
     forms: list[str] = []
     for entry in entries:
-        if not _keys(report, entry, "attribution", "name aliases kind", "not_usable_yet"):
+        if not _keys(report, entry, "attribution", "name aliases kind", _MARKS):
             continue
         where = f"name {entry['name']!r}"
         report.counts["names"] += 1
@@ -256,6 +284,12 @@ def _check_public_names(report: Report, entries: Sequence[Any]) -> None:
         report.need(_texts([entry["name"], *entry["aliases"]]), where, "not plain texts")
         report.need(entry.get("not_usable_yet", True) is True, where, "not_usable_yet is true")
         report.counts["names not usable yet"] += "not_usable_yet" in entry
+        marked = entry.get("not_creditable")
+        if marked is not None:
+            ok = _texts(marked) and bool(marked) and set(marked) <= set(entry["aliases"])
+            ok = ok and "not_usable_yet" not in entry
+            report.need(ok, where, "not_creditable is not a list of aliases of a usable name")
+            report.counts["spellings not creditable"] += len(marked)
         forms += [entry["name"], *entry["aliases"]]
     report.need(not _repeated(forms), "attribution", "a name or alias is listed twice")
 
@@ -313,12 +347,10 @@ def _check_entry(
     where = f"{entry['algorithm']}/{entry['variant']}"
     if not _keys(report, entry, where, _ENTRY):
         return
-    same = all(entry[k] == shown[k] for k in ("variables", "operations", "signature"))
-    report.need(same, where, "index (variables, operations or signature)")
+    for part in ("variables", "assumptions", "operations", "signature"):
+        report.need(entry[part] == shown[part], where, f"index ({part})")
     ok = _keys(report, entry["grid"], where, "rule points")
     report.need(ok and entry["grid"]["points"] == grid_count(variables(shown)), where, "schema")
-    for assumption in entry["assumptions"]:
-        _keys(report, assumption, where, "id text")
     functions = entry["catalogue_functions"]
     ok = set(functions) <= set(FUNCTIONS) and not _repeated(functions)
     report.need(ok, where, "source (the catalogue functions)")
@@ -350,14 +382,14 @@ def _check_keys(
 def _check_steps(
     report: Report, where: str, rows: Sequence[Mapping[str, Any]], shown: Mapping[str, Any]
 ) -> None:
-    """Steps, statuses and units: the same on both sides."""
-    ours = {(r["step"], r["status"], r["unit"], r.get("shape")) for r in rows}
+    """Steps, statuses, units and components: the same on both sides."""
+    ours = {(r["step"], r["status"], r["unit"], r.get("shape"), r["component"]) for r in rows}
     theirs = {
-        (s["id"], s["status"], u["unit"], u.get("shape"))
+        (s["id"], s["status"], u["unit"], u.get("shape"), u["component"])
         for s in shown["steps"]
         for u in s["units"]
     }
-    report.need(ours == theirs, where, "index (steps, statuses, units or shapes)")
+    report.need(ours == theirs, where, "index (steps, statuses, units, shapes or components)")
 
 
 def _check_row(
@@ -467,7 +499,8 @@ def _name_at(entry: Any, position: int, index: Loaded) -> str:
 
 
 def check_attribution(sealed: Loaded, index: Loaded) -> Report:
-    """Schemas, statuses, and agreement with the public index."""
+    """Schemas, statuses, and agreement with the public index, which lists every name but the
+    generic ones (DR-26). Its `not_creditable` marks are checked against the papers."""
     report = Report()
     if not _keys(report, sealed, ATTRIBUTION, "version entries left_out"):
         return report
@@ -491,12 +524,14 @@ def check_attribution(sealed: Loaded, index: Loaded) -> Report:
         report.need(ok, where, "credit")
         _keys(report, entry["added"], where, "date before_any_v2_lesson")
         shown = {"name": entry["name"], "aliases": entry["aliases"], "kind": entry["kind"]}
-        public.append({**shown, "not_usable_yet": True} if status in BARRED else shown)
+        if status != "generic":
+            public.append({**shown, "not_usable_yet": True} if status in BARRED else shown)
 
     for position, entry in enumerate(sealed["entries"], 1):
         where = _name_at(entry, position, index)
         guarded(report, where, lambda e=entry, w=where: check(e, w))  # type: ignore[misc]
-    report.need(public == index["attribution"], ATTRIBUTION, "index (names)")
+    listed = [{k: e[k] for k in e if k != "not_creditable"} for e in index["attribution"]]
+    report.need(public == listed, ATTRIBUTION, "index (names)")
     return report
 
 
@@ -510,7 +545,8 @@ def _occurs(name: str, text: str) -> bool:
 
 def check_sources(attribution: Loaded, complexity: Loaded, index: Loaded, papers: Path) -> Report:
     """Every cited arXiv id, passage id and quoted span is in the papers database, and a credit
-    rests on spans of the papers it accepts (6.1)."""
+    rests on spans of the papers it accepts (6.1). The index marks as `not_creditable` exactly the
+    aliases that no accepted paper contains (DR-26)."""
     report = Report()
     with sqlite3.connect(f"file:{papers}?mode=ro&immutable=1", uri=True) as db:
         stored = {i: (t, a) for i, t, a in db.execute("SELECT id, title, abstract FROM papers")}
@@ -554,9 +590,9 @@ def check_sources(attribution: Loaded, complexity: Loaded, index: Loaded, papers
         held = [[*stored[p], *texts.get(p, [])] for p in accepted]
         ok = all(any(_occurs(entry["name"], t) for t in there) for there in held)  # TS15 (c)
         report.need(ok, where, "credit")
-        for alias in entry["aliases"]:
-            found_in = any(_occurs(alias, t) for there in held for t in there)
-            report.counts["aliases no accepted paper holds"] += not found_in
+        absent = [a for a in entry["aliases"] if not any(_occurs(a, t) for h in held for t in h)]
+        marked = next(e for e in index["attribution"] if e["name"] == entry["name"])
+        report.need(absent == marked.get("not_creditable", []), where, "index (not_creditable)")
 
     for position, entry in enumerate(attribution["entries"], 1):
         where = _name_at(entry, position, index)

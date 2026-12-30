@@ -1,15 +1,26 @@
-# Public register index (protocol 6.5; DR-8, DR-23, DR-24). Written by the eval-engineer; lesson
-# writers read it and never open the sealed registers it belongs to.
+# Public register index (protocol 6.5; DR-8, DR-23, DR-24, DR-26). Written by the eval-engineer;
+# lesson writers read it and never open the sealed registers it belongs to.
 #
-# - algorithms: use exactly these ids, symbols, bounds and steps in a `complexity` block. `lower` is an
-#   integer and `upper` a variable that bounds it, or null. A step with several units needs a row in at
-#   least one of them. A step marked optional needs a row or a `not_applicable` with its reason.
-# - signature: a function calls the algorithm when it calls one name of `requires` and none of
-#   `excludes`; variants are tried in the order of `priority`. An empty `requires` is never inferred.
+# algorithms: use exactly these ids, symbols, bounds and steps in a `complexity` block.
+# - signature: how a function is recognised. It calls a name of `requires`, or it is itself defined
+#   under a name of `own_names`; and it calls no name of `excludes`. Variants are tried in the order
+#   of `priority`. An own name counts only for the function that has it, never for one that calls it.
+#   Name the algorithm in `implements` too: a function `rrf` that calls `sort` also looks like
+#   `topk_brute`.
+# - variables: `lower` is an integer, `upper` a variable that bounds it, or null.
 # - constants: values that are fixed, not variables.
-# - attribution: names that need a credit. `not_usable_yet`: no lesson may use the name outside a
-#   quote until its source is stored.
-version: 1
+# - assumptions: the procedure your code and rows are held to, and what is not counted. `ivf`, `pq`
+#   and `bm25` select by sorting; code that selects with a heap there matches no variant.
+# - steps: a step with several units needs a row in at least one of them; the row's `component` must
+#   be the unit's. An optional step needs a row, or a `not_applicable` with its reason.
+#
+# attribution: names that need a credit. A name that is not here needs none.
+# - aliases: other spellings of the name. Each spelling you use needs its own credit, and so does a
+#   name whose first letter is a capital only because it starts a sentence.
+# - not_creditable: spellings that no accepted source contains, so no credit for them can pass. Use
+#   another spelling; these may stand only inside a quote.
+# - not_usable_yet: the source is not stored yet. No spelling of the name may be used outside a quote.
+version: 2
 frozen_on: '2026-12-30'
 stage: before any v2 lesson existed
 distributions:
@@ -32,6 +43,7 @@ algorithms:
       - heappushpop
       - heapreplace
       excludes: []
+      own_names: []
     variables:
     - symbol: N
       meaning: number of stored vectors
@@ -49,6 +61,19 @@ algorithms:
     - name: bytes_per_value
       value: 4
       meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance or similarity of two whole vectors
+    - id: A4
+      text: entries are (score, id), ordered by score descending, then by id ascending; two entries are
+        compared as the contract compares tuples, so a tie costs more
+    - id: A5
+      text: the query vector is an input and is not counted
+    - id: A6
+      text: a heap keeps the best entries seen so far, with the worst of them at the root; scores are
+        streamed, not buffered; a better entry replaces the root and is sifted down
     operations:
       query: required
       insert: optional
@@ -58,44 +83,54 @@ algorithms:
       status: required
       units:
       - unit: multiply_adds
+        component: work
       - unit: distance_evaluations
+        component: work
     - id: query.select
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.heap
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.order_result
       status: optional
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.order_copy
       status: optional
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.order_auxiliary
       status: optional
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.result
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: space.vectors
       status: required
       units:
       - unit: bytes
+        component: payload
     - id: space.ids
       status: required
       units:
       - unit: entries
         shape: id
+        component: overhead
   - id: full_sort
     priority: 2
     signature:
@@ -108,6 +143,7 @@ algorithms:
       - heapreplace
       - heapify
       - nlargest
+      own_names: []
     variables:
     - symbol: N
       meaning: number of stored vectors
@@ -125,6 +161,19 @@ algorithms:
     - name: bytes_per_value
       value: 4
       meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance or similarity of two whole vectors
+    - id: A3
+      text: sort returns a new list, is a bottom-up merge sort, and always allocates an auxiliary buffer
+        (DR-9)
+    - id: A4
+      text: entries are (score, id), ordered by score descending, then by id ascending; two entries are
+        compared as the contract compares tuples, so a tie costs more
+    - id: A5
+      text: the query vector is an input and is not counted
     operations:
       query: required
       insert: optional
@@ -134,40 +183,49 @@ algorithms:
       status: required
       units:
       - unit: multiply_adds
+        component: work
       - unit: distance_evaluations
+        component: work
     - id: query.select
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.score_buffer
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.sorted_copy
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.sort_auxiliary
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.result
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: space.vectors
       status: required
       units:
       - unit: bytes
+        component: payload
     - id: space.ids
       status: required
       units:
       - unit: entries
         shape: id
+        component: overhead
 - id: dot_product
   names:
   - dot product
@@ -178,12 +236,17 @@ algorithms:
     signature:
       requires: []
       excludes: []
+      own_names:
+      - dot
     variables:
     - symbol: d
       meaning: length of a vector
       lower: 1
       upper: null
     constants: []
+    assumptions:
+    - id: A1
+      text: a multiply-add is one multiplication and one addition into an accumulator that starts at zero
     operations:
       query: required
     steps:
@@ -191,6 +254,7 @@ algorithms:
       status: required
       units:
       - unit: multiply_adds
+        component: work
 - id: l2_distance
   names:
   - Euclidean distance
@@ -201,12 +265,18 @@ algorithms:
     signature:
       requires: []
       excludes: []
+      own_names:
+      - l2_distance
     variables:
     - symbol: d
       meaning: length of a vector
       lower: 1
       upper: null
     constants: []
+    assumptions:
+    - id: A1
+      text: squaring a difference and adding it counts as a multiply-add; the subtractions and the square
+        root are not counted (contract 6.2.3, 6.2.6)
     operations:
       query: required
     steps:
@@ -214,6 +284,7 @@ algorithms:
       status: required
       units:
       - unit: multiply_adds
+        component: work
 - id: hnsw
   names:
   - HNSW
@@ -225,6 +296,7 @@ algorithms:
       requires:
       - search_layer
       excludes: []
+      own_names: []
     variables:
     - symbol: N
       meaning: number of stored vectors
@@ -254,6 +326,20 @@ algorithms:
     - name: bytes_per_value
       value: 4
       meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance of two whole vectors; for l2 the subtractions
+        are not counted
+    - id: A3
+      text: the procedure of contract 6.2.3, with its simple choice of neighbours; it is not claimed to
+        equal any library or the published heuristic
+    - id: A4
+      text: comparisons inside the candidate and result lists are not counted, since no structure is declared
+        for them
+    - id: A5
+      text: the level draws are treated as independent uniform draws
     operations:
       build: required
       query: required
@@ -264,45 +350,56 @@ algorithms:
       status: required
       units:
       - unit: distance_evaluations
+        component: work
       - unit: node_visits
+        component: work
     - id: build.shrink
       status: required
       units:
       - unit: distance_evaluations
+        component: auxiliary_work
     - id: query.search
       status: required
       units:
       - unit: distance_evaluations
+        component: work
       - unit: node_visits
+        component: work
     - id: query.visited
       status: required
       units:
       - unit: entries
         shape: id
+        component: overhead
     - id: query.candidates
       status: required
       units:
       - unit: entries
         shape: distance,id
+        component: overhead
     - id: query.results
       status: required
       units:
       - unit: entries
         shape: distance,id
+        component: overhead
     - id: space.vectors
       status: required
       units:
       - unit: bytes
+        component: payload
     - id: space.links
       status: required
       units:
       - unit: entries
         shape: id
+        component: overhead
     - id: space.levels
       status: required
       units:
       - unit: entries
         shape: level
+        component: overhead
 - id: ivf
   names:
   - inverted file index
@@ -318,6 +415,7 @@ algorithms:
       - heappush
       - heappushpop
       - heapreplace
+      own_names: []
     variables:
     - symbol: N
       meaning: number of stored vectors
@@ -343,6 +441,21 @@ algorithms:
     - name: bytes_per_value
       value: 4
       meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance or similarity of two whole vectors
+    - id: A3
+      text: the centroids are given; training them is not counted
+    - id: A4
+      text: both selections, of lists and of results, sort (score, id) entries with the sort of the standard
+        list; its own copy and auxiliary buffer are not listed as steps of their own
+    - id: A5
+      text: the lists hold ids; the vectors are kept once, unchanged
+    - id: A6
+      text: the query is compared with every centroid, the lists of the nearest centroids are scanned
+        in full, and every scanned vector is scored exactly
     operations:
       build: required
       query: required
@@ -353,54 +466,69 @@ algorithms:
       status: required
       units:
       - unit: distance_evaluations
+        component: work
       - unit: multiply_adds
+        component: work
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.probe
       status: required
       units:
       - unit: distance_evaluations
+        component: work
       - unit: multiply_adds
+        component: work
     - id: query.centroid_buffer
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.select_lists
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.scan
       status: required
       units:
       - unit: distance_evaluations
+        component: work
       - unit: multiply_adds
+        component: work
     - id: query.score_buffer
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.select
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.result
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: space.vectors
       status: required
       units:
       - unit: bytes
+        component: payload
     - id: space.centroids
       status: required
       units:
       - unit: bytes
+        component: overhead
     - id: space.lists
       status: required
       units:
       - unit: entries
         shape: id
+        component: overhead
 - id: pq
   names:
   - product quantization
@@ -416,6 +544,7 @@ algorithms:
       - heappush
       - heappushpop
       - heapreplace
+      own_names: []
     variables:
     - symbol: N
       meaning: number of stored vectors
@@ -441,6 +570,23 @@ algorithms:
     - name: bytes_per_value
       value: 4
       meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: in encoding and in the distance table, a distance evaluation is between a sub-vector and a
+        codeword; the subtractions are not counted
+    - id: A3
+      text: the codebooks are given; training them is not counted
+    - id: A4
+      text: the selection sorts (score, id) entries with the sort of the standard list; its own copy and
+        auxiliary buffer are not listed as steps of their own
+    - id: A5
+      text: every stored code is scored by adding entries of the distance table; scoring one code counts
+        as one evaluation of the approximate distance, and the additions have no unit of their own
+    - id: A6
+      text: a code is packed into whole bytes per vector; the position of a code is its id, so no ids
+        are stored; the original vectors are not kept
     operations:
       build: required
       query: required
@@ -451,44 +597,56 @@ algorithms:
       status: required
       units:
       - unit: distance_evaluations
+        component: work
       - unit: multiply_adds
+        component: work
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.table
       status: required
       units:
       - unit: distance_evaluations
+        component: work
       - unit: multiply_adds
+        component: work
     - id: query.table_memory
       status: required
       units:
       - unit: entries
         shape: distance
+        component: overhead
     - id: query.scan
       status: required
       units:
       - unit: distance_evaluations
+        component: work
     - id: query.score_buffer
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.select
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.result
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: space.codes
       status: required
       units:
       - unit: bytes
+        component: payload
     - id: space.codebooks
       status: required
       units:
       - unit: bytes
+        component: overhead
 - id: full_attention
   names:
   - full attention
@@ -501,6 +659,7 @@ algorithms:
       requires:
       - attention_weights
       excludes: []
+      own_names: []
     variables:
     - symbol: n
       meaning: number of tokens
@@ -518,6 +677,16 @@ algorithms:
     - name: bytes_per_value
       value: 4
       meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: scores are stored as 32-bit floats
+    - id: A2
+      text: every token attends to every token; there is no mask
+    - id: A3
+      text: the projections, the scaling, the softmax and the stored inputs and outputs are not counted
+        (contract 6.2.1)
+    - id: A4
+      text: the scores of all heads are held at once
     operations:
       query: required
     steps:
@@ -525,16 +694,20 @@ algorithms:
       status: required
       units:
       - unit: multiply_adds
+        component: work
     - id: query.combine
       status: required
       units:
       - unit: multiply_adds
+        component: work
     - id: query.score_matrix
       status: required
       units:
       - unit: entries
         shape: score
+        component: overhead
       - unit: bytes
+        component: overhead
 - id: bm25
   names:
   - BM25
@@ -549,6 +722,7 @@ algorithms:
       - heappush
       - heappushpop
       - heapreplace
+      own_names: []
     variables:
     - symbol: N
       meaning: number of documents
@@ -571,6 +745,18 @@ algorithms:
       lower: 1
       upper: N
     constants: []
+    assumptions:
+    - id: A1
+      text: 'one contribution of a term to a document counts as one multiply-add into the score of the
+        document: the weight of the term times its frequency part, whose own arithmetic is not counted'
+    - id: A2
+      text: the selection sorts (score, id) entries with the sort of the standard list; its own copy and
+        auxiliary buffer are not listed as steps of their own
+    - id: A3
+      text: every document has an accumulator, whether or not it holds a query term; setting the accumulators
+        to zero is not counted
+    - id: A4
+      text: document frequencies and lengths are stored when the index is built
     operations:
       build: optional
       query: required
@@ -581,36 +767,44 @@ algorithms:
       status: required
       units:
       - unit: multiply_adds
+        component: work
       - unit: scalar_writes
+        component: work
     - id: query.select
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.result
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.accumulators
       status: required
       units:
       - unit: entries
         shape: score
+        component: overhead
     - id: space.postings
       status: required
       units:
       - unit: entries
         shape: id,tf
+        component: payload
     - id: space.dictionary
       status: required
       units:
       - unit: entries
         shape: df,term
+        component: overhead
     - id: space.lengths
       status: required
       units:
       - unit: entries
         shape: length
+        component: overhead
   - id: exhaustive
     priority: 2
     signature:
@@ -620,6 +814,7 @@ algorithms:
       - heappush
       - heappushpop
       - heapreplace
+      own_names: []
     variables:
     - symbol: N
       meaning: number of documents
@@ -638,6 +833,17 @@ algorithms:
       lower: 1
       upper: N
     constants: []
+    assumptions:
+    - id: A1
+      text: 'one contribution of a term to a document counts as one multiply-add into the score of the
+        document: the weight of the term times its frequency part, whose own arithmetic is not counted'
+    - id: A2
+      text: the selection sorts (score, id) entries with the sort of the standard list; its own copy and
+        auxiliary buffer are not listed as steps of their own
+    - id: A3
+      text: every document is scored for every distinct query term, a term it does not hold included,
+        as bm25_terms does; reading the tokens to find the frequencies is not counted, since no unit describes
+        comparing texts
     operations:
       query: required
       insert: optional
@@ -647,25 +853,30 @@ algorithms:
       status: required
       units:
       - unit: multiply_adds
+        component: work
     - id: query.select
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
     - id: query.result
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.score_buffer
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: space.documents
       status: required
       units:
       - unit: entries
         shape: token
+        component: payload
 - id: rrf
   names:
   - reciprocal rank fusion
@@ -676,6 +887,8 @@ algorithms:
     signature:
       requires: []
       excludes: []
+      own_names:
+      - rrf
     variables:
     - symbol: L
       meaning: number of ranked lists
@@ -690,6 +903,16 @@ algorithms:
       lower: 1
       upper: U
     constants: []
+    assumptions:
+    - id: A1
+      text: all lists have the same length, no list holds an id twice, and every distinct id is in some
+        list
+    - id: A2
+      text: each ranked id adds a term to the total of its id; the additions are not multiply-adds, since
+        the term is a quotient
+    - id: A3
+      text: the totals are put in order with the sort of the standard list; its own copy and auxiliary
+        buffer are not listed as steps of their own
     operations:
       query: required
     steps:
@@ -697,15 +920,18 @@ algorithms:
       status: required
       units:
       - unit: scalar_writes
+        component: work
     - id: query.totals
       status: required
       units:
       - unit: entries
         shape: id,score
+        component: overhead
     - id: query.order_totals
       status: required
       units:
       - unit: scalar_comparisons
+        component: auxiliary_work
 attribution:
 - name: RAG
   aliases:
@@ -714,6 +940,9 @@ attribution:
   - Retrieval Augmented Generation
   - retrieval augmented generation
   kind: method
+  not_creditable:
+  - Retrieval Augmented Generation
+  - retrieval augmented generation
 - name: RAG-Sequence
   aliases: []
   kind: method
@@ -724,6 +953,8 @@ attribution:
   aliases:
   - FiD
   kind: method
+  not_creditable:
+  - FiD
 - name: DPR
   aliases:
   - Dense Passage Retriever
@@ -736,11 +967,16 @@ attribution:
   aliases:
   - SELF-RAG
   kind: method
+  not_creditable:
+  - SELF-RAG
 - name: Ragas
   aliases:
   - RAGAS
   - RAGAs
   kind: framework
+  not_creditable:
+  - RAGAS
+  - RAGAs
 - name: BEIR
   aliases:
   - Benchmarking-IR
@@ -753,6 +989,9 @@ attribution:
   - HotPotQA
   - HotPotQa
   kind: dataset
+  not_creditable:
+  - HotPotQA
+  - HotPotQa
 - name: HNSW
   aliases:
   - Hierarchical NSW
@@ -820,6 +1059,8 @@ attribution:
   - Chain-of-Thought
   - CoT
   kind: method
+  not_creditable:
+  - CoT
 - name: Adam
   aliases: []
   kind: method
@@ -828,12 +1069,16 @@ attribution:
   - Layer Normalization
   - LayerNorm
   kind: method
+  not_creditable:
+  - LayerNorm
 - name: BPE
   aliases:
   - byte pair encoding
   - byte-pair encoding
   - Byte Pair Encoding
   kind: method
+  not_creditable:
+  - byte-pair encoding
 - name: Naive RAG
   aliases: []
   kind: taxonomy
@@ -847,6 +1092,8 @@ attribution:
   aliases:
   - seven failure points
   kind: taxonomy
+  not_creditable:
+  - seven failure points
 - name: RGB
   aliases: []
   kind: benchmark
