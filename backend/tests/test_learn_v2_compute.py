@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -584,6 +585,19 @@ TOPK = {"query": [1], "vectors": [[1]], "k": 1, "variant": "heap"}
         ("dot", {"a": [math.inf], "b": [1]}),
         ("softmax", {"x": [math.nan, 1]}),
         ("rrf", {"lists": [["a"]], "k": -1}),
+        ("rrf", {"lists": []}),
+        ("rrf", {"lists": [["a", "b", "a"]]}),
+        ("rrf", {"lists": [[1, "1"]]}),
+        ("rrf", {"lists": [[True]]}),
+        ("rrf", {"lists": [["a"]], "other": 1}),
+        ("bm25", {"query": ["a"], "documents": []}),
+        ("recall_at_k", {"ranking": ["a", "a"], "relevant": ["a"], "k": 1}),
+        ("precision_at_k", {"ranking": ["a", "a"], "relevant": ["a"], "k": 1}),
+        ("reciprocal_rank", {"ranking": [1, "1"], "relevant": ["1"]}),
+        ("ndcg_at_k", {"ranking": ["a", "a"], "relevant": ["a"], "k": 1}),
+        ("ndcg_at_k", {"ranking": ["a"], "relevant": ["a"], "k": -1}),
+        ("bpe_train_trace", {"words": [], "merges": 1}),
+        ("bpe_encode", {"word": "a", "merges": [["a", ""]]}),
         ("dot", {"a": [1], "b": [1], 1: 2, "x": 3}),
         ("chunk_spans", {"n": 10**12, "size": 1, "overlap": 0}),
         ("chunk_spans", {"n": 10**12, "size": 0, "overlap": 0}),
@@ -622,6 +636,40 @@ TOPK = {"query": [1], "vectors": [[1]], "k": 1, "variant": "heap"}
 def test_a_record_that_cannot_be_computed_is_refused(function: str, inputs: dict[str, Any]) -> None:
     with pytest.raises(ComputeError):
         run(function, inputs)
+
+
+def test_equal_fusion_scores_tie_whatever_the_order_of_the_lists() -> None:
+    """DR-25: both documents have the same three ranks, in another order. Added one by one, as
+    the lists come, their scores differ in the last bit."""
+
+    def added(ranks: tuple[int, ...]) -> float:
+        total = 0.0
+        for rank in ranks:  # not `sum`, which corrects its rounding
+            total += 1 / (60 + rank)
+        return total
+
+    ranks = next(
+        (r, s)
+        for r in itertools.permutations(range(1, 8), 3)
+        for s in itertools.permutations(r)
+        if added(r) < added(s) and all(x != y for x, y in zip(r, s, strict=True))
+    )
+    lists = []
+    for at, (first, second) in enumerate(zip(*ranks, strict=True)):
+        ranking = [f"z{at}{rank}" for rank in range(1, 8)]
+        ranking[first - 1], ranking[second - 1] = "a", "b"
+        lists.append(ranking)
+    plain = [entry["id"] for entry in v1.evaluate("rrf", {"lists": lists})]
+    assert plain.index("b") < plain.index("a")  # what format 2 does, and keeps
+    outputs = run("rrf", {"lists": lists}).outputs
+    assert [entry["id"] for entry in outputs[:2]] == ["a", "b"]
+    assert outputs[0]["score"] == outputs[1]["score"]
+
+
+def test_an_integer_id_is_its_text_and_relevant_is_a_set() -> None:
+    assert [e["id"] for e in run("rrf", {"lists": [[1], ["1"]]}).outputs] == ["1"]
+    inputs = {"ranking": [2, 1], "relevant": ["1", 1, "3"], "k": 2}
+    assert run("recall_at_k", inputs).outputs == 1 / 2
 
 
 def test_counters_are_sorted_and_everything_is_json() -> None:

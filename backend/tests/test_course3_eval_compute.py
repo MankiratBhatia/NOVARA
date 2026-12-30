@@ -508,7 +508,7 @@ def test_bm25_with_documents_of_unequal_length_by_hand() -> None:
 def test_rankings_by_hand() -> None:
     # "x": 1/61 + 1/62. "y": 1/62 + 1/61, the same, so the tie goes to the smaller text.
     fused = compute("rrf", {"lists": [["y", "x"], ["x", "y"]]})
-    assert [item for item, _ in fused.outputs] == ["x", "y"]
+    assert ids(fused.outputs) == ["x", "y"]
     assert fused.states[0]["added"][0] == {"id": "y", "rank": 1, "value": 1 / 61}
     given = {"ranking": ["a", "b", "c"], "relevant": ["c", "b", "z"]}
     assert compute("recall_at_k", {**given, "k": 2}).outputs == 1 / 3
@@ -518,6 +518,56 @@ def test_rankings_by_hand() -> None:
     gain = 1 / math.log2(3)
     assert compute("ndcg_at_k", {**given, "k": 2}).outputs == pytest.approx(gain / (1 + gain))
     assert compute("ndcg_at_k", {**given, "k": 1}).outputs == 0
+
+
+def test_a_bm25_score_stays_a_left_to_right_sum() -> None:
+    """DR-25's one exception, on a document where the two sums differ in the last place."""
+    inputs = {"query": ["a", "b", "c"], "documents": [["a"], ["a"], ["a", "b", "c"]]}
+    last = compute("bm25_terms", inputs).outputs["documents"][2]
+    first, second, third = (c["value"] for c in last["contributions"])
+    assert last["score"] == (first + second) + third != math.fsum([first, second, third])
+    assert compute("bm25", inputs).outputs[2] == last["score"]
+
+
+def test_rrf_gives_lists_of_id_and_score() -> None:
+    """DR-25. k = 1: "a" is first in both lists, 1/2 + 1/2 = 1; "b" is second in one, 1/3."""
+    fused = compute("rrf", {"lists": [["a", "b"], ["a"]], "k": 1})
+    assert fused.outputs == [{"id": "a", "score": 1.0}, {"id": "b", "score": 1 / 3}]
+    assert fused.states[-1] == {"totals": fused.outputs}
+    # A list may rank nothing; only `lists` itself may not be empty.
+    assert compute("rrf", {"lists": [[], ["a"]], "k": 1}).outputs == [{"id": "a", "score": 0.5}]
+
+
+def test_a_fusion_tie_is_not_decided_by_rounding() -> None:
+    """k = 0. "x" has ranks 3, 4, 5 and "y" 4, 5, 3: both total 1/3 + 1/4 + 1/5 = 47/60, so "x"
+    comes first. Added left to right as floats, "y" would be larger by one unit in the last
+    place."""
+    assert 1 / 3 + 1 / 4 + 1 / 5 < 1 / 4 + 1 / 5 + 1 / 3
+    lists = [["p", "q", "x", "y"], ["p", "q", "r", "x", "y"], ["p", "q", "y", "r", "x"]]
+    totals = {t["id"]: t["score"] for t in compute("rrf", {"lists": lists, "k": 0}).outputs}
+    assert totals["x"] == totals["y"] == 47 / 60
+    assert list(totals).index("x") < list(totals).index("y")
+
+
+def test_an_integer_id_is_its_decimal_text() -> None:
+    """DR-25: 1 and "1" are one id, 1 and "01" are two."""
+    fused = compute("rrf", {"lists": [[1, 10], ["1", "2"]], "k": 1})
+    assert fused.outputs[0] == {"id": "1", "score": 1.0}
+    assert ids(fused.outputs) == ["1", "10", "2"]  # 1/3 each: "10" is before "2" as a text
+    assert ids(fused.states[0]["added"]) == ["1", "10"]
+    assert len(compute("rrf", {"lists": [[1, "01"]]}).outputs) == 2
+    given = {"ranking": [7, "8"], "relevant": ["7", 8, "9", 9]}  # three relevant ids
+    assert compute("recall_at_k", {**given, "k": 2}).outputs == 2 / 3
+    assert compute("precision_at_k", {**given, "k": 1}).outputs == 1
+    assert compute("reciprocal_rank", {"ranking": ["a", 8], "relevant": ["8"]}).outputs == 1 / 2
+    # Every place of the top 2 is relevant, as in the ideal ranking.
+    assert compute("ndcg_at_k", {**given, "k": 2}).outputs == 1
+
+
+def test_the_top_0_and_an_empty_ranking_are_allowed() -> None:
+    for function in ("recall_at_k", "ndcg_at_k"):
+        assert compute(function, {"ranking": ["a"], "relevant": ["a"], "k": 0}).outputs == 0
+        assert compute(function, {"ranking": [], "relevant": ["a"], "k": 1}).outputs == 0
 
 
 def test_closed_counts_by_hand() -> None:
@@ -606,7 +656,21 @@ TOPK = {"query": [1], "vectors": [[1], [2]], "k": 1, "variant": "heap"}
         ("info_nce", {"scores": [[1]], "tau": 0}),
         ("info_nce", {"scores": [[0, 1e6]], "tau": 1}),  # the loss is not finite
         ("bm25_terms", {"query": ["a"], "documents": []}),
-        ("rrf", {"lists": [["a"]], "k": -1}),
+        ("bm25", {"query": ["a"], "documents": []}),
+        ("bm25", {"query": [1], "documents": [["1"]]}),  # a token is a text
+        ("bm25", {"query": ["1"], "documents": [[1]]}),
+        ("rrf", {"lists": [["a"]], "k": -1}),  # 1/0
+        ("rrf", {"lists": []}),
+        ("rrf", {"lists": [["a", "b", "a"]]}),
+        ("rrf", {"lists": [["a"], [1, "1"]]}),
+        ("rrf", {"lists": [[1.0]]}),
+        ("rrf", {"lists": [[True]]}),
+        ("recall_at_k", {"ranking": ["a", "a"], "relevant": ["a"], "k": 1}),
+        ("precision_at_k", {"ranking": [1, "1"], "relevant": ["1"], "k": 1}),
+        ("reciprocal_rank", {"ranking": ["a", "b", "b"], "relevant": ["a"]}),
+        ("ndcg_at_k", {"ranking": ["a", "a"], "relevant": ["a"], "k": 1}),
+        ("recall_at_k", {"ranking": ["a"], "relevant": ["a"], "k": -1}),
+        ("ndcg_at_k", {"ranking": ["a"], "relevant": ["a"], "k": -1}),
         ("recall_at_k", {"ranking": ["a"], "relevant": [], "k": 1}),
         ("precision_at_k", {"ranking": ["a"], "relevant": ["a"], "k": 0}),
         ("chunk_spans", {"n": 5, "size": 2, "overlap": 2}),
@@ -622,11 +686,14 @@ TOPK = {"query": [1], "vectors": [[1], [2]], "k": 1, "variant": "heap"}
         ("ivf_assign", {"vectors": [[1]], "centroids": []}),
         ("pq_encode", {"vectors": [[1, 2, 3]], "codebooks": [[[1], [2]], [[1], [2]]]}),
         ("pq_encode", {"vectors": [[1]], "codebooks": [[[1]]]}),
+        ("bpe_train_trace", {"words": [], "merges": 1}),
         ("bpe_train_trace", {"words": [["", 1]], "merges": 1}),
         ("bpe_train_trace", {"words": [["a_", 1]], "merges": 1}),
         ("bpe_train_trace", {"words": [["a", 1], ["a", 2]], "merges": 1}),
         ("bpe_train_trace", {"words": [["a", 0]], "merges": 1}),
         ("bpe_encode", {"word": "", "merges": []}),
+        ("bpe_encode", {"word": "a", "merges": [["", "a"]]}),
+        ("bpe_encode", {"word": "a", "merges": [["a", "_"], ["a", ""]]}),
         ("bpe_encode", {"word": "a", "merges": [], "end_marker": "__"}),
     ],
 )

@@ -81,6 +81,12 @@ class Symbols:
         return whole or self.by_key.get(symbol.base, UNDECLARED)
 
 
+def keeps_order(kind: str) -> bool:
+    """Rule 7 (DR-25): only vectors and matrices keep their order as factors. A set or a function
+    does not, and is treated as a scalar factor by every rule."""
+    return kind in ("vector", "matrix")
+
+
 def subscripted(kind: str, subscripts: int) -> str:
     """3.3, "Scalar or not": what a subscript makes of a kind. More than it has: unchanged."""
     if kind == "vector" and subscripts == 1:
@@ -264,7 +270,7 @@ class _Normaliser:
             return number(expr.value)
         if isinstance(expr, Sym):
             atom, kind = self.symbol(expr, bound, depth)
-            return _of_atom(atom, kind == "scalar")
+            return _of_atom(atom, not keeps_order(kind))
         if isinstance(expr, Neg):
             return product([number(Fraction(-1)), self.form(expr.of, bound, depth)])
         if isinstance(expr, Add):
@@ -288,7 +294,7 @@ class _Normaliser:
             head, _ = self.symbol(expr.function, bound, depth)
             args = tuple(self.form(a, bound, depth) for a in expr.args)
             declared = self.symbols.of(expr.function)
-            return _of_atom(("apply", head, args), declared.result == "scalar")
+            return _of_atom(("apply", head, args), not keeps_order(declared.result))
         return self.bind(expr, bound, depth)
 
     def symbol(self, symbol: Sym, bound: Bound, depth: int) -> tuple[Atom, str]:
@@ -338,8 +344,8 @@ class _Normaliser:
         return _of_atom(("bind", expr.binder, way, around, body), scalar)
 
     def elements(self, symbol: Sym, bound: Bound) -> str:
-        """The kind of a name bound with `in` over `symbol`. Reading: a declared set with a
-        subscript (`D_i`) is still that set (DR-14, "leave the kind unchanged")."""
+        """The kind of a name bound with `in` over `symbol`. A declared set with a subscript
+        (`D_i`) keeps its `elements` kind (DR-25)."""
         if symbol.base in bound and (symbol.key == symbol.base or not self.symbols.whole(symbol)):
             return "scalar"
         declared = self.symbols.of(symbol)

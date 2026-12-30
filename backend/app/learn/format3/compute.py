@@ -1,10 +1,12 @@
 """The compute catalogue `compute_v2` (`contract_v2` sections 6.1 to 6.3).
 
-`compute_v1` unchanged, plus the functions of 6.2, the counters of 6.2 and the trace states of
-6.3. `run` does all three at once, so a trace can never disagree with its record.
+`compute_v1` with the refusals and the `rrf` sums of DR-25, plus the functions of 6.2, the
+counters of 6.2 and the trace states of 6.3. `run` does all three at once, so a trace can never
+disagree with its record.
 
-- Inputs are read as 64-bit floats; every sum of floats is `math.fsum`. Decisions use unrounded
-  values; `round_outputs` rounds what is shown.
+- Inputs are read as 64-bit floats; every sum of floats is `math.fsum`, except a BM25 score, which
+  is added from left to right (6.2.1, DR-25). Decisions use unrounded values;
+  `round_outputs` rounds what is shown.
 - Anything that cannot be computed raises `ComputeError` (`record_invalid`): a missing or unknown
   key, a wrong shape, a value out of range, a result that is not finite.
 - Nothing here is random: `hnsw_build_trace` draws from sha256 of its seed text.
@@ -241,9 +243,16 @@ def _attention_weights(i: _Inputs) -> Run:
 
 
 def _rrf(i: _Inputs) -> Run:
-    lists = [_ids(ranking) for ranking in i.items("lists")]
+    lists = [_ranking(ranking, "lists") for ranking in i.items("lists")]
     k = i.number("k", v1.RRF_K)
-    totals = v1.rrf(lists, k)
+    shares: dict[str, list[float]] = {}
+    for ranking in lists:
+        for rank, item in enumerate(ranking, start=1):
+            shares.setdefault(item, []).append(1.0 / (k + rank))
+    # Not `v1.rrf`: added one by one, equal scores can differ in the last bit and lose their tie.
+    scores = {item: math.fsum(values) for item, values in shares.items()}
+    ordered = sorted(scores.items(), key=lambda entry: (-entry[1], entry[0]))
+    totals = [{"id": item, "score": score} for item, score in ordered]
     states: list[State] = [
         {
             "list": at,
@@ -257,11 +266,28 @@ def _rrf(i: _Inputs) -> Run:
     return Run(totals, states=(*states, {"totals": totals}))
 
 
-def _ids(value: Any) -> list[str]:
-    found = _items(value, "lists", empty=True)
-    if any(not isinstance(v, str | int) for v in found):
-        raise ComputeError("lists must hold ids")
+def _ranking(value: Any, key: str) -> list[str]:
+    """Ids as texts, an integer as its decimal text; none may occur twice (DR-25)."""
+    found = _ids(value, key)
+    if len(set(found)) != len(found):
+        raise ComputeError(f"{key} must not hold an id twice")
+    return found
+
+
+def _ids(value: Any, key: str) -> list[str]:
+    found = _items(value, key, empty=True)
+    if any(isinstance(v, bool) or not isinstance(v, str | int) for v in found):
+        raise ComputeError(f"{key} must hold ids")
     return [str(v) for v in found]
+
+
+def _check_v1_inputs(function: str, inputs: Mapping[str, Any]) -> None:
+    """What `compute_v1` accepts and format 3 refuses (DR-25)."""
+    if function == "bm25":
+        _items(inputs.get("documents"), "documents")
+    elif function in _RANKING_METRICS:
+        _ranking(inputs.get("ranking"), "ranking")
+        _ids(inputs.get("relevant"), "relevant")
 
 
 # -------------------------------------------------------------------- closed forms (6.2.1)
@@ -834,7 +860,8 @@ _ADDED: Final[Mapping[str, Callable[[_Inputs], Run]]] = {
     "bpe_train_trace": _bpe_train_trace,
     "bpe_encode": _bpe_encode,
 }
-# Functions of `compute_v1` that gain counters or a trace; their outputs stay `compute_v1`'s.
+# Functions of `compute_v1` that gain counters or a trace; the outputs stay `compute_v1`'s, but
+# for `rrf` (DR-25).
 _EXTENDED: Final[Mapping[str, Callable[[_Inputs], Run]]] = {
     "dot": _dot,
     "cosine": _cosine,
@@ -842,6 +869,9 @@ _EXTENDED: Final[Mapping[str, Callable[[_Inputs], Run]]] = {
     "attention_weights": _attention_weights,
     "rrf": _rrf,
 }
+_RANKING_METRICS: Final = frozenset(
+    {"recall_at_k", "precision_at_k", "reciprocal_rank", "ndcg_at_k"}
+)
 FUNCTIONS: Final[frozenset[str]] = frozenset(get_args(v1.ComputeFunction)) | set(_ADDED)
 TRACED: Final[frozenset[str]] = (
     frozenset(_ADDED) - {"l2_distance", "memory_bytes", "attention_cost"}
@@ -869,8 +899,10 @@ def run(function: str, inputs: Mapping[str, Any]) -> Run:
         raise ComputeError("inputs must be finite")
     if function == "chunk_spans":
         _check_spans(inputs)
+    _check_v1_inputs(function, inputs)
+    own = function in _ADDED or function == "rrf"
     try:
-        outputs = None if function in _ADDED else v1.evaluate(function, inputs)
+        outputs = None if own else v1.evaluate(function, inputs)
         extended = _ADDED.get(function) or _EXTENDED.get(function)
         if extended is None:
             result = Run(outputs)

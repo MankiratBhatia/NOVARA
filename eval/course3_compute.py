@@ -16,6 +16,7 @@ from eval.course3_records import (
     State,
     count_values,
     integer,
+    items,
     only_keys,
     text,
     tidy,
@@ -52,10 +53,8 @@ def _merged(symbols: list[str], pair: Pair) -> list[str]:
 
 def bpe_train_trace(inputs: Inputs) -> Result:
     only_keys(inputs, ("words", "merges"), ("end_marker",))
-    listed = inputs["words"]
-    if not isinstance(listed, list) or any(
-        not isinstance(entry, list) or len(entry) != 2 for entry in listed
-    ):
+    listed = items(inputs["words"], "words")
+    if any(not isinstance(entry, list) or len(entry) != 2 for entry in listed):
         raise Refused("words: not a list of [word, count]")
     names = [text(word, "words") for word, _ in listed]
     if len(set(names)) != len(names):
@@ -103,6 +102,8 @@ def bpe_encode(inputs: Inputs) -> Result:
         if not isinstance(entry, list) or len(entry) != 2:
             raise Refused("merges: not a list of pairs")
         pair = (text(entry[0], "merges"), text(entry[1], "merges"))
+        if "" in pair:
+            raise Refused("merges: an empty text in a pair")
         after = _merged(symbols, pair)
         if after != symbols:
             symbols = after

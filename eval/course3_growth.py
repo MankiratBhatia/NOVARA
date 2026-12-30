@@ -4,8 +4,9 @@ The answer is True, False or None (undecided), in exact rational arithmetic. Ste
 are done as registered: parse, replace held variables, expand to monomials c * prod v^a (log v)^b,
 and take the cone of growth directions from the declared ranges.
 
-Steps 5 and 6 (the two levels) follow 5.4.4's soundness requirement, "must never return a pass or a
-fail that the definitions of 5.4.3 contradict". Applied to the letter, step 6 breaks it both ways:
+Steps 5 and 6 (the two levels) are those of DR-25, which replaced the registered ones because step 6
+to the letter broke 5.4.4's soundness requirement ("must never return a pass or a fail that the
+definitions of 5.4.3 contradict") both ways:
 
 - N*d against N^2 + d^2: the only weights are (1/2, 1/2), tight on every ray, and neither monomial
   of g agrees with N*d there, so nothing is left to compare and the test "fails". But
@@ -208,9 +209,13 @@ def _range(expr: Expr, setting: Setting) -> _Values:
         return _Values(Fraction(max(setting.lower[expr.key], 2)))
     if isinstance(expr, Add):
         parts = [_range(term, setting) for _, term in expr.terms]
-        if any(part.grows for part in parts) and all(sign == "+" for sign, _ in expr.terms):
-            return _Values(grows=True)
-        raise Undecided("a logarithm of a sum")
+        if any(sign == "-" for sign, _ in expr.terms):
+            raise Undecided("a logarithm of a difference")
+        if any(part.grows for part in parts):
+            return _Values(grows=True)  # `_log` leaves the logarithm of such a sum undecided
+        known = [part.most for part in parts if part.most is not None]
+        most = sum(known, ZERO) if len(known) == len(parts) else None
+        return _Values(sum((part.least for part in parts), ZERO), most)
     if isinstance(expr, Mul) and all(op == "*" for op, _ in expr.factors):
         parts = [_range(factor, setting) for _, factor in expr.factors]
         if any(part.most == 0 for part in parts):

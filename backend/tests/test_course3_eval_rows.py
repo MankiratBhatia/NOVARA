@@ -87,6 +87,17 @@ def test_rows_parse_and_name_their_variables() -> None:
         parse_exact("(" * 41 + "N" + ")" * 41)
 
 
+def test_brackets_and_braces_are_counted_together() -> None:
+    """DR-25, in both row grammars: a subscript's own brackets add to those around it."""
+    for around in ("(", "floor("):
+        parse_exact(around * 38 + "n_{(i)}" + ")" * 38)
+        with pytest.raises(ParseError):
+            parse_exact(around * 39 + "n_{(i)}" + ")" * 39)
+    parse_asymptotic("O" + "(" * 38 + "n_{(i)}" + ")" * 38)
+    with pytest.raises(ParseError):
+        parse_asymptotic("O" + "(" * 39 + "n_{(i)}" + ")" * 39)
+
+
 # ------------------------------------------------------------------ values
 
 
@@ -118,6 +129,12 @@ def test_values_that_do_not_exist() -> None:
     with pytest.raises(NoValue):
         value("N")
     assert value("2^9999") == 2**9999
+    # DR-25: 3^6309 has exactly 10,000 bits, 3^6310 has 10,002; each half counts on its own.
+    assert value("3^6309") == 3**6309
+    assert value("(N/3)^6309", N=2) == Fraction(2, 3) ** 6309
+    for text in ("3^6310", "(N/3)^6310"):
+        with pytest.raises(NoValue):
+            value(text, N=2)
 
 
 # ------------------------------------------------------------------ the grid

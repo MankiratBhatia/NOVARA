@@ -188,7 +188,11 @@ ABOVE = [Variable("N"), Variable("k", 3), Variable("j")]
         # 0.5 * k may be 1/2 or 1, so its logarithm may be negative.
         ("N*log(max(0.5, 0.5*k))", "N", HELD, None, None),
         ("N*log(log(k))", "N", HELD, None, None),
-        ("N*log(k + j)", "N", HELD, None, None),  # step 3: a logarithm of a sum
+        # DR-25, step 3: a sum of held variables is an expression of constants like the others.
+        ("N*log(k + j)", "N", HELD, True, True),  # at least log 2
+        ("N*log(0.5*k + 0.5*j)", "N", HELD, True, False),  # log 1 at k = j = 1, else above it
+        ("N*log(0.25*k + 0.5*j)", "N", HELD, None, None),  # 3/4 at k = j = 1
+        ("N*log(N + k)", "N", HELD, None, None),  # what grows is not held: a logarithm of a sum
     ],
 )
 def test_min_and_max_of_constants_inside_a_logarithm(

@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from eval.course3_expr import (
-    RESERVED,
     Add,
     Call,
     Cursor,
@@ -24,7 +23,7 @@ from eval.course3_expr import (
     Sym,
     checked,
     integer_power,
-    parse_symbol,
+    read_symbol,
 )
 
 GRID_LIMIT = 20_000  # DR-20, DR-21, DR-23
@@ -49,26 +48,7 @@ class _Row:
 
     def variable(self) -> Sym:
         """A name, or a name with a subscript declared whole (3.6)."""
-        token = self.c.peek()
-        if token.kind != "name" or token.text in RESERVED:
-            raise ParseError(f"expected a value, found {token.text!r}")
-        base = self.c.take().text
-        if not self.c.sees("_"):
-            return Sym(base, base)
-        self.c.take()
-        if not self.c.sees("{"):
-            token = self.c.take()
-            if token.kind not in ("name", "number") and token.text not in RESERVED:
-                raise ParseError("a subscript is a name, a number or {...}")
-            return Sym(base, f"{base}_{token.text}")
-        self.c.open("{")
-        inside: list[str] = []
-        while not self.c.sees("}"):
-            if self.c.peek().kind == "end" or self.c.sees("{"):
-                raise ParseError("a subscript that does not close")
-            inside.append(self.c.take().text)
-        self.c.close("}")
-        return parse_symbol(f"{base}_{{{' '.join(inside)}}}")
+        return read_symbol(self.c)
 
     def integer(self) -> int:
         token = self.c.take()

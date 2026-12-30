@@ -1,7 +1,8 @@
 # NOVARA learning, step V2-4c: the evaluator (build plan)
 
 Date: 2026-12-29. Status: **DR-23 and DR-24 approved by the owner on 2026-12-29 ("Approve
-both rows"); F0 done; F1 built and reviewed, its readings wait for DR-25 (section 4).** Every push and merge needs a separate yes.
+both rows"); F0 done; F1 done, with its readings settled by
+DR-25, approved by the owner on 2026-12-30 (section 4).** Every push and merge needs a separate yes.
 
 Inputs: the evaluation protocol (`docs/EVALUATION_PROTOCOL_COURSES_V2.md`, sections 5 to 7, 18, 23),
 `contract_v2`, and "Open after DR-22" in `docs/PHASE_8_LEARNING_V2_4A_PLAN.md` 5.4.
@@ -163,12 +164,12 @@ readings give different verdicts. **Three are changes**, marked below.
 declared short name while quoting another paper, even when the quote names that rival. The rule stays; it is
 looked at again after the pilot.
 
-## 4. Row DR-25 (draft): what F1 showed
+## 4. Row DR-25 (approved): what F1 showed
 
-**Not approved yet.** The evaluator's expressions, grids and `compute_v2` were written without sight of the
+Approved by the owner on 2026-12-30. The evaluator's expressions, grids and `compute_v2` were written without sight of the
 engine, then compared with it by the main session on random inputs (2026-12-29): about 32,000 expressions
 and 212,000 records. Parsing, equality, exact values, grids, and the traces and counters of every algorithm
-agree. What differed, or was read two ways, is settled here.
+agree. What differed, or was read two ways, is settled here. The table shows what the row asked of each side.
 
 | Point | In plain words | Engine | Evaluator |
 |---|---|---|---|
@@ -181,7 +182,13 @@ agree. What differed, or was read two ways, is settled here.
 | Order of factors | Only vectors and matrices keep their order; sets and functions do not | As today | Changes |
 | Size limits | What counts as a bracket and as 10,000 bits | One change (it refuses some allowed numbers) | As built |
 
-**Text for the log, proposed:**
+**Done on 2026-12-30.** Both sides follow the row. Compared again on random inputs, malformed ones
+included: about 418,000 records and expressions, no difference. Beyond the table, three things changed. The evaluator
+counts brackets inside a subscript with those around it, and reads a logarithm of held variables only as a
+positive constant where step 3 says so. The engine gave a kind to a name bound over an applied function;
+DR-14 makes it scalar, and it now is.
+
+**Text in the log:**
 
 - **DR-25. What building the evaluator's first step showed.** *Growth rates, replacing steps 5 and 6 of
   protocol 5.4.4:* f ∈ O(g) holds when, for each monomial of f, one set of weights meets the polynomial

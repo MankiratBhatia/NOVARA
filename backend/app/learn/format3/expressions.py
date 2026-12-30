@@ -571,10 +571,12 @@ def checked(value: Fraction) -> Fraction:
 def rational_power(base: Fraction, exponent: int) -> Fraction:
     if base == 0 and exponent < 0:
         raise ExpressionError("division by zero")
-    size = max(abs(base.numerator).bit_length(), base.denominator.bit_length())
-    if base not in (0, 1, -1) and size * abs(exponent) > MAX_BITS:
+    # The limit is on the value itself (DR-25). An n-bit number to the e has more than (n - 1) * e
+    # bits, so what cannot fit is refused before it is computed, and the rest is small enough.
+    size = max(base.numerator.bit_length(), base.denominator.bit_length())
+    if base not in (0, 1, -1) and (size - 1) * abs(exponent) >= MAX_BITS:
         raise ExpressionError("a number in the expression is too large")
-    return base**exponent
+    return checked(base**exponent)
 
 
 def _log_floor(value: Fraction, base: int) -> int:

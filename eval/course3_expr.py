@@ -16,9 +16,9 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
-MAX_NESTING = 40  # DR-16. Reading: round brackets and braces are counted together.
+MAX_NESTING = 40  # DR-16; `(` and `{` are counted together (DR-25)
 MAX_NUMBER_CHARS = 1_000  # DR-16
-MAX_VALUE_BITS = 10_000  # DR-16. Reading: of the numerator or the denominator.
+MAX_VALUE_BITS = 10_000  # DR-16; the numerator and the denominator each on its own (DR-25)
 MAX_TOKENS = 20_000  # this evaluator's own guard
 
 RELATIONS = frozenset({"=", "!=", "<", "<=", ">", ">=", "~=", "->", "in", "propto"})
@@ -204,8 +204,8 @@ class Cursor:
 
 
 class _General:
-    def __init__(self, text: str) -> None:
-        self.c = Cursor(text)
+    def __init__(self, cursor: Cursor) -> None:
+        self.c = cursor
 
     def statement(self) -> Statement:
         sides, relations = [self.expr()], []
@@ -333,16 +333,22 @@ class _General:
 
 def parse_statement(text: str) -> Statement:
     """One general statement (3.2); an expression with no relation is a statement of one side."""
-    return _General(text).statement()
+    return _General(Cursor(text)).statement()
+
+
+def read_symbol(cursor: Cursor) -> Sym:
+    """The symbol at the cursor: a name, or a name with its subscript."""
+    token = cursor.peek()
+    if token.kind != "name" or token.text in RESERVED:
+        raise ParseError(f"expected a symbol, found {token.text!r}")
+    return _General(cursor).symbol()
 
 
 def parse_symbol(text: str) -> Sym:
-    """A declared symbol: a name, or a name with its subscript."""
-    parser = _General(text)
-    if parser.c.peek().kind != "name" or parser.c.peek().text in RESERVED:
-        raise ParseError(f"{text!r} is not a symbol")
-    symbol = parser.symbol()
-    parser.c.finish()
+    """A declared symbol, alone."""
+    cursor = Cursor(text)
+    symbol = read_symbol(cursor)
+    cursor.finish()
     return symbol
 
 

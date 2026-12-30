@@ -1,8 +1,8 @@
 """`compute_v2`: `compute_v1`'s functions as `contract_v1` section 6 and C8 define them, under
 the arithmetic of `contract_v2` 6.1, and the closed forms of 6.2.1.
 
-Reading: 6.1 says every sum of floats is the correctly rounded one, so it holds for `compute_v1`'s
-sums too; the one exception is a BM25 score, which 6.2.1 calls a "left-to-right sum from 0".
+Every sum of floats is the correctly rounded one, in `compute_v1`'s functions too; the one exception
+is a BM25 score, the left-to-right sum of 6.2.1 (DR-25).
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from eval.course3_records import (
     fsq,
     fsum,
     integer,
+    items,
     number,
     only_keys,
     softmax,
@@ -170,10 +171,7 @@ def info_nce(inputs: Inputs) -> Result:
 def _bm25_parts(inputs: Inputs) -> dict[str, Any]:
     only_keys(inputs, ("query", "documents"), ("k1", "b"))
     terms = list(dict.fromkeys(texts(inputs["query"], "query")))
-    listed = inputs["documents"]
-    if not isinstance(listed, list) or not listed:
-        raise Refused("documents: not a list of documents")
-    documents = [texts(d, "documents") for d in listed]
+    documents = [texts(d, "documents") for d in items(inputs["documents"], "documents")]
     k1, b = number(inputs.get("k1", 1.5), "k1"), number(inputs.get("b", 0.75), "b")
     n = len(documents)
     avgdl = sum(len(d) for d in documents) / n
@@ -217,43 +215,51 @@ def bm25_terms(inputs: Inputs) -> Result:
 # ------------------------------------------------------------------ rankings
 
 
-def _ids(value: Any, name: str) -> list[str | int]:
+def _ids(value: Any, name: str) -> list[str]:
+    """Ids are texts, and an integer is read as its decimal text (DR-25)."""
     if not isinstance(value, list):
         raise Refused(f"{name}: not a list of ids")
     for item in value:
         if isinstance(item, bool) or not isinstance(item, (str, int)):
             raise Refused(f"{name}: an id is a text or an integer")
-    return value
+    return [str(item) for item in value]
+
+
+def _ranked(value: Any, name: str) -> list[str]:
+    ids = _ids(value, name)
+    if len(set(ids)) != len(ids):
+        raise Refused(f"{name}: an id is ranked twice")
+    return ids
 
 
 def rrf(inputs: Inputs) -> Result:
     only_keys(inputs, ("lists",), ("k",))
-    lists = inputs["lists"]
-    if not isinstance(lists, list):
-        raise Refused("lists: not a list")
     k = number(inputs.get("k", 60), "k")
-    added: dict[str | int, list[float]] = {}
+    added: dict[str, list[float]] = {}
     states: list[State] = []
-    for i, ranked in enumerate(lists):
+    for i, ranked in enumerate(items(inputs["lists"], "lists")):
         rows = []
-        for rank, item in enumerate(_ids(ranked, "lists"), start=1):
+        for rank, item in enumerate(_ranked(ranked, "lists"), start=1):
             value = 1 / (k + rank)
             added.setdefault(item, []).append(value)
             rows.append({"id": item, "rank": rank, "value": value})
         states.append({"list": i, "added": rows})
     scores = {item: fsum(values) for item, values in added.items()}
-    totals = [[item, scores[item]] for item in sorted(scores, key=lambda x: (-scores[x], str(x)))]
+    totals = [
+        {"id": item, "score": scores[item]}
+        for item in sorted(scores, key=lambda x: (-scores[x], x))
+    ]
     return Result(totals, [*states, {"totals": totals}])
 
 
-def _ranking(inputs: Inputs, *more: str) -> tuple[list[str | int], set[str | int]]:
+def _ranking(inputs: Inputs, *more: str) -> tuple[list[str], set[str]]:
     only_keys(inputs, ("ranking", "relevant", *more))
-    return _ids(inputs["ranking"], "ranking"), set(_ids(inputs["relevant"], "relevant"))
+    return _ranked(inputs["ranking"], "ranking"), set(_ids(inputs["relevant"], "relevant"))
 
 
 def recall_at_k(inputs: Inputs) -> Result:
     ranking, relevant = _ranking(inputs, "k")
-    k = max(integer(inputs, "k"), 0)  # C8 gives no range for k here: the top 0 is empty
+    k = integer(inputs, "k", 0)
     if not relevant:
         raise Refused("nothing is relevant")
     return Result(len(relevant & set(ranking[:k])) / len(relevant))
@@ -274,7 +280,7 @@ def reciprocal_rank(inputs: Inputs) -> Result:
 
 def ndcg_at_k(inputs: Inputs) -> Result:
     ranking, relevant = _ranking(inputs, "k")
-    k = max(integer(inputs, "k"), 0)
+    k = integer(inputs, "k", 0)
     gains = [1 / math.log2(i + 1) for i, x in enumerate(ranking[:k], start=1) if x in relevant]
     if not gains:
         return Result(0.0)

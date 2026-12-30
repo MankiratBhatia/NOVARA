@@ -110,6 +110,13 @@ def text(value: Any, name: str) -> str:
     return value
 
 
+def items(value: Any, name: str) -> list[Any]:
+    """A list with something in it."""
+    if not isinstance(value, list) or not value:
+        raise Refused(f"{name}: not a list, or empty")
+    return value
+
+
 def texts(value: Any, name: str) -> list[str]:
     if not isinstance(value, list):
         raise Refused(f"{name}: not a list")

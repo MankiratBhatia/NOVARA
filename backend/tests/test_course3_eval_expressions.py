@@ -124,6 +124,10 @@ def test_size_limits_of_dr_16() -> None:
     parse_statement("(" * 40 + "x" + ")" * 40)
     with pytest.raises(ParseError):
         parse_statement("(" * 41 + "x" + ")" * 41)
+    # DR-25: `(` and `{` are counted together.
+    parse_statement("(" * 38 + "x_{(i)}" + ")" * 38)
+    with pytest.raises(ParseError):
+        parse_statement("(" * 39 + "x_{(i)}" + ")" * 39)
     parse_statement("9" * 1000)
     with pytest.raises(ParseError):
         parse_statement("9" * 1001)
@@ -226,6 +230,41 @@ def test_vector_and_matrix_factors_keep_their_order() -> None:
         assert structurally_equal(a, b, kinds) is equal, (a, b)
 
 
+def test_only_vectors_and_matrices_keep_their_order() -> None:
+    """DR-25: a set and a function do not; an application has its function's `result` kind."""
+    kinds = Symbols(
+        {
+            "v": Declared("vector"),
+            "w": Declared("vector"),
+            "S": Declared("set", elements="vector"),
+            "T": Declared("set", elements="set"),
+            "g": Declared("function"),
+            "h": Declared("function"),
+            "F": Declared("function", result="vector"),
+            "s": Declared("function", result="set"),
+        }
+    )
+    for a, b, equal in [
+        ("S*T", "T*S", True),
+        ("S*v", "v*S", True),  # one ordered factor alone has nothing to change places with
+        ("S*v*w", "S*w*v", False),
+        ("S*S", "S^2", True),  # a set is a scalar factor in every rule (rule 4)
+        ("g*h", "h*g", True),
+        ("F*h", "h*F", True),  # the name of a function, not an application of it
+        ("F(x)*v", "v*F(x)", False),
+        ("F(x)*F(y)", "F(y)*F(x)", False),
+        ("s(x)*s(y)", "s(y)*s(x)", True),
+        ("transpose(S)*T", "T*transpose(S)", True),
+        # Members: vectors under S, with a subscript or without; sets under T.
+        ("sum(a in S_i, a*v)", "sum(a in S_i, v*a)", False),
+        ("sum(a in S_i, a*x)", "sum(a in S_i, x*a)", True),
+        ("sum(a in S_{i,j}, a*v)", "sum(a in S_{i,j}, v*a)", False),
+        ("sum(a in T, a*S)", "sum(a in T, S*a)", True),
+        ("sum(a in T_i, a*v)", "sum(a in T_i, v*a)", True),
+    ]:
+        assert structurally_equal(a, b, kinds) is equal, (a, b)
+
+
 def test_a_symbol_declared_whole_is_one_identifier() -> None:
     whole = Symbols({"n_list": Declared(), "x_max": Declared("vector")})
     assert structurally_equal("sum(list=1..3, n_list)", "sum(k=1..3, n_list)", whole)
@@ -249,3 +288,14 @@ def test_what_has_no_normal_form_equals_nothing() -> None:
             normal_form(parse_statement(text).sides[0])
     assert structurally_equal("x^99999999999", "x^99999999999")
     assert structurally_equal("2^9999", "2^9998*2")
+
+
+def test_the_bits_counted_are_those_of_each_half_of_the_value() -> None:
+    """DR-25. log2(3) * 6309 = 9999.5, so 3^6309 has 10,000 bits and 3^6310 has 10,002; an
+    estimate of 2 bits a factor would refuse both. 2^9999 has 10,000 bits, 2^10000 one more."""
+    for text in ("3^6309", "2^9999", "2^9999/3^6309", "2^-9999", "(2/3)^6309"):
+        normal_form(parse_statement(text).sides[0])
+        assert structurally_equal(text, text), text
+    for text in ("3^6310", "2^10000", "2^-10000", "2^9999*2", "1/3^6310"):
+        with pytest.raises(NoValue):
+            normal_form(parse_statement(text).sides[0])
