@@ -195,7 +195,7 @@ the database). **The route works; no course was published until the fourth run (
     A repaired reply is now kept for both requests, and a lesson that was cut off is split again without asking.
 - **The fourth run, 31 December** (at most $0.25): 6 minutes, **$0.06**, and **the course was published** on the copy, with
   seven of its eight lessons (two of Level 1, four of Level 2, one of Level 3). The website serves each of them. The
-  third lesson passed after one correction with the clearer message. The eighth was cut off at the length limit; it
+  third lesson passed at its second correction, with the clearer message. The eighth was cut off at the length limit; it
   teaches a single idea, so it cannot be split, and it is left out.
 - **All four runs together cost $0.41**, for one Haiku course of seven lessons, part of it lessons paid for twice. A clean
   build with today's code has not been measured. **Not known:** whether a new build succeeds in one go, how a whole
