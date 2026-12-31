@@ -7,6 +7,7 @@ import type { LandscapeModel } from "../../data/landscapeModel";
 import { roleName } from "../../data/roles";
 import { buttonClass, themeSwatch } from "../../design/classes";
 import { Swatch } from "../../design/primitives";
+import { Scroller } from "../learn/journey/Scroller";
 import { arxivUrl } from "../workspace/workspaceUrl";
 import type { LensProps } from "./lensProps";
 import { PickButton } from "./PickButton";
@@ -221,80 +222,82 @@ export function PapersLens({ model, graph, params, selection, select, setParams 
       {rows.length === 0 ? (
         <p>No paper matches. Clear the search or a filter to see more.</p>
       ) : (
-        <table className="w-full border-collapse text-sm">
-          <caption className="sr-only">Papers in this landscape</caption>
-          <thead>
-            <tr className="border-b border-line text-left text-muted">
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Paper
-              </th>
-              {["Year", "Theme", "Kind", "Introduces"].map((name) => (
-                <th key={name} scope="col" className={`py-2 pr-3 font-medium ${WIDE_ONLY}`}>
-                  {name}
+        <Scroller label="Papers table">
+          <table className="w-full border-collapse text-sm">
+            <caption className="sr-only">Papers in this landscape</caption>
+            <thead>
+              <tr className="border-b border-line text-left text-muted">
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Paper
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((p) => {
-              const t = model.themeById.get(p.theme_id);
-              const names = introduced(p.paper_id, graph);
-              const active = selection?.kind === "paper" && selection.arxivId === p.paper_id;
-              const themeName = t === undefined ? null : (model.shortTitle.get(t.id) ?? t.title);
-              const cell = `py-2.5 pr-3 align-top ${WIDE_ONLY}`;
-              return (
-                <tr
-                  key={p.paper_id}
-                  className={`border-b border-line ${active ? "bg-nova-soft" : ""}`}
-                >
-                  <th scope="row" className="py-2.5 pr-3 text-left align-top font-normal">
-                    <PickButton
-                      pressed={active}
-                      onClick={() => {
-                        select({ kind: "paper", arxivId: p.paper_id });
-                      }}
-                    >
-                      {p.title}
-                    </PickButton>
-                    {/* A phone has room for one column: the other cells follow the title. */}
-                    <span className="block text-[13px] text-muted min-[720px]:hidden">
-                      {[
-                        p.year ?? "Year not stated",
-                        themeName,
-                        roleName(p.role),
-                        names.length === 0 ? null : `Introduces ${names.join(", ")}`,
-                      ]
-                        .filter((part) => part !== null)
-                        .join(" · ")}
-                    </span>
-                    {!p.usable && (
-                      <span className="block text-[13px] text-muted">
-                        NOVARA has no extracted facts for this paper.
-                      </span>
-                    )}
+                {["Year", "Theme", "Kind", "Introduces"].map((name) => (
+                  <th key={name} scope="col" className={`py-2 pr-3 font-medium ${WIDE_ONLY}`}>
+                    {name}
                   </th>
-                  <td className={`${cell} tabular-nums`}>{p.year ?? "Not stated"}</td>
-                  <td className={cell}>
-                    {t !== undefined && (
-                      <span className="flex items-baseline gap-1.5" title={t.title}>
-                        <Swatch className={themeSwatch(t.rank)} />
-                        <span className="[overflow-wrap:anywhere]">{themeName}</span>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((p) => {
+                const t = model.themeById.get(p.theme_id);
+                const names = introduced(p.paper_id, graph);
+                const active = selection?.kind === "paper" && selection.arxivId === p.paper_id;
+                const themeName = t === undefined ? null : (model.shortTitle.get(t.id) ?? t.title);
+                const cell = `py-2.5 pr-3 align-top ${WIDE_ONLY}`;
+                return (
+                  <tr
+                    key={p.paper_id}
+                    className={`border-b border-line ${active ? "bg-nova-soft" : ""}`}
+                  >
+                    <th scope="row" className="py-2.5 pr-3 text-left align-top font-normal">
+                      <PickButton
+                        pressed={active}
+                        onClick={() => {
+                          select({ kind: "paper", arxivId: p.paper_id });
+                        }}
+                      >
+                        {p.title}
+                      </PickButton>
+                      {/* A phone has room for one column: the other cells follow the title. */}
+                      <span className="block text-[13px] text-muted min-[720px]:hidden">
+                        {[
+                          p.year ?? "Year not stated",
+                          themeName,
+                          roleName(p.role),
+                          names.length === 0 ? null : `Introduces ${names.join(", ")}`,
+                        ]
+                          .filter((part) => part !== null)
+                          .join(" · ")}
                       </span>
-                    )}
-                  </td>
-                  <td className={cell}>{roleName(p.role)}</td>
-                  <td className={`${cell} [overflow-wrap:anywhere]`}>
-                    {names.length === 0 ? (
-                      <span className="text-muted">None on the map</span>
-                    ) : (
-                      names.join(", ")
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      {!p.usable && (
+                        <span className="block text-[13px] text-muted">
+                          NOVARA has no extracted facts for this paper.
+                        </span>
+                      )}
+                    </th>
+                    <td className={`${cell} tabular-nums`}>{p.year ?? "Not stated"}</td>
+                    <td className={cell}>
+                      {t !== undefined && (
+                        <span className="flex items-baseline gap-1.5" title={t.title}>
+                          <Swatch className={themeSwatch(t.rank)} />
+                          <span className="break-words">{themeName}</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className={cell}>{roleName(p.role)}</td>
+                    <td className={`${cell} break-words`}>
+                      {names.length === 0 ? (
+                        <span className="text-muted">None on the map</span>
+                      ) : (
+                        names.join(", ")
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Scroller>
       )}
     </div>
   );

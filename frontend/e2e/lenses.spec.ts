@@ -124,6 +124,17 @@ test.describe("Overview, Papers and Map", () => {
     expect(guard.errors).toEqual([]);
   });
 
+  test("the papers table never widens the page, with a paper open or not", async ({ page }) => {
+    for (const width of [360, 720, 900, 1100, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const query of ["", "?paper=2602.18734"]) {
+        await page.goto(`/l/rag/papers${query}`);
+        await expect(page.getByRole("table", { includeHidden: true })).toBeAttached();
+        expect(await sidewaysOverflow(page), `${String(width)}${query}`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
   test("concept to paper by keyboard, in the list", async ({ page, guard }) => {
     await page.goto("/l/rag/map?view=list");
     const concept = page.getByRole("button", { name: "GraphRAG", exact: true });
