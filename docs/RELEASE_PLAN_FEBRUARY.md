@@ -102,7 +102,7 @@ on 8 January. **No new feature starts after 23 January.**
 | N3 One live build of a new topic, with one retry | about $0.20 | $0.40 |
 | N3-sonnet Two lessons by Sonnet (approved 31 December; takes N5's share) | $0.43 spent | $1.20 |
 | N5 Ready-made courses, written in development sessions | $0 | $0 |
-| N6 One live build through the own-key route | about $0.20 | $0.40 |
+| N6 One live build through the own-key route | $0.19 spent | $0.40 |
 | Reserve, used only with a new yes | | $1.03 |
 | **Total** | **about $1.75** | **$3.93** |
 
@@ -158,8 +158,22 @@ If this is not finished and reviewed by 23 January, it is left out and follows a
 **Built on 31 December**, off by default (`OWN_KEY_BUILDS`), and rehearsed for free on recorded data
 (`make own-key-rehearsal`). The visitor chooses Sonnet (about $2 to $3, recommended) or Haiku, sees each lesson as soon
 as it is ready, and can close the page and come back. Up to three lessons are written at a time.
-**Not done:** no build with a real key has been made; that run needs the owner's yes and, for Sonnet, a cap above the
-$0.40 of section 4. The security check was made by the developer of the feature, not by anyone else.
+The security check was made by the developer of the feature, not by anyone else.
+
+**One live build, 31 December** (`scripts/own_key_live.py`; "knowledge distillation", Haiku, the owner's key, a copy of
+the database). **The route works; no course was published.**
+
+- A made-up key was refused by Anthropic within a second. The real one was accepted, stayed under its maximum, and was
+  afterwards in no file of the build's folder, not in its database and not in the log.
+- It took 14 minutes and cost **$0.19** (the build's own count and the spending file agree): the map in 1.5 minutes, the
+  papers' full text by 4.5, the plan by 5.5, the first lesson by 8.
+- It ended with "The lessons were not good enough". Of nine lessons two were ready and two were held back; one more
+  passed the checks but relied on those, and four that relied on them were never written.
+- **Each of the two was held back by one last fault, and both look like the checks being too strict:** a sentence that
+  invents the scores 2, 0 and minus 1 for a hotel review was taken for a finding of a paper, and a formula was refused
+  because the list of its symbols also explained `exp`. Sonnet's lessons meet the same checks (one of two test lessons
+  was held back), so a visitor could pay for a Sonnet course and get none. **Not fixed; this comes before any Sonnet build.**
+- This is one build on one topic. It says nothing about how good the lessons are.
 
 Known limits:
 
