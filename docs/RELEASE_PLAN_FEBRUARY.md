@@ -186,12 +186,13 @@ the database). **The route works; no course was published.**
   December).
 - **The third run, 31 December** (at most $0.25): 5 minutes, **$0.07**, and **still no course**. Six of the eight lessons now
   pass. The second correction left one of the third lesson's four faults, so the eighth lesson was not written. Two
-  defects of ours were found; **neither is fixed yet**:
+  defects of ours were found and **both were fixed the same day**, tested without a model:
   - *The message, not the lesson plan:* the plan gives "raw score" as another name of "logit". The writer had removed
     "logit" and kept "raw score", and was told only "uses logit before it is explained". With those two words
-    replaced, the lesson passes every check.
+    replaced, the lesson passes every check. The message now quotes the words found. No check changed.
   - *Paid twice:* a lesson whose first reply could not be read, and was repaired, is asked for again when a build is
     continued ($0.04 of this run). The page tells visitors that what was written is not paid for twice.
+    A repaired reply is now kept for both requests, and a lesson that was cut off is split again without asking.
 - This is one build on one topic. It says nothing about how good the lessons are.
 
 Known limits:

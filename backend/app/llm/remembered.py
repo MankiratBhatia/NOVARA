@@ -5,6 +5,13 @@ identity (a fixture reply therefore never stands in for a real model's); the val
 text, stored once it was accepted, and parsed and checked again each time it is used. A file that
 is missing, unreadable or no longer passes the checks is a miss.
 
+Two replies that were paid for and not accepted as they came are remembered too, or a build that
+is continued would pay for the same lesson again:
+
+- a repaired reply answers the request it repaired as well. The two belong together when they share
+  a `fixture_key` and the repair's purpose is the first one's with `_repair` after it;
+- a reply cut off at the length limit is told as cut off again, so its lesson is split as before.
+
 It builds no request of its own: the call sites stay those of `tests/test_llm_call_sites.py`.
 
 Dependency rule: may import only `app.llm.*`.
@@ -21,9 +28,10 @@ from pathlib import Path
 from typing import Protocol, TypeVar
 
 from app.llm.client import Completion
-from app.llm.types import LLMRequest, TokenUsage
+from app.llm.types import LLMRequest, TokenUsage, UnusableReply
 
 T = TypeVar("T")
+REPAIR = "_repair"
 
 
 class Client(Protocol):
@@ -60,6 +68,7 @@ class RememberedReplies:
         self._folder = folder
         self._fresh = fresh
         self.reused = 0
+        self._to_repair: dict[tuple[str, str], Path] = {}  # purpose and fixture key -> its file
 
     def ledger_model(self, model: str) -> str:
         return self._client.ledger_model(model)
@@ -77,6 +86,10 @@ class RememberedReplies:
         data = json.dumps(identity, sort_keys=True, ensure_ascii=False)
         return self._folder / f"{hashlib.sha256(data.encode('utf-8')).hexdigest()}.json"
 
+    @staticmethod
+    def _cut(path: Path) -> Path:
+        return path.with_suffix(".cut")
+
     async def complete_json(self, request: LLMRequest, parse: Callable[[str], T]) -> Completion[T]:
         path = self._path(request)
         if not self._fresh:
@@ -87,6 +100,10 @@ class RememberedReplies:
             else:
                 self.reused += 1
                 return Completion(value, 0, TokenUsage(0, 0), 0.0, self.ledger_model(request.model))
+            if self._cut(path).is_file():
+                self.reused += 1
+                detail = "the stored reply was cut off at the length limit"
+                raise UnusableReply("truncated", "", detail, usage=TokenUsage(0, 0), cost_usd=0.0)
         accepted: list[str] = []
 
         def keep(text: str) -> T:
@@ -94,6 +111,17 @@ class RememberedReplies:
             accepted.append(text)
             return made
 
-        done = await self._client.complete_json(request, keep)
+        named = request.fixture_key or ""
+        try:
+            done = await self._client.complete_json(request, keep)
+        except UnusableReply as bad:
+            if bad.status == "truncated":
+                write_text(self._cut(path), "")
+            elif bad.status == "invalid_output" and named:
+                self._to_repair[request.purpose, named] = path
+            raise
         write_text(path, accepted[-1])
+        repaired = self._to_repair.pop((request.purpose.removesuffix(REPAIR), named), None)
+        if repaired is not None and request.purpose.endswith(REPAIR):
+            write_text(repaired, accepted[-1])
         return done

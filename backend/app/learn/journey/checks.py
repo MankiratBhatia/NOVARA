@@ -263,6 +263,17 @@ def _uses(name: str, text: str, known: Iterable[str]) -> bool:
     return mentions(name, _without(text, [k for k in known if mentions(name, k)]))
 
 
+def _used(concept: Concept, texts: Sequence[str], known: Sequence[str]) -> str | None:
+    """The idea as the texts name it, or None. Its other names are quoted: a writer told only
+    "uses logit" looks in vain for the "raw score" that means it."""
+    found = [n for n in concept.names if any(_uses(n, t, known) for t in texts)]
+    if not found:
+        return None
+    if found == [concept.label]:
+        return concept.label
+    return f"{' and '.join(f'“{n}”' for n in found)} (the idea {concept.label})"
+
+
 def _covered(word: str, names: Iterable[str]) -> bool:
     return any(mentions(word, name) or mentions(name, word) for name in names)
 
@@ -345,17 +356,17 @@ def _check_terms(plan: JourneyPlan, lesson: JourneyLesson, fault: Callable[..., 
                 f"said to teach {concept.label}, but never names it",
             )
         for index in range(taught_at):
-            if any(_uses(n, t, known) for n in concept.names for t in texts[index]):
+            if used := _used(concept, texts[index], known):
                 fault(
                     lesson.blocks[index].id,
                     "term_too_early",
-                    f"uses {concept.label} before {declared[concept_id].block} explains it",
+                    f"uses {used} before {declared[concept_id].block} explains it",
                 )
     here = known + [n for c in new.values() for n in c.names]
     for later in plan.not_yet(lesson.id):
         for index, block in enumerate(lesson.blocks):
-            if any(_uses(n, t, here) for n in later.names for t in texts[index]):
-                fault(block.id, "taught_later", f"uses {later.label}, which a later lesson teaches")
+            if used := _used(later, texts[index], here):
+                fault(block.id, "taught_later", f"uses {used}, which a later lesson teaches")
     planned_names = [n for c in plan.concepts for n in c.names]
     for word in JARGON:
         if _covered(word, planned_names):

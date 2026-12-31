@@ -200,6 +200,37 @@ def test_a_formulas_symbol_list_may_explain_exp():
     assert formula_rules("p = exp", "p", "exp") == {"formula"}
 
 
+def test_a_fault_quotes_the_other_name_a_lesson_used(plan, lesson):
+    """The writer took "logit" out and was told of it again: "raw score" stood there still."""
+
+    def named(concept_id: str) -> JourneyPlan:
+        concepts = [
+            c.model_copy(update={"also": ["raw tally"]}) if c.id == concept_id else c
+            for c in plan.concepts
+        ]
+        return plan.model_copy(update={"concepts": concepts})
+
+    def told(of: JourneyPlan, text: str) -> list[str]:
+        said = changed(lesson, "question", sentences=[text])
+        found = lesson_faults(of, said, passages={"p16753": PASSAGE}, detector=detector())
+        return [f.message for f in found if f.rule in ("term_too_early", "taught_later")]
+
+    later = plan.not_yet(lesson.id)[0]
+    assert told(named(later.id), "The raw tally decides.") == [
+        f"uses “raw tally” (the idea {later.label}), which a later lesson teaches"
+    ]
+    assert told(named(later.id), f"The raw tally is the {later.label}.") == [
+        f"uses “{later.label}” and “raw tally” (the idea {later.label}), "
+        "which a later lesson teaches"
+    ]
+    assert told(named(later.id), f"The {later.label} decides.") == [
+        f"uses {later.label}, which a later lesson teaches"
+    ]
+    new = plan.concept(plan.lesson(lesson.id).teaches[-1])
+    [early] = told(named(new.id), "The raw tally decides.")
+    assert early.startswith(f"uses “raw tally” (the idea {new.label}) before ")
+
+
 def test_a_term_inside_a_known_term_is_not_a_fault(plan, lesson):
     text = ["Its attention weights add up to 1, as a score of 3 showed."]
     assert rules(plan, changed(lesson, "close", sentences=text)) == set()

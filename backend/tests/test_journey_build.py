@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,7 +40,7 @@ from app.learn.verify import PassageFacts
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy, InMemoryLedger
 from app.llm.remembered import RememberedReplies
-from app.llm.types import LLMRequest, UnusableReply
+from app.llm.types import LLMRequest, ProviderReply, TokenUsage, UnusableReply
 from app.pipeline import journey_build, topic_course
 from app.pipeline.extract import client_factory
 from app.pipeline.journey import JourneyShelf, load_plan, publishable
@@ -358,6 +359,50 @@ async def test_an_accepted_reply_is_never_asked_for_twice(tmp_path: Path) -> Non
     with pytest.raises(UnusableReply):
         await kept.complete_json(_request(), refuse)
     assert len(model.sent) == 4
+
+
+async def test_a_lesson_that_needed_a_repair_or_a_split_is_not_paid_for_again(
+    tmp_path: Path,
+) -> None:
+    class Canned(StandIn):
+        def __init__(self, *replies: tuple[str, str]) -> None:
+            super().__init__()
+            self._replies = list(replies)
+
+        async def send(self, request: LLMRequest) -> Any:
+            self.sent.append(request)
+            text, stop = self._replies.pop(0)
+            return ProviderReply(text=text, stop_reason=stop, usage=TokenUsage(1, 1))
+
+    def ask(user: str, purpose: str, key: str) -> LLMRequest:
+        return replace(_request(user), purpose=purpose, fixture_key=key)
+
+    first, other = ask("u", "journey_lesson", "a"), ask("v", "journey_lesson", "b")
+    repair, long = ask("u, bad", "journey_lesson_repair", "a"), ask("w", "journey_lesson", "c")
+    model = Canned(("no", "end_turn"), ("no", "end_turn"), ("7", "end_turn"), ("8", "max_tokens"))
+    ledger = InMemoryLedger(BudgetPolicy(50, 1000.0, 90.0))
+    client = LLMClient(model, ledger, concurrency=1)
+    kept = RememberedReplies(client, tmp_path)
+    for request, status in ((first, "invalid_output"), (other, "invalid_output")):
+        with pytest.raises(UnusableReply, match=status):
+            await kept.complete_json(request, int)
+    assert (await kept.complete_json(repair, int)).value == 7
+    with pytest.raises(UnusableReply, match="truncated"):
+        await kept.complete_json(long, int)
+    assert len(model.sent) == 4
+
+    again = RememberedReplies(client, tmp_path)  # the build is continued: nothing is sent
+    assert (await again.complete_json(first, int)).value == 7
+    with pytest.raises(UnusableReply, match="truncated"):
+        await again.complete_json(long, int)
+    assert len(model.sent) == 4 and again.reused == 2
+
+    model._replies = [("9", "end_turn")] * 2
+    assert (await again.complete_json(other, int)).value == 9  # never repaired: asked again
+    anew = RememberedReplies(client, tmp_path, fresh=True)
+    assert (await anew.complete_json(long, int)).value == 9
+    assert (await again.complete_json(long, int)).value == 9  # a whole reply wins over the mark
+    assert len(model.sent) == 6
 
 
 # ----------------------------------------------------------------------------- the build
