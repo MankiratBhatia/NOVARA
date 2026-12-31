@@ -96,6 +96,10 @@ lesson; every part has its purpose, input, output and "without it"; training or 
 number is calculated by code; at least two thirds of exercises need the idea to be used; every quote is
 exact; no internal message can appear.
 
+Two false alarms were removed on 31 December with the owner's yes, after they held back lessons of a live build:
+"imagine that it gets the score 2" is no longer taken for a paper's finding (only the word "score", and only in a
+sentence that says it is imagined), and the symbol list of a formula may explain `exp`, `ln` or `log`.
+
 **By review, scored 1 to 4:** accessibility, intuition, progression, accuracy, examples, mathematics,
 grounding, visuals, practice, economy. **A lesson passes only if every score is at least 3 and there is
 no serious fault** (until 31 December 2026; since then the review only suggests, section 11). Mathematics and visuals are skipped only when the plan says the lesson needs none.

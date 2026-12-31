@@ -30,6 +30,7 @@ from app.learn.format3.expressions import (
 )
 from app.learn.journey.calc import allowed_numbers, compute
 from app.learn.journey.models import (
+    NAMED_FUNCTIONS,
     Calculation,
     Concept,
     Diagram,
@@ -113,6 +114,8 @@ INTERNAL = re.compile(
 _PHASE_WORDS = frozenset({"use", "training", "preparation"})
 _WORD = re.compile(r"[a-z]{4,}")
 _DECIMAL = re.compile(r"\d+\.\d+")
+_IMAGINED = re.compile(r"\b(?:suppose|imagine|pretend|made-up|invented)\b", re.IGNORECASE)
+_SCORE = re.compile(r"\bscore\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -389,8 +392,14 @@ def _is_computed(token: str, allowed: Sequence[float]) -> bool:
 
 def _research_in(text: str, detector: Detector, allowed: Sequence[float]) -> bool:
     """A finding, year or name of the papers. "a score of 3" is no finding when 3 is a number
-    of the lesson's own calculations; names are still looked for."""
+    of the lesson's own calculations; names are still looked for. Nor is "imagine the network
+    gives it the score 2": there the word "score" alone does not make a number a finding."""
     item = detector.research_item(text)
+    if item == 5 and _IMAGINED.search(text):
+        named = detector.research_item(text, code=True)
+        titled = any(p.search(text) for p in detector.papers)
+        if named is None and not titled:
+            item = detector.research_item(_SCORE.sub("value", text))
     if item in (3, 4, 5) and all(_is_computed(t, allowed) for t in spans.number_tokens(text)):
         item = detector.research_item(text, code=True)
     return item is not None
@@ -452,6 +461,7 @@ def _check_formula(block: Formula, fault: Callable[..., None]) -> None:
                     else "scalar"
                 )
                 for s in block.symbols
+                if s.symbol not in NAMED_FUNCTIONS
             }
         )
         for problem in symbol_problems(statement, symbols):

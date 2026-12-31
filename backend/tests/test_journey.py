@@ -154,6 +154,52 @@ def test_a_sentence_that_fails_a_beginner_is_found(plan, lesson, sentence, rule)
     assert ("question", rule) in rules(plan, changed(lesson, "question", sentences=[sentence]))
 
 
+@pytest.mark.parametrize(
+    ("sentence", "is_finding"),
+    [
+        ("Imagine that the last step gives positive the score 2 and neutral the score 0.", False),
+        ("Suppose, with made-up numbers, that one word gets the score 7.", False),
+        ("The last step gives positive the score 62.", True),
+        ("Imagine a model with an accuracy of 62.", True),
+        ("Imagine that its score is 62% of the best one.", True),
+        ("Imagine the score 62, as measured in 2019.", True),
+        ("Imagine the score 62 that Vaswani et al. reached.", True),
+        ("Imagine the score 62 of Attention Is All You Need.", True),
+        ("Imagine a score of 62 for the top-5 answers.", True),
+    ],
+)
+def test_only_an_imagined_score_is_no_finding(plan, lesson, sentence, is_finding):
+    found = rules(plan, changed(lesson, "question", sentences=[sentence]))
+    assert (("question", "research_in_teaching") in found) is is_finding
+
+
+def test_an_imagined_score_with_decimals_must_still_be_computed(plan, lesson):
+    said = changed(lesson, "question", sentences=["Imagine that the word gets the score 0.93."])
+    assert ("question", "uncomputed_number") in rules(plan, said)
+
+
+def formula_rules(expression: str, *names: str) -> set[str]:
+    """What the checks say of a formula block whose symbol list holds `names`."""
+    plan = load_plan(JOURNEYS, "transformers")
+    lesson = load_lessons(JOURNEYS, plan)["the-attention-formula"]
+    formula = next(b for b in lesson.blocks if b.kind == "formula")
+    symbols = [{"symbol": n, "meaning": "What it stands for."} for n in names]
+    said = changed(lesson, formula.id, expression=expression, symbols=symbols)
+    return {rule for where, rule in rules(plan, said) if where == formula.id}
+
+
+def test_a_formulas_symbol_list_may_explain_exp():
+    expression = "p = exp(z / T)"
+    assert formula_rules(expression, "p", "z", "T") == set()
+    assert formula_rules(expression, "p", "z", "T", "exp") == set()
+    assert formula_rules(expression, "p", "z", "exp") == {"unexplained_symbol"}
+    assert formula_rules("p_i = exp(z_i) / sum(k = 1 .. n, exp(z_k))", "p_i", "z_i", "n", "k") == {
+        "unexplained_symbol"  # z_k: the list explains only z_i
+    }
+    assert formula_rules(expression, "p", "z", "T", "sum") == {"formula"}
+    assert formula_rules("p = exp", "p", "exp") == {"formula"}
+
+
 def test_a_term_inside_a_known_term_is_not_a_fault(plan, lesson):
     text = ["Its attention weights add up to 1, as a score of 3 showed."]
     assert rules(plan, changed(lesson, "close", sentences=text)) == set()

@@ -172,7 +172,11 @@ the database). **The route works; no course was published.**
 - **Each of the two was held back by one last fault, and both look like the checks being too strict:** a sentence that
   invents the scores 2, 0 and minus 1 for a hotel review was taken for a finding of a paper, and a formula was refused
   because the list of its symbols also explained `exp`. Sonnet's lessons meet the same checks (one of two test lessons
-  was held back), so a visitor could pay for a Sonnet course and get none. **Not fixed; this comes before any Sonnet build.**
+  was held back), so a visitor could pay for a Sonnet course and get none.
+- **Both false alarms were corrected the same day** (owner's yes; `docs/TEACHING_METHOD_V2.md`, section 5). Checked again
+  for free, the first of the two lessons passes. The second is still held back by a fault that `exp` had hidden: its
+  formula uses `z_k`, and the list explains only `z_i`. That rule is unchanged; the writer is now told of it when it
+  corrects the lesson. No new build has been made.
 - This is one build on one topic. It says nothing about how good the lessons are.
 
 Known limits:

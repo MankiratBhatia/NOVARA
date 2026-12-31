@@ -197,6 +197,10 @@ class Calculation(_Block):
     sentences: list[Text] = Field(min_length=1)
 
 
+# Functions a formula shows by their own name, so a lesson may explain them beside its symbols.
+NAMED_FUNCTIONS = frozenset({"exp", "ln", "log"})
+
+
 class SymbolMeaning(_Strict):
     symbol: Text
     meaning: Text

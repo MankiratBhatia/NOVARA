@@ -20,8 +20,8 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.learn.journey.models import Calculation, Paper
-from app.learn.journey.view import MathNode, math, readable, shown_number
+from app.learn.journey.models import Calculation, Formula, Paper, SymbolMeaning
+from app.learn.journey.view import MathNode, block_view, math, readable, shown_number
 from app.main import create_app
 from app.pipeline.journey import load_lessons, load_plan
 from app.storage.models import Passage, PassageKind, Source, SourceKind
@@ -224,6 +224,20 @@ def test_a_formula_is_a_tree_of_known_elements() -> None:
     assert texts(made.tree) == "z=∑i=1nwivi"
     with pytest.raises(ValueError):
         MathNode.model_validate({"tag": "script", "text": "x", "children": []})
+
+
+def test_a_formulas_list_shows_exp_by_its_name() -> None:
+    block = Formula(
+        id="f",
+        layer="core",
+        kind="formula",
+        question="What does it answer?",
+        expression="p = exp(z)",
+        symbols=[SymbolMeaning(symbol=s, meaning="Its meaning.") for s in ("p", "z", "exp")],
+        sentences=["It grows with z."],
+    )
+    shown = block_view(block, load_plan(JOURNEYS, "transformers"), {})
+    assert [s.symbol.tree.children[0].text for s in shown.symbols] == ["p", "z", "exp"]
 
 
 def test_numbers_and_quotes_are_shown_plainly() -> None:
