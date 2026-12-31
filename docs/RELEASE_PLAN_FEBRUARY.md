@@ -102,8 +102,8 @@ on 8 January. **No new feature starts after 23 January.**
 | N3 One live build of a new topic, with one retry | about $0.20 | $0.40 |
 | N3-sonnet Two lessons by Sonnet (approved 31 December; takes N5's share) | $0.43 spent | $1.20 |
 | N5 Ready-made courses, written in development sessions | $0 | $0 |
-| N6 One live build through the own-key route (raised by $0.15 on 31 December) | $0.35 spent | $0.55 |
-| Reserve, used only with a new yes | | $0.88 |
+| N6 One live build through the own-key route (raised by $0.20 on 31 December) | $0.41 spent | $0.60 |
+| Reserve, used only with a new yes | | $0.83 |
 | **Total** | **about $1.75** | **$3.93** |
 
 - **Measured:** reading a topic's papers for the map has cost $0.03 to $0.05 (`llm_calls`, November).
@@ -161,7 +161,7 @@ as it is ready, and can close the page and come back. Up to three lessons are wr
 The security check was made by the developer of the feature, not by anyone else.
 
 **One live build, 31 December** (`scripts/own_key_live.py`; "knowledge distillation", Haiku, the owner's key, a copy of
-the database). **The route works; no course was published.**
+the database). **The route works; no course was published until the fourth run (below).**
 
 - A made-up key was refused by Anthropic within a second. The real one was accepted, stayed under its maximum, and was
   afterwards in no file of the build's folder, not in its database and not in the log.
@@ -193,6 +193,13 @@ the database). **The route works; no course was published.**
   - *Paid twice:* a lesson whose first reply could not be read, and was repaired, is asked for again when a build is
     continued ($0.04 of this run). The page tells visitors that what was written is not paid for twice.
     A repaired reply is now kept for both requests, and a lesson that was cut off is split again without asking.
+- **The fourth run, 31 December** (at most $0.25): 6 minutes, **$0.06**, and **the course was published** on the copy, with
+  seven of its eight lessons (two of Level 1, four of Level 2, one of Level 3). The website serves each of them. The
+  third lesson passed after one correction with the clearer message. The eighth was cut off at the length limit; it
+  teaches a single idea, so it cannot be split, and it is left out.
+- **All four runs together cost $0.41**, for one Haiku course of seven lessons, part of it lessons paid for twice. A clean
+  build with today's code has not been measured. **Not known:** whether a new build succeeds in one go, how a whole
+  Sonnet course goes, and whether these lessons teach well: nobody has read them.
 - This is one build on one topic. It says nothing about how good the lessons are.
 
 Known limits:

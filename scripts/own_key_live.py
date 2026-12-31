@@ -40,7 +40,7 @@ from scripts.lesson_test import cap_path, copy_database, main_folder  # noqa: E4
 
 STEP = "N6"
 MODEL = "claude-haiku-5-5"
-MOST_USD = 0.25  # what the owner approved for the third run ($0.40 and $0.30 for those before)
+MOST_USD = 0.25  # what the owner approved for each run after the second ($0.40 and $0.30)
 BASE = "/api/course-builds"
 WRONG_KEY = "sk-ant-example-not-a-real-key"
 
@@ -107,6 +107,9 @@ def build(topic: str, main: Path, folder: Path, key: str, cap: SpendCap, most: f
     with TestClient(app, base_url="http://localhost") as site:
         print("a made-up key:")
         wrong = site.post(BASE, json={**order, "api_key": WRONG_KEY})
+        if wrong.status_code != 202:
+            print(f"refused: HTTP {wrong.status_code} {wrong.json().get('detail')}")
+            return 1
         refused = follow(site, wrong.json()["status_url"])
         print(f"  {refused['state']}: {(refused['error'] or {}).get('code')}")
         print("the real key:")
@@ -139,7 +142,8 @@ def main(argv: list[str] | None = None) -> int:
     slug = expand_topic(args.topic).slug
     folder = main_dir / "data" / "release" / "own-key" / f"live-{slug}"
     cap = SpendCap(cap_path(main_dir))
-    most = min(MOST_USD, cap.left(STEP))
+    # Whole cents, as a visitor enters them; the register still stops at the step's own cap.
+    most = round(min(MOST_USD, cap.left(STEP)), 2)
     owner = Settings(_env_file=main_dir / ".env")  # type: ignore[call-arg]
     key = owner.anthropic_api_key.get_secret_value()
     print(f"{args.topic!r} ({slug}) on {MODEL}, at most ${most:.4f}, in {folder}")

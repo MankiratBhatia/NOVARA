@@ -36,14 +36,14 @@ if TYPE_CHECKING:
 # Set by the owner on 2026-12-30: all the credits there are, and each step's share. On 2026-12-31
 # the owner approved $1.20 for a test of Sonnet as a course writer. It takes N5's share: the
 # ready-made courses are written in development sessions, at no API cost. The same day the owner
-# raised N6 from $0.40 to $0.50, then to $0.55, out of the reserve, to finish its first live course.
+# raised N6 from $0.40 to $0.60 in three steps, out of the reserve, to finish its first live course.
 TOTAL_USD = 3.93
 STEP_CAPS_USD: Mapping[str, float] = {
     "N2": 0.90,
     "N3": 0.40,
     "N3-sonnet": 1.20,
     "N5": 0.0,
-    "N6": 0.55,
+    "N6": 0.60,
 }
 
 

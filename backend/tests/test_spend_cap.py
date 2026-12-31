@@ -48,7 +48,7 @@ def reply() -> ProviderReply:
 
 
 def test_the_step_caps_leave_the_planned_reserve() -> None:
-    assert sum(STEP_CAPS_USD.values()) == pytest.approx(3.05)
+    assert sum(STEP_CAPS_USD.values()) == pytest.approx(3.10)
     assert pytest.approx(3.93) == TOTAL_USD
 
 
