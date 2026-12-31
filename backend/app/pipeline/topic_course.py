@@ -35,7 +35,7 @@ from app.pipeline.foundations import build_foundations, map_paper_ids
 from app.pipeline.fulltext import build_fulltext
 from app.pipeline.graph import build_topic_graph
 from app.pipeline.ingest import ingest_topic
-from app.pipeline.journey_build import JourneyReport, build_journey, founding_papers
+from app.pipeline.journey_build import JourneyReport, Watch, build_journey, founding_papers
 from app.pipeline.landscape import build_landscape
 from app.sources.arxiv_html import ArxivHtmlClient
 from app.sources.oaipmh import OaiPmhClient
@@ -150,10 +150,12 @@ async def build_topic_course(
     fresh: bool = False,
     now: datetime | None = None,
     progress: Progress = lambda share, text: None,
+    watch: Watch = lambda draft: None,
 ) -> TopicCourseReport:
     """Run every step (module docstring). `progress` gets the share done, from 0 to 1, and what
-    is happening. A step's own error is raised as it is, with what came before it kept. `now` is
-    the ranking clock of a new map (a replay of a recorded run passes that run's)."""
+    is happening, and `watch` the course as its lessons are written. A step's own error is raised
+    as it is, with what came before it kept. `now` is the ranking clock of a new map (a replay of
+    a recorded run passes that run's)."""
     network = network or Network()
     stored = has_map(session, topic_text)
     session.rollback()
@@ -182,6 +184,7 @@ async def build_topic_course(
         embedder=embedder,
         fresh=fresh,
         progress=lambda share, text: progress(COURSE + (1 - COURSE) * share, text),
+        watch=watch,
     )
     founding = [c.title for c in founding_papers(session, topic_text, embedder)]
     session.rollback()

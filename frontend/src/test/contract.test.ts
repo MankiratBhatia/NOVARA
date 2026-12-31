@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { requestSchema, responseContract, validate } from "./contract";
-import { allRecorded, build, recorded } from "./fixtures";
+import { allRecorded, build, reading, recorded } from "./fixtures";
 
 describe("recorded fixtures match the current API contract", () => {
   it.each(allRecorded.map((r) => [r.name, r] as const))("%s", (_name, r) => {
@@ -25,7 +25,8 @@ describe("recorded fixtures match the current API contract", () => {
 
   it("every build recording says it is fixture-only", () => {
     expect(Object.values(build).length).toBeGreaterThan(0);
-    for (const r of Object.values(build)) {
+    expect(reading.ownKey.size).toBeGreaterThan(0);
+    for (const r of [...Object.values(build), ...reading.ownKey.values()]) {
       expect((r as { source?: string }).source, r.name).toMatch(/^FIXTURE-ONLY/);
     }
   });

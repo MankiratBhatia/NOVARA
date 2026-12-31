@@ -65,6 +65,13 @@ class ApiErrorCode(enum.StrEnum):
     NEW_JOBS_DISABLED = "NEW_JOBS_DISABLED"
     WORKER_UNAVAILABLE = "WORKER_UNAVAILABLE"
     SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE"
+    OWN_KEY_BUILDS_OFF = "OWN_KEY_BUILDS_OFF"
+    INSECURE_CONNECTION = "INSECURE_CONNECTION"
+    KEY_NOT_USABLE = "KEY_NOT_USABLE"
+    COURSE_EXISTS = "COURSE_EXISTS"
+    QUEUE_FULL = "QUEUE_FULL"
+    BUILD_NOT_FOUND = "BUILD_NOT_FOUND"
+    BUILD_NOT_ACTIVE = "BUILD_NOT_ACTIVE"
     HTTP_ERROR = "HTTP_ERROR"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
@@ -158,6 +165,34 @@ _API: dict[ApiErrorCode, tuple[str, str]] = {
     ApiErrorCode.SERVICE_UNAVAILABLE: (
         "Service busy",
         "The service is busy; try again in a moment.",
+    ),
+    ApiErrorCode.OWN_KEY_BUILDS_OFF: (
+        "Not available here",
+        "Building a course with your own key is not available on this site.",
+    ),
+    ApiErrorCode.INSECURE_CONNECTION: (
+        "Connection not secure",
+        "An API key is accepted only over a secure connection (https), or on your own computer.",
+    ),
+    ApiErrorCode.KEY_NOT_USABLE: (
+        "This is not an Anthropic API key",
+        "An Anthropic API key starts with sk-ant- and is not an Admin key.",
+    ),
+    ApiErrorCode.COURSE_EXISTS: (
+        "The course exists already",
+        "This topic already has a course that you can read for free.",
+    ),
+    ApiErrorCode.QUEUE_FULL: (
+        "The queue is full",
+        "As many courses as possible are already waiting to be built; try again later.",
+    ),
+    ApiErrorCode.BUILD_NOT_FOUND: (
+        "Build not found",
+        "There is no build at this address. Builds are forgotten when the server restarts.",
+    ),
+    ApiErrorCode.BUILD_NOT_ACTIVE: (
+        "Build not active",
+        "The build has already ended, so it cannot be cancelled.",
     ),
     ApiErrorCode.HTTP_ERROR: ("Request failed", "The request could not be served."),
     ApiErrorCode.INTERNAL_ERROR: (

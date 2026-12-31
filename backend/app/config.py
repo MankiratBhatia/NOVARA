@@ -14,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # /repo/backend/app/config.py -> parents[0]=app, [1]=backend, [2]=repo root
@@ -141,6 +141,10 @@ class Settings(BaseSettings):
     # One course's own budget, beside MAX_*_PER_JOB: about four requests a lesson.
     journey_max_requests: int = Field(default=100, ge=1)
     journey_max_cost_inr: float = Field(default=30.0, ge=0.0)
+    # Lessons written at the same time. 1 wastes nothing. With more, a lesson is started before
+    # the one it builds on is finished, and is paid for in vain if that one is held back: a
+    # visitor's build uses OWN_KEY_LESSONS_AT_ONCE, since 10 lessons in order take half an hour.
+    journey_lessons_at_once: int = Field(default=1, ge=1, le=5)
     # Where these courses are kept; unset: `<data_dir>/journeys`.
     journeys_dir: Path | None = None
     # Papers whose full text a new topic's course may fetch, the founding ones first.
@@ -170,6 +174,15 @@ class Settings(BaseSettings):
     # Kill-switch: false refuses every request that would start a new paid job (503);
     # cached landscapes and jobs already in flight are still served.
     api_accept_new_jobs: bool = True
+    # Let a visitor build a course with their own Anthropic key (`app.worker.course_builds`).
+    # ANTHROPIC_API_KEY is never used for it. The key is held in this process's memory for that
+    # one build, so turn it on only where the site is served over HTTPS, or on your own machine.
+    own_key_builds: bool = False
+    # Requests to build per client address per hour, and builds that may wait for their turn
+    # (one runs at a time).
+    own_key_rate_limit_per_hour: int = Field(default=5, ge=1)
+    own_key_max_waiting: int = Field(default=3, ge=0, le=20)
+    own_key_lessons_at_once: int = Field(default=3, ge=1, le=5)
     # Longest accepted topic text; bounds the slug, which names data/out/<slug>.json.
     topic_max_length: int = Field(default=200, ge=1, le=1000)
 
@@ -231,6 +244,14 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return value.upper()
         return value
+
+    @model_validator(mode="after")
+    def _one_builder(self) -> Settings:
+        """Both would send arXiv requests from one process on two event loops, past the shared
+        limit of one request every three seconds."""
+        if self.own_key_builds and self.api_run_worker:
+            raise ValueError("OWN_KEY_BUILDS and API_RUN_WORKER cannot both be on")
+        return self
 
     @property
     def arxiv_user_agent(self) -> str:

@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
 
 from app.landscape.dto import LandscapePaperDTO
 from app.learn.blocks import CourseDocument, Layer
@@ -275,3 +275,80 @@ class PassageQuotesDTO(_Model):
             "Every block of a current lesson whose quote of the passage is served in `quotes`."
         )
     )
+
+
+# ------------------------------------------------------- courses with a visitor's own key
+class WriterModelDTO(_Model):
+    id: str
+    name: str
+    note: str = Field(description="What our own test of its lessons showed.")
+    low_usd: float = Field(description="The estimated cost of a new topic with ten lessons.")
+    high_usd: float
+    default_usd: float = Field(description="The maximum to suggest.")
+    min_usd: float = Field(description="The smallest maximum accepted.")
+
+
+class CourseBuildOptions(_Model):
+    available: bool
+    reason: JobErrorDTO | None = Field(description="Why not, when it is not available.")
+    models: list[WriterModelDTO] = Field(description="Weakest first.")
+    recommended: str
+    max_usd: float = Field(description="The largest maximum accepted.")
+    minutes_low: int
+    minutes_high: int
+    ahead: int = Field(description="How many builds a new one would wait for.")
+
+
+class CreateCourseBuildRequest(_Model):
+    topic: str = Field(min_length=1, max_length=1000)
+    api_key: SecretStr = Field(
+        min_length=1,
+        max_length=400,
+        description="The visitor's own Anthropic API key: used for this build only, never stored.",
+    )
+    model: str = Field(max_length=100)
+    max_usd: float = Field(gt=0, allow_inf_nan=False, description="The build stops at this cost.")
+    public_ok: Literal[True] = Field(description="The visitor knows the course will be public.")
+    start_over: bool = Field(
+        default=False, description="Write everything again, and pay for everything again."
+    )
+
+
+class CourseBuildAccepted(_Model):
+    build_id: UUID
+    slug: str
+    status_url: str
+    cancel_token: str = Field(description="Needed to cancel the build; told only here.")
+
+
+BuildState = Literal["checking_key", "waiting", "running", "complete", "failed", "cancelled"]
+
+
+class DraftLessonDTO(_Model):
+    id: str
+    title: str
+    state: Literal["waiting", "writing", "written", "ready", "left_out"] = Field(
+        description="`ready` can be read now; `written` waits for a lesson it builds on."
+    )
+
+
+class CourseBuildDTO(_Model):
+    build_id: UUID
+    slug: str
+    topic: str
+    model: str
+    state: BuildState
+    ahead: int = Field(description="While `waiting`: how many builds come first.")
+    step: Literal["map", "founding", "full_text", "plan", "lessons"] | None
+    progress: float = Field(ge=0.0, le=1.0)
+    title: str | None = Field(description="The course's title, once it is planned.")
+    lessons: list[DraftLessonDTO]
+    spent_usd: float = Field(description="Spent so far, without the requests under way.")
+    max_usd: float
+    unfinished: bool = Field(
+        description="Published with lessons missing; the same topic can be built further."
+    )
+    error: JobErrorDTO | None
+    created_at: UTCDateTime
+    started_at: UTCDateTime | None
+    finished_at: UTCDateTime | None

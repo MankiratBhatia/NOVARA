@@ -12,6 +12,7 @@ it is served, and a lesson with a serious fault is held back.
 
 from __future__ import annotations
 
+import asyncio
 import threading
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -149,49 +150,82 @@ def publishable(plan: JourneyPlan, ready: Collection[str]) -> list[str]:
     return out
 
 
+def _next(plan: JourneyPlan, waiting: Sequence[str], ready: Collection[str]) -> str:
+    """The first waiting lesson whose earlier ideas are all taught already; without one, the
+    first waiting lesson, though a lesson it relies on is still being written."""
+    settled = (x for x in waiting if x in publishable(plan, {*ready, x}))
+    return next(settled, waiting[0])
+
+
 async def write_journey(
     plan: JourneyPlan,
     world: JourneyWorld,
     author: Author,
     *,
     only: Sequence[str] | None = None,
+    at_once: int = 1,
+    started: Callable[[JourneyPlan, str], None] | None = None,
     done: Callable[[str, Outcome], None] | None = None,
 ) -> JourneyRun:
-    """Write the plan's lessons in order (`only`: some of them). A lesson cut off at the length
-    limit is split and both halves are written. In a whole journey a lesson that relies on one
-    that was held back is not written: it could not be shown. Sends requests: the caller holds
-    the budget."""
+    """Write the plan's lessons (`only`: some of them), at most `at_once` together. The first is
+    written alone: no course can come of one whose first lesson is held back. A lesson cut off at
+    the length limit is split and both halves are written. In a whole journey a lesson that relies
+    on one that was held back is not written: it could not be shown. `started` and `done` are told
+    of each lesson; an error from either, or from a lesson, stops the others. Sends requests: the
+    caller holds the budget."""
     faults = plan_faults(plan)
     if faults:
         raise ValueError("; ".join(f"{f.where}: {f.message}" for f in faults))
     run = JourneyRun(plan)
     waiting = [x.id for x in plan.lessons if only is None or x.id in only]
-    while waiting:
-        lesson_id = waiting.pop(0)
-        now = run.plan
+    active: dict[asyncio.Task[Outcome], str] = {}
 
-        def check(lesson: JourneyLesson, plan: JourneyPlan = now) -> list[Fault]:
-            return world.check(plan, lesson)
-
-        ready = {k for k, o in run.outcomes.items() if o.shown}
-        if only is None and lesson_id not in publishable(now, ready | {lesson_id}):
-            missing = Event("lesson", "skipped", "relies on a lesson that was held back")
-            run.outcomes[lesson_id] = Outcome("not_written", events=[missing])
-            if done is not None:
-                done(lesson_id, run.outcomes[lesson_id])
-            continue
-        brief = lesson_brief(now, lesson_id, world.passages(now, lesson_id), world.titles())
-        outcome = await author.write(now, lesson_id, brief, check)
-        if outcome.state == "too_long":
-            split = split_lesson(now, lesson_id)
-            if split is not None:
-                at = next(i for i, x in enumerate(now.lessons) if x.id == lesson_id)
-                run.plan = split
-                waiting[:0] = [x.id for x in split.lessons[at : at + 2]]
-                continue
+    def finish(lesson_id: str, outcome: Outcome) -> None:
         run.outcomes[lesson_id] = outcome
         if done is not None:
             done(lesson_id, outcome)
+
+    def skip_hopeless(ready: set[str]) -> None:
+        possible = publishable(run.plan, {*ready, *active.values(), *waiting})
+        for lesson_id in [x for x in waiting if x not in possible]:
+            waiting.remove(lesson_id)
+            missing = Event("lesson", "skipped", "relies on a lesson that was held back")
+            finish(lesson_id, Outcome("not_written", events=[missing]))
+
+    def write(lesson_id: str) -> asyncio.Task[Outcome]:
+        now = run.plan
+        brief = lesson_brief(now, lesson_id, world.passages(now, lesson_id), world.titles())
+        return asyncio.create_task(
+            author.write(now, lesson_id, brief, lambda lesson: world.check(now, lesson))
+        )
+
+    try:
+        while waiting or active:
+            ready = {k for k, o in run.outcomes.items() if o.shown}
+            if only is None:
+                skip_hopeless(ready)
+            while waiting and len(active) < (at_once if run.outcomes else 1):
+                lesson_id = _next(run.plan, waiting, ready)
+                waiting.remove(lesson_id)
+                active[write(lesson_id)] = lesson_id
+                if started is not None:
+                    started(run.plan, lesson_id)
+            if not active:
+                continue
+            finished, _ = await asyncio.wait(active, return_when=asyncio.FIRST_COMPLETED)
+            for task in finished:
+                lesson_id, outcome = active.pop(task), task.result()
+                split = split_lesson(run.plan, lesson_id) if outcome.state == "too_long" else None
+                if split is None:
+                    finish(lesson_id, outcome)
+                    continue
+                at = next(i for i, x in enumerate(run.plan.lessons) if x.id == lesson_id)
+                run.plan = split
+                waiting[:0] = [x.id for x in split.lessons[at : at + 2]]
+    finally:
+        for task in active:
+            task.cancel()
+        await asyncio.gather(*active, return_exceptions=True)
     return run
 
 

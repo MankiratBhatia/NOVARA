@@ -1,0 +1,56 @@
+{
+  "name": "own-key-failed-weak",
+  "recorded_at": "2026-12-31T18:33:32.798358Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "GET",
+    "path": "/api/course-builds/5f0f4edb-2e44-4a2b-b7e1-35f054897ea9"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "build_id": "5f0f4edb-2e44-4a2b-b7e1-35f054897ea9",
+    "slug": "hyperspectral-image-fusion",
+    "topic": "hyperspectral image fusion",
+    "model": "claude-sonnet-5-6",
+    "state": "failed",
+    "ahead": 0,
+    "step": "lessons",
+    "progress": 0.5650000000000001,
+    "title": "Rehearsal course",
+    "lessons": [
+      {
+        "id": "lesson-0",
+        "title": "Rehearsal lesson on the starting point",
+        "state": "left_out"
+      },
+      {
+        "id": "lesson-1",
+        "title": "Rehearsal lesson on the joining step",
+        "state": "waiting"
+      },
+      {
+        "id": "lesson-2",
+        "title": "Rehearsal lesson on the checking step",
+        "state": "waiting"
+      },
+      {
+        "id": "lesson-3",
+        "title": "Rehearsal lesson on the reading plan",
+        "state": "waiting"
+      }
+    ],
+    "spent_usd": 0.2768,
+    "max_usd": 4.0,
+    "unfinished": false,
+    "error": {
+      "code": "NOT_GOOD_ENOUGH",
+      "title": "The lessons were not good enough",
+      "detail": "Too many lessons failed the program's checks, so no course was published. You can have it written again from the start, which costs the full amount again."
+    },
+    "created_at": "2026-12-31T18:32:39.878845Z",
+    "started_at": "2026-12-31T18:32:39.899565Z",
+    "finished_at": "2026-12-31T18:33:32.785897Z"
+  }
+}

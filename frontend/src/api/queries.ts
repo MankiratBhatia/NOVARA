@@ -3,7 +3,14 @@
  */
 import { queryOptions } from "@tanstack/react-query";
 import { api, unwrap, unwrapAnswer, type ApiClient } from "./client";
-import type { JobAccepted, JobStatus, LandscapeCached } from "./types";
+import type {
+  JobAccepted,
+  JobStatus,
+  LandscapeCached,
+  OwnKeyAccepted,
+  OwnKeyBuild,
+  OwnKeyOrder,
+} from "./types";
 
 export const queryKeys = {
   health: ["health"] as const,
@@ -17,6 +24,10 @@ export const queryKeys = {
   journeys: ["journeys"] as const,
   journey: (slug: string) => ["journey", slug] as const,
   journeyLesson: (slug: string, lessonId: string) => ["journey", slug, lessonId] as const,
+  ownKeyOptions: ["own-key", "options"] as const,
+  ownKeyBuild: (buildId: string) => ["own-key", "build", buildId] as const,
+  ownKeyLesson: (buildId: string, lessonId: string) =>
+    ["own-key", "build", buildId, lessonId] as const,
   paper: (arxivId: string, insightId: number | null = null) =>
     ["paper", arxivId, insightId] as const,
 };
@@ -216,6 +227,72 @@ export async function cancelJob(
   await unwrap(() =>
     client.DELETE("/api/jobs/{job_id}", {
       params: { path: { job_id: jobId }, header: { "X-Cancel-Token": cancelToken } },
+    }),
+  );
+}
+
+/** Whether a visitor may build a course here with their own key, and what they can choose. */
+export function ownKeyOptionsQuery(client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.ownKeyOptions,
+    queryFn: ({ signal }) => unwrap(() => client.GET("/api/course-builds/options", { signal })),
+    staleTime: 15_000,
+  });
+}
+
+/**
+ * Starts a course build with the visitor's key. A plain call, not a query or a mutation: those
+ * keep what they were given in a cache, and the key must stay nowhere. Never retried.
+ */
+export async function createOwnKeyBuild(
+  order: OwnKeyOrder,
+  client: ApiClient = api,
+): Promise<OwnKeyAccepted> {
+  return unwrap(() => client.POST("/api/course-builds", { body: order }));
+}
+
+export const isBuildOver = (state: OwnKeyBuild["state"]): boolean =>
+  state === "complete" || state === "failed" || state === "cancelled";
+
+/** How a build is going, asked again every few seconds until it is over. */
+export function ownKeyBuildQuery(buildId: string, client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.ownKeyBuild(buildId),
+    queryFn: ({ signal }) =>
+      unwrap(() =>
+        client.GET("/api/course-builds/{build_id}", {
+          params: { path: { build_id: buildId } },
+          signal,
+        }),
+      ),
+    staleTime: 0,
+  });
+}
+
+/** A lesson that is ready before its course is published. */
+export function ownKeyLessonQuery(buildId: string, lessonId: string, client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.ownKeyLesson(buildId, lessonId),
+    queryFn: ({ signal }) =>
+      unwrap(() =>
+        client.GET("/api/course-builds/{build_id}/lessons/{lesson_id}", {
+          params: { path: { build_id: buildId, lesson_id: lessonId } },
+          signal,
+        }),
+      ),
+    ...STORED,
+  });
+}
+
+/** Stops a build, with the cancel token this tab holds (204 on success). */
+export async function cancelOwnKeyBuild(
+  buildId: string,
+  cancelToken: string,
+  client: ApiClient = api,
+): Promise<void> {
+  await unwrap(() =>
+    client.DELETE("/api/course-builds/{build_id}", {
+      params: { path: { build_id: buildId }, header: { "X-Cancel-Token": cancelToken } },
     }),
   );
 }

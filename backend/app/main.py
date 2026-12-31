@@ -21,6 +21,7 @@ from app.api.deps import Limits, RateLimiter
 from app.api.errors import install_error_handlers
 from app.api.routers import (
     concepts,
+    course_builds,
     courses,
     health,
     jobs,
@@ -33,6 +34,7 @@ from app.config import Settings, get_settings
 from app.logging_conf import configure_logging, get_logger
 from app.pipeline.journey import JourneyShelf, built_root, written_root
 from app.storage.db import make_engine, make_session_factory
+from app.worker.course_builds import CourseBuilds
 from app.worker.runner import BackgroundWorker
 
 log = get_logger(__name__)
@@ -40,7 +42,8 @@ log = get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Start the worker (when `API_RUN_WORKER`) and check the courses; stop both on shutdown."""
+    """Start the worker (`API_RUN_WORKER`) or the builder of visitors' courses
+    (`OWN_KEY_BUILDS`), and check the courses; stop them all on shutdown."""
     settings: Settings = app.state.settings
     log.info(
         "application_startup",
@@ -48,17 +51,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         environment=settings.environment,
         log_level=settings.log_level,
         run_worker=settings.api_run_worker,
+        own_key_builds=settings.own_key_builds,
     )
     worker = BackgroundWorker(settings) if settings.api_run_worker else None
     if worker is not None:
         worker.start()
     app.state.worker = worker
+    builds: CourseBuilds | None = app.state.course_builds
+    if builds is not None:
+        builds.start()
     warming = app.state.journeys.warm(app.state.sessions)
     try:
         yield
     finally:
         if worker is not None:
             worker.stop()
+        if builds is not None:
+            builds.stop()
         warming.join()
         app.state.engine.dispose()
         log.info("application_shutdown", version=__version__)
@@ -98,6 +107,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         overall=RateLimiter(max(1, settings.landscape_global_limit_per_hour)),
     )
     app.state.worker = None
+    app.state.course_builds = (
+        CourseBuilds(settings, app.state.sessions) if settings.own_key_builds else None
+    )
+    app.state.own_key_limit = RateLimiter(settings.own_key_rate_limit_per_hour)
 
     # The frontend (Phase 8) is served from a different origin, so the browser
     # requires this API to explicitly allow it.
@@ -119,6 +132,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(courses.router)
     app.include_router(concepts.router)
     app.include_router(journeys.router)
+    app.include_router(course_builds.router)
 
     return app
 

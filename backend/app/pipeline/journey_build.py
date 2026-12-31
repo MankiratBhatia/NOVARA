@@ -8,13 +8,16 @@ of some of its papers (`app.pipeline.topic_course` provides both for a new topic
    request: no map, too few readable papers, or a hand-written course that would hide this one.
 2. **Reuse.** A course built from the same inputs is kept: no job, no request.
 3. **Write**, under one job of kind `journey` with its own budget (`JOURNEY_MAX_*`): the plan,
-   then each lesson, reviewed once and corrected once (`app.learn.journey.author`). Every accepted
-   reply is kept on disk, so a build that stops halfway pays only for the rest next time.
+   then the lessons, `JOURNEY_LESSONS_AT_ONCE` together, each reviewed once and corrected once
+   (`app.learn.journey.author`). Every accepted reply is kept on disk, so a build that stops
+   halfway pays only for the rest next time. `watch` is shown the course as it grows (`Draft`).
 4. **Choose what may be shown** (`publishable`). A lesson that failed its checks is held back, and
    so is a later one that relies on an idea only a held-back lesson teaches. Too few left:
    `JourneyFailed`, and an earlier course stays as it was.
 5. **Publish.** The files are written beside the final place, read back and checked against the
-   stored papers exactly as the website does, then moved into place as the job completes.
+   stored papers exactly as the website does, then moved into place as the job completes. A course
+   that lacks lessons because a request could not be sent (the budget, the provider) is published
+   and marked unfinished, so building it again writes the rest.
 
 No table holds a journey, so no migration was needed. The review only suggests: the program's
 checks alone hold a lesson back, and no score is in the build's record.
@@ -33,7 +36,7 @@ from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 import structlog
@@ -53,6 +56,7 @@ from app.learn.journey.models import (
     Paper,
 )
 from app.learn.journey.sheet import Candidate, choose_founding, choose_passages
+from app.learn.journey.view import JourneyLessonDTO, journey_view, lesson_view
 from app.llm.ledger import BudgetPolicy
 from app.llm.pricing import worst_case_usd
 from app.llm.prompts.registry import (
@@ -105,6 +109,29 @@ _CARRIED = ("search", "rank", "extract", "graph")
 RECORD = "build.json"  # beside the plan; not served
 
 Progress = Callable[[float, str], None]
+LessonState = Literal["waiting", "writing", "written", "ready", "left_out"]
+
+
+@dataclass(frozen=True)
+class DraftLesson:
+    """`written` passed its checks, but a lesson it relies on is not finished yet."""
+
+    id: str
+    title: str
+    state: LessonState
+
+
+@dataclass(frozen=True)
+class Draft:
+    """A course while it is written. A `ready` lesson has passed the checks that the website
+    makes, so it can be read already; the course itself is published at the end or not at all."""
+
+    title: str
+    lessons: tuple[DraftLesson, ...]
+    readable: Mapping[str, JourneyLessonDTO]
+
+
+Watch = Callable[[Draft], None]
 
 
 class JourneyNotReady(Exception):
@@ -129,6 +156,7 @@ class JourneyReport:
     cost_usd: float = 0.0
     job_id: UUID | None = None
     seconds: float = 0.0
+    unfinished: bool = False  # lessons are missing because a request could not be sent
 
     @property
     def shown(self) -> int:
@@ -273,6 +301,57 @@ def _with_sources(plan: JourneyPlan, lessons: Mapping[str, JourneyLesson]) -> Jo
     return plan.model_copy(update={"lessons": planned})
 
 
+def _unfinished(plan: JourneyPlan, outcomes: Mapping[str, Outcome], shown: Sequence[str]) -> bool:
+    """Whether a lesson is missing for want of a request, not for want of quality."""
+    missing = [outcomes[x.id] for x in plan.lessons if x.id not in shown]
+    return any(e.kind == "not_sent" for outcome in missing for e in outcome.events)
+
+
+class _Drafting:
+    """Shows `watch` the course each time a lesson starts or ends."""
+
+    def __init__(self, plan: JourneyPlan, world: JourneyWorld, watch: Watch) -> None:
+        self._plan = plan
+        self._sources = world.sources()
+        self._watch = watch
+        self._writing: set[str] = set()
+        self._outcomes: dict[str, Outcome] = {}
+        self._show()
+
+    def started(self, plan: JourneyPlan, lesson_id: str) -> None:
+        self._plan = plan  # a lesson may have been split
+        self._writing.add(lesson_id)
+        self._show()
+
+    def done(self, lesson_id: str, outcome: Outcome) -> None:
+        self._outcomes[lesson_id] = outcome
+        self._show()
+
+    def _show(self) -> None:
+        plan, ended = self._plan, self._outcomes
+        good = {k: o.lesson for k, o in ended.items() if o.shown and o.lesson is not None}
+        ready = publishable(plan, good)
+        over = all(x.id in ended for x in plan.lessons)
+
+        def state(lesson_id: str) -> LessonState:
+            if lesson_id in ready:
+                return "ready"
+            if lesson_id in ended:
+                return "written" if lesson_id in good and not over else "left_out"
+            return "writing" if lesson_id in self._writing else "waiting"
+
+        self._watch(
+            Draft(
+                plan.title,
+                tuple(DraftLesson(x.id, x.title, state(x.id)) for x in plan.lessons),
+                {
+                    x.id: lesson_view(plan, good[x.id], x, self._sources)
+                    for x in journey_view(plan, ready).lessons
+                },
+            )
+        )
+
+
 # ------------------------------------------------------------------------------- storing
 def _yaml(document: Any) -> str:
     return yaml.safe_dump(
@@ -345,7 +424,29 @@ def _reusable(target: Path, inputs: str) -> dict[str, Any] | None:
         return None
     if not isinstance(record, dict) or record.get("inputs") != inputs:
         return None
+    if record.get("unfinished"):
+        return None
     return record if (target / "plan.yaml").is_file() else None
+
+
+@dataclass(frozen=True)
+class PublishedCourse:
+    writer: str | None  # the model that wrote it; None for a hand-written course
+    unfinished: bool = False
+
+
+def published_course(settings: Settings, slug: str) -> PublishedCourse | None:
+    """The course of a topic that readers see now, from its files alone."""
+    if (written_root(settings) / slug / "plan.yaml").is_file():
+        return PublishedCourse(None)
+    folder = built_root(settings) / slug
+    if not (folder / "plan.yaml").is_file():
+        return None
+    try:
+        record = json.loads((folder / RECORD).read_text(encoding="utf-8"))
+        return PublishedCourse(str(record["writer"]), bool(record.get("unfinished")))
+    except (OSError, ValueError, KeyError, TypeError):
+        return PublishedCourse(None)
 
 
 def _reasons(outcome: Outcome) -> list[str]:
@@ -362,6 +463,7 @@ async def build_journey(
     embedder: Embedder,
     fresh: bool = False,
     progress: Progress = lambda share, text: None,
+    watch: Watch = lambda draft: None,
 ) -> JourneyReport:
     """Build the topic's course, or keep the one built from the same inputs (module docstring).
 
@@ -429,7 +531,9 @@ async def build_journey(
         progress(share, text)
 
     try:
-        await _write_and_publish(session, ready, author, report, inputs, step)
+        await _write_and_publish(
+            session, ready, author, report, inputs, step, watch, settings.journey_lessons_at_once
+        )
     except (asyncio.CancelledError, Exception) as exc:
         session.rollback()
         # A reaped job already has its outcome; recording another would hide `exc`.
@@ -459,6 +563,8 @@ async def _write_and_publish(
     report: JourneyReport,
     inputs: str,
     step: Callable[..., None],
+    watch: Watch,
+    at_once: int,
 ) -> None:
     step(0.0, "planning the course")
     events: list[Event] = []
@@ -477,10 +583,12 @@ async def _write_and_publish(
     session.rollback()  # no transaction stays open while a model writes
 
     finished = 0
+    drafting = _Drafting(plan, world, watch)
 
     def done(lesson_id: str, outcome: Outcome) -> None:
         nonlocal finished
         finished += 1
+        drafting.done(lesson_id, outcome)
         report.events += [f"{lesson_id}: {e.call} {e.kind} ({e.detail})" for e in outcome.events]
         total = max(len(plan.lessons), finished)
         share = 0.05 + 0.9 * finished / total
@@ -490,7 +598,9 @@ async def _write_and_publish(
             raise JourneyFailed(f"the first lesson was held back{why}")
 
     step(0.05, f"plan ready: {len(plan.lessons)} lessons", lessons=0, planned=len(plan.lessons))
-    run: JourneyRun = await write_journey(plan, world, author, done=done)
+    run: JourneyRun = await write_journey(
+        plan, world, author, at_once=at_once, started=drafting.started, done=done
+    )
     good = {k: o.lesson for k, o in run.outcomes.items() if o.shown and o.lesson is not None}
     shown = publishable(run.plan, good)
     for planned in run.plan.lessons:
@@ -502,6 +612,7 @@ async def _write_and_publish(
             report.reasons[planned.id] = _reasons(outcome)
     if (problem := _enough(run.plan, shown)) is not None:
         raise JourneyFailed(problem)
+    report.unfinished = _unfinished(run.plan, run.outcomes, shown)
 
     lessons = {k: good[k] for k in shown}
     course = _with_sources(run.plan, lessons)
@@ -519,6 +630,7 @@ async def _write_and_publish(
             "writer": author.identity,
             "reviewer": author.reviewer_identity,
             "job_id": str(report.job_id),
+            "unfinished": report.unfinished,
             "lessons": report.lessons,
             "reasons": report.reasons,
             "events": report.events,

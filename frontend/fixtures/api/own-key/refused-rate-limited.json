@@ -1,0 +1,30 @@
+{
+  "name": "own-key-refused-rate-limited",
+  "recorded_at": "2026-12-31T18:33:34.102618Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "POST",
+    "path": "/api/course-builds",
+    "body": {
+      "topic": "model merging",
+      "api_key": "sk-ant-example-not-a-real-key",
+      "model": "claude-sonnet-5-6",
+      "max_usd": 4,
+      "public_ok": true,
+      "start_over": false
+    }
+  },
+  "status": 429,
+  "content_type": "application/problem+json",
+  "headers": {
+    "retry-after": "3546"
+  },
+  "body": {
+    "type": "urn:research-cartographer:problem:rate-limited",
+    "title": "Too many landscape requests",
+    "status": 429,
+    "detail": "Too many builds were requested from this address in the last hour; try again later.",
+    "instance": "/api/course-builds",
+    "code": "RATE_LIMITED"
+  }
+}

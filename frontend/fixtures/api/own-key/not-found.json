@@ -1,0 +1,20 @@
+{
+  "name": "own-key-not-found",
+  "recorded_at": "2026-12-31T18:33:34.104425Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "GET",
+    "path": "/api/course-builds/00000000-0000-4000-8000-000000000000"
+  },
+  "status": 404,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:build-not-found",
+    "title": "Build not found",
+    "status": 404,
+    "detail": "There is no build at this address. Builds are forgotten when the server restarts.",
+    "instance": "/api/course-builds/00000000-0000-4000-8000-000000000000",
+    "code": "BUILD_NOT_FOUND"
+  }
+}

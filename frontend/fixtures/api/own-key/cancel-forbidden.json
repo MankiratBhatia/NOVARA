@@ -1,0 +1,20 @@
+{
+  "name": "own-key-cancel-forbidden",
+  "recorded_at": "2026-12-31T18:32:51.052642Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/course-builds/bdf43f24-bfe9-4ad3-bbcb-68e522614fa4"
+  },
+  "status": 403,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:cancel-forbidden",
+    "title": "Cancel not allowed",
+    "status": 403,
+    "detail": "Only the request that started this job can cancel it (send its cancel token).",
+    "instance": "/api/course-builds/bdf43f24-bfe9-4ad3-bbcb-68e522614fa4",
+    "code": "CANCEL_FORBIDDEN"
+  }
+}

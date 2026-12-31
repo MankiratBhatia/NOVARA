@@ -1,0 +1,13 @@
+{
+  "name": "own-key-cancel-accepted",
+  "recorded_at": "2026-12-31T18:32:51.054826Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/course-builds/bdf43f24-bfe9-4ad3-bbcb-68e522614fa4"
+  },
+  "status": 204,
+  "content_type": "",
+  "headers": {},
+  "body": null
+}

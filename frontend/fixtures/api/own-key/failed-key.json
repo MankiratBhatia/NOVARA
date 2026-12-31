@@ -1,0 +1,35 @@
+{
+  "name": "own-key-failed-key",
+  "recorded_at": "2026-12-31T18:33:34.095937Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "GET",
+    "path": "/api/course-builds/c7e2fd54-64c5-4c32-a94a-681d4768d934"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "build_id": "c7e2fd54-64c5-4c32-a94a-681d4768d934",
+    "slug": "model-merging",
+    "topic": "model merging",
+    "model": "claude-sonnet-5-6",
+    "state": "failed",
+    "ahead": 0,
+    "step": null,
+    "progress": 0.0,
+    "title": null,
+    "lessons": [],
+    "spent_usd": 0.0,
+    "max_usd": 4.0,
+    "unfinished": false,
+    "error": {
+      "code": "KEY_REJECTED",
+      "title": "Anthropic did not accept the key",
+      "detail": "Check that you copied the whole key, that it is still active, and that it belongs to one workspace."
+    },
+    "created_at": "2026-12-31T18:33:34.093221Z",
+    "started_at": null,
+    "finished_at": "2026-12-31T18:33:34.093628Z"
+  }
+}

@@ -63,6 +63,7 @@ const KNOWN = new Set([
   "minItems",
   "maxItems",
   "discriminator",
+  "writeOnly",
 ]);
 
 /** Problems found in `value` against `schema`, as "path: message" strings. */

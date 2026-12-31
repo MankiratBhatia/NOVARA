@@ -4,9 +4,11 @@ Every rule is shown to fire: a check that never fails proves nothing about a les
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -16,6 +18,7 @@ from app.learn.journey.author import (
     CRITERIA,
     Author,
     LessonReply,
+    Outcome,
     PlanReply,
     Review,
     Revision,
@@ -622,3 +625,57 @@ def test_the_lesson_prompt_forbids_what_the_program_refuses():
     text = load_prompt(JOURNEY_LESSON_V3).text
     assert "no arithmetic written out in sentences" in text
     assert "It is never the title of the paper." in text
+
+
+# ------------------------------------------------------------------- several at a time
+class _SlowAuthor:
+    """Every lesson takes one turn of the loop per letter; some are held back."""
+
+    def __init__(self, *held_back: str) -> None:
+        self.held_back = held_back
+        self.now: set[str] = set()
+        self.groups: list[set[str]] = []
+
+    async def write(self, plan: JourneyPlan, lesson_id: str, *_: object) -> Outcome:
+        self.now.add(lesson_id)
+        self.groups.append(set(self.now))
+        try:
+            await asyncio.sleep(0.001 * len(lesson_id))
+        finally:
+            self.now.discard(lesson_id)
+        return Outcome("held_back" if lesson_id in self.held_back else "ready")
+
+
+async def test_lessons_are_written_three_at_a_time_after_the_first(
+    plan: JourneyPlan, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.pipeline.journey.lesson_brief", lambda *_: "")
+    world = SimpleNamespace(passages=lambda *_: [], titles=dict, check=lambda *_: [])
+    ids = [x.id for x in plan.lessons]
+    author = _SlowAuthor()
+    run = await write_journey(plan, world, author, at_once=3)  # type: ignore[arg-type]
+    assert author.groups[:2] == [{ids[0]}, {ids[1]}]
+    assert max(map(len, author.groups)) == 3
+    assert set(run.outcomes) == set(ids) and all(o.shown for o in run.outcomes.values())
+
+    # One that relies on a lesson that was held back is not begun after that.
+    author = _SlowAuthor(ids[1])
+    run = await write_journey(plan, world, author, at_once=1)  # type: ignore[arg-type]
+    skipped = [k for k, o in run.outcomes.items() if o.state == "not_written"]
+    assert skipped and set(skipped).isdisjoint(set().union(*author.groups))
+
+
+async def test_an_error_in_one_lesson_stops_the_others(
+    plan: JourneyPlan, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.pipeline.journey.lesson_brief", lambda *_: "")
+    world = SimpleNamespace(passages=lambda *_: [], titles=dict, check=lambda *_: [])
+    author = _SlowAuthor()
+
+    def done(lesson_id: str, _: Outcome) -> None:
+        if lesson_id != plan.lessons[0].id:
+            raise RuntimeError("stop")
+
+    with pytest.raises(RuntimeError, match="stop"):
+        await write_journey(plan, world, author, at_once=3, done=done)  # type: ignore[arg-type]
+    assert author.now == set()

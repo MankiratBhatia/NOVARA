@@ -10,7 +10,8 @@ import { Button } from "../../../design/primitives";
 import { BROWSER } from "../../../lib/storage";
 import type { ConceptCourse } from "../ConceptCourse";
 import { useLessonProgress } from "../progress";
-import { BlockView, Definitions } from "./BlockView";
+import { Definitions } from "./BlockView";
+import { LessonBody } from "./LessonBody";
 import { LEVEL_TITLES } from "./labels";
 
 const LEVELS = [1, 2, 3] as const;
@@ -111,17 +112,7 @@ function LessonPage({
           </p>
         )
       ) : (
-        <>
-          {page.data.blocks.map((block) => (
-            <BlockView key={block.id} block={block} onOpenPaper={onOpenPaper} />
-          ))}
-          <section aria-labelledby="terms-title" className="grid gap-3">
-            <h4 id="terms-title" className="text-[22px]">
-              New words in this lesson
-            </h4>
-            <Definitions rows={page.data.terms.map((t) => ({ name: t.label, text: t.meaning }))} />
-          </section>
-        </>
+        <LessonBody lesson={page.data} onOpenPaper={onOpenPaper} />
       )}
 
       <footer className="grid gap-4 border-t border-line pt-5">

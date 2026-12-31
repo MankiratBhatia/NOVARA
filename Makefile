@@ -5,7 +5,7 @@ PYTHON ?= python
 BACKEND := backend
 FRONTEND := frontend
 
-.PHONY: help setup migrate ingest truth rank extract graph landscape course curriculum-sync course-build foundations fulltext references reference-papers topic-course worker seed-offline import-recorded openapi course-schema e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape course curriculum-sync course-build foundations fulltext references reference-papers topic-course worker seed-offline import-recorded openapi course-schema e2e-fixtures own-key-rehearsal run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -27,6 +27,7 @@ help:
 	@echo "openapi       Write docs/api/openapi.json (the frontend's API contract)"
 	@echo "course-schema  Write docs/contract_v2/document.schema.json (the shape of a format 3 course)"
 	@echo "e2e-fixtures  Zero-spend end-to-end run on recorded data (server + worker, no network)"
+	@echo "own-key-rehearsal  Zero-spend build of a course through the own-key route (recorded data, made-up key); RECORD=1 renews the frontend's recordings"
 	@echo "import-recorded  Copy extracted topics from a recorded dev run (no model request)"
 	@echo "seed-offline  Build a landscape for an extracted topic with NO model request (zero spend)"
 	@echo "worker        Run the pipeline worker until Ctrl-C (LLM: each job it runs spends money)"
@@ -170,6 +171,10 @@ course-schema:
 # responses and recorded model replies in a scratch folder (data/e2e/); FIXTURE-ONLY report.
 e2e-fixtures:
 	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.e2e_fixture_check
+
+# Zero spend, no network, a made-up key and a stand-in for the model; FIXTURE-ONLY.
+own-key-rehearsal:
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.own_key_rehearsal $(if $(filter 1,$(RECORD)),frontend/fixtures/api/own-key,)
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

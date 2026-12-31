@@ -1,0 +1,41 @@
+{
+  "name": "own-key-options",
+  "recorded_at": "2026-12-31T18:32:39.869348Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "GET",
+    "path": "/api/course-builds/options"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "available": true,
+    "reason": null,
+    "models": [
+      {
+        "id": "claude-haiku-5-5",
+        "name": "Claude Haiku 5.5",
+        "note": "Cheapest. In our own test its lessons were too weak to teach a beginner well.",
+        "low_usd": 0.15,
+        "high_usd": 0.5,
+        "default_usd": 0.75,
+        "min_usd": 0.25
+      },
+      {
+        "id": "claude-sonnet-5-6",
+        "name": "Claude Sonnet 5.6",
+        "note": "Recommended. In our own test its lessons were good enough to learn from.",
+        "low_usd": 2.0,
+        "high_usd": 3.0,
+        "default_usd": 4.0,
+        "min_usd": 1.5
+      }
+    ],
+    "recommended": "claude-sonnet-5-6",
+    "max_usd": 10.0,
+    "minutes_low": 15,
+    "minutes_high": 30,
+    "ahead": 0
+  }
+}

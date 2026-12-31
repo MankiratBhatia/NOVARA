@@ -155,6 +155,19 @@ lessons on other topics are correct, and must not be reported that way.
 
 If this is not finished and reviewed by 23 January, it is left out and follows after the release.
 
+**Built on 31 December**, off by default (`OWN_KEY_BUILDS`), and rehearsed for free on recorded data
+(`make own-key-rehearsal`). The visitor chooses Sonnet (about $2 to $3, recommended) or Haiku, sees each lesson as soon
+as it is ready, and can close the page and come back. Up to three lessons are written at a time.
+**Not done:** no build with a real key has been made; that run needs the owner's yes and, for Sonnet, a cap above the
+$0.40 of section 4. The security check was made by the developer of the feature, not by anyone else.
+
+Known limits:
+
+- If the server crashes instead of stopping cleanly, the same topic cannot be built again for up to 20 minutes.
+- Anyone with a build's address can follow it and read its early lessons. Only the tab that started it can stop it.
+- Behind a proxy all visitors share one address in the hourly limit until the proxy is trusted (N7).
+- Nobody reads a visitor's topic or course before it is public; the owner removes an unwanted one by hand.
+
 ## 7. Hosting: a decision by 12 January
 
 Building a topic loads the embedding model, and the plan's figure for that is 600–800 MB of memory
