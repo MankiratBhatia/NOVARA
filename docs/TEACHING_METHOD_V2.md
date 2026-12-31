@@ -295,8 +295,23 @@ which Level 1 must follow without calculating. The two hand-written courses tell
 asks for that, and a plan with decimals in its running example is refused (`numeric_example`). The reviewer's
 prompt and pass mark are unchanged. No plan has been written by a model with the new prompt yet.
 
-**Next, needs the owner's yes:** `scripts/reviewer_check.py` has the reviewer read the approved transformers
-lesson 3 three times (about $0.02, limit $0.05), to see whether it is too strict.
+**The reviewer rejects a lesson the owner approved (31 December).** `scripts/reviewer_check.py --yes` had Haiku
+read transformers lesson 3 three times ($0.0173 of a $0.05 limit). It was held back 3 of 3 times, with scores of 2
+in four, two and four criteria; the program's own checks find no fault in it.
+
+- One reading called a right answer wrong. In `try-shares` it claimed the share of "dropped" rises to about 0.16.
+  Recalculated, it falls from 0.09 to 0.06, as the lesson says. Following that complaint would have put a false
+  statement into a correct lesson.
+- All three marked mathematics down. Part of the cause may be ours: `render_lesson` gives the reviewer a calculation's
+  inputs, not the results a learner sees.
+- Some points are fair but small: `slippery` calls the example a later round, which sits badly with a word that
+  "starts nearly empty", and `not-an-answer` mentions side-by-side mixtures before they are taught.
+- Its scores do not separate good from weak. Criteria scored 2, per reading: approved lesson 4, 2, 4; Haiku's two
+  lessons (the owner read one: too weak) 4, 5, 5, 4; Sonnet's two, judged good enough, 4, 1, 3, 4.
+
+So as a gate this review is too strict and not reliable. This is one approved lesson and one reviewer model; it does
+not show which reviewer or rule would work. The prompt, pass mark and gate are unchanged: changing them is the
+owner's decision.
 
 Not done yet: a course written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
 well a model follows the prompts is **not known**.
