@@ -290,6 +290,15 @@ def test_a_plan_may_not_lean_on_a_basics_lesson_or_passage_that_does_not_exist()
     assert "unknown_passage" in {f.rule for f in found}
 
 
+def test_a_plan_with_too_many_lessons_is_refused() -> None:
+    plan = load_plan(WRITTEN, "transformers")
+    basics = [c for c in plan.concepts if c.basics is not None]
+    named = {name for lesson in plan.lessons for name in lesson.passages}
+    more = [plan.lessons[0].model_copy(update={"id": f"more-{n}"}) for n in range(3)]
+    long = plan.model_copy(update={"lessons": [*plan.lessons, *more]})
+    assert {f.rule for f in sheet_faults(long, basics, named)} == {"too_many_lessons"}
+
+
 @pytest.mark.parametrize("topic", ["rag", "transformers"])
 def test_the_shared_basics_agree_with_the_hand_written_courses(topic: str) -> None:
     settings = Settings(_env_file=None, data_dir=REPO_ROOT / "data")  # type: ignore[call-arg]

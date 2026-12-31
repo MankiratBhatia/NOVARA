@@ -46,6 +46,7 @@ from app.learn.verify import Detector, PassageFacts, claim_problem, copies_wordi
 MAX_NEW = {1: 4, 2: 3, 3: 4}  # new ideas in one lesson, by level
 USE_SHARE = 2 / 3  # exercises that need the idea to be used
 MIN_EXERCISES = 3
+MAX_LESSONS = 12  # a model is asked for 8 to 10
 REPEATS = 0.75  # share of a quote's content words already in the lesson
 
 # Words of the field that a newcomer cannot be expected to know. One of them in a lesson, with
@@ -109,6 +110,7 @@ INTERNAL = re.compile(
     r"|the checker|generation mode|supporting passage|\bNOVARA\b",
     re.IGNORECASE,
 )
+_PHASE_WORDS = frozenset({"use", "training", "preparation"})
 _WORD = re.compile(r"[a-z]{4,}")
 _DECIMAL = re.compile(r"\d+\.\d+")
 
@@ -213,6 +215,9 @@ def sheet_faults(
             if name not in passages:
                 message = f"{name} is not a passage of the sheet"
                 out.append(Fault(lesson.id, "unknown_passage", message))
+    if len(plan.lessons) > MAX_LESSONS:
+        message = f"{len(plan.lessons)} lessons; plan 8 to 10, and leave out what is not essential"
+        out.append(Fault(plan.topic, "too_many_lessons", message))
     return out
 
 
@@ -242,7 +247,10 @@ def _without(text: str, names: Iterable[str]) -> str:
 
 
 def _uses(name: str, text: str, known: Iterable[str]) -> bool:
-    """The text uses the term, and not only inside a longer term the learner knows."""
+    """The text uses the term, and not only inside a longer term the learner knows. The words
+    every lesson has to say (rule 5 of the lesson prompt) are never a later lesson's term."""
+    if name.casefold() in _PHASE_WORDS:
+        return False
     return mentions(name, _without(text, [k for k in known if mentions(name, k)]))
 
 
@@ -267,7 +275,7 @@ def lesson_faults(
 
     _check_terms(plan, lesson, fault)
     _check_texts(lesson, passages, detector, fault)
-    _check_numbers(lesson, fault)
+    _check_numbers(plan, lesson, fault)
 
     parts = {b.component: b for b in lesson.blocks if isinstance(b, Part)}
     phases = {c.id: c.phase for c in plan.components}
@@ -359,6 +367,14 @@ def _computed_numbers(lesson: JourneyLesson) -> list[float]:
     return out
 
 
+def _given_numbers(plan: JourneyPlan) -> list[float]:
+    """The decimals the running example starts from: a lesson is told to use them as they are.
+    Its result is not among them: a result has to be calculated."""
+    example = plan.running_example
+    found = _DECIMAL.findall(f"{example.situation} {example.input}")
+    return [float(spans.number_key(token)) for token in found]
+
+
 def _is_computed(token: str, allowed: Sequence[float]) -> bool:
     key = spans.number_key(token)
     tolerance = 0.5 * 10.0 ** -len(key.partition(".")[2]) + 1e-9 if "." in key else 1e-9
@@ -400,7 +416,7 @@ def _check_texts(
                 fault(block.id, "copied_wording", f"{shown} copies a paper's words")
 
 
-def _check_numbers(lesson: JourneyLesson, fault: Callable[..., None]) -> None:
+def _check_numbers(plan: JourneyPlan, lesson: JourneyLesson, fault: Callable[..., None]) -> None:
     for block in lesson.blocks:
         if isinstance(block, Calculation):
             try:
@@ -409,8 +425,9 @@ def _check_numbers(lesson: JourneyLesson, fault: Callable[..., None]) -> None:
                 fault(block.id, "calculation", str(exc))
         elif isinstance(block, Formula):
             _check_formula(block, fault)
-    # Whole numbers are ordinary counting; a decimal is a result and must be a computed one.
-    allowed = _computed_numbers(lesson)
+    # Whole numbers are ordinary counting, however written; another decimal is a result and must
+    # be a computed one, unless the running example starts from it.
+    allowed = [0.0, 1.0, *_given_numbers(plan), *_computed_numbers(lesson)]
     for block in lesson.blocks:
         for text in teaching_texts(block):
             for token in _DECIMAL.findall(text):

@@ -181,6 +181,33 @@ def test_a_paper_block_may_say_only_what_the_paper_says(plan, lesson, values, ru
     assert ("paper-distance", rule) in rules(plan, changed(lesson, "paper-distance", **values))
 
 
+def test_the_running_examples_own_numbers_may_be_said_but_not_its_result(plan, lesson):
+    example = plan.running_example.model_copy(
+        update={"input": "Brightness 0.64, or 1.0 at most.", "result": "It becomes 0.71."}
+    )
+    noised = plan.model_copy(update={"running_example": example})
+
+    def found(text: str) -> bool:
+        said = changed(lesson, "question", sentences=[text])
+        return ("question", "uncomputed_number") in rules(noised, said)
+
+    assert not found("The pixel has brightness 0.64.")
+    assert not found("The scale runs from 0.0 to 1.0 here.")
+    assert found("It becomes 0.71 then.")
+    assert found("It becomes 0.65 then.")
+
+
+def test_the_words_every_lesson_must_say_are_no_later_lessons_term(plan, lesson):
+    later = plan.not_yet(lesson.id)[0]
+    concepts = [
+        c.model_copy(update={"also": [*c.also, "use"]}) if c.id == later.id else c
+        for c in plan.concepts
+    ]
+    named = plan.model_copy(update={"concepts": concepts})
+    said = changed(lesson, "question", sentences=["This is about use, not training."])
+    assert ("question", "taught_later") not in rules(named, said)
+
+
 def test_a_wrong_result_cannot_be_written(plan, lesson):
     sentences = ['Here "it" gives "ball" an attention weight of 0.76.']
     assert ("shares", "uncomputed_number") in rules(

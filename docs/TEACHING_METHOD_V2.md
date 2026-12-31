@@ -213,7 +213,7 @@ through the quality gate to meet the date.
 | Calculations, always computed by the program | `calc.py` |
 | Plan and lesson checks | `checks.py` |
 | Briefs, founding papers first | `brief.py` |
-| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v2`, `journey_review_v1`, `journey_revise_v2` |
+| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v2`, `journey_lesson_v2`, `journey_review_v1`, `journey_revise_v3` |
 | Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
 | The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
 | Both journeys on the website (2026-12-31): the API `/api/journeys` and the Learn pages, in plain styling | `app/api/routers/journeys.py`, `view.py`, `frontend/src/features/learn/journey/` |
@@ -250,7 +250,15 @@ large for it to compile. No rehearsal could show this. Models now write a compac
 back into the same blocks and checks as before. A first lesson that fails now ends the build at once, and a
 lesson that relies on a held-back one is not paid for.
 
-Not done yet: a lesson written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
+**Resumed the same day ($0.0987 counted in all).** The API accepts the compact form. The model planned 23 lessons,
+because the planning prompt had lost this method's "8 to 10"; `journey_plan_v2` says it again and the program
+refuses more than 12. The first lesson was written, reviewed and corrected, and then held back. Part of that was
+the program's own mistake, now fixed: it refused the running example's own numbers and the word "use". The rest
+was right: the correction removed a quote and kept an exercise about it (`journey_revise_v3` asks for both), and
+the review still scored it below the pass mark. **Measured: about $0.024 a lesson with one correction,** so
+about $0.25 for ten.
+
+Not done yet: a course written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
 well a model follows the prompts is **not known**.
 
 The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or

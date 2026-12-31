@@ -52,7 +52,7 @@ CHECK_V1 = "check_v1"
 CHECK_PROMPT_VERSION = CHECK_V1
 
 # Teaching method v2 (docs/TEACHING_METHOD_V2.md): plan a journey, write, review and correct a
-# lesson. A correction is sent `journey_revise_v2` followed by `journey_lesson_v2`.
+# lesson. A correction is sent `journey_revise_v3` followed by `journey_lesson_v2`.
 # The v2 texts describe the compact block of `app/learn/journey/wire.py`; v1 never got an answer.
 JOURNEY_PLAN_V1 = "journey_plan_v1"
 JOURNEY_LESSON_V1 = "journey_lesson_v1"
@@ -60,6 +60,8 @@ JOURNEY_REVIEW_V1 = "journey_review_v1"
 JOURNEY_REVISE_V1 = "journey_revise_v1"
 JOURNEY_LESSON_V2 = "journey_lesson_v2"
 JOURNEY_REVISE_V2 = "journey_revise_v2"
+JOURNEY_PLAN_V2 = "journey_plan_v2"  # 8 to 10 lessons, as the method says
+JOURNEY_REVISE_V3 = "journey_revise_v3"  # what depends on a removed block goes too
 
 # Version -> sha256 of the file's text (newlines normalised to "\n").
 PINNED_DIGESTS: dict[str, str] = {
@@ -79,6 +81,8 @@ PINNED_DIGESTS: dict[str, str] = {
     JOURNEY_REVISE_V1: "59c013d3ebf2f517b112abf90d83bbb9d9f90f620248822723f7a21d330057db",
     JOURNEY_LESSON_V2: "ccc452ea5fd41b298acfdf82751d2c3a201adfabf5968d1a6773352ad8d3bd7f",
     JOURNEY_REVISE_V2: "fdff7821146382a342b003c064959aca0664206553729fe096282c53563f259f",
+    JOURNEY_PLAN_V2: "2c4d39b79ca15a8bd63b72bb6d6e895b07b0be64c4567e6a7f6334aa83bc0d0c",
+    JOURNEY_REVISE_V3: "d0a9dfb3bb61a594bd53a1789e1642a09cd2e07e610358e542061196df7cb3cf",
 }
 
 
