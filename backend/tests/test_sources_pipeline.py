@@ -628,6 +628,16 @@ async def test_fulltext_caps_the_papers_and_needs_a_landscape(
         await build_fulltext("unknown topic", world, settings=settings_for(db_engine, tmp_path))
 
 
+async def test_a_chosen_list_of_papers_is_read_in_its_own_order(
+    world: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    net = FulltextNet()
+    chosen = ["2504.19754", "2401.00001", "9999.99999"]  # the last is not the topic's
+    report = await fulltext(world, db_engine, tmp_path, net, paper_ids=chosen)
+    assert [o.paper_id for o in report.outcomes] == chosen[:2]
+    assert (report.papers, report.capped, report.count("stored")) == (2, 0, 2)
+
+
 async def test_purge_deletes_only_full_text_with_its_passages(
     world: Session, db_engine: Engine, tmp_path: Path
 ) -> None:

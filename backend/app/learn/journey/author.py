@@ -25,8 +25,14 @@ from typing import Any, Literal, Protocol, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.learn.journey.brief import review_message, revision_message, writer_message
-from app.learn.journey.checks import Fault, plan_faults
+from app.learn.journey.brief import (
+    SheetInputs,
+    ref,
+    review_message,
+    revision_message,
+    writer_message,
+)
+from app.learn.journey.checks import Fault, plan_faults, sheet_faults
 from app.learn.journey.models import (
     Block,
     Component,
@@ -309,14 +315,26 @@ def _parser(model: type[R], build: Callable[[R], T]) -> Callable[[str], T]:
 
 
 class Author:
-    def __init__(self, client: Completer, *, model: str, effort: Effort = "medium") -> None:
+    def __init__(
+        self,
+        client: Completer,
+        *,
+        model: str,
+        reviewer: str | None = None,
+        effort: Effort = "medium",
+    ) -> None:
         self._client = client
         self._model = model
+        self._reviewer = reviewer or model
         self._effort: Effort = effort
 
     @property
     def identity(self) -> str:
         return self._client.ledger_model(self._model)
+
+    @property
+    def reviewer_identity(self) -> str:
+        return self._client.ledger_model(self._reviewer)
 
     async def _ask(
         self,
@@ -336,7 +354,7 @@ class Author:
             request = LLMRequest(
                 purpose=purpose if call == 1 else f"{purpose}_repair",
                 prompt_version=version,
-                model=self._model,
+                model=self._reviewer if version == JOURNEY_REVIEW_V1 else self._model,
                 system=system,
                 user=message,
                 schema=reply_schema(model),
@@ -362,9 +380,16 @@ class Author:
         raise AssertionError("unreachable: the second call returns or raises")
 
     async def plan(
-        self, topic: str, sheet: str, founding: Sequence[str], events: list[Event]
+        self,
+        topic: str,
+        sheet: str,
+        founding: Sequence[str],
+        events: list[Event],
+        *,
+        given: SheetInputs | None = None,
     ) -> JourneyPlan | None:
-        """A plan without faults, or None. A plan at fault is asked for once more."""
+        """A plan without faults, or None. A plan at fault is asked for once more. `given` is what
+        the sheet was made from: the plan may name only its passages and its basics lessons."""
 
         def build(reply: PlanReply) -> JourneyPlan:
             made = JourneyPlan(
@@ -378,6 +403,8 @@ class Author:
                 lessons=reply.lessons,
             )
             faults = plan_faults(made)
+            if given is not None:
+                faults += sheet_faults(made, given.basics, {ref(p) for p in given.passages})
             if faults:
                 raise ValueError("; ".join(f"{f.where}: {f.message}" for f in faults[:30]))
             return made

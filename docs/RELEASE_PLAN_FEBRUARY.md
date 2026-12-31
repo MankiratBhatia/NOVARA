@@ -71,6 +71,11 @@ Dates include the owner's decisions and reading. The first date to protect is **
 | **N7** Launch | 21 – 26 Jan | Failure handling, phone and accessibility checks, container, deployment, README | The public address works on a phone | Choose the host by 12 Jan; approve the deployment |
 | **N8** Buffer | 27 – 31 Jan | Fixes only | Release tagged by 31 Jan | Final check |
 
+**N3, 31 December:** the free part is built and rehearsed on recorded data at no cost
+(`make topic-course`, `docs/TEACHING_METHOD_V2.md` section 11). It writes a course in the new teaching method,
+not the five-lesson guide. The live build waits for the owner's yes. Starting a build from the website
+comes with N6.
+
 N3 and N4 run side by side: one is `backend/`, the other `frontend/`, once the API contract is fixed
 on 8 January. **No new feature starts after 23 January.**
 

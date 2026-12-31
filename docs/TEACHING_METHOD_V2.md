@@ -233,8 +233,19 @@ The RAG journey (ten lessons, `data/curriculum/journeys/rag/`) was written the s
 It needed one addition to the format: a part can work in the `preparation` phase, before the first
 question. The owner has not read it yet.
 
-Not done yet: building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
-tested with scripted replies, so how well a model follows them is **not known**.
+**A new topic, from its name to a course (step N3, 2026-12-31).** `make topic-course TOPIC="..."` joins every
+step: map, founding papers, full text of at most 15 papers, the planner's sheet, the plan, the lessons, their
+review and one correction, and the website's own checks before the course is shown. `REHEARSE=1` runs all of it
+on recorded data for free; `YES=1` spends money and needs the owner's approval.
+
+- **Founding papers** are the works the topic's papers cite most whose title names the topic, oldest first, at
+  most five. If fewer than two name it, the closest half by meaning is used instead.
+- A lesson that fails its checks or its review is left out, and so are the lessons that build on it. If too
+  little is left, no course is shown and an earlier one stays.
+- Every accepted reply is kept on disk, so a stopped build pays only for the rest.
+
+Not done yet: any run with a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
+well a model follows the prompts is **not known**.
 
 The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or
 true. The review's scores only hold lessons back and are never reported as evidence.

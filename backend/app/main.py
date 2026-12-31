@@ -31,7 +31,7 @@ from app.api.routers import (
 )
 from app.config import Settings, get_settings
 from app.logging_conf import configure_logging, get_logger
-from app.pipeline.journey import JourneyShelf
+from app.pipeline.journey import JourneyShelf, built_root, written_root
 from app.storage.db import make_engine, make_session_factory
 from app.worker.runner import BackgroundWorker
 
@@ -91,7 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessions = make_session_factory(engine)
-    app.state.journeys = JourneyShelf(settings.data_dir / "curriculum" / "journeys")
+    app.state.journeys = JourneyShelf(written_root(settings), built_root(settings))
     app.state.limits = Limits(
         per_address=RateLimiter(settings.landscape_rate_limit_per_hour),
         # A limit of 0 never reaches the limiter: the route refuses new jobs first.

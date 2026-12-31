@@ -3,6 +3,8 @@
 A journey lives in files, `<root>/<topic>/plan.yaml` and `<root>/<topic>/lessons/<id>.yaml`,
 whether a development session or a model wrote it, so it needs no table and no migration. The
 same checks run on both. Stored passages give each lesson its quotes; founding papers come first.
+Hand-written journeys are committed under `written_root`; a model's (`app.pipeline.journey_build`)
+go to `built_root`, which is not. A topic that has both shows the hand-written one.
 
 `JourneyShelf` is what the API reads: a journey is checked against the stored papers before any of
 it is served, and a lesson with a serious fault is held back.
@@ -22,6 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.config import Settings
 from app.learn.journey.author import Author, Outcome, split_lesson
 from app.learn.journey.brief import choose_passages, lesson_brief, ref
 from app.learn.journey.checks import Fault, lesson_faults, plan_faults
@@ -38,6 +41,14 @@ from app.pipeline.course_inputs import StoredPaper, load_papers
 from app.storage.models import Passage, Source
 
 log = structlog.get_logger(__name__)
+
+
+def written_root(settings: Settings) -> Path:
+    return settings.data_dir / "curriculum" / "journeys"
+
+
+def built_root(settings: Settings) -> Path:
+    return settings.journeys_dir or settings.data_dir / "journeys"
 
 
 def _read(path: Path) -> Any:
@@ -195,36 +206,43 @@ def serve_journey(session: Session, root: Path, topic: str) -> ServedJourney:
 
 
 class JourneyShelf:
-    """The journeys of one folder, each checked on first use and kept until its files change.
+    """The journeys of some folders, each checked on first use and kept until its files change.
+    A topic in two folders is read from the first.
 
     The check takes seconds and stored passages do not change, so it is not repeated per request.
     A journey that could not be served is not remembered: its papers may be stored later.
     """
 
-    def __init__(self, root: Path) -> None:
-        self._root = root
+    def __init__(self, *roots: Path) -> None:
+        self._roots = roots
         self._kept: dict[str, tuple[object, ServedJourney]] = {}
         self._lock = threading.Lock()
 
+    def _found(self) -> dict[str, Path]:
+        """Each topic's root. A folder being built has a name no topic can have."""
+        found: dict[str, Path] = {}
+        for root in self._roots:
+            for plan in root.glob("*/plan.yaml") if root.is_dir() else ():
+                if ID.match(plan.parent.name):
+                    found.setdefault(plan.parent.name, root)
+        return found
+
     def topics(self) -> list[str]:
-        if not self._root.is_dir():
-            return []
-        return sorted(
-            p.parent.name for p in self._root.glob("*/plan.yaml") if ID.match(p.parent.name)
-        )
+        return sorted(self._found())
 
     def get(self, session: Session, topic: str) -> ServedJourney | None:
         # Only a folder that was found is read, so a requested name never becomes a path.
-        if topic not in self.topics():
+        root = self._found().get(topic)
+        if root is None:
             return None
         with self._lock:
-            files = sorted((self._root / topic).rglob("*.yaml"))
+            files = sorted((root / topic).rglob("*.yaml"))
             state = tuple((str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in files)
             kept = self._kept.get(topic)
             if kept is not None and kept[0] == state:
                 return kept[1]
             try:
-                served = serve_journey(session, self._root, topic)
+                served = serve_journey(session, root, topic)
             except (ValueError, KeyError, yaml.YAMLError, OSError) as exc:
                 # `ValueError` covers Pydantic's errors and the calculator's.
                 log.warning("journey_unavailable", topic=topic, error_type=type(exc).__name__)

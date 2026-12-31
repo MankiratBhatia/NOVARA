@@ -558,6 +558,7 @@ ABANDONED = "Abandoned"  # `error_type` recorded on jobs reaped by `fail_stale`
 JOB_KIND_KEY = "job_kind"
 JOB_KIND_COURSE = "course"
 JOB_KIND_DEEP_EXTRACT = "deep_extract"
+JOB_KIND_JOURNEY = "journey"  # a course written by a model (`app.pipeline.journey_build`)
 
 _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
     JobStatus.QUEUED: frozenset({JobStatus.RUNNING, JobStatus.CANCELLED, JobStatus.FAILED}),

@@ -13,7 +13,7 @@ Dependency rule: `app.learn.*` and the standard library.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Literal
@@ -31,6 +31,7 @@ from app.learn.format3.expressions import (
 from app.learn.journey.calc import allowed_numbers, compute
 from app.learn.journey.models import (
     Calculation,
+    Concept,
     Diagram,
     Exercise,
     Formula,
@@ -188,6 +189,30 @@ def plan_faults(plan: JourneyPlan) -> list[Fault]:
     missing = {1, 2, 3} - {x.level for x in plan.lessons}
     for level in sorted(missing):
         fault("plan", "missing_level", f"the journey has no Level {level} lesson")
+    return out
+
+
+def sheet_faults(
+    plan: JourneyPlan, basics: Sequence[Concept], passages: Collection[str]
+) -> list[Fault]:
+    """What a plan claims about its planning sheet. An idea marked as taught by a basics lesson
+    is taught nowhere else, so a lesson that does not teach it would leave a hole."""
+    out: list[Fault] = []
+    offered: dict[str, set[str]] = {}
+    for given in basics:
+        names = offered.setdefault(given.basics or "", set())
+        names.update(n.casefold() for n in given.names)
+    for concept in plan.concepts:
+        if concept.basics is None:
+            continue
+        if not {n.casefold() for n in concept.names} & offered.get(concept.basics, set()):
+            message = f"no basics lesson {concept.basics} teaches it; plan a lesson for it"
+            out.append(Fault(concept.id, "unknown_basics", message))
+    for lesson in plan.lessons:
+        for name in lesson.passages:
+            if name not in passages:
+                message = f"{name} is not a passage of the sheet"
+                out.append(Fault(lesson.id, "unknown_passage", message))
     return out
 
 

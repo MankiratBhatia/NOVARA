@@ -8,18 +8,19 @@ replies therefore never stand in for a real model's.
 
 A file that cannot be read, or that holds another lesson, is a miss. Only accepted drafts are
 stored: an unusable reply is asked for again.
+
+`app.llm.remembered` does the same for every request of a journey.
 """
 
 from __future__ import annotations
 
-import os
 import re
-import tempfile
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from app.learn.blocks import DraftLesson
+from app.llm.remembered import write_text
 
 _KEY = re.compile(r"^[0-9a-f]{64}$")
 
@@ -40,13 +41,4 @@ class FileDraftStore:
             return None
 
     def put(self, key: str, draft: DraftLesson) -> None:
-        path = self._path(key)
-        self._folder.mkdir(parents=True, exist_ok=True)
-        fd, temporary = tempfile.mkstemp(dir=self._folder, suffix=".tmp")
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write(draft.model_dump_json(by_alias=True))
-            os.replace(temporary, path)
-        except BaseException:
-            Path(temporary).unlink(missing_ok=True)
-            raise
+        write_text(self._path(key), draft.model_dump_json(by_alias=True))

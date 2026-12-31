@@ -129,6 +129,23 @@ class Settings(BaseSettings):
     course_effort: Literal["low", "medium", "high"] = "medium"
     course_max_tokens: int = Field(default=8192, ge=1)
 
+    # ---- Journeys written by a model (February release, step N3) ----
+    # `app.pipeline.journey_build`. The writer also plans and corrects; the reviewer reads each
+    # lesson as a beginner. Both must be priced (`app/llm/pricing.py`).
+    journey_writer_model: str = "claude-haiku-5-5"
+    journey_reviewer_model: str = "claude-haiku-5-5"
+    journey_effort: Literal["low", "medium", "high"] = "medium"
+    # A whole lesson is one reply of up to 32,000 tokens, far longer than an extraction. A
+    # request that times out is still paid for.
+    journey_timeout_seconds: float = Field(default=600.0, gt=0.0)
+    # One course's own budget, beside MAX_*_PER_JOB: about four requests a lesson.
+    journey_max_requests: int = Field(default=100, ge=1)
+    journey_max_cost_inr: float = Field(default=30.0, ge=0.0)
+    # Where these courses are kept; unset: `<data_dir>/journeys`.
+    journeys_dir: Path | None = None
+    # Papers whose full text a new topic's course may fetch, the founding ones first.
+    journey_max_papers: int = Field(default=15, ge=4, le=60)
+
     # ---- API and worker (Phase 7) ----
     # Run the pipeline worker inside the API process (its own thread and event loop). Off by
     # default: every job the worker runs calls the LLM provider and spends money, so neither
@@ -195,6 +212,8 @@ class Settings(BaseSettings):
         "course_planner_model",
         "course_writer_model",
         "course_checker_model",
+        "journey_writer_model",
+        "journey_reviewer_model",
     )
     @classmethod
     def _no_free_model_prefix(cls, value: str) -> str:
