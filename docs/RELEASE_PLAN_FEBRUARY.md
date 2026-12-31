@@ -77,6 +77,8 @@ not the five-lesson guide. The live build was started the same day and
 stopped after the map and the plan ($0.0485): the API refused the lesson format, which has been made smaller.
 Two further runs wrote one lesson each, and both were held back ($0.1358 counted in all;
 `docs/TEACHING_METHOD_V2.md` section 11). N3 is not done: no generated course exists.
+The owner judged Haiku's lesson too weak, so users will choose a stronger model. Sonnet wrote two lessons in a test
+($0.4304); both were held back, one of them because two of our own rules contradict each other. The owner reads them next.
 **A generated course costs about $0.25, more than the $0.15 to $0.20 per topic assumed in the budget.** Starting a build from the website
 comes with N6.
 
@@ -89,7 +91,8 @@ on 8 January. **No new feature starts after 23 January.**
 |---|---|---|
 | N2 Lesson test: three lessons from each of two models | about $0.45 | $0.90 |
 | N3 One live build of a new topic, with one retry | about $0.20 | $0.40 |
-| N5 Guides for four to six topics (Haiku) | about $0.90 | $1.20 |
+| N3-sonnet Two lessons by Sonnet (approved 31 December; takes N5's share) | $0.43 spent | $1.20 |
+| N5 Ready-made courses, written in development sessions | $0 | $0 |
 | N6 One live build through the own-key route | about $0.20 | $0.40 |
 | Reserve, used only with a new yes | | $1.03 |
 | **Total** | **about $1.75** | **$3.93** |

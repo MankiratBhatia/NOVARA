@@ -269,6 +269,24 @@ so the build stopped and no more was spent. What is known from two lessons by Ha
 
 The rules were not loosened to get a pass. The owner reads the lesson first.
 
+The owner read that lesson on 31 December and judged it **too weak**. Users will choose a stronger model.
+
+**Sonnet 5.6, two lessons, the same day** (`scripts/writer_test.py`, step `N3-sonnet`, $0.4304 of $1.20). It had
+the plan and passages Haiku had, and a newer lesson prompt (`journey_lesson_v3`), so the two writers were not
+compared under identical instructions. Haiku reviewed. Both lessons were held back after one correction:
+
+- *What a generative model does and what noise is*: no program fault. One score of 2 of 4 (examples): the noisy
+  values 1.4 and -0.6 are not shown. **The rules contradict each other here:** the program refuses those numbers in a
+  lesson without a calculation, `journey_lesson_v3` therefore tells the writer to leave them out, and the review
+  asks for them. No writer can satisfy both. To be settled before the next paid run.
+- *Generating an image from noise*: one program fault (the word sampling, one block before it is explained) and
+  four scores of 2. Some points are fair: an exercise leans on a seed the lesson never taught, and two sentences
+  disagree on whether the removal follows a fixed rule.
+- Measured: $0.21 and $0.22 a lesson, 167 and 174 seconds, each with two reviews and one correction; about 154
+  output tokens a second. Ten lessons one after another: about 29 minutes and $2.15, plus the plan and the map.
+
+Two lessons on one topic do not show that other topics work, and the scores are not evidence of quality.
+
 Not done yet: a course written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
 well a model follows the prompts is **not known**.
 
