@@ -1,0 +1,185 @@
+# The RAG journey (teaching method v2, docs/TEACHING_METHOD_V2.md).
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+topic: rag
+title: Retrieval-Augmented Generation
+writer: development session
+founding_papers: ["2005.11401"]
+
+running_example:
+  situation: A shop's assistant program answers customers' questions, and the shop has its own written rules.
+  input: Can I return headphones after opening the box?
+  result: "No, not once the seal is broken."
+  why_unambiguous: >-
+    The shop's page on headphones says so in plain words. A general answer about returns sounds
+    just as good and is wrong for this shop.
+
+concepts:
+  # Taught by the shared basics lessons
+  - {id: language-model, label: language model, also: [LLM, large language model], basics: language-models,
+     meaning: "A program that has learned from a great deal of text which words tend to follow which."}
+  - {id: training, label: training, basics: language-models, needs: [language-model],
+     meaning: "The stage in which a model's internal numbers are adjusted until its predictions improve; when it is used afterwards they stay fixed."}
+  - {id: parameter, label: parameter, basics: language-models, needs: [training],
+     meaning: "One of the internal numbers that training adjusts and use leaves alone."}
+  - {id: token, label: token, basics: tokens-and-context, needs: [language-model],
+     meaning: "A small piece of text, often a word or part of a word, that a language model handles as one unit."}
+  - {id: context-window, label: context window, basics: tokens-and-context, needs: [token],
+     meaning: "The most text a model can take in at once."}
+  - {id: vector, label: vector, basics: vectors-and-similarity,
+     meaning: "An ordered list of numbers."}
+  - {id: similarity, label: cosine similarity, also: [dot product], basics: vectors-and-similarity, needs: [vector],
+     meaning: "A number that says how far two vectors point the same way; 1 means exactly the same way."}
+  - {id: embedding, label: embedding, basics: embeddings, needs: [vector, token],
+     meaning: "A vector a model makes for a text, so that texts with similar meanings get similar vectors."}
+  # Level 1
+  - {id: hallucination, label: hallucination, needs: [language-model],
+     meaning: "An answer that sounds right but has nothing true behind it."}
+  - {id: cutoff, label: knowledge cutoff, needs: [training],
+     meaning: "The day a model's training text ends; it has read nothing written later."}
+  - {id: passage, label: passage, needs: [language-model],
+     meaning: "A short piece of a document, given to the model to read."}
+  - {id: retrieval, label: retrieval, also: [retriever], needs: [passage],
+     meaning: "Finding the texts that are likely to help with a question."}
+  - {id: rag, label: retrieval-augmented generation, also: [RAG], needs: [retrieval, hallucination, cutoff],
+     meaning: "Finding helpful passages first, then letting a language model write the answer with them in front of it."}
+  # Level 2
+  - {id: chunk, label: chunk, also: [chunking], needs: [passage],
+     meaning: "One of the pieces a document is cut into, small enough to be found and read on its own."}
+  - {id: index, label: index, needs: [chunk, embedding],
+     meaning: "The prepared collection of all chunks, each with its vector and its origin."}
+  - {id: vector-search, label: vector search, also: [dense retrieval], needs: [index, similarity],
+     meaning: "Finding the chunks whose vectors point most nearly the same way as the question's."}
+  - {id: top-k, label: top-k, needs: [vector-search],
+     meaning: "Keeping only the k best results, where k is a number you choose."}
+  - {id: keyword-search, label: keyword search, also: [BM25], needs: [chunk],
+     meaning: "Finding chunks that contain the question's own words, with rare words counting more."}
+  - {id: hybrid-search, label: hybrid search, needs: [keyword-search, vector-search],
+     meaning: "Running both kinds of search and joining their two lists."}
+  - {id: reranking, label: reranking, also: [reranker], needs: [top-k],
+     meaning: "A slower second look that reads the question and each found chunk together and sorts again."}
+  - {id: prompt, label: prompt, needs: [rag, context-window],
+     meaning: "The whole text a model is given: here the instructions, the passages and the question."}
+  - {id: grounding, label: grounded answer, needs: [prompt],
+     meaning: "An answer in which every statement can be traced to a passage."}
+  - {id: abstention, label: abstention, needs: [grounding],
+     meaning: "Saying that the passages do not contain the answer, and giving none."}
+  # Level 3
+  - {id: two-memories, label: parametric memory, also: [non-parametric memory], needs: [rag, parameter, index],
+     meaning: "What a model holds in its parameters, as opposed to what it can look up in an index."}
+  - {id: softmax, label: softmax, needs: [similarity],
+     meaning: "A formula that turns any scores into positive shares that add up to 1."}
+  - {id: marginalising, label: marginalising, also: [marginalisation, marginalization], needs: [softmax],
+     meaning: "Working out an answer's chance under each passage, then adding these up by the passages' shares."}
+  - {id: joint-training, label: end-to-end training, needs: [marginalising, training],
+     meaning: "Training the finder and the writer together, from questions and good answers alone."}
+  - {id: test-set, label: test set, needs: [rag],
+     meaning: "Questions with known answers and known sources, kept aside for checking the system."}
+  - {id: recall, label: recall, needs: [test-set, top-k],
+     meaning: "The share of what should have been found that really was found."}
+  - {id: faithfulness, label: faithfulness, needs: [grounding, test-set],
+     meaning: "The share of an answer's statements that the passages support."}
+  - {id: benchmark, label: benchmark, also: [baseline], needs: [test-set],
+     meaning: "A fixed public test that lets different systems be compared."}
+  - {id: ablation, label: ablation, needs: [benchmark],
+     meaning: "Changing or removing one part to see what it was contributing."}
+  - {id: open-questions, label: open problem, needs: [ablation, faithfulness],
+     meaning: "A question that published work has not settled."}
+
+components:
+  - {id: splitter, label: The splitter, concept: chunk, phase: preparation}
+  - {id: filing, label: The filing step, concept: index, phase: preparation}
+  - {id: finder, label: The finder, concept: vector-search, phase: use}
+  - {id: second-look, label: The second look, concept: reranking, phase: use}
+  - {id: assembler, label: The assembler, concept: prompt, phase: use}
+  - {id: answer-writer, label: The writer, concept: grounding, phase: use}
+
+lessons:
+  - id: why-good-models-get-it-wrong
+    level: 1
+    title: Why does a good model give a wrong answer?
+    outcome: Explain why a language model can sound sure and be wrong, and tell which questions are risky.
+    teaches: [hallucination, cutoff]
+    uses: [language-model, training, parameter]
+    visual: Three kinds of questions, and what the model has to go on.
+  - id: look-it-up-first
+    level: 1
+    title: "The idea: look it up first"
+    outcome: Explain the idea in your own words, and say when it helps and when it does not.
+    teaches: [passage, retrieval, rag]
+    uses: [hallucination, cutoff]
+    visual: The way from a question to an answer, with and without looking it up.
+    passages: [p3874]
+  - id: preparing-the-documents
+    level: 2
+    title: Preparing the documents
+    outcome: Cut a document into useful pieces and predict what a bad cut will break.
+    teaches: [chunk, index]
+    uses: [passage, retrieval, embedding, vector]
+    components: [splitter, filing]
+    visual: One page being cut, turned into vectors and filed.
+    passages: [p17444]
+  - id: finding-by-meaning
+    level: 2
+    title: Finding the right piece by meaning
+    outcome: Work out which piece a question will find, and say why a near miss can win.
+    teaches: [vector-search, top-k]
+    uses: [index, chunk, embedding, similarity]
+    components: [finder]
+    visual: The question and the pieces as arrows on a plane.
+    numbers: The question compared with three pieces.
+    math: arithmetic
+    passages: [p17456]
+  - id: words-and-a-second-look
+    level: 2
+    title: Finding by words, and a second look
+    outcome: Choose between searching by words, by meaning or by both, for a given question.
+    teaches: [keyword-search, hybrid-search, reranking]
+    uses: [vector-search, top-k]
+    components: [second-look]
+    visual: Two lists joined and sorted again.
+    numbers: Counting shared words, first equally and then with rare words counting more.
+    math: arithmetic
+    passages: [p4191]
+  - id: writing-the-answer
+    level: 2
+    title: Writing the answer from what was found
+    outcome: Put a request together for the model, and judge whether its answer is backed by the passages.
+    teaches: [prompt, grounding, abstention]
+    uses: [rag, language-model, context-window, top-k, hallucination]
+    components: [assembler, answer-writer]
+    visual: The next word's shares with and without the right passage.
+    numbers: The shares of yes and no, before and after the passage is added.
+    math: arithmetic
+    passages: [p17455]
+  - id: the-rag-formula
+    level: 3
+    title: Reading the formula of the first RAG paper
+    outcome: Work the formula through by hand and say how today's systems differ from it.
+    teaches: [two-memories, softmax, marginalising, joint-training]
+    uses: [similarity, vector-search, top-k, prompt, parameter, training]
+    visual: Scores turned into shares.
+    numbers: Three passages with shares, and the answer each of them leads to.
+    math: formula
+    passages: [p3880, p3886, p3918]
+  - id: finding-the-fault
+    level: 3
+    title: Measuring, and finding the fault
+    outcome: Trace a wrong answer to the step that caused it, and pick a measurement that would have shown it.
+    teaches: [test-set, recall, faithfulness]
+    uses: [chunk, top-k, reranking, grounding, abstention]
+    visual: Questions that lead from a wrong answer to its cause.
+    passages: [p17458, p1220]
+  - id: reading-the-rag-paper
+    level: 3
+    title: Reading the results of the first RAG paper
+    outcome: Read three experiments and say what each supports and what it leaves open.
+    teaches: [benchmark, ablation]
+    uses: [test-set, two-memories, keyword-search, joint-training]
+    passages: [p3912, p3911, p3901]
+  - id: what-is-unsolved
+    level: 3
+    title: What is still unsolved
+    outcome: Name an open question about RAG and say what evidence would answer it.
+    teaches: [open-questions]
+    uses: [ablation, faithfulness, two-memories, top-k]
+    passages: [p3913, p4008, p1048, p4112]

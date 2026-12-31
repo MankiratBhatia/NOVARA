@@ -32,7 +32,7 @@ function doc(slug: string): Landscape {
 
 describe("Atlas: featured plate", () => {
   it("features the largest, newest landscape when this browser has opened none", async () => {
-    renderRoute("/");
+    renderRoute("/atlas");
     const region = await plate();
     expect(within(region).getByRole("heading", { level: 2, name: "rag" })).toBeVisible();
     expect(region).toHaveTextContent("Largest landscape");
@@ -60,7 +60,7 @@ describe("Atlas: featured plate", () => {
       "novara:recent:v1",
       JSON.stringify({ opened: [{ slug: "transformers", at: 1 }] }),
     );
-    renderRoute("/");
+    renderRoute("/atlas");
     const region = await plate();
     expect(within(region).getByRole("heading", { level: 2, name: "transformers" })).toBeVisible();
     expect(region).toHaveTextContent("Last opened in this browser");
@@ -77,7 +77,7 @@ describe("Atlas: featured plate", () => {
 
   it("says Continue learning once a lesson is marked done in this browser", async () => {
     localStorage.setItem("novara:learn:v1:rag", JSON.stringify({ done: ["retrieval"] }));
-    renderRoute("/");
+    renderRoute("/atlas");
     const region = await plate();
     expect(within(region).getByRole("link", { name: "Continue learning: rag" })).toBeVisible();
   });
@@ -92,7 +92,7 @@ describe("Atlas: featured plate", () => {
         ],
       }),
     );
-    renderRoute("/");
+    renderRoute("/atlas");
     expect(within(await plate()).getByRole("heading", { level: 2, name: "rag" })).toBeVisible();
     expect(pageMarkup()).not.toContain("&lt;b&gt;");
     expect(screen.queryByText("gone-topic")).not.toBeInTheDocument();
@@ -102,7 +102,7 @@ describe("Atlas: featured plate", () => {
     const first = renderRoute("/l/hyperspectral-image-fusion");
     await screen.findByRole("heading", { level: 1, name: HYPER });
     first.unmount();
-    renderRoute("/");
+    renderRoute("/atlas");
     const region = await plate();
     expect(within(region).getByRole("heading", { level: 2, name: HYPER })).toBeVisible();
     const work = screen.getByRole("region", { name: "Your work" });
@@ -121,7 +121,7 @@ describe("Atlas: featured plate", () => {
       }),
     );
     const user = userEvent.setup();
-    renderRoute("/");
+    renderRoute("/atlas");
     const region = await plate();
     const alert = await within(region).findByRole("alert");
     expect(alert).toHaveTextContent("could not reach the API");
@@ -135,7 +135,7 @@ describe("Atlas: featured plate", () => {
 describe("Atlas: register", () => {
   it("sorts by the address: recent by default, then size, oldest first and name", async () => {
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     expect(await registerTopics()).toEqual(["rag", "transformers", MOTION, HYPER]);
 
     const sorter = screen.getByRole("navigation", { name: "Sort the landscapes" });
@@ -158,13 +158,13 @@ describe("Atlas: register", () => {
   });
 
   it("an unknown sort in the address is the default, never echoed", async () => {
-    renderRoute("/?sort=%3Cscript%3E");
+    renderRoute("/atlas?sort=%3Cscript%3E");
     expect(await registerTopics()).toEqual(["rag", "transformers", MOTION, HYPER]);
     expect(pageMarkup()).not.toContain("script&gt;");
   });
 
   it("flags the small landscape and states usable papers and open problems from its document", async () => {
-    renderRoute("/");
+    renderRoute("/atlas");
     const list = await screen.findByRole("list", { name: "Stored landscapes" });
     const rows = Array.from(list.children) as HTMLElement[];
     const motion = rows.find((r) => within(r).queryByRole("link", { name: MOTION }));
@@ -182,7 +182,7 @@ describe("Atlas: register", () => {
 describe("Atlas: open problems across maps", () => {
   it("lists every landscape's open problems as quotes, filterable by landscape in the address", async () => {
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     const section = await screen.findByRole("region", {
       name: "What the papers say they cannot do",
     });
@@ -218,7 +218,7 @@ describe("Atlas: open problems across maps", () => {
   });
 
   it("an unknown landscape in ?problems= shows them all", async () => {
-    renderRoute("/?problems=not-stored");
+    renderRoute("/atlas?problems=not-stored");
     const section = await screen.findByRole("region", {
       name: "What the papers say they cannot do",
     });
@@ -230,7 +230,7 @@ describe("Atlas: open problems across maps", () => {
 
 describe("Atlas: your work", () => {
   it("is empty and says it stays in this browser", async () => {
-    renderRoute("/");
+    renderRoute("/atlas");
     const work = await screen.findByRole("region", { name: "Your work" });
     expect(work).toHaveTextContent("Kept in this browser only; nothing leaves it.");
     expect(work).toHaveTextContent("The landscapes you open appear here.");
@@ -242,7 +242,7 @@ describe("Atlas: your work", () => {
       "novara:learn:v1:transformers",
       JSON.stringify({ done: ["attention", "encoder"] }),
     );
-    renderRoute("/");
+    renderRoute("/atlas");
     const work = await screen.findByRole("region", { name: "Your work" });
     expect(within(work).getByRole("link", { name: "transformers" })).toHaveAttribute(
       "href",
@@ -261,12 +261,12 @@ describe("Atlas: storage refused", () => {
       });
     try {
       const user = userEvent.setup();
-      const first = renderRoute("/l/transformers");
+      const first = renderRoute("/l/transformers?lesson=word-order");
       await screen.findByRole("article");
       await user.click(screen.getByRole("button", { name: "Lesson done" }));
       first.unmount();
 
-      renderRoute("/");
+      renderRoute("/atlas");
       const region = await plate();
       expect(within(region).getByRole("heading", { level: 2, name: "transformers" })).toBeVisible();
       const work = screen.getByRole("region", { name: "Your work" });
@@ -294,7 +294,7 @@ describe("Atlas: 429 wait", () => {
       ),
     );
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
-    renderRoute("/");
+    renderRoute("/atlas");
     await user.type(await screen.findByRole("searchbox", { name: "Research topic" }), "graph");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
     await user.click(

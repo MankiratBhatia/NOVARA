@@ -3,14 +3,17 @@ import { describe, expect, it } from "vitest";
 import {
   assertLoopback,
   fileName,
+  journeyPaperIds,
+  journeyRecordings,
   landscapeRecordings,
   coursePaperIds,
   paperIds,
+  ON_REQUEST,
   RECORDINGS,
 } from "./record-fixtures.ts";
 
 const READ_ONLY =
-  /^\/api\/(health|topics|landscapes\/[^/?]+(\/(graph|course))?|papers\/[^/?]+)(\?|$)/;
+  /^\/api\/(health|topics|landscapes\/[^/?]+(\/(graph(\/evidence)?|course))?|papers\/[^/?]+|journeys(\/[^/?]+(\/lessons\/[^/?]+)?)?)(\?|$)/;
 
 describe("fixture recorder safety", () => {
   it("records from loopback addresses only", () => {
@@ -21,16 +24,32 @@ describe("fixture recorder safety", () => {
   });
 
   it("only ever requests read endpoints", () => {
-    for (const path of Object.values(RECORDINGS)) expect(path).toMatch(READ_ONLY);
+    for (const path of Object.values({ ...RECORDINGS, ...ON_REQUEST }))
+      expect(path).toMatch(READ_ONLY);
     for (const path of Object.values(landscapeRecordings("rag"))) expect(path).toMatch(READ_ONLY);
+    for (const path of Object.values(journeyRecordings("rag", { lessons: [{ id: "a-b" }] })))
+      expect(path).toMatch(READ_ONLY);
+  });
+});
+
+describe("beginner's courses", () => {
+  it("names the contents and every lesson they list, and the papers a lesson quotes", () => {
+    expect(journeyRecordings("rag", { lessons: [{ id: "one" }, { id: 7 }] })).toEqual({
+      "journey-rag": "/api/journeys/rag",
+      "journey-rag-one": "/api/journeys/rag/lessons/one",
+    });
+    expect(
+      journeyPaperIds({ blocks: [{ paper_id: "2005.11401" }, {}, { paper_id: "2005.11401" }] }),
+    ).toEqual(["2005.11401"]);
   });
 });
 
 describe("landscape reading set", () => {
-  it("names the document, graph and course of a landscape", () => {
+  it("names the document, graph, link sentences and course of a landscape", () => {
     expect(landscapeRecordings("text-to-motion")).toEqual({
       "landscape-text-to-motion": "/api/landscapes/text-to-motion",
       "graph-text-to-motion": "/api/landscapes/text-to-motion/graph",
+      "evidence-text-to-motion": "/api/landscapes/text-to-motion/graph/evidence",
       "course-text-to-motion": "/api/landscapes/text-to-motion/course",
     });
   });

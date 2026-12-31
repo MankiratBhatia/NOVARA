@@ -26,6 +26,9 @@ Order of work (`docs/PHASE_8_LEARNING_A3_PLAN.md`, section 6):
      with the same unique key exists after the rollback (a concurrent run stored it), else as
      `failed`.
 
+`fetch_document`, `embed_passages` and `store_document` are the steps of one document; the
+library reference papers use the same ones (`app.pipeline.reference_papers`, V2-4b).
+
 Stored text is the storage normaliser's output only (`app.sources.text`); the Phase 6
 `sanitise()` is never applied on this path. No job is created (as for the course stage); A8
 wires the stage into the orchestrator. Never imports the model client.
@@ -107,14 +110,14 @@ class FulltextReport:
 
 
 @dataclass(frozen=True)
-class _Target:
+class FulltextTarget:
     paper_id: str
     version: int | None
 
 
 @dataclass(frozen=True)
-class _Fetched:
-    target: _Target
+class FetchedDocument:
+    target: FulltextTarget
     url: str
     sha256: str
     licence: str
@@ -122,7 +125,7 @@ class _Fetched:
     title: str
 
 
-def fulltext_targets(session: Session, slug: str, cap: int) -> tuple[list[_Target], int]:
+def fulltext_targets(session: Session, slug: str, cap: int) -> tuple[list[FulltextTarget], int]:
     """The topic's map papers, then its stored foundations on arXiv; (capped list, left out)."""
     topic = TopicRepository(session).get_by_slug(slug)
     if topic is None:
@@ -136,7 +139,7 @@ def fulltext_targets(session: Session, slug: str, cap: int) -> tuple[list[_Targe
     ]
     ordered = list(dict.fromkeys([*ids, *foundations]))
     papers = {p.id: p for p in PaperRepository(session).get_by_ids(ordered)}
-    targets = [_Target(pid, papers[pid].latest_version) for pid in ordered if pid in papers]
+    targets = [FulltextTarget(pid, papers[pid].latest_version) for pid in ordered if pid in papers]
     return targets[:cap], max(len(targets) - cap, 0)
 
 
@@ -195,7 +198,7 @@ async def build_fulltext(
     session.rollback()  # no transaction stays open during the network work
 
     report = FulltextReport(slug=slug, papers=len(targets), capped=capped)
-    todo: list[_Target] = []
+    todo: list[FulltextTarget] = []
     for target in targets:
         if target.version is None:
             report.outcomes.append(PaperOutcome(target.paper_id, "no_version"))
@@ -208,7 +211,7 @@ async def build_fulltext(
             todo.append(target)
 
     # ---- 2. one document at a time: fetch -> parse -> embed -> write
-    html, licences, own = _clients(settings, html_client, licence_client)
+    html, licences, own = arxiv_clients(settings, html_client, licence_client)
     titles = {
         p.id: p.title for p in PaperRepository(session).get_by_ids([t.paper_id for t in todo])
     }
@@ -218,7 +221,7 @@ async def build_fulltext(
         for target in todo:
             # No transaction is open while fetching or embedding (SQLite's write lock is never
             # held during network or model work), and at most one document is in memory.
-            outcome = await _fetch_one(html, licences, target, titles.get(target.paper_id, ""))
+            outcome = await fetch_document(html, licences, target, titles.get(target.paper_id, ""))
             if isinstance(outcome, PaperOutcome):
                 report.outcomes.append(outcome)
                 continue
@@ -226,7 +229,9 @@ async def build_fulltext(
             if embedder is None:
                 embedder = get_embedder()
             (vectors,) = embed_passages(embedder, [outcome.document])
-            report.outcomes.append(_write(session, outcome, vectors, embedder.model_name, stamp))
+            report.outcomes.append(
+                store_document(session, outcome, vectors, embedder.model_name, stamp)
+            )
     finally:
         report.requests = {"arxiv_html": html.requests_made, "oaipmh": licences.requests_made}
         report.cache_hits = {"arxiv_html": html.cache_hits, "oaipmh": licences.cache_hits}
@@ -260,7 +265,7 @@ async def build_fulltext(
     return report
 
 
-def _clients(
+def arxiv_clients(
     settings: Settings, html: ArxivHtmlClient | None, licences: OaiPmhClient | None
 ) -> tuple[ArxivHtmlClient, OaiPmhClient, bool]:
     """Both arXiv clients on ONE gate, so a refusal or an open breaker on either arXiv host
@@ -279,8 +284,8 @@ def _clients(
     raise ValueError("pass both arXiv clients or neither")
 
 
-def _write(
-    session: Session, item: _Fetched, vectors: np.ndarray, model: str, stamp: datetime
+def store_document(
+    session: Session, item: FetchedDocument, vectors: np.ndarray, model: str, stamp: datetime
 ) -> PaperOutcome:
     """One document in its own transaction. An IntegrityError is a duplicate only when a row
     with the same unique key exists after the rollback; anything else is a failure."""
@@ -325,9 +330,9 @@ def _stopped(pid: str, exc: HostStopped) -> PaperOutcome:
     return PaperOutcome(pid, status, detail=str(exc))
 
 
-async def _fetch_one(
-    html: ArxivHtmlClient, licences: OaiPmhClient, target: _Target, stored_title: str
-) -> _Fetched | PaperOutcome:
+async def fetch_document(
+    html: ArxivHtmlClient, licences: OaiPmhClient, target: FulltextTarget, stored_title: str
+) -> FetchedDocument | PaperOutcome:
     """One paper's HTML, licence and parse; a failure is this paper's outcome only."""
     pid, version = target.paper_id, target.version
     assert version is not None
@@ -355,7 +360,7 @@ async def _fetch_one(
         return _stopped(pid, exc)
     except SourceError as exc:
         return PaperOutcome(pid, "failed", detail=f"licence: {exc}")
-    return _Fetched(
+    return FetchedDocument(
         target=target,
         url=page.url,
         sha256=page.sha256,

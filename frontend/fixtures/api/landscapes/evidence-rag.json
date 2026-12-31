@@ -1,0 +1,1309 @@
+{
+  "name": "evidence-rag",
+  "recorded_at": "2026-12-31T08:46:57.711Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/rag/graph/evidence"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "links": [
+      {
+        "source": "paper:2207.03030",
+        "target": "concept:4",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "knowledge-intensive tasks"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "This paper studies multi-task training of retrieval-augmented generation models for knowledge-intensive tasks.",
+            "char_start": 0,
+            "char_end": 110,
+            "quote_start": 19,
+            "quote_end": 109
+          }
+        ]
+      },
+      {
+        "source": "paper:2403.15450",
+        "target": "concept:48",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Loops On Retrieval Augmented Generation (LoRAG)"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "This paper presents Loops On Retrieval Augmented Generation (LoRAG), a new framework designed to enhance the quality of retrieval-augmented text generation through the incorporation of an iterative loop mechanism.",
+            "char_start": 0,
+            "char_end": 213,
+            "quote_start": 20,
+            "quote_end": 66
+          }
+        ]
+      },
+      {
+        "source": "paper:2406.04369",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) improves the accuracy and relevance of large language model outputs by incorporating knowledge retrieval.",
+            "char_start": 0,
+            "char_end": 142,
+            "quote_start": 0,
+            "quote_end": 141
+          }
+        ]
+      },
+      {
+        "source": "paper:2406.13249",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval augmented generation (RAG) has been applied in many scenarios to augment large language models (LLMs) with external documents provided by retrievers.",
+            "char_start": 0,
+            "char_end": 159,
+            "quote_start": 0,
+            "quote_end": 158
+          }
+        ]
+      },
+      {
+        "source": "paper:2406.13249",
+        "target": "concept:98",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "R^2AG"
+        ],
+        "sentences": [
+          {
+            "source": "title",
+            "text": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+            "char_start": 0,
+            "char_end": 78,
+            "quote_start": 0,
+            "quote_end": 5
+          }
+        ]
+      },
+      {
+        "source": "paper:2410.11321",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Traditional Retrieval-Augmented Generation (RAG) methods are limited by their reliance on a fixed number of retrieved documents, often resulting in incomplete or noisy information that undermines task performance.",
+            "char_start": 0,
+            "char_end": 213,
+            "quote_start": 0,
+            "quote_end": 127
+          }
+        ]
+      },
+      {
+        "source": "paper:2410.11321",
+        "target": "concept:9",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "SAM-RAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address these, we propose a new approach called Self-adaptive Multimodal Retrieval-Augmented Generation (SAM-RAG), tailored specifically for multimodal contexts.",
+            "char_start": 357,
+            "char_end": 521,
+            "quote_start": 465,
+            "quote_end": 472
+          }
+        ]
+      },
+      {
+        "source": "paper:2411.08891",
+        "target": "concept:104",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Calibrated Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address this limitation, we propose a novel retrieval method called Calibrated Retrieval-Augmented Generation (CalibRAG), which ensures that decisions informed by RAG are well-calibrated.",
+            "char_start": 717,
+            "char_end": 907,
+            "quote_start": 788,
+            "quote_end": 829
+          }
+        ]
+      },
+      {
+        "source": "paper:2411.08891",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To prevent LLMs from generating incorrect information on topics they are unsure of and to improve the accuracy of generated content, prior works have proposed Retrieval Augmented Generation (RAG), where external documents are referenced to generate responses.",
+            "char_start": 267,
+            "char_end": 526,
+            "quote_start": 400,
+            "quote_end": 525
+          }
+        ]
+      },
+      {
+        "source": "paper:2412.14457",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Generation with source attribution is important for enhancing the verifiability of retrieval-augmented generation (RAG) systems.",
+            "char_start": 0,
+            "char_end": 128,
+            "quote_start": 83,
+            "quote_end": 127
+          }
+        ]
+      },
+      {
+        "source": "paper:2412.14457",
+        "target": "concept:27",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "VISA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address this challenge, we propose Retrieval-Augmented Generation with Visual Source Attribution (VISA), a novel approach that combines answer generation with visual source attribution.",
+            "char_start": 328,
+            "char_end": 516,
+            "quote_start": 429,
+            "quote_end": 433
+          }
+        ]
+      },
+      {
+        "source": "paper:2501.17397",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this work, we explore advanced techniques for automated question generation in educational contexts, focusing on In-Context Learning (ICL), Retrieval-Augmented Generation (RAG), and a novel Hybrid Model that merges both methods.",
+            "char_start": 276,
+            "char_end": 507,
+            "quote_start": 419,
+            "quote_end": 506
+          },
+          {
+            "source": "abstract",
+            "text": "We implement GPT-4 for ICL using few-shot examples and BART with a retrieval module for RAG.",
+            "char_start": 508,
+            "char_end": 600,
+            "quote_start": 563,
+            "quote_end": 599
+          }
+        ]
+      },
+      {
+        "source": "paper:2501.17397",
+        "target": "concept:44",
+        "relation": "USES",
+        "read_as": [
+          "In-Context Learning"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this work, we explore advanced techniques for automated question generation in educational contexts, focusing on In-Context Learning (ICL), Retrieval-Augmented Generation (RAG), and a novel Hybrid Model that merges both methods.",
+            "char_start": 276,
+            "char_end": 507,
+            "quote_start": 380,
+            "quote_end": 454
+          },
+          {
+            "source": "abstract",
+            "text": "We implement GPT-4 for ICL using few-shot examples and BART with a retrieval module for RAG.",
+            "char_start": 508,
+            "char_end": 600,
+            "quote_start": 508,
+            "quote_end": 558
+          }
+        ]
+      },
+      {
+        "source": "paper:2501.17397",
+        "target": "concept:88",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Hybrid Model"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this work, we explore advanced techniques for automated question generation in educational contexts, focusing on In-Context Learning (ICL), Retrieval-Augmented Generation (RAG), and a novel Hybrid Model that merges both methods.",
+            "char_start": 276,
+            "char_end": 507,
+            "quote_start": 469,
+            "quote_end": 481
+          }
+        ]
+      },
+      {
+        "source": "paper:2502.11371",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) improves large language models (LLMs) by retrieving relevant information from external sources and has been widely adopted for text-based tasks.",
+            "char_start": 0,
+            "char_end": 181,
+            "quote_start": 0,
+            "quote_end": 131
+          }
+        ]
+      },
+      {
+        "source": "paper:2502.11371",
+        "target": "concept:37",
+        "relation": "USES",
+        "read_as": [
+          "GraphRAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "For structured data, such as knowledge graphs, Graph Retrieval-Augmented Generation (GraphRAG) retrieves and aggregates information along graph structures.",
+            "char_start": 182,
+            "char_end": 337,
+            "quote_start": 229,
+            "quote_end": 336
+          }
+        ]
+      },
+      {
+        "source": "paper:2502.11371",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "question answering"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this paper, we present a comprehensive benchmark study comparing RAG and GraphRAG on established text-based tasks, including question answering and query-based summarization.",
+            "char_start": 860,
+            "char_end": 1037,
+            "quote_start": 888,
+            "quote_end": 1036
+          }
+        ]
+      },
+      {
+        "source": "paper:2502.13847",
+        "target": "concept:121",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "DH-RAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To bridge this gap, we introduce DH-RAG, a Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue.",
+            "char_start": 336,
+            "char_end": 476,
+            "quote_start": 369,
+            "quote_end": 375
+          }
+        ]
+      },
+      {
+        "source": "paper:2502.13847",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "question answering"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) systems have shown substantial benefits in applications such as question answering and multi-turn dialogue \\citep{lewis2020retrieval}.",
+            "char_start": 0,
+            "char_end": 171,
+            "quote_start": 93,
+            "quote_end": 143
+          }
+        ]
+      },
+      {
+        "source": "paper:2504.08748",
+        "target": "concept:2",
+        "relation": "SURVEYS",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Multimodal Retrieval-Augmented Generation (MRAG) enhances large language models (LLMs) by integrating multimodal data (text, images, videos) into retrieval and generation processes, overcoming the limitations of text-only Retrieval-Augmented Generation (RAG).",
+            "char_start": 0,
+            "char_end": 259,
+            "quote_start": 0,
+            "quote_end": 117
+          }
+        ]
+      },
+      {
+        "source": "paper:2504.08748",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "question-answering"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "This approach reduces hallucinations and enhances question-answering systems by grounding responses in factual, multimodal knowledge.",
+            "char_start": 477,
+            "char_end": 610,
+            "quote_start": 518,
+            "quote_end": 609
+          }
+        ]
+      },
+      {
+        "source": "paper:2504.19754",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-augmented generation (RAG) has become a transformative approach for enhancing large language models (LLMs) by grounding their outputs in external knowledge sources.",
+            "char_start": 0,
+            "char_end": 174,
+            "quote_start": 0,
+            "quote_end": 115
+          }
+        ]
+      },
+      {
+        "source": "paper:2505.13129",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "This study explores the optimization of Retrieval-Augmented Generation (RAG) for automating OCL rule generation, focusing on the impact of different retrieval strategies.",
+            "char_start": 197,
+            "char_end": 367,
+            "quote_start": 197,
+            "quote_end": 308
+          }
+        ]
+      },
+      {
+        "source": "paper:2505.13129",
+        "target": "concept:78",
+        "relation": "USES",
+        "read_as": [
+          "BM25"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "BM25 underperforms the baseline, whereas semantic approaches (BERT and SPLADE) achieve better results, with SPLADE performing best at lower k values.",
+            "char_start": 1166,
+            "char_end": 1315,
+            "quote_start": 1166,
+            "quote_end": 1267
+          }
+        ]
+      },
+      {
+        "source": "paper:2505.14381",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "With the increasing adoption of Large Language Models (LLMs) and Vision-Language Models (VLMs), rich document analysis technologies for applications like Retrieval-Augmented Generation (RAG) and visual RAG are gaining significant attention.",
+            "char_start": 0,
+            "char_end": 240,
+            "quote_start": 96,
+            "quote_end": 239
+          }
+        ]
+      },
+      {
+        "source": "paper:2505.14381",
+        "target": "concept:83",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "SCAN"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this paper, we present SCAN (SemantiC Document Layout ANalysis), a novel approach that enhances both textual and visual Retrieval-Augmented Generation (RAG) systems that work with visually rich documents.",
+            "char_start": 423,
+            "char_end": 630,
+            "quote_start": 449,
+            "quote_end": 453
+          }
+        ]
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-augmented generation (RAG) has become a fundamental paradigm for addressing the challenges faced by large language models in handling real-time information and domain-specific problems.",
+            "char_start": 0,
+            "char_end": 195,
+            "quote_start": 0,
+            "quote_end": 70
+          }
+        ]
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:40",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "RGB"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Experiments show that the HIRAG training strategy significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA.",
+            "char_start": 1348,
+            "char_end": 1509,
+            "quote_start": 1398,
+            "quote_end": 1508
+          }
+        ]
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:41",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "HIRAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Thus, we introduce our new RAG instruction fine-tuning method, Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation (HIRAG) incorporates a \"think before answering\" strategy.",
+            "char_start": 1035,
+            "char_end": 1226,
+            "quote_start": 1170,
+            "quote_end": 1175
+          }
+        ]
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:44",
+        "relation": "USES",
+        "read_as": [
+          "in-context learning"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Traditional RAG systems primarily rely on the in-context learning (ICL) capabilities of the large language model itself.",
+            "char_start": 196,
+            "char_end": 316,
+            "quote_start": 230,
+            "quote_end": 315
+          }
+        ]
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:46",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "HotpotQA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Experiments show that the HIRAG training strategy significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA.",
+            "char_start": 1348,
+            "char_end": 1509,
+            "quote_start": 1398,
+            "quote_end": 1508
+          }
+        ]
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:5",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "PopQA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Experiments show that the HIRAG training strategy significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA.",
+            "char_start": 1348,
+            "char_end": 1509,
+            "quote_start": 1398,
+            "quote_end": 1508
+          }
+        ]
+      },
+      {
+        "source": "paper:2508.14066",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) is a well-established and rapidly evolving field within AI that enhances the outputs of large language models by integrating relevant information retrieved from external knowledge sources.",
+            "char_start": 0,
+            "char_end": 225,
+            "quote_start": 0,
+            "quote_end": 95
+          }
+        ]
+      },
+      {
+        "source": "paper:2508.15253",
+        "target": "concept:62",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "CARE"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To tackle this problem, we introduce Conflict-Aware REtrieval-Augmented Generation (CARE), consisting of a context assessor and a base LLM.",
+            "char_start": 379,
+            "char_end": 518,
+            "quote_start": 463,
+            "quote_end": 467
+          }
+        ]
+      },
+      {
+        "source": "paper:2509.21336",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-augmented generation (RAG) has become a dominant paradigm for mitigating knowledge hallucination and staleness in large language models (LLMs) while preserving data security.",
+            "char_start": 0,
+            "char_end": 184,
+            "quote_start": 0,
+            "quote_end": 151
+          }
+        ]
+      },
+      {
+        "source": "paper:2509.21336",
+        "target": "concept:22",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "HetaRAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this work we introduce HetaRAG, a hybrid, deep-retrieval augmented generation framework that orchestrates cross-modal evidence from heterogeneous data stores.",
+            "char_start": 1118,
+            "char_end": 1279,
+            "quote_start": 1144,
+            "quote_end": 1151
+          }
+        ]
+      },
+      {
+        "source": "paper:2510.01600",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "question answering"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "A Comparison of Independent and Joint Fine-tuning Strategies for Retrieval-Augmented Generation Download PDF Neal Gregory Lawton, Alfy Samuel, Anoop Kumar, Daben Liu Published: 20 Aug 2025, Retrieval augmented generation (RAG) is a popular framework for question answering that is powered by two large language models (LLMs): an embedding model that retrieves context documents from a database that are relevant to a given question, and a generator model that uses the retrieved context to generate an answer to the question.",
+            "char_start": 0,
+            "char_end": 525,
+            "quote_start": 190,
+            "quote_end": 323
+          }
+        ]
+      },
+      {
+        "source": "paper:2601.05264",
+        "target": "concept:2",
+        "relation": "SURVEYS",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "RAG offers a modular approach for integrating external knowledge without increasing the capacity of the model as LLM systems expand.",
+            "char_start": 271,
+            "char_end": 403,
+            "quote_start": 271,
+            "quote_end": 380
+          }
+        ]
+      },
+      {
+        "source": "paper:2601.11722",
+        "target": "concept:106",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "RAC"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We introduce RAC (Retrieval-Augmented Clarification), a framework for generating corpus-faithful clarification questions.",
+            "char_start": 414,
+            "char_end": 535,
+            "quote_start": 427,
+            "quote_end": 430
+          }
+        ]
+      },
+      {
+        "source": "paper:2601.11863",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation systems depend on retrieving semantically relevant document chunks to support accurate, grounded outputs from large language models.",
+            "char_start": 0,
+            "char_end": 163,
+            "quote_start": 0,
+            "quote_end": 135
+          }
+        ]
+      },
+      {
+        "source": "paper:2601.13744",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We propose a statistical proxy framework for retrieval-augmented generation (RAG) that formalizes how language models balance internal predictions with retrieved evidence.",
+            "char_start": 0,
+            "char_end": 171,
+            "quote_start": 0,
+            "quote_end": 80
+          }
+        ]
+      },
+      {
+        "source": "paper:2601.16503",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "While Retrieval-Augmented Generation (RAG) has been swiftly adopted in scientific and clinical QA systems, a comprehensive evaluation benchmark in the medical domain is lacking.",
+            "char_start": 0,
+            "char_end": 177,
+            "quote_start": 0,
+            "quote_end": 105
+          }
+        ]
+      },
+      {
+        "source": "paper:2601.16503",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "QA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "While Retrieval-Augmented Generation (RAG) has been swiftly adopted in scientific and clinical QA systems, a comprehensive evaluation benchmark in the medical domain is lacking.",
+            "char_start": 0,
+            "char_end": 177,
+            "quote_start": 60,
+            "quote_end": 105
+          }
+        ]
+      },
+      {
+        "source": "paper:2601.17212",
+        "target": "concept:55",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "DF-RAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address this, we introduce Diversity-Focused Retrieval-Augmented Generation (DF-RAG), which systematically incorporates diversity into the retrieval step to improve performance on complex, reasoning-intensive QA benchmarks.",
+            "char_start": 365,
+            "char_end": 591,
+            "quote_start": 445,
+            "quote_end": 451
+          }
+        ]
+      },
+      {
+        "source": "paper:2602.07525",
+        "target": "concept:113",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "IGMiRAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address these limitations, we propose IGMiRAG, a framework inspired by human intuition-guided reasoning.",
+            "char_start": 360,
+            "char_end": 467,
+            "quote_start": 401,
+            "quote_end": 408
+          }
+        ]
+      },
+      {
+        "source": "paper:2602.07525",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-augmented generation (RAG) equips large language models (LLMs) with reliable knowledge memory.",
+            "char_start": 0,
+            "char_end": 104,
+            "quote_start": 0,
+            "quote_end": 103
+          }
+        ]
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:1",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Cooperative Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To overcome this limitation, we propose Cooperative Retrieval-Augmented Generation (CoRAG), a framework that treats the reranker and the generator as peer decision-makers rather than being connected through an asymmetric dependency pipeline.",
+            "char_start": 380,
+            "char_end": 621,
+            "quote_start": 420,
+            "quote_end": 462
+          }
+        ]
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) has demonstrated strong effectiveness in knowledge-intensive tasks by grounding language generation in external evidence.",
+            "char_start": 0,
+            "char_end": 158,
+            "quote_start": 0,
+            "quote_end": 103
+          }
+        ]
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:4",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "knowledge-intensive tasks"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) has demonstrated strong effectiveness in knowledge-intensive tasks by grounding language generation in external evidence.",
+            "char_start": 0,
+            "char_end": 158,
+            "quote_start": 37,
+            "quote_end": 157
+          }
+        ]
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:5",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "PopQA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Experimental results demonstrate good generalization and improved generation stability of CoRAG, even when the model is trained on only around 10K PopQA samples.",
+            "char_start": 843,
+            "char_end": 1004,
+            "quote_start": 940,
+            "quote_end": 1003
+          }
+        ]
+      },
+      {
+        "source": "paper:2603.05698",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) was introduced to enhance the capabilities of Large Language Models (LLMs) beyond their encoded prior knowledge.",
+            "char_start": 0,
+            "char_end": 149,
+            "quote_start": 0,
+            "quote_end": 148
+          }
+        ]
+      },
+      {
+        "source": "paper:2603.05698",
+        "target": "concept:37",
+        "relation": "USES",
+        "read_as": [
+          "GraphRAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We perform a comparative analysis between the RGB RAG baseline and GraphRAG, a knowledge graph based retrieval system.",
+            "char_start": 715,
+            "char_end": 833,
+            "quote_start": 715,
+            "quote_end": 832
+          }
+        ]
+      },
+      {
+        "source": "paper:2603.05698",
+        "target": "concept:40",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "RGB"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "The Retrieval-Augmented Generation Benchmark (RGB) was introduced to evaluate the robustness of RAG systems under such conditions.",
+            "char_start": 418,
+            "char_end": 548,
+            "quote_start": 418,
+            "quote_end": 547
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.12138",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) systems are built on an unexamined assumption - that queries have correct answers and retrieval should converge toward them.",
+            "char_start": 0,
+            "char_end": 161,
+            "quote_start": 0,
+            "quote_end": 82
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.12138",
+        "target": "concept:72",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Opinion-Aware RAG (O-RAG)"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "As an existence proof, we present Opinion-Aware RAG (O-RAG), which enriches documents with LLM-extracted, entity-linked opinion metadata before indexing.",
+            "char_start": 634,
+            "char_end": 787,
+            "quote_start": 668,
+            "quote_end": 692
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.18509",
+        "target": "concept:100",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "MASS-RAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We propose \\textbf{MASS-RAG}, a multi-agent synthesis approach to retrieval-augmented generation that structures evidence processing into multiple role-specialized agents.",
+            "char_start": 291,
+            "char_end": 462,
+            "quote_start": 310,
+            "quote_end": 318
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.18509",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Large language models (LLMs) are widely used in retrieval-augmented generation (RAG) to incorporate external knowledge at inference time.",
+            "char_start": 0,
+            "char_end": 137,
+            "quote_start": 0,
+            "quote_end": 136
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.18509",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Large language models (LLMs) are widely used in retrieval-augmented generation (RAG) to incorporate external knowledge at inference time. However, when retrieved contexts are noisy, incomplete, or heterogeneous, a single generation process often struggles to reconcile evidence effectively.",
+            "char_start": 0,
+            "char_end": 290,
+            "quote_start": 88,
+            "quote_end": 180
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.19899",
+        "target": "concept:23",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "MetaRAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address this, \\citet{zhou2024metacognitive} introduced Metacognitive Retrieval Augmented Generation (MetaRAG), a framework inspired by metacognition that enables Large Language Models to critique and refine their reasoning.",
+            "char_start": 265,
+            "char_end": 491,
+            "quote_start": 369,
+            "quote_end": 376
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.19899",
+        "target": "concept:26",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "multi-hop question answering"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Recently, Retrieval Augmented Generation (RAG) has shifted focus to multi-retrieval approaches to tackle complex tasks such as multi-hop question answering.",
+            "char_start": 0,
+            "char_end": 156,
+            "quote_start": 119,
+            "quote_end": 155
+          }
+        ]
+      },
+      {
+        "source": "paper:2605.18769",
+        "target": "concept:32",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "ClusterRAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We propose ClusterRAG, a Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation.",
+            "char_start": 299,
+            "char_end": 410,
+            "quote_start": 310,
+            "quote_end": 320
+          }
+        ]
+      },
+      {
+        "source": "paper:2605.24366",
+        "target": "concept:2",
+        "relation": "USES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) addresses this limitation by incorporating external knowledge during generation, but existing text-based and graph-based RAG methods often struggle with noisy or irrelevant contexts.",
+            "char_start": 230,
+            "char_end": 449,
+            "quote_start": 230,
+            "quote_end": 346
+          }
+        ]
+      },
+      {
+        "source": "paper:2605.24366",
+        "target": "concept:94",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "SA-RAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this work, we propose Structure-aware Retrieval Augmented Generation (SA-RAG), which uses tables as an intermediate structured representation to provide a compact and controllable interface that reduces noise while preserving essential information.",
+            "char_start": 450,
+            "char_end": 701,
+            "quote_start": 523,
+            "quote_end": 529
+          }
+        ]
+      },
+      {
+        "source": "paper:2606.28358",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) aims to enhance the trustworthiness of Large Language Models (LLMs) by grounding their outputs in external documents, often using inline citations for verifiability.",
+            "char_start": 0,
+            "char_end": 202,
+            "quote_start": 0,
+            "quote_end": 153
+          }
+        ]
+      },
+      {
+        "source": "paper:2606.28358",
+        "target": "concept:46",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "HotpotQA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Although gains on the multi-document HotpotQA benchmark are modest, the same component set still moves citation rates in the intended direction, indicating that the underlying mechanism is not dataset-specific.",
+            "char_start": 1065,
+            "char_end": 1275,
+            "quote_start": 1074,
+            "quote_end": 1131
+          }
+        ]
+      },
+      {
+        "source": "paper:2606.28358",
+        "target": "concept:5",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "PopQA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Using the Llama-3.1-8B-Instruct model in a controlled experimental environment based on the PopQA dataset, we employ an activation patching approach.",
+            "char_start": 520,
+            "char_end": 669,
+            "quote_start": 563,
+            "quote_end": 625
+          }
+        ]
+      },
+      {
+        "source": "paper:2607.01852",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "Retrieval-Augmented Generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) systems use the question-answering capabilities of Large Language Models (LLMs) to access information outside their parameters.",
+            "char_start": 0,
+            "char_end": 164,
+            "quote_start": 0,
+            "quote_end": 115
+          }
+        ]
+      },
+      {
+        "source": "paper:2609.00513",
+        "target": "concept:118",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "ISO-RAG"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Thus, we propose ISO-RAG (ISOperimetric Retrieval-Augmented Generation), a geometry-aware RAG framework.",
+            "char_start": 357,
+            "char_end": 461,
+            "quote_start": 374,
+            "quote_end": 381
+          }
+        ]
+      },
+      {
+        "source": "paper:2609.00513",
+        "target": "concept:26",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "multi-hop question answering"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-Augmented Generation (RAG) mitigates large language models (LLMs) hallucinations, yet conventional dense retrieval struggles with the complex reasoning paths of multi-hop question answering (QA).",
+            "char_start": 0,
+            "char_end": 205,
+            "quote_start": 144,
+            "quote_end": 203
+          }
+        ]
+      },
+      {
+        "source": "paper:2609.31660",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "retrieval-augmented generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Retrieval-augmented generation (RAG) pipelines are typically assembled from independently-chosen components -- a document parser, a chunking strategy, and an embedding model -- yet these choices are rarely evaluated jointly, and evaluations that do combine them are usually run on a single document or corpus.",
+            "char_start": 0,
+            "char_end": 309,
+            "quote_start": 0,
+            "quote_end": 107
+          }
+        ]
+      },
+      {
+        "source": "paper:2609.31660",
+        "target": "concept:78",
+        "relation": "USES",
+        "read_as": [
+          "BM25"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We present a controlled factorial study of 3 parsers, 3 chunking strategies, and 5 dense embedding models, together with a sparse BM25 baseline, evaluated against 800 question instances, each with one or more required evidence strings, with evidence strings automatically validated against source text and a 10% random sample manually reviewed, across four structurally distinct Indian central-government regulatory documents.",
+            "char_start": 310,
+            "char_end": 736,
+            "quote_start": 417,
+            "quote_end": 453
+          }
+        ]
+      }
+    ]
+  }
+}

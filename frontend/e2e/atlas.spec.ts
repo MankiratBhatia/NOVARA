@@ -47,7 +47,7 @@ async function topicsUntilBuilt(page: Page, built: () => boolean) {
 }
 
 async function openSearch(page: Page, world: "stored" | "empty" = "stored") {
-  await page.goto("/");
+  await page.goto("/atlas");
   const box = page.getByRole("searchbox", { name: "Research topic" });
   if (world === "empty")
     await expect(page.getByText("No landscapes are stored yet.")).toBeVisible();
@@ -207,7 +207,7 @@ test.describe("Atlas, Development Mode", () => {
       if (down) await route.abort("connectionrefused");
       else await route.fallback();
     });
-    await page.goto("/");
+    await page.goto("/atlas");
     const alert = page.getByRole("alert");
     await expect(alert).toContainText("could not reach the API");
     down = false;

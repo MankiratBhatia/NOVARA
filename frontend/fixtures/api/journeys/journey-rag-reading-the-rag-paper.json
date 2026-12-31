@@ -1,0 +1,271 @@
+{
+  "name": "journey-rag-reading-the-rag-paper",
+  "recorded_at": "2026-12-31T07:58:03.571Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag/lessons/reading-the-rag-paper"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "lesson": {
+      "id": "reading-the-rag-paper",
+      "number": 9,
+      "level": 3,
+      "title": "Reading the results of the first RAG paper",
+      "outcome": "Read three experiments and say what each supports and what it leaves open."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "The authors of the first RAG paper claimed that a model with something to look up answers better than one without. They ran many experiments to show it.",
+          "This lesson takes three of them. For each we ask what it supports and what it leaves open."
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "The three experiments ask three different questions. Does the knowledge really come from the index? Which kind of search is better? And do people find the answers truer?",
+          "Each result is convincing about its own question and silent about the others."
+        ]
+      },
+      {
+        "id": "swap",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "First experiment: exchange the memory",
+        "sentences": [
+          "Think back to lesson 2. We said that with RAG you change the page and the answer changes. How could you prove that?",
+          "You need a question whose answer has changed over time, such as who leads a country. Build one index from an old copy of an encyclopaedia and another from a newer copy. Then ask the same system the same questions, once with each index. Do not train anything in between.",
+          "If the knowledge comes from the index, the old index should give the old leaders and the new one the new leaders."
+        ]
+      },
+      {
+        "id": "paper-swap",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "RAG answers 70% correctly using the 2016 index for 2016 world leaders and 68% using the 2018 index for 2018 world leaders. Accuracy with mismatched indices is low (12% with the 2018 index and 2016 leaders, 4% with the 2016 index and 2018 leaders).",
+        "shown_quote": "RAG answers 70% correctly using the 2016 index for 2016 world leaders and 68% using the 2018 index for 2018 world leaders. Accuracy with mismatched indices is low (12% with the 2018 index and 2016 leaders, 4% with the 2016 index and 2018 leaders).",
+        "says": [
+          "RAG answers 70% correctly with the 2016 index for 2016 world leaders.",
+          "It answers 68% correctly with the 2018 index for 2018 world leaders.",
+          "Accuracy with mismatched indices is low."
+        ],
+        "plain": [
+          "When index and question fit together, about two thirds of the answers are right. When they do not, nearly all are wrong.",
+          "\"Mismatched\" means asking for the new leaders with the old index, or the other way round."
+        ],
+        "matters": "Everything else stayed the same, so the difference must come from the index. That is a clean experiment.",
+        "connects": "It is the shop changing its rule: a new page and no new training.",
+        "limits": "The list has 82 world leaders who had changed between these dates."
+      },
+      {
+        "id": "swap-open",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Now what it leaves open. About a third of the answers were wrong even when the index was right. The experiment does not say why. After the last lesson you know how you would look for the reason.",
+          "And it is one simple kind of question, always with the same wording."
+        ]
+      },
+      {
+        "id": "try-mismatch",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "Suppose the old index had given the new leaders correctly in most cases. What would you have concluded about where the knowledge comes from?",
+        "hint": "The new leaders are not in the old index. Where else could they come from?",
+        "answer": "The answers would have to come from the parameters of the model. Exchanging the index would then not be a way to update the system.",
+        "why": "A good experiment can go against you. This one could have shown that the index hardly matters."
+      },
+      {
+        "id": "benchmark",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Second experiment: exchange the search",
+        "sentences": [
+          "The second experiment is about the search. To compare two kinds of search you need the same questions and the same way of scoring for both. A fixed public test that everybody can use is called a benchmark. The authors used several, some with questions and answers and one with claims to be checked."
+        ]
+      },
+      {
+        "id": "ablation",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "They took their system, replaced its trained vector search with keyword search, and left the rest alone. Changing or removing one part and measuring again is called an ablation.",
+          "Before you read on, make a guess. For which kind of task could plain keyword search win?"
+        ]
+      },
+      {
+        "id": "paper-bm25",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "For FEVER, BM25 performs best, perhaps since FEVER claims are heavily entity-centric and thus well-suited for word overlap-based retrieval. Differentiable retrieval improves results on all other tasks, especially for Open-Domain QA, where it is crucial.",
+        "shown_quote": "For FEVER, BM25 performs best, perhaps since FEVER claims are heavily entity-centric and thus well-suited for word overlap-based retrieval. Differentiable retrieval improves results on all other tasks, especially for Open-Domain QA, where it is crucial.",
+        "says": [
+          "For FEVER, BM25 performs best.",
+          "Differentiable retrieval improves results on all other tasks, especially for Open-Domain QA."
+        ],
+        "plain": [
+          "The first name is the benchmark with claims to be checked. \"Entity-centric\" means that the claims are full of names of people, places and things. \"Differentiable retrieval\" is the search that can be trained.",
+          "\"Open-domain QA\" means questions about anything at all."
+        ],
+        "matters": "The authors report a case in which the older method beats their own. That makes the rest of their results easier to believe.",
+        "connects": "Names are rare words, and lesson 5 told you which kind of search is good at those.",
+        "limits": "The BM25 system is fixed, while the retriever it is compared with was trained."
+      },
+      {
+        "id": "bm-open",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Look at the word \"perhaps\". The result is measured: keyword search did best on that benchmark. The reason, that names favour matching words, is a guess. It is a good guess, but the experiment did not test it."
+        ]
+      },
+      {
+        "id": "try-test-perhaps",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "read_the_paper",
+        "question": "The authors write \"perhaps since\" the claims are full of names. How could you test this explanation?",
+        "hint": "If names are the reason, what should happen to claims without names?",
+        "answer": "Split the claims into those with many names and those with few, and compare the two searches on each group. If the explanation is right, keyword search should win mainly in the first group.",
+        "why": "An explanation becomes stronger when it predicts something you have not looked at yet."
+      },
+      {
+        "id": "people",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Third experiment: ask people",
+        "sentences": [
+          "The third experiment asks people. The system and a model without retrieval each wrote a quiz question about the same subject. The evaluators saw the two side by side, in random order. They could say that one was better, that both were good, or that neither was."
+        ]
+      },
+      {
+        "id": "paper-people",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "Evaluators indicated that BART was more factual than RAG in only 7.1% of cases, while RAG was more factual in 42.7% of cases, and both RAG and BART were factual in a further 17% of cases, clearly demonstrating the effectiveness of RAG on the task over a state-of-the-art generation model.",
+        "shown_quote": "Evaluators indicated that BART was more factual than RAG in only 7.1% of cases, while RAG was more factual in 42.7% of cases, and both RAG and BART were factual in a further 17% of cases, clearly demonstrating the effectiveness of RAG on the task over a state-of-the-art generation model.",
+        "says": [
+          "Evaluators found RAG more factual in 42.7% of cases.",
+          "They found BART more factual in 7.1% of cases.",
+          "Both were factual in a further 17% of cases."
+        ],
+        "plain": [
+          "The name that is not RAG belongs to the model without retrieval, the one that works from memory alone. Such a system for comparison is called a baseline.",
+          "\"Factual\" means that what it says is true."
+        ],
+        "matters": "When only one of the two was better, it was six times as often the one with retrieval.",
+        "connects": "It tests the promise of lesson 2 with people as judges: fewer made-up statements.",
+        "limits": "The human evaluation covered 452 pairs of generations."
+      },
+      {
+        "id": "try-remaining",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "calculate",
+        "question": "Add up the three shares in the last quote. How much is missing, and what might have happened in those cases?",
+        "hint": "The evaluators had a fourth option.",
+        "answer": "About a third is missing. The evaluators could also say that neither one was good, so a likely reading is that in many of these cases neither was factual.",
+        "why": "The sentence leaves this part out. Adding up what you are told is one of the quickest ways to find what you are not told."
+      },
+      {
+        "id": "summary",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "Experiment",
+          "What it supports",
+          "What it leaves open"
+        ],
+        "rows": [
+          [
+            "Exchange the index",
+            "The knowledge comes from the index",
+            "Why a third is wrong with the right index"
+          ],
+          [
+            "Exchange the search",
+            "Which search is better depends on the task",
+            "Whether names are the reason"
+          ],
+          [
+            "Ask people",
+            "Retrieval makes the quiz questions more factual",
+            "How often neither one is factual"
+          ]
+        ]
+      },
+      {
+        "id": "better-all",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "The paper shows that RAG is better than a model alone.",
+        "tempting": "The sentence sounds like the summary of all three experiments.",
+        "truth": "It shows this for the models, tasks and documents that were tested. Later language models know much more, and your documents are not an encyclopaedia. Whether it holds for you is a question for your own test set."
+      },
+      {
+        "id": "try-claim",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "A blog says: \"The first RAG paper proved that trained vector search beats keyword search.\" Correct this sentence.",
+        "hint": "Read the second quote again. How many tasks, and who won?",
+        "answer": "For example: \"In that paper, trained retrieval did better on most tasks, while keyword search did best on checking claims.\"",
+        "why": "The exception is part of the result. A summary that leaves it out would send someone with many names in their documents the wrong way."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now read an experiment and separate what was measured from what was guessed.",
+          "Two questions to carry into a paper. If the idea were wrong, what would this experiment have shown? And which cases are missing from the sentence?",
+          "The last lesson looks at what nobody has settled yet."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "benchmark",
+        "meaning": "A fixed public test that lets different systems be compared."
+      },
+      {
+        "label": "ablation",
+        "meaning": "Changing or removing one part to see what it was contributing."
+      }
+    ]
+  }
+}

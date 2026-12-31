@@ -178,12 +178,14 @@ class HybridRetrieval:
         self._top = top
         self._scoped: dict[frozenset[str], Retriever] = {}
 
-    def course(self, sentence: str, paper_ids: frozenset[str]) -> list[Candidate]:
+    def course(
+        self, sentence: str, paper_ids: frozenset[str], *, top: int | None = None
+    ) -> list[Candidate]:
         scoped = self._scoped.get(paper_ids)
         if scoped is None:
             scoped = self._course.for_papers(paper_ids)
             self._scoped[paper_ids] = scoped
-        return scoped.search(sentence, self._top)
+        return scoped.search(sentence, self._top if top is None else top)
 
     def reference(self, sentence: str) -> list[Candidate]:
         return self._reference.search(sentence, self._top)

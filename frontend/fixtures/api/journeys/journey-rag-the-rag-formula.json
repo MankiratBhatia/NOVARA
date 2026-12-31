@@ -1,0 +1,933 @@
+{
+  "name": "journey-rag-the-rag-formula",
+  "recorded_at": "2026-12-31T07:58:03.560Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag/lessons/the-rag-formula"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "lesson": {
+      "id": "the-rag-formula",
+      "number": 7,
+      "level": 3,
+      "title": "Reading the formula of the first RAG paper",
+      "outcome": "Work the formula through by hand and say how today's systems differ from it."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "You can explain RAG in plain words. The paper that introduced it does so in one line of mathematics.",
+          "This lesson takes you to that line. When you get there, every symbol will stand for something you have worked out by hand. You will also see that the first RAG system was not quite the one you met in the last lessons."
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "The line says: ask the model once for each passage found, and count each reply by how well its passage fits the question.",
+          "So the search does not only choose passages. Its confidence becomes part of the answer."
+        ]
+      },
+      {
+        "id": "memories",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Two kinds of memory",
+        "sentences": [
+          "First two words that the paper uses all the time. What the model knows from training sits in its parameters. The authors call this parametric memory.",
+          "What it can look up sits in the index, outside the parameters. They call this non-parametric memory.",
+          "For our shop: \"most shops take things back\" is in the parametric memory. The rule for headphones is in the non-parametric one."
+        ]
+      },
+      {
+        "id": "paper-memory",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "A key feature of our memory is that it is comprised of raw text rather distributed representations, which makes the memory both (i) human-readable, lending a form of interpretability to our model, and (ii) human-writable, enabling us to dynamically update the model’s memory by editing the document index.",
+        "shown_quote": "A key feature of our memory is that it is comprised of raw text rather distributed representations, which makes the memory both (i) human-readable, lending a form of interpretability to our model, and (ii) human-writable, enabling us to dynamically update the model’s memory by editing the document index.",
+        "says": [
+          "The memory is comprised of raw text.",
+          "That makes it human-readable and human-writable.",
+          "The memory can be updated by editing the document index."
+        ],
+        "plain": [
+          "\"Raw text\" is ordinary text, as in the shop's folder. The alternative the authors mention is knowledge spread over many numbers that no person can read.",
+          "\"Interpretability\" means that a person can see what an answer was based on."
+        ],
+        "matters": "It gives the two practical reasons for a second memory: you can read it, and you can change it.",
+        "connects": "They are the last two rows of the table in lesson 2: change the page, and open the passage.",
+        "limits": null
+      },
+      {
+        "id": "choose",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "How much to trust each passage",
+        "sentences": [
+          "Now the formula. The search finds three passages for our question: the rule for headphones, the general page on returns, and the page on repairs. Each gets a score from comparing vectors. Say the scores are 3, 2 and 1.",
+          "A score is not a share. To say \"I trust this passage with so much of the whole\", we need positive numbers that add up to 1."
+        ]
+      },
+      {
+        "id": "softmax",
+        "layer": "core",
+        "kind": "formula",
+        "question": "How large is the share of passage i?",
+        "formula": {
+          "source": "r_i = exp(s_i) / sum(j = 1 .. n, exp(s_j))",
+          "tree": {
+            "tag": "math",
+            "text": null,
+            "children": [
+              {
+                "tag": "mrow",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "msub",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "mi",
+                        "text": "r",
+                        "children": []
+                      },
+                      {
+                        "tag": "mi",
+                        "text": "i",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "mo",
+                    "text": "=",
+                    "children": []
+                  },
+                  {
+                    "tag": "mfrac",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "mrow",
+                        "text": null,
+                        "children": [
+                          {
+                            "tag": "mi",
+                            "text": "exp",
+                            "children": []
+                          },
+                          {
+                            "tag": "mrow",
+                            "text": null,
+                            "children": [
+                              {
+                                "tag": "mo",
+                                "text": "(",
+                                "children": []
+                              },
+                              {
+                                "tag": "msub",
+                                "text": null,
+                                "children": [
+                                  {
+                                    "tag": "mi",
+                                    "text": "s",
+                                    "children": []
+                                  },
+                                  {
+                                    "tag": "mi",
+                                    "text": "i",
+                                    "children": []
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "mo",
+                                "text": ")",
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "mrow",
+                        "text": null,
+                        "children": [
+                          {
+                            "tag": "munderover",
+                            "text": null,
+                            "children": [
+                              {
+                                "tag": "mo",
+                                "text": "∑",
+                                "children": []
+                              },
+                              {
+                                "tag": "mrow",
+                                "text": null,
+                                "children": [
+                                  {
+                                    "tag": "mi",
+                                    "text": "j",
+                                    "children": []
+                                  },
+                                  {
+                                    "tag": "mo",
+                                    "text": "=",
+                                    "children": []
+                                  },
+                                  {
+                                    "tag": "mn",
+                                    "text": "1",
+                                    "children": []
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "mi",
+                                "text": "n",
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "mrow",
+                            "text": null,
+                            "children": [
+                              {
+                                "tag": "mi",
+                                "text": "exp",
+                                "children": []
+                              },
+                              {
+                                "tag": "mrow",
+                                "text": null,
+                                "children": [
+                                  {
+                                    "tag": "mo",
+                                    "text": "(",
+                                    "children": []
+                                  },
+                                  {
+                                    "tag": "msub",
+                                    "text": null,
+                                    "children": [
+                                      {
+                                        "tag": "mi",
+                                        "text": "s",
+                                        "children": []
+                                      },
+                                      {
+                                        "tag": "mi",
+                                        "text": "j",
+                                        "children": []
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "mo",
+                                    "text": ")",
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "symbols": [
+          {
+            "symbol": {
+              "source": "r_i",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "msub",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "mi",
+                        "text": "r",
+                        "children": []
+                      },
+                      {
+                        "tag": "mi",
+                        "text": "i",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "meaning": "the share of passage number i"
+          },
+          {
+            "symbol": {
+              "source": "s_i",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "msub",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "mi",
+                        "text": "s",
+                        "children": []
+                      },
+                      {
+                        "tag": "mi",
+                        "text": "i",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "meaning": "the score of passage number i"
+          },
+          {
+            "symbol": {
+              "source": "s_j",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "msub",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "mi",
+                        "text": "s",
+                        "children": []
+                      },
+                      {
+                        "tag": "mi",
+                        "text": "j",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "meaning": "the score of passage number j, where j runs through all the passages found"
+          },
+          {
+            "symbol": {
+              "source": "n",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "mi",
+                    "text": "n",
+                    "children": []
+                  }
+                ]
+              }
+            },
+            "meaning": "how many passages were found, which is the k from lesson 4"
+          }
+        ],
+        "sentences": [
+          "This formula is called softmax. \"exp\" turns each score into a positive amount that becomes almost three times as large with every extra point.",
+          "The bottom adds up the amounts of all passages. Dividing by it makes the shares add up to 1."
+        ]
+      },
+      {
+        "id": "trust",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "shares",
+        "question": "What shares do the scores 3, 2 and 1 give?",
+        "columns": [
+          "score"
+        ],
+        "view": "bars",
+        "items": [
+          {
+            "label": "headphones rule",
+            "values": [
+              3
+            ],
+            "shown_values": [
+              "3"
+            ],
+            "result": 0.6652409557748218,
+            "shown_result": "0.67",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "general returns",
+            "values": [
+              2
+            ],
+            "shown_values": [
+              "2"
+            ],
+            "result": 0.24472847105479764,
+            "shown_result": "0.24",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "repairs",
+            "values": [
+              1
+            ],
+            "shown_values": [
+              "1"
+            ],
+            "result": 0.09003057317038046,
+            "shown_result": "0.09",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": null,
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "The scores are made up. The rule for headphones gets 0.67, the general page 0.24, and the page on repairs 0.09.",
+          "So the search is fairly sure of its first choice, and it keeps some doubt."
+        ]
+      },
+      {
+        "id": "each",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "One reply for each passage",
+        "sentences": [
+          "Next, the writer. The first RAG system did not put all passages into one prompt. It asked the model separately for each passage: if this passage were all you had, how likely would each answer be?",
+          "With the rule for headphones, \"No\" is very likely. With the general page, which says that things can be returned, \"Yes\" is more likely. The page on repairs says little either way."
+        ]
+      },
+      {
+        "id": "mix",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "blend",
+        "question": "How likely is each answer when all three passages have their say?",
+        "columns": [
+          "No",
+          "Yes"
+        ],
+        "view": "table",
+        "items": [
+          {
+            "label": "headphones rule",
+            "values": [
+              0.9,
+              0.1
+            ],
+            "shown_values": [
+              "0.90",
+              "0.10"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 0.67,
+            "shown_weight": "0.67",
+            "shown_products": [
+              "0.60",
+              "0.07"
+            ]
+          },
+          {
+            "label": "general returns",
+            "values": [
+              0.2,
+              0.8
+            ],
+            "shown_values": [
+              "0.20",
+              "0.80"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 0.24,
+            "shown_weight": "0.24",
+            "shown_products": [
+              "0.05",
+              "0.19"
+            ]
+          },
+          {
+            "label": "repairs",
+            "values": [
+              0.4,
+              0.6
+            ],
+            "shown_values": [
+              "0.40",
+              "0.60"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 0.09,
+            "shown_weight": "0.09",
+            "shown_products": [
+              "0.04",
+              "0.05"
+            ]
+          }
+        ],
+        "query": null,
+        "total": {
+          "label": "added up",
+          "values": [
+            0.687,
+            0.313
+          ],
+          "shown_values": [
+            "0.69",
+            "0.31"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "shares": true,
+        "sentences": [
+          "The chances for each passage are made up: with the rule for headphones, 0.90 for \"No\" and 0.10 for \"Yes\". The shares are the ones from above.",
+          "\"No\" ends with 0.69 and \"Yes\" with 0.31. The passage with the largest share had the most influence, and the others pulled the result a little their way."
+        ]
+      },
+      {
+        "id": "marginal",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "This way of working is called marginalising. You do not know which passage is the right one. So you work out the answer's chance under each of them and add these up by the passages' shares.",
+          "People do the same. Will you be late? You think: if the train is on time, hardly. If it is delayed, surely. Then you weigh the two by how likely a delay is."
+        ]
+      },
+      {
+        "id": "rag-formula",
+        "layer": "core",
+        "kind": "formula",
+        "question": "How likely is an answer over all?",
+        "formula": {
+          "source": "P = sum(i = 1 .. n, r_i * g_i)",
+          "tree": {
+            "tag": "math",
+            "text": null,
+            "children": [
+              {
+                "tag": "mrow",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "mi",
+                    "text": "P",
+                    "children": []
+                  },
+                  {
+                    "tag": "mo",
+                    "text": "=",
+                    "children": []
+                  },
+                  {
+                    "tag": "mrow",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "munderover",
+                        "text": null,
+                        "children": [
+                          {
+                            "tag": "mo",
+                            "text": "∑",
+                            "children": []
+                          },
+                          {
+                            "tag": "mrow",
+                            "text": null,
+                            "children": [
+                              {
+                                "tag": "mi",
+                                "text": "i",
+                                "children": []
+                              },
+                              {
+                                "tag": "mo",
+                                "text": "=",
+                                "children": []
+                              },
+                              {
+                                "tag": "mn",
+                                "text": "1",
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "mi",
+                            "text": "n",
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "mrow",
+                        "text": null,
+                        "children": [
+                          {
+                            "tag": "msub",
+                            "text": null,
+                            "children": [
+                              {
+                                "tag": "mi",
+                                "text": "r",
+                                "children": []
+                              },
+                              {
+                                "tag": "mi",
+                                "text": "i",
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "mspace",
+                            "text": null,
+                            "children": []
+                          },
+                          {
+                            "tag": "msub",
+                            "text": null,
+                            "children": [
+                              {
+                                "tag": "mi",
+                                "text": "g",
+                                "children": []
+                              },
+                              {
+                                "tag": "mi",
+                                "text": "i",
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "symbols": [
+          {
+            "symbol": {
+              "source": "P",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "mi",
+                    "text": "P",
+                    "children": []
+                  }
+                ]
+              }
+            },
+            "meaning": "the chance of the answer, given the question"
+          },
+          {
+            "symbol": {
+              "source": "r_i",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "msub",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "mi",
+                        "text": "r",
+                        "children": []
+                      },
+                      {
+                        "tag": "mi",
+                        "text": "i",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "meaning": "the share of passage number i, from the search"
+          },
+          {
+            "symbol": {
+              "source": "g_i",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "msub",
+                    "text": null,
+                    "children": [
+                      {
+                        "tag": "mi",
+                        "text": "g",
+                        "children": []
+                      },
+                      {
+                        "tag": "mi",
+                        "text": "i",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "meaning": "the chance of the answer if passage number i is read, from the writer"
+          },
+          {
+            "symbol": {
+              "source": "n",
+              "tree": {
+                "tag": "math",
+                "text": null,
+                "children": [
+                  {
+                    "tag": "mi",
+                    "text": "n",
+                    "children": []
+                  }
+                ]
+              }
+            },
+            "meaning": "how many passages were found"
+          }
+        ],
+        "sentences": [
+          "The letters come from the two parts: r for the retriever and g for the generator, which is the paper's word for the writer.",
+          "The paper writes a p for every chance and says in brackets what it is the chance of. It calls the question x, the passage z and the answer y. If you replace our P, r and g in this way, you have its formula."
+        ]
+      },
+      {
+        "id": "paper-models",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "We propose two models that marginalize over the latent documents in different ways to produce a distribution over generated text.",
+        "shown_quote": "We propose two models that marginalize over the latent documents in different ways to produce a distribution over generated text.",
+        "says": [
+          "The authors propose two models that marginalize over the documents in different ways."
+        ],
+        "plain": [
+          "The word before \"documents\" means hidden. Nobody tells the system which document is the right one.",
+          "\"A distribution over generated text\" is a chance for every possible answer."
+        ],
+        "matters": "It shows that the idea of adding up over passages is the centre of the design, and that there is more than one way to do it.",
+        "connects": "You have just worked through the first way: one passage for the whole answer.",
+        "limits": "In one approach the model uses the same document to predict each target token. The second approach can predict each target token based on a different document."
+      },
+      {
+        "id": "two-ways",
+        "layer": "deeper",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "In the first way, each passage is used for a whole answer, and the answers are added up at the end. In the second, the adding up happens at every token, so one part of a sentence can lean on one passage and the next part on another.",
+          "The second helps when an answer joins facts from several passages."
+        ]
+      },
+      {
+        "id": "joint",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Why add up at all?",
+        "sentences": [
+          "There is one more reason for the formula. It makes the search trainable.",
+          "Suppose you have many questions with good answers, but nobody has marked which passage is the right one. Training wants to raise the chance of the good answer. Look at the formula: that chance grows if the writer gets better at using a passage. It also grows if a passage that leads to the good answer gets a larger share.",
+          "So the search learns to prefer passages that turn out to be useful. Training both parts together from the final answer alone is called end-to-end training."
+        ]
+      },
+      {
+        "id": "paper-train",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "We jointly train the retriever and generator components without any direct supervision on what document should be retrieved.",
+        "shown_quote": "We jointly train the retriever and generator components without any direct supervision on what document should be retrieved.",
+        "says": [
+          "The retriever and the generator are trained jointly, without direct supervision on what document should be retrieved."
+        ],
+        "plain": [
+          "\"Without direct supervision\" means that no person marked the right document for each question.",
+          "The final answer is the only teacher."
+        ],
+        "matters": "Marking the right passage for many thousands of questions is expensive. This avoids it.",
+        "connects": "It is what the formula makes possible: the share of a useful passage grows because the answer gets better.",
+        "limits": "The passage adds that the document encoder and the index are kept fixed."
+      },
+      {
+        "id": "today",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "What",
+          "First RAG system",
+          "The system of lessons 3 to 6"
+        ],
+        "rows": [
+          [
+            "How passages reach the model",
+            "One at a time",
+            "All in one prompt"
+          ],
+          [
+            "How the search counts",
+            "Its shares enter the formula",
+            "It only chooses and sorts"
+          ],
+          [
+            "Training",
+            "Search and writer together",
+            "Often none, both are used as they are"
+          ]
+        ]
+      },
+      {
+        "id": "today-text",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Why the change? Later models can read long prompts and follow instructions, so you can hand them all passages at once. It is simpler, and it works with a model you cannot train yourself.",
+          "Something is lost. The model no longer knows how sure the search was. When you read a newer paper, ask which of the two it means by RAG."
+        ]
+      },
+      {
+        "id": "same",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "RAG always means putting passages into a prompt.",
+        "tempting": "That is how most tutorials present it today.",
+        "truth": "The name comes from a system that asked the model once for each passage and trained search and writer together. The idea of finding first and writing second is the same. The mechanics are not."
+      },
+      {
+        "id": "try-equal",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "calculate",
+        "question": "Suppose the three passages had equal scores. What share does each get, and is \"No\" still the more likely answer? Use the chances 0.9, 0.2 and 0.4 for \"No\".",
+        "hint": "Equal scores give equal shares. What is the average of the three chances?",
+        "answer": "Each gets one third. The three chances add up to one and a half, and a third of that is one half. \"No\" and \"Yes\" are now exactly level.",
+        "why": "The writer did not change at all. The answer became a coin toss because the search no longer knew which passage to trust."
+      },
+      {
+        "id": "try-wrong-share",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "The search is very sure of itself and gives the general page almost the whole share. The writer is excellent. What does the system answer, and which part would you improve?",
+        "hint": "Look at the chance of \"No\" under the general page.",
+        "answer": "It answers \"Yes\", because nearly all the influence comes from a page that says things can be returned. The search has to improve.",
+        "why": "In the formula, the shares and the replies are multiplied. An excellent reply under the right passage does not count when that passage has almost no share."
+      },
+      {
+        "id": "try-supervision",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "read_the_paper",
+        "question": "Read the last quote again. Someone claims: \"So nobody had to mark any passages for this system.\" Does the sentence support that? What would you look for in the rest of the paper?",
+        "hint": "Which training is the sentence about?",
+        "answer": "It supports the claim only for this joint training. The search may have been trained earlier in another way. You would look for where the retriever came from.",
+        "why": "A sentence describes one step. In fact, the paper starts from a retriever that had already been trained with marked passages, and says so elsewhere."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now work the RAG formula through by hand and say how today's systems differ from it.",
+          "Two questions to carry into a paper. How do the passages reach the model: one at a time or all together? And which parts were trained, with what kind of examples?",
+          "Next: what to do when an answer is wrong."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "parametric memory",
+        "meaning": "What a model holds in its parameters, as opposed to what it can look up in an index. The second kind is called non-parametric memory."
+      },
+      {
+        "label": "softmax",
+        "meaning": "A formula that turns any scores into positive shares that add up to 1."
+      },
+      {
+        "label": "marginalising",
+        "meaning": "Working out an answer's chance under each passage, then adding these up by the passages' shares."
+      },
+      {
+        "label": "end-to-end training",
+        "meaning": "Training the finder and the writer together, from questions and good answers alone."
+      }
+    ]
+  }
+}

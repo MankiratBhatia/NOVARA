@@ -21,9 +21,11 @@ const FULL: WorkspaceParams = {
   concept: null,
   theme: null,
   year: 2024,
+  course: null,
   lesson: null,
   level: null,
   step: null,
+  view: null,
 };
 
 describe("lens", () => {
@@ -46,15 +48,16 @@ describe("parseParams", () => {
   });
 
   it("reads the learning parameters and drops what does not validate", () => {
-    expect(parseParams("lesson=vectorsearch&level=technical&step=12")).toEqual({
+    expect(parseParams("course=papers&lesson=vectorsearch&level=technical&step=12")).toEqual({
       ...EMPTY_PARAMS,
+      course: "papers",
       lesson: "vectorsearch",
       level: "technical",
       step: 12,
     });
     for (const bad of [
       "lesson=Vector&level=expert&step=0",
-      "lesson=-x&level=BEGINNER&step=100",
+      "lesson=-x&level=BEGINNER&step=100&course=other",
       "lesson=a/b&level=&step=1.5",
       `lesson=${"a".repeat(65)}&step=-1`,
     ]) {
@@ -66,6 +69,16 @@ describe("parseParams", () => {
     const params = { ...EMPTY_PARAMS, step: 3, level: "intermediate" as const, lesson: "what" };
     expect(buildSearch(params)).toBe("?lesson=what&level=intermediate&step=3");
     expect(parseParams(buildSearch(params))).toEqual(params);
+  });
+
+  it("reads the Map's view and drops anything else", () => {
+    expect(parseParams("view=list")).toEqual({ ...EMPTY_PARAMS, view: "list" });
+    expect(buildSearch({ ...EMPTY_PARAMS, view: "drawing", year: 2024 })).toBe(
+      "?year=2024&view=drawing",
+    );
+    for (const bad of ["view=List", "view=", "view=<b>"]) {
+      expect(parseParams(bad)).toEqual(EMPTY_PARAMS);
+    }
   });
 
   it("returns empty params for an empty query", () => {

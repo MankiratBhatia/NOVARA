@@ -10,7 +10,13 @@
 import { useCallback, useState } from "react";
 import { BROWSER, type Store } from "../../lib/storage";
 
-const KEY_PREFIX = "novara:learn:v1:";
+/** The concept course (B0) and the beginner's course ("journey") keep separate records. */
+export type CourseKind = "concepts" | "journey";
+const KEY_PREFIX: Record<CourseKind, string> = {
+  concepts: "novara:learn:v1:",
+  journey: "novara:journey:v1:",
+};
+const KINDS = Object.keys(KEY_PREFIX) as CourseKind[];
 /** Primer lesson ids, as the URL accepts them. */
 const LESSON_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** No primer has anywhere near this many lessons. */
@@ -45,13 +51,20 @@ export interface LessonProgress {
   persisted: boolean;
 }
 
-/** How many lessons are marked done for a topic in this browser (the Atlas's "Your work"). */
+/** How many lessons of a topic, in either course, are marked done here (the Atlas's "Your work"). */
 export function doneCount(slug: string, store: Store = BROWSER): number {
-  return parseProgress(store.read(`${KEY_PREFIX}${slug}`)).size;
+  return KINDS.reduce(
+    (sum, kind) => sum + parseProgress(store.read(`${KEY_PREFIX[kind]}${slug}`)).size,
+    0,
+  );
 }
 
-export function useLessonProgress(slug: string, store: Store = BROWSER): LessonProgress {
-  const key = `${KEY_PREFIX}${slug}`;
+export function useLessonProgress(
+  slug: string,
+  store: Store = BROWSER,
+  course: CourseKind = "concepts",
+): LessonProgress {
+  const key = `${KEY_PREFIX[course]}${slug}`;
   const [state, setState] = useState(() => ({
     key,
     done: parseProgress(store.read(key)),

@@ -30,6 +30,7 @@ def test_every_api_path_is_in_the_schema() -> None:
         "/api/landscapes",
         "/api/landscapes/{slug}",
         "/api/landscapes/{slug}/graph",
+        "/api/landscapes/{slug}/graph/evidence",
         "/api/landscapes/{slug}/papers",
         "/api/jobs/{job_id}",
         "/api/papers/{arxiv_id}",
@@ -37,5 +38,8 @@ def test_every_api_path_is_in_the_schema() -> None:
         "/api/courses/{slug}",
         "/api/courses/{slug}/lessons/{scope}/{lesson_id}",
         "/api/concepts/{slug}",
+        "/api/journeys",
+        "/api/journeys/{slug}",
+        "/api/journeys/{slug}/lessons/{lesson_id}",
         "/api/papers/{arxiv_id}/passages/{passage_id}",
     } <= paths

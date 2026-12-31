@@ -1,7 +1,7 @@
 """Model prices and request cost (decision D7).
 
 Prices are USD per million tokens, checked against Anthropic's pricing page on
-2026-10-31 (https://platform.claude.com/docs/en/about-claude/pricing). Re-check them when
+2026-12-30 (https://platform.claude.com/docs/en/about-claude/pricing). Re-check them when
 the model changes. Thinking tokens are billed as output and already sit inside
 `output_tokens`. An unknown model is an error: its cost is never recorded as 0.
 
@@ -20,7 +20,7 @@ from app.llm.types import TokenUsage
 FIXTURE_PREFIX = "fixture/"
 OFFLINE_PREFIX = "offline/"
 _FREE_PREFIXES = (FIXTURE_PREFIX, OFFLINE_PREFIX)
-PRICES_CHECKED_ON = "2026-10-31"
+PRICES_CHECKED_ON = "2026-12-30"
 _PER_TOKEN = 1_000_000
 
 
@@ -50,6 +50,8 @@ class ModelPrice:
         return self.long_prompt if prompt_tokens > self.long_prompt_over else self.standard
 
 
+_SONNET_5_6 = Rates(input=2.0, output=10.0, cache_write_5m=2.5, cache_write_1h=4.0, cache_read=0.10)
+
 PRICES: dict[str, ModelPrice] = {
     "claude-haiku-5-5": ModelPrice(
         standard=Rates(
@@ -58,6 +60,12 @@ PRICES: dict[str, ModelPrice] = {
         long_prompt=Rates(
             input=0.50, output=2.50, cache_write_5m=0.625, cache_write_1h=1.00, cache_read=0.05
         ),
+        long_prompt_over=100_000,
+    ),
+    # One price at every prompt length.
+    "claude-sonnet-5-6": ModelPrice(
+        standard=_SONNET_5_6,
+        long_prompt=_SONNET_5_6,
         long_prompt_over=100_000,
     ),
 }

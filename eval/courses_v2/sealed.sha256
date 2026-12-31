@@ -1,0 +1,4 @@
+# sha256 of each file in data/eval/courses/v2/registers/ (sealed, gitignored)
+09a7cc9864b3e5d671cea47e969abaf0c398b265649917b53b156444a7ab8ed4  attribution.yaml
+84ef508567f244fcee7e385a9affc97e049a263bfb45b307abb3c269ead83d30  complexity.yaml
+ac3d197d597b100694d62e7f65d9a66af825321ce62b29b300dbcf58e669a809  derivation_counts.py

@@ -1368,6 +1368,10 @@ class LLMCallRepository:
     def __init__(self, session: Session) -> None:
         self._s = session
 
+    def count(self) -> int:
+        """Every request ever recorded: a stage that sends none can prove it."""
+        return self._s.scalar(select(func.count()).select_from(LLMCall)) or 0
+
     def open_request(
         self,
         *,
@@ -1499,6 +1503,11 @@ class ConceptRepository:
     def all(self) -> list[Concept]:
         """Every concept, in id (creation) order."""
         return list(self._s.scalars(select(Concept).order_by(Concept.id)))
+
+    def ids_by_label_norm(self) -> dict[str, int]:
+        """Every concept's id by its `label_norm`, without loading the vectors."""
+        stmt = select(Concept.label_norm, Concept.id).order_by(Concept.id)
+        return {row[0]: row[1] for row in self._s.execute(stmt)}
 
     def all_aliases(self) -> list[StoredAlias]:
         stmt = (

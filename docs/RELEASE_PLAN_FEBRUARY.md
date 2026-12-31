@@ -1,0 +1,176 @@
+# NOVARA: plan for the February release
+
+Date: 2026-12-30. Status: **direction set by the owner on 2026-12-30.** This plan replaces the order
+of work in `docs/IMPLEMENTATION_PLAN.md` sections 28 and 29 until the release. It approves no
+spending: every paid run needs its own yes.
+
+Limits set by the owner: **$3.93 of API credits in total** (about ₹368 at ₹93.61 per USD) and
+**finished before 1 February 2027.**
+
+## 1. What NOVARA is
+
+**NOVARA helps you get started in any ML topic, with evidence you can check.**
+
+The problem: a beginner faces hundreds of papers and cannot tell which matter, how they connect or
+what to read first. A chatbot explains fluently but can invent papers and claims.
+
+For a topic, NOVARA shows:
+
+1. the papers that matter;
+2. the main ideas and how they connect;
+3. a **short guide** of five lessons, in which every claim about a paper links to its real text.
+
+| Who | What they get |
+|---|---|
+| Every visitor, free | Ready-made topics: map and short guide |
+| Someone with their own API key | A map and guide for a topic they choose; a longer course if the time allows |
+| The owner | Adds ready-made topics from the remaining credits |
+
+## 2. The short guide
+
+Five lessons, the same for every topic, so no planning request is needed:
+
+| # | Lesson | Course part |
+|---|---|---|
+| 1 | What it is, and what to know first | p01 |
+| 2 | Why it exists | p03 |
+| 3 | How it works, step by step | p04 |
+| 4 | The main approaches | p08 |
+| 5 | What is still unsolved | p12 |
+
+**It is built on course format 2, not format 3.** Format 2 already has a model writer, a checker, the
+verifier, storage and an API (steps A4.3 to A4.6), tested on recorded replies only. Format 3 has no
+model writer. The other nine parts are presented as "not in a short guide", never as failed gaps.
+
+Every guide is labelled as written by a model and **not independently evaluated**.
+
+**Changed on 30 December 2026:** after the lesson test the owner approved journeys instead of the
+five-lesson guide (`docs/TEACHING_METHOD_V2.md`). RAG and Transformers get full journeys at launch. The
+release date does not move: 31 January 2027. If the journeys are not ready by 20 January, Levels 1 and 2
+launch first and Level 3 follows.
+
+**Changed on 31 December 2026:** the owner does not like the look of the pages after the landing page. Their
+redesign is the **last step**: it starts when the application and its courses work, and before the launch
+(N7). Until then screens are built to work, in plain styling. The guide reader of N4 is done for the RAG and
+Transformers journeys; Overview, Papers and the Map (drawing and list) were built the same day, on stored data, and
+each link between a paper and a concept shows the paper's sentence it was read from.
+
+## 3. Work by date
+
+Dates include the owner's decisions and reading. The first date to protect is **6 January**.
+
+| Step | Dates | Work | Done when | Owner |
+|---|---|---|---|---|
+| **N0** Reset | 30 Dec – 1 Jan | Park the evaluator (V2-4c): commit it on its branch, unfinished. Merge this plan. Measure the server's memory when it only serves stored topics | One clean base branch; memory figure recorded | Stop the evaluator session; approve |
+| **N1** Prepare the lesson test | 31 Dec – 3 Jan | The five-lesson outline; a **draft cache**, so no lesson is paid for twice; current model prices; a USD ledger that refuses to pass a cap; the reading sheet; the protocol's deviation row | A full rehearsal on recorded replies costs $0 | Approve the paid run |
+| **N2** Lesson test | 4 – 6 Jan | Three lessons, each written by Haiku and by Sonnet: one on RAG, two on transformers | **Decision on 6 Jan** (section 5) | Read six lessons, about 2 hours |
+| **N3** Generator | 7 – 13 Jan | Add sources and guide to the build, after the map. Full text for at most 15 papers per topic. The model client is chosen per build, ready for a user's key | One new topic goes from its name to a stored guide | Approve one live build |
+| **N4** Screens | 7 – 17 Jan | Guide reader, Overview, Papers, Evidence, Map with a list view | A visitor can go from a topic to a lesson to the paper's exact sentence | Look at each screen |
+| **N5** Ready-made topics | 18 – 20 Jan | Guides for the four stored topics, and up to two new ones | Every published guide has been read once | Read the guides, about 3 hours |
+| **N6** Own key | 18 – 23 Jan | Section 6 | Security review has no open serious finding | Approve one live build |
+| **N7** Launch | 21 – 26 Jan | Failure handling, phone and accessibility checks, container, deployment, README | The public address works on a phone | Choose the host by 12 Jan; approve the deployment |
+| **N8** Buffer | 27 – 31 Jan | Fixes only | Release tagged by 31 Jan | Final check |
+
+N3 and N4 run side by side: one is `backend/`, the other `frontend/`, once the API contract is fixed
+on 8 January. **No new feature starts after 23 January.**
+
+## 4. Budget
+
+| Step | Expected | Cap |
+|---|---|---|
+| N2 Lesson test: three lessons from each of two models | about $0.45 | $0.90 |
+| N3 One live build of a new topic, with one retry | about $0.20 | $0.40 |
+| N5 Guides for four to six topics (Haiku) | about $0.90 | $1.20 |
+| N6 One live build through the own-key route | about $0.20 | $0.40 |
+| Reserve, used only with a new yes | | $1.03 |
+| **Total** | **about $1.75** | **$3.93** |
+
+- **Measured:** reading a topic's papers for the map has cost $0.03 to $0.05 (`llm_calls`, November).
+- **Estimates:** everything else, from the per-lesson assumptions in
+  `docs/PHASE_8_LEARNING_COURSE_ARCHITECTURE.md` section 11. N2 replaces them with measured figures.
+- **Prices** were checked on the official page on 2026-12-30: Haiku 5.5 $0.10 / $0.50 and Sonnet 5.6
+  $2 / $10 per million input / output tokens. The test uses Sonnet 5.6, released on 21 December at
+  the price of 5.5.
+- **N2 was run on 2026-12-30.** Five of six lessons were written; one reply was cut off at the output
+  limit twice, so that lesson counts as not written. The answered requests cost **$0.257**. The
+  spending file counts $0.444, because two requests that failed to connect (a fault in the test
+  script, since fixed) stay at their worst case. The Anthropic console shows the true figure. The
+  owner's reading decides the result (section 5).
+- **The cap is enforced in code** (`app/llm/spend_cap.py`): each request's worst case is reserved in
+  `data/release/spend.json` before it is sent, and a request that might not fit is not sent.
+- **N2's worst case:** $0.56 if all 12 requests are answered at full length the first time; retries
+  can add to it, up to the cap of $0.90.
+- Each step stops at its cap. A step that needs more waits for the owner.
+- Development, tests and rehearsals use recorded replies and cost nothing.
+- **Hosting is not in this budget** (section 7).
+
+## 5. The decision on 6 January
+
+The rule is fixed before anything is read. A lesson **passes** if the owner finds no central error in
+it and could explain its main point afterwards.
+
+| Result | What follows |
+|---|---|
+| All three Haiku lessons pass | Haiku writes the guides |
+| Haiku fails, all three Sonnet lessons pass | Sonnet writes; publish only as many topics as N5's cap allows, perhaps one or two |
+| Both fail | One revised prompt, tested by 8 January inside N2's cap |
+| Still failing | **Release the research map without generated guides.** N3 becomes live map builds only. The date does not move |
+
+Six lessons read by one person is a small check. It decides what to build; it does not show that
+lessons on other topics are correct, and must not be reported that way.
+
+## 6. A user's own API key
+
+- The user sees the estimated cost, sets a maximum and confirms. The build stops at that maximum.
+- The key is held in memory for that one build. It is never stored in the database, a file, a log, an
+  error message or the browser's storage.
+- If the server restarts, the build fails with a clear message and the key must be entered again.
+- The key is accepted over HTTPS only (or on the user's own machine) and sent only to the model
+  provider.
+- One build at a time, with a limit per address: builds also use the server and arXiv.
+- Topics are shared by everyone in the database, so the user is told **before** building that the
+  result will be public.
+- Without a key, a new topic is refused. **The owner's key is never used for a visitor.**
+
+If this is not finished and reviewed by 23 January, it is left out and follows after the release.
+
+## 7. Hosting: a decision by 12 January
+
+Building a topic loads the embedding model, and the plan's figure for that is 600–800 MB of memory
+(`docs/IMPLEMENTATION_PLAN.md` section 23.4). A typical free host gives 512 MB.
+
+**Measured on 2026-12-30** (local, a copy of `data/app.db` with four topics, worker off): 111 MB at
+start and at most 185 MB under parallel requests. Serving stored topics fits 512 MB. Building was not
+measured.
+
+| Option | Cost | Own key |
+|---|---|---|
+| **A. Free host, stored topics only** (default) | ₹0, if N0's measurement shows it fits | In the copy a user runs on their own computer |
+| B. Paid 1 GB host | about ₹550 a month (the plan's figure; check it) | On the public site too |
+
+If A does not fit, the ready-made topics can be published as static files.
+
+## 8. Set aside until after the release
+
+- Course format 3: the rest of V2-4c, V2-4d and V2-5 to V2-8, including the 30 lessons. The code and
+  records stay.
+- The Tour, Matrix, Compare, Dossier and Library screens (R5.5, parts of R5.6 to R5.9).
+- Longer courses for users with their own key, unless N6 finishes early.
+- The RAG course of 37 lessons did not pass its review (central errors in 5 of 6 sampled lessons). It
+  is not shown as a finished course.
+
+## 9. Risks
+
+| Risk | Answer |
+|---|---|
+| Model lessons are not good enough | Found out on 6 January, with a release that does not need them |
+| The owner's time | About 2 hours by 6 January and 3 hours by 20 January; each approval answered within a day |
+| A few days are lost | Cut in this order: own key, new topics beyond the four, the Map's canvas (keep its list) |
+| A topic has few readable papers | The guide says what it could not support; the topic is not published if a lesson is mostly gaps |
+| Credits run out | Caps per step, the draft cache, and a reserve |
+
+## 10. What does not change
+
+Claims about papers stay tied to their exact text or are dropped. Code computes every number shown.
+The default settings spend nothing. Tests never use the network. Pushes, merges, changes to
+`data/app.db`, new dependencies and paid runs each need the owner's yes.

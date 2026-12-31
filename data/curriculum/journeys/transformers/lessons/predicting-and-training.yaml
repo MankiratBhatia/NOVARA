@@ -1,0 +1,252 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: predicting-and-training
+title: How it predicts a word, and how it learned to
+writer: development session
+terms:
+- concept: decoder
+  meaning: The part that writes text, one token at a time, looking only at what is already there. The
+    encoder is the part that reads.
+  block: writer
+- concept: prediction-error
+  meaning: A number that is small when the model gave the right next word a large share, and large when
+    it gave it a small one.
+  block: error
+- concept: gradient
+  meaning: How much the prediction error changes when one parameter is nudged a little. Training follows
+    it.
+  block: nudge
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - After the last layer, every word carries a rich list of numbers. Two questions are left.
+  - How do numbers become the next word? And who set the parameters that made the numbers useful?
+- id: answer
+  kind: prose
+  sentences:
+  - To write, the model gives every possible next word a share, picks one, adds it to the text and starts
+    again.
+  - To learn, it makes the same kind of prediction for text that already exists, sees what really came
+    next, and moves its parameters a tiny bit in the direction that would have made the right word more
+    likely.
+- id: predict
+  kind: prose
+  heading: From numbers to the next word
+  sentences:
+  - 'Take the beginning of our sentence: The dog dropped the. What comes next?'
+  - The model uses the numbers of the last word, which by now carry a lot about the words before it. It
+    works out a score for every token it knows, tens of thousands of them. Then it turns the scores into
+    shares, just as attention did in lesson 3.
+- id: before
+  kind: calculation
+  function: shares
+  question: Which word comes after "The dog dropped the"?
+  columns:
+  - score
+  items:
+  - label: ball
+    values:
+    - 3
+  - label: bone
+    values:
+    - 2
+  - label: moon
+    values:
+    - -1
+  view: bars
+  sentences:
+  - We show three tokens and made-up scores. The shares add up to 1, so you can read them as chances.
+  - '"ball" gets 0.72 and "bone" 0.27. "moon" has a score below zero and still gets a small share. Nothing
+    is ruled out completely.'
+- id: pick
+  kind: prose
+  sentences:
+  - Now one token is picked. It can be the one with the largest share, or it can be drawn at random with
+    these chances, which is why the same question can get different answers.
+  - Say it picks "ball". The text is now "The dog dropped the ball", and the whole process starts again
+    for the next token.
+- id: loop
+  kind: diagram
+  caption: Writing is a loop. Each picked token becomes part of the text that the next prediction is made
+    from.
+  nodes:
+  - id: text
+    text: The text so far
+  - id: layers
+    text: All the layers
+  - id: shares
+    text: A share for every token
+  - id: token
+    text: One token is picked
+  edges:
+  - source: text
+    target: layers
+    text: goes in
+  - source: layers
+    target: shares
+    text: scores, then shares
+  - source: shares
+    target: token
+    text: pick one
+  - source: token
+    target: text
+    text: is added
+- id: writer
+  kind: prose
+  sentences:
+  - The part of a Transformer that writes in this way is called the decoder. While it writes, each word
+    may look only at the words before it. The later ones do not exist yet.
+  - The first Transformer was built for translation and had a second part, the encoder. It reads the whole
+    sentence to be translated, and there every word may look in both directions. The decoder looks at
+    what the encoder found while it writes.
+  - Many models keep only one of the two parts. A model that mainly writes can do without an encoder.
+- id: part-next
+  kind: part
+  component: next-token
+  phase: both
+  receives: The last word's numbers after the final layer.
+  does: It scores every token the model knows, and turns the scores into shares.
+  passes_on: A share for every token. In use, one of them is picked and added to the text. In training,
+    the shares are compared with the token that really came next.
+  purpose: It turns the model's inner numbers back into language.
+  without: The model would end with a rich list of numbers for "the" and no way to say "ball".
+- id: paper
+  kind: paper
+  source: p16760
+  quote: At each step the model is auto-regressive [10], consuming the previously generated symbols as
+    additional input when generating the next.
+  says:
+  - At each step the model takes the symbols it has already generated as additional input.
+  - It uses them when generating the next symbol.
+  plain:
+  - A "symbol" is what we call a token.
+  - '"Auto-regressive" is the name for this loop. "Auto" means self: the model feeds on its own output.'
+  matters: It explains a weakness you may have seen. If the model picks a poor word early, that word becomes
+    part of its input, and it goes on from there.
+  connects: It is the loop in the drawing above, with the name that papers use.
+- id: try-early
+  kind: exercise
+  type: scenario
+  question: A writing assistant is asked who won a match. Its third token begins the name of the wrong
+    team. The rest of the answer is fluent and gives reasons for that team's victory. Explain with the
+    loop why it did not stop and correct itself.
+  hint: What does the model receive as input after it has picked the wrong token?
+  answer: The wrong token became part of the text. Every later prediction was made from a text that already
+    named the wrong team, so words that fit this text got the large shares.
+  why: Each step asks what is likely to come next, given the text so far. It does not ask whether the
+    text so far is true.
+- id: error
+  kind: prose
+  heading: How it learned
+  sentences:
+  - 'Now the second question: where do good parameters come from?'
+  - 'Take a text that somebody really wrote: The dog dropped the bone. Hide the last word and let the
+    model predict it. It gives "bone" a share of 0.27.'
+  - We can measure how well that went. The measure is small if the right word got a large share and large
+    if it got a small one. It is called the prediction error, and papers call it the loss.
+  - No person has to mark anything. The text itself holds the right answer.
+- id: nudge
+  kind: prose
+  sentences:
+  - How do we make the error smaller? Take one parameter and nudge it up by a tiny amount. Does the error
+    go up, go down or stay the same, and by how much?
+  - That answer is called the gradient for this parameter. If nudging it up raises the error, training
+    moves it down. If nudging it up lowers the error, training moves it up. If nothing changes, there
+    is nothing to follow.
+  - A model has millions of parameters or more. Trying them one by one would take forever, but there is
+    a method that works out all these answers together. Then every parameter moves a tiny step.
+- id: after
+  kind: calculation
+  function: shares
+  question: What does the model predict for the same text after one small step?
+  columns:
+  - score
+  items:
+  - label: ball
+    values:
+    - 2.8
+  - label: bone
+    values:
+    - 2.4
+  - label: moon
+    values:
+    - -1
+  view: bars
+  sentences:
+  - Again the scores are made up, and a real step is usually far smaller.
+  - '"bone" went from 0.27 to 0.40 and "ball" from 0.72 to 0.59. The model has not stored the sentence.
+    It has become a little readier to say "bone" in places like this one.'
+  - Repeat this with an enormous amount of text, and the parameters settle on values that predict well
+    in general.
+- id: part-adjust
+  kind: part
+  component: adjuster
+  phase: training
+  receives: The shares the model gave, and the token that really came next.
+  does: It works out the prediction error and the gradient for each parameter, and moves each parameter
+    a tiny step.
+  passes_on: The same model with slightly different parameters.
+  purpose: It is the only place where the model learns.
+  without: The parameters would keep the random values they started with, and "moon" would be about as
+    likely as "bone".
+- id: two
+  kind: comparison
+  header:
+  - Question
+  - In training
+  - In use
+  rows:
+  - - What goes in?
+    - Text that already exists
+    - Your text
+  - - Is the next word known?
+    - Yes, and it is used to measure the error
+    - No, the model has to pick one
+  - - What happens to the parameters?
+    - They move a tiny step, again and again
+    - They stay as they are
+  - - What comes out?
+    - A better model
+    - A text
+- id: chat
+  kind: misconception
+  belief: The model learns from my conversation while I use it.
+  tempting: It remembers what I said a minute ago.
+  truth: What you said is part of the text that goes in each time. The parameters do not move while you
+    use the model. A company may later use conversations to train a new version, but that is a separate
+    step.
+- id: try-sort
+  kind: exercise
+  type: apply
+  question: 'Decide for each whether it happens in training or in use. First: the parameters move. Second:
+    a token is picked and added to the text. Third: the model turns scores into shares.'
+  hint: One of the three happens in both.
+  answer: The first happens in training only. The second is what happens in use. The third happens in
+    both.
+  why: In training the shares are needed to measure the error, and in use they are needed to pick a token.
+    The calculation is the same. What is done with the result differs.
+- id: try-news
+  kind: exercise
+  type: spot_the_error
+  question: A model was trained in spring. In autumn it does not know about an event from summer. A user
+    pastes a report about the event and gets a good answer. "See," the user says, "now it has learned
+    it." What will happen tomorrow in a new conversation, and why?
+  hint: Where was the report, in the parameters or in the text?
+  answer: It will not know about the event again. The report was part of the text that went in. The parameters
+    never changed.
+  why: Learning in the sense of this lesson means that parameters move, and that happens only in training.
+    Putting facts into the input works, but only for as long as they are there.
+- id: truth
+  kind: prose
+  sentences:
+  - Look again at what training rewards. It rewards a large share for the word that came next in the text.
+    It does not ask whether the text was true.
+  - That is why a model can write a wrong sentence as smoothly as a right one.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - For any step you can now say whether it belongs to training or to use, and what stays fixed in each.
+  - That completes the picture of how a Transformer works. You have done it all without formulas. In the
+    next lesson you will read the formula at the heart of the paper, and you will find that you already
+    know what it says.

@@ -26,6 +26,9 @@ ordinary code and standard ML models.
 > labels and overviews are deterministic fallbacks, and each one's coverage statement says so.
 > Generation Mode is the same build with two settings changed; see
 > [docs/DEVELOPMENT_MODE.md](docs/DEVELOPMENT_MODE.md).
+>
+> **Next: the February release**, a map plus a short five-lesson guide per topic. See
+> [docs/RELEASE_PLAN_FEBRUARY.md](docs/RELEASE_PLAN_FEBRUARY.md).
 
 ---
 

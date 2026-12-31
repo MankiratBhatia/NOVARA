@@ -5,7 +5,8 @@ outside resource, and its own policy forbids them. Every text of the documents i
 
 - **Addressed**, once each: a shown sentence (`data-sentence`), a quote (`data-quote`) and a
   complexity row (`data-row`), with `data-lesson` and `data-block`. A sentence's element holds its
-  text and nothing else; its address, label and credit line stand beside it.
+  text and nothing else; its address, label and credit line stand beside it. A reference quote's
+  element has its sentence's address and `data-reference` (its place in `support_records`).
 - **Marked as hidden**: what the product hides until a learner asks for it: answers, which option is
   right and why, hints, solutions, and the numbers an item was made from.
 - **Left out**: the log, `completeness`, `needs_review`, a record's counters outside a `trace`,
@@ -208,16 +209,17 @@ class _Block:
     def s(self, index: int) -> str:
         sentence = self.block.sentences[index]
         text = f'<span {self._place} data-sentence="{index}">{_t(sentence.text)}</span>'
-        return text + self._beside(sentence)
+        return text + self._beside(index, sentence)
 
-    def _beside(self, sentence: ShownSentence) -> str:
+    def _beside(self, index: int, sentence: ShownSentence) -> str:
         label = ""
         if sentence.support is not None:
             parts = ["Teaching", sentence.support, *(["synthesis"] if sentence.synthesis else [])]
             label = f'<span class="label">{_t(" · ".join(parts))}</span>'
         quoted = [
-            _note(f"Reference (passage {r.passage_id}): {r.reference_quote}")
-            for r in sentence.support_records or ()
+            f'<p class="note">Reference (passage {_t(r.passage_id)}): <q {self._place} '
+            f'data-sentence="{index}" data-reference="{at}">{_t(r.reference_quote)}</q></p>'
+            for at, r in enumerate(sentence.support_records or ())
             if r.reference_quote is not None
         ]
         return label + _credit_lines(sentence.credits or ()) + "".join(quoted)

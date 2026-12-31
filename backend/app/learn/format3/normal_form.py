@@ -315,11 +315,15 @@ class _Normaliser:
         return _of(_Factor(("binder", node.kind, *limits, _shape(body)), scalar))
 
     def _element_kind(self, domain: Expression, bound: Mapping[str, _Bound]) -> Kind:
-        symbol = domain.function if isinstance(domain, Application) else domain
-        if not isinstance(symbol, Symbol) or symbol.base in bound:
+        """Over anything but a declared set, a name bound with `in` is scalar (DR-14)."""
+        if not isinstance(domain, Symbol):
             return "scalar"
-        declared = self._symbols.whole(symbol) or self._symbols.base(symbol.base)
-        return declared.elements if declared else "scalar"
+        declared = None
+        if domain.subscript or domain.base not in bound:  # as in `_symbol`
+            declared = self._symbols.whole(domain)
+        if declared is None and domain.base not in bound:
+            declared = self._symbols.base(domain.base)
+        return declared.elements if declared and declared.kind == "set" else "scalar"
 
 
 def normal_form(statement: Statement, symbols: Symbols) -> tuple[Any, ...]:

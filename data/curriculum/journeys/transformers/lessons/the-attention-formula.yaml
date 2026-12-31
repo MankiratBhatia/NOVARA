@@ -1,0 +1,350 @@
+# Written in a development session with an AI assistant (Claude Code), at no API cost.
+id: the-attention-formula
+title: Reading the attention formula
+writer: development session
+terms:
+- concept: query-key-value
+  meaning: 'Three vectors made from each word: the query says what it looks for, the key what it can be
+    found by, and the value what it passes on.'
+  block: three
+- concept: softmax
+  meaning: The formula that turns any scores into positive shares that add up to 1.
+  block: softmax
+- concept: scaling
+  meaning: Attention with dot products as scores, divided by a fixed number so that the shares do not
+    become extreme.
+  block: scaled
+blocks:
+- id: question
+  kind: prose
+  sentences:
+  - In lesson 3 "it" compared its numbers with those of every other word and got a score for each. We
+    never said how.
+  - This lesson fills that gap. At the end you will read the formula from the paper, and every symbol
+    in it will stand for something you have done by hand.
+- id: answer
+  kind: prose
+  sentences:
+  - The score is a dot product, divided by a fixed number. The shares come from the recipe you used in
+    lesson 3, now written down exactly. The new numbers are the blend you already know.
+  - What is new is that each word takes part in three different roles.
+- id: roles
+  kind: prose
+  heading: One word, three jobs
+  sentences:
+  - Look at what the words do in lesson 3. "it" is searching. "ball" is being found. And then "ball" hands
+    over its numbers.
+  - Should one list of numbers serve for all three? "it" searches for something that can be slippery.
+    But "it" is not itself a slippery thing. What a word looks for differs from what it is.
+- id: library
+  kind: prose
+  role: analogy
+  sentences:
+  - Think of a library. You come with a question. Every book has a label on its spine, and you compare
+    your question with the labels. When one fits, you do not take the label home. You read what is inside.
+  - 'The match: question, label and contents are three different things, and only the first two are compared.'
+  - 'Where the picture stops working: you take one book. Attention takes a share of every book at once,
+    more from those whose labels fit.'
+- id: three
+  kind: prose
+  sentences:
+  - So the model makes three vectors from each word. Its query says what it is looking for. Its key says
+    what it can be found by. Its value is what it passes on.
+  - All three are made from the word's current numbers, by multiplying and adding them with three sets
+    of parameters. Training sets those parameters. In use they stay fixed, and only the words change.
+  - The score between "it" and "ball" compares the query of "it" with the key of "ball". The value of
+    "ball" plays no part in it.
+- id: dots
+  kind: calculation
+  function: dot
+  question: How well does the query of "it" match each key?
+  columns:
+  - 1st
+  - 2nd
+  - 3rd
+  - 4th
+  items:
+  - label: dog
+    values:
+    - 1
+    - 1
+    - 0
+    - 1
+  - label: dropped
+    values:
+    - 0
+    - 1
+    - 1
+    - 1
+  - label: ball
+    values:
+    - 2
+    - 2
+    - 1
+    - 0
+  query:
+    label: query of "it"
+    values:
+    - 2
+    - 1
+    - 0
+    - 1
+  view: table
+  sentences:
+  - 'The numbers are made up. Each result is a dot product: multiply number by number, then add.'
+  - 'Check "ball": 2 times 2, plus 1 times 2, plus 0 times 1, plus 1 times 0. That makes 6.'
+  - The better a key points in the direction the query asks for, the larger the result.
+- id: softmax
+  kind: prose
+  heading: From scores to shares, exactly
+  sentences:
+  - 'Now we need shares. In lesson 3 you did this by counting in parts: each extra point made a word count
+    almost three times as much. Then you divided by the total.'
+  - That recipe is called softmax. "Almost three" is really a fixed number, which mathematicians call
+    e. Any number above 1 would do the job, but this one keeps the mathematics of training simple.
+- id: softmax-formula
+  kind: formula
+  question: What share does word i get?
+  expression: w_i = exp(s_i) / sum(j = 1 .. n, exp(s_j))
+  symbols:
+  - symbol: w_i
+    meaning: the share of word number i, its attention weight
+  - symbol: s_i
+    meaning: the score of word number i
+  - symbol: s_j
+    meaning: the score of word number j, where j runs through all the words
+  - symbol: n
+    meaning: how many words there are
+  sentences:
+  - '"exp" means: multiply e by itself as many times as the score says. A score of 3 gives e times e times
+    e. A score below zero gives a small amount, but never one below zero.'
+  - The top is the parts of one word. The bottom, with the large sign for "add them all up", is the parts
+    of all words together.
+  - If one score grows, its own share grows and all the others shrink, because the bottom grows for everyone.
+- id: raw
+  kind: calculation
+  function: shares
+  question: What shares do the scores 4, 2 and 6 give?
+  columns:
+  - score
+  items:
+  - label: dog
+    values:
+    - 4
+  - label: dropped
+    values:
+    - 2
+  - label: ball
+    values:
+    - 6
+  view: bars
+  sentences:
+  - '"ball" takes 0.87 of the attention. The shares are rounded, so they add up to a little more than
+    1 here.'
+  - Compare lesson 3, where "ball" had about two thirds. The order of the words is the same, but this
+    is close to "the winner takes everything".
+- id: why-scale
+  kind: prose
+  heading: Why the scores are divided
+  sentences:
+  - Our vectors had four numbers. A dot product adds up one small product for each number. With hundreds
+    of numbers it adds up hundreds of products, so scores tend to lie much further apart.
+  - Softmax reacts to the gap between scores. With a gap of 10, the lower word gets less than one part
+    in twenty thousand. In effect one word takes all.
+  - 'That is bad for training. Remember the gradient: training nudges a parameter and follows the change
+    in the error. If one share is practically 1 and the rest practically 0, a tiny nudge changes almost
+    nothing. There is nothing to follow.'
+- id: scaled
+  kind: prose
+  sentences:
+  - The repair is simple. Divide every score by the square root of how many numbers a key has. For our
+    four numbers that is the square root of 4, which is 2.
+  - Why the root and not the number itself? Some of the products are positive and some negative, and they
+    partly cancel. So the typical size of the sum grows with the root of how many there are.
+  - Attention with this kind of score is called scaled dot-product attention.
+- id: score-formula
+  kind: formula
+  question: How is one score worked out?
+  expression: s_i = dot(q, k_i) / sqrt(d)
+  symbols:
+  - symbol: s_i
+    meaning: the score of word number i
+  - symbol: q
+    meaning: the query of the word that is looking
+  - symbol: k_i
+    meaning: the key of word number i
+  - symbol: d
+    meaning: how many numbers a query or a key has
+  sentences:
+  - The top asks how well the query and the key match. The bottom keeps the result in a comfortable range.
+  - If you make the vectors longer, the top tends to grow and the bottom grows with it. That is the whole
+    purpose of the division.
+- id: scaled-shares
+  kind: calculation
+  function: shares
+  question: What shares do we get when the scores 4, 2 and 6 are divided by 2?
+  columns:
+  - score after dividing
+  items:
+  - label: dog
+    values:
+    - 2
+  - label: dropped
+    values:
+    - 1
+  - label: ball
+    values:
+    - 3
+  view: bars
+  sentences:
+  - These are the scores and shares of lesson 3. "ball" still leads with 0.67, and the others still have
+    a say.
+  - Dividing kept the order and softened the differences.
+- id: blend-formula
+  kind: formula
+  question: What does the word receive?
+  expression: z = sum(i = 1 .. n, w_i * v_i)
+  symbols:
+  - symbol: z
+    meaning: the new vector for the word that is looking
+  - symbol: w_i
+    meaning: the share of word number i
+  - symbol: v_i
+    meaning: the value of word number i
+  - symbol: n
+    meaning: how many words there are
+  sentences:
+  - 'This is the blend of lesson 3, written briefly: multiply each value by its share and add them all
+    up.'
+  - The keys are gone. They helped to decide the shares, and their work is done.
+- id: stack
+  kind: prose
+  heading: All the words at once
+  sentences:
+  - One thing is left. A computer does not do this for one word after another. It puts the queries of
+    all words into one large table, with one row for each word, and calls the table Q. All keys go into
+    a table K and all values into a table V.
+  - Then one line describes the whole step for every word at once.
+- id: whole
+  kind: formula
+  question: What does the whole step look like?
+  expression: A = softmax(Q * transpose(K) / sqrt(d_k)) * V
+  symbols:
+  - symbol: A
+    meaning: the new vectors of all words, one row for each
+  - symbol: softmax
+    meaning: the recipe from above, used on each row separately
+  - symbol: Q
+    meaning: the table of all queries
+  - symbol: K
+    meaning: the table of all keys; the small T means it is turned on its side, so that every query meets
+      every key
+  - symbol: V
+    meaning: the table of all values
+  - symbol: d_k
+    meaning: how many numbers a key has
+  sentences:
+  - Read it from the inside out. Q times K gives every score. Dividing keeps them in range. Softmax turns
+    each row into shares. Multiplying by V makes the blends.
+  - This is the formula in the paper.
+- id: map
+  kind: comparison
+  header:
+  - Part of the formula
+  - What you did by hand
+  rows:
+  - - Q times K turned on its side
+    - 'Compared the query of "it" with each key: 4, 2 and 6'
+  - - divided by the root
+    - 'Divided by 2: 2, 1 and 3'
+  - - softmax
+    - Turned them into shares
+  - - times V
+    - Blended the values by share
+- id: paper
+  kind: paper
+  source: p16764
+  quote: The output is computed as a weighted sum of the values, where the weight assigned to each value
+    is computed by a compatibility function of the query with the corresponding key.
+  says:
+  - The output is a weighted sum of the values.
+  - Each weight comes from a function that compares the query with the key that belongs to the value.
+  plain:
+  - '"Weighted sum" is our blend. "Compatibility function" is any rule that says how well a query and
+    a key fit together.'
+  - The dot product is one such rule, and there are others.
+  matters: The sentence describes attention in general. It lets you see which part is the idea and which
+    part, the dot product, is a choice.
+  connects: It covers all three roles and the blend, in one sentence you can now read without help.
+- id: paper-scale
+  kind: paper
+  source: p16769
+  quote: We suspect that for large values of $d_{k}$, the dot products grow large in magnitude, pushing
+    the softmax function into regions where it has extremely small gradients .
+  says:
+  - The authors suspect that dot products grow large in magnitude when the keys are long.
+  - This pushes softmax into regions with extremely small gradients.
+  plain:
+  - '"Large in magnitude" means far from zero, on either side.'
+  - '"Regions with extremely small gradients" are the cases in which one share is practically 1, and nudging
+    a parameter changes nothing.'
+  matters: It is the reason for the division, given by the people who added it.
+  connects: You have followed the same reasoning step by step under "Why the scores are divided".
+  limits: The authors write "we suspect", so the passage gives their explanation and does not prove it.
+- id: qkv-stored
+  kind: misconception
+  belief: Queries, keys and values are looked up in a table that was filled in advance.
+  tempting: The words come from databases, where keys and values are stored and looked up.
+  truth: They are worked out fresh from each word's current numbers, in every layer. What is stored is
+    the parameters used to make them.
+- id: try-sixteen
+  kind: exercise
+  type: calculate
+  question: Two words have dot products of 8 and 4 with a query, and the vectors have 16 numbers each.
+    Work out both scores. Roughly how many times as much attention does the first word get? How would
+    it be without dividing?
+  hint: What is the square root of 16? Then remember what one extra point of score is worth.
+  answer: The scores are 2 and 1, so the first word gets almost three times the attention. Without dividing
+    the gap would be 4 points, and the first would get more than fifty times as much.
+  why: One point multiplies the parts by e, which is almost three. Four points multiply them by e four
+    times over, which is about 55.
+- id: try-same-keys
+  kind: exercise
+  type: apply
+  question: Suppose training went wrong and every word has exactly the same key. What shares does "it"
+    give, and what does its new vector contain?
+  hint: If the keys are equal, what about the scores?
+  answer: All scores are equal, so all shares are equal. The new vector is the plain average of all the
+    values.
+  why: The query can only choose between keys that differ. With equal keys attention can no longer prefer
+    any word, although the values themselves may still be different.
+- id: try-value
+  kind: exercise
+  type: spot_the_error
+  question: 'A friend says: "To make ''ball'' get more attention from ''it'', the model can make the value
+    of ''ball'' larger." What is wrong?'
+  hint: Which of the three vectors take part in the score?
+  answer: The value does not enter the score. A larger value changes what "ball" passes on, not how large
+    its share is. The share depends on the query of "it" and the keys.
+  why: Finding and passing on are separate jobs. The friend may still see a larger effect in the blend,
+    but the attention weight itself has not moved.
+- id: try-suspect
+  kind: exercise
+  type: read_the_paper
+  question: Read the second quote again. The authors write "We suspect". Which part of their explanation
+    could be tested, and how would you test it?
+  hint: Think of something you can measure while you make the keys longer.
+  answer: 'For example: train the same model with short and with long keys, each with and without the
+    division. Look at how extreme the shares become and how small the gradients are. If the explanation
+    is right, only long keys without the division should cause trouble.'
+  why: An explanation is worth testing when it predicts something that could turn out to be false. Here
+    it predicts that length and missing division cause the trouble together.
+- id: close
+  kind: prose
+  heading: Where you are now
+  sentences:
+  - You can now work the attention formula through by hand and say what each symbol is for.
+  - 'Two questions to carry into a paper. When you meet a new kind of attention, which part did they change:
+    the score, the shares or the blend? And is the reason they give something they measured, or something
+    they suspect?'
+  - 'Next: why models run several of these calculations side by side, and what all of it costs.'

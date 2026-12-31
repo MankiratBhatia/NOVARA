@@ -65,7 +65,7 @@ export function BuildPage() {
           </h1>
           <p className="text-muted">The address may be mistyped.</p>
           <p>
-            <Link to="/">Go to the Atlas</Link>
+            <Link to="/atlas">Go to the Atlas</Link>
           </p>
         </section>
       </PageContainer>
@@ -91,7 +91,7 @@ function BuildProgress({ jobId }: { jobId: string }) {
               The build may be old enough to have been removed, or the address may be mistyped.
             </p>
             <p>
-              <Link to="/">Go to the Atlas</Link>
+              <Link to="/atlas">Go to the Atlas</Link>
             </p>
           </section>
         ) : (
@@ -296,13 +296,15 @@ function BuildView({
  */
 function TryAgain({ topic }: { topic: string }) {
   const prefill =
-    topic.length > 0 && topic.length <= TOPIC_MAX ? `/?topic=${encodeURIComponent(topic)}` : "/";
+    topic.length > 0 && topic.length <= TOPIC_MAX
+      ? `/atlas?topic=${encodeURIComponent(topic)}`
+      : "/atlas";
   return (
     <p className="flex flex-wrap gap-2 pt-1">
       <Link to={prefill} className={buttonClass("primary", "sm")}>
         Try again
       </Link>
-      <Link to="/" className={buttonClass("secondary", "sm")}>
+      <Link to="/atlas" className={buttonClass("secondary", "sm")}>
         Back to the Atlas
       </Link>
     </p>

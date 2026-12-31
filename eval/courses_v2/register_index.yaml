@@ -1,0 +1,1647 @@
+# Public register index (protocol 6.5; DR-8, DR-23, DR-24, DR-26). Written by the eval-engineer;
+# lesson writers read it and never open the sealed registers it belongs to.
+#
+# algorithms: use exactly these ids, symbols, bounds and steps in a `complexity` block.
+# - signature: how a function is recognised. It calls a name of `requires`, or it is itself defined
+#   under a name of `own_names`; and it calls no name of `excludes`. Variants are tried in the order
+#   of `priority`. An own name counts only for the function that has it, never for one that calls it.
+#   Name the algorithm in `implements` too: a function `rrf` that calls `sort` also looks like
+#   `topk_brute`.
+# - variables: `lower` is an integer, `upper` a variable that bounds it, or null.
+# - constants: values that are fixed, not variables.
+# - assumptions: the procedure your code and rows are held to, and what is not counted. `ivf`, `pq`
+#   and `bm25` select by sorting; code that selects with a heap there matches no variant.
+# - steps: a step with several units needs a row in at least one of them; the row's `component` must
+#   be the unit's. An optional step needs a row, or a `not_applicable` with its reason.
+#
+# attribution: names that need a credit. A name that is not here needs none.
+# - aliases: other spellings of the name. Each spelling you use needs its own credit, and so does a
+#   name whose first letter is a capital only because it starts a sentence.
+# - not_creditable: spellings that no accepted source contains, so no credit for them can pass. Use
+#   another spelling; these may stand only inside a quote.
+# - not_usable_yet: the source is not stored yet. No spelling of the name may be used outside a quote.
+version: 2
+frozen_on: '2026-12-30'
+stage: before any v2 lesson existed
+distributions:
+- id: hnsw_level_draws
+  text: The vectors, their order and the query are any fixed ones; each node's level is drawn independently,
+    as the procedure of contract 6.2.3 draws it. The mean is over the level draws.
+sequences: []
+algorithms:
+- id: topk_brute
+  names:
+  - brute-force search
+  - exact top-k search
+  - exhaustive search
+  variants:
+  - id: heap
+    priority: 1
+    signature:
+      requires:
+      - heappush
+      - heappushpop
+      - heapreplace
+      excludes: []
+      own_names: []
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance or similarity of two whole vectors
+    - id: A4
+      text: entries are (score, id), ordered by score descending, then by id ascending; two entries are
+        compared as the contract compares tuples, so a tie costs more
+    - id: A5
+      text: the query vector is an input and is not counted
+    - id: A6
+      text: a heap keeps the best entries seen so far, with the worst of them at the root; scores are
+        streamed, not buffered; a better entry replaces the root and is sifted down
+    operations:
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+      - unit: distance_evaluations
+        component: work
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.heap
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.order_result
+      status: optional
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.order_copy
+      status: optional
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.order_auxiliary
+      status: optional
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+        component: payload
+    - id: space.ids
+      status: required
+      units:
+      - unit: entries
+        shape: id
+        component: overhead
+  - id: full_sort
+    priority: 2
+    signature:
+      requires:
+      - sort
+      - sorted
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+      - heapify
+      - nlargest
+      own_names: []
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance or similarity of two whole vectors
+    - id: A3
+      text: sort returns a new list, is a bottom-up merge sort, and always allocates an auxiliary buffer
+        (DR-9)
+    - id: A4
+      text: entries are (score, id), ordered by score descending, then by id ascending; two entries are
+        compared as the contract compares tuples, so a tie costs more
+    - id: A5
+      text: the query vector is an input and is not counted
+    operations:
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+      - unit: distance_evaluations
+        component: work
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.sorted_copy
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.sort_auxiliary
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+        component: payload
+    - id: space.ids
+      status: required
+      units:
+      - unit: entries
+        shape: id
+        component: overhead
+- id: dot_product
+  names:
+  - dot product
+  - inner product
+  variants:
+  - id: direct
+    priority: 1
+    signature:
+      requires: []
+      excludes: []
+      own_names:
+      - dot
+    variables:
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    constants: []
+    assumptions:
+    - id: A1
+      text: a multiply-add is one multiplication and one addition into an accumulator that starts at zero
+    operations:
+      query: required
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+- id: l2_distance
+  names:
+  - Euclidean distance
+  - L2 distance
+  variants:
+  - id: direct
+    priority: 1
+    signature:
+      requires: []
+      excludes: []
+      own_names:
+      - l2_distance
+    variables:
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    constants: []
+    assumptions:
+    - id: A1
+      text: squaring a difference and adding it counts as a multiply-add; the subtractions and the square
+        root are not counted (contract 6.2.3, 6.2.6)
+    operations:
+      query: required
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+- id: hnsw
+  names:
+  - HNSW
+  - Hierarchical Navigable Small World
+  variants:
+  - id: simple_neighbours
+    priority: 1
+    signature:
+      requires:
+      - search_layer
+      excludes: []
+      own_names: []
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: M
+      meaning: links a new node makes on a layer
+      lower: 2
+      upper: null
+    - symbol: ef_construction
+      meaning: size of the result list while building
+      lower: 1
+      upper: null
+    - symbol: ef
+      meaning: size of the result list while searching
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance of two whole vectors; for l2 the subtractions
+        are not counted
+    - id: A3
+      text: the procedure of contract 6.2.3, with its simple choice of neighbours; it is not claimed to
+        equal any library or the published heuristic
+    - id: A4
+      text: comparisons inside the candidate and result lists are not counted, since no structure is declared
+        for them
+    - id: A5
+      text: the level draws are treated as independent uniform draws
+    operations:
+      build: required
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: build.search
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+      - unit: node_visits
+        component: work
+    - id: build.shrink
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: auxiliary_work
+    - id: query.search
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+      - unit: node_visits
+        component: work
+    - id: query.visited
+      status: required
+      units:
+      - unit: entries
+        shape: id
+        component: overhead
+    - id: query.candidates
+      status: required
+      units:
+      - unit: entries
+        shape: distance,id
+        component: overhead
+    - id: query.results
+      status: required
+      units:
+      - unit: entries
+        shape: distance,id
+        component: overhead
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+        component: payload
+    - id: space.links
+      status: required
+      units:
+      - unit: entries
+        shape: id
+        component: overhead
+    - id: space.levels
+      status: required
+      units:
+      - unit: entries
+        shape: level
+        component: overhead
+- id: ivf
+  names:
+  - inverted file index
+  - inverted-file index
+  variants:
+  - id: flat
+    priority: 1
+    signature:
+      requires:
+      - probe_lists
+      - assign_list
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+      own_names: []
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: C
+      meaning: number of centroids, one list each
+      lower: 1
+      upper: null
+    - symbol: nprobe
+      meaning: number of lists searched
+      lower: 1
+      upper: C
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: a distance evaluation is the stated distance or similarity of two whole vectors
+    - id: A3
+      text: the centroids are given; training them is not counted
+    - id: A4
+      text: both selections, of lists and of results, sort (score, id) entries with the sort of the standard
+        list; its own copy and auxiliary buffer are not listed as steps of their own
+    - id: A5
+      text: the lists hold ids; the vectors are kept once, unchanged
+    - id: A6
+      text: the query is compared with every centroid, the lists of the nearest centroids are scanned
+        in full, and every scanned vector is scored exactly
+    operations:
+      build: required
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: build.assign
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+      - unit: multiply_adds
+        component: work
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.probe
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+      - unit: multiply_adds
+        component: work
+    - id: query.centroid_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.select_lists
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.scan
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+      - unit: multiply_adds
+        component: work
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: space.vectors
+      status: required
+      units:
+      - unit: bytes
+        component: payload
+    - id: space.centroids
+      status: required
+      units:
+      - unit: bytes
+        component: overhead
+    - id: space.lists
+      status: required
+      units:
+      - unit: entries
+        shape: id
+        component: overhead
+- id: pq
+  names:
+  - product quantization
+  - product quantisation
+  variants:
+  - id: adc
+    priority: 1
+    signature:
+      requires:
+      - encode_subvector
+      - distance_table
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+      own_names: []
+    variables:
+    - symbol: N
+      meaning: number of stored vectors
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: length of a vector
+      lower: 1
+      upper: null
+    - symbol: m
+      meaning: number of sub-vectors; divides d
+      lower: 1
+      upper: d
+    - symbol: K
+      meaning: codewords per codebook
+      lower: 2
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: vectors are stored as 32-bit floats
+    - id: A2
+      text: in encoding and in the distance table, a distance evaluation is between a sub-vector and a
+        codeword; the subtractions are not counted
+    - id: A3
+      text: the codebooks are given; training them is not counted
+    - id: A4
+      text: the selection sorts (score, id) entries with the sort of the standard list; its own copy and
+        auxiliary buffer are not listed as steps of their own
+    - id: A5
+      text: every stored code is scored by adding entries of the distance table; scoring one code counts
+        as one evaluation of the approximate distance, and the additions have no unit of their own
+    - id: A6
+      text: a code is packed into whole bytes per vector; the position of a code is its id, so no ids
+        are stored; the original vectors are not kept
+    operations:
+      build: required
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: build.encode
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+      - unit: multiply_adds
+        component: work
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.table
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+      - unit: multiply_adds
+        component: work
+    - id: query.table_memory
+      status: required
+      units:
+      - unit: entries
+        shape: distance
+        component: overhead
+    - id: query.scan
+      status: required
+      units:
+      - unit: distance_evaluations
+        component: work
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: space.codes
+      status: required
+      units:
+      - unit: bytes
+        component: payload
+    - id: space.codebooks
+      status: required
+      units:
+      - unit: bytes
+        component: overhead
+- id: full_attention
+  names:
+  - full attention
+  - self-attention
+  - scaled dot-product attention
+  variants:
+  - id: no_mask
+    priority: 1
+    signature:
+      requires:
+      - attention_weights
+      excludes: []
+      own_names: []
+    variables:
+    - symbol: n
+      meaning: number of tokens
+      lower: 1
+      upper: null
+    - symbol: d
+      meaning: width of a token vector, over all heads
+      lower: 1
+      upper: null
+    - symbol: h
+      meaning: number of heads; divides d
+      lower: 1
+      upper: d
+    constants:
+    - name: bytes_per_value
+      value: 4
+      meaning: bytes of one stored value, a 32-bit float
+    assumptions:
+    - id: A1
+      text: scores are stored as 32-bit floats
+    - id: A2
+      text: every token attends to every token; there is no mask
+    - id: A3
+      text: the projections, the scaling, the softmax and the stored inputs and outputs are not counted
+        (contract 6.2.1)
+    - id: A4
+      text: the scores of all heads are held at once
+    operations:
+      query: required
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+    - id: query.combine
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+    - id: query.score_matrix
+      status: required
+      units:
+      - unit: entries
+        shape: score
+        component: overhead
+      - unit: bytes
+        component: overhead
+- id: bm25
+  names:
+  - BM25
+  - Okapi BM25
+  variants:
+  - id: inverted_index
+    priority: 1
+    signature:
+      requires:
+      - postings
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+      own_names: []
+    variables:
+    - symbol: N
+      meaning: number of documents
+      lower: 1
+      upper: null
+    - symbol: T
+      meaning: 'postings in the index: pairs of a term and a document that holds it'
+      lower: 1
+      upper: null
+    - symbol: V
+      meaning: distinct terms in the index
+      lower: 1
+      upper: T
+    - symbol: P
+      meaning: postings of the terms of the query
+      lower: 1
+      upper: T
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants: []
+    assumptions:
+    - id: A1
+      text: 'one contribution of a term to a document counts as one multiply-add into the score of the
+        document: the weight of the term times its frequency part, whose own arithmetic is not counted'
+    - id: A2
+      text: the selection sorts (score, id) entries with the sort of the standard list; its own copy and
+        auxiliary buffer are not listed as steps of their own
+    - id: A3
+      text: every document has an accumulator, whether or not it holds a query term; setting the accumulators
+        to zero is not counted
+    - id: A4
+      text: document frequencies and lengths are stored when the index is built
+    operations:
+      build: optional
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+      - unit: scalar_writes
+        component: work
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.accumulators
+      status: required
+      units:
+      - unit: entries
+        shape: score
+        component: overhead
+    - id: space.postings
+      status: required
+      units:
+      - unit: entries
+        shape: id,tf
+        component: payload
+    - id: space.dictionary
+      status: required
+      units:
+      - unit: entries
+        shape: df,term
+        component: overhead
+    - id: space.lengths
+      status: required
+      units:
+      - unit: entries
+        shape: length
+        component: overhead
+  - id: exhaustive
+    priority: 2
+    signature:
+      requires:
+      - term_frequency
+      excludes:
+      - heappush
+      - heappushpop
+      - heapreplace
+      own_names: []
+    variables:
+    - symbol: N
+      meaning: number of documents
+      lower: 1
+      upper: null
+    - symbol: u
+      meaning: distinct terms of the query
+      lower: 1
+      upper: null
+    - symbol: W
+      meaning: tokens in all documents
+      lower: 1
+      upper: null
+    - symbol: k
+      meaning: number of results asked for
+      lower: 1
+      upper: N
+    constants: []
+    assumptions:
+    - id: A1
+      text: 'one contribution of a term to a document counts as one multiply-add into the score of the
+        document: the weight of the term times its frequency part, whose own arithmetic is not counted'
+    - id: A2
+      text: the selection sorts (score, id) entries with the sort of the standard list; its own copy and
+        auxiliary buffer are not listed as steps of their own
+    - id: A3
+      text: every document is scored for every distinct query term, a term it does not hold included,
+        as bm25_terms does; reading the tokens to find the frequencies is not counted, since no unit describes
+        comparing texts
+    operations:
+      query: required
+      insert: optional
+      delete: optional
+    steps:
+    - id: query.score
+      status: required
+      units:
+      - unit: multiply_adds
+        component: work
+    - id: query.select
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+    - id: query.result
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.score_buffer
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: space.documents
+      status: required
+      units:
+      - unit: entries
+        shape: token
+        component: payload
+- id: rrf
+  names:
+  - reciprocal rank fusion
+  - rank fusion
+  variants:
+  - id: dictionary
+    priority: 1
+    signature:
+      requires: []
+      excludes: []
+      own_names:
+      - rrf
+    variables:
+    - symbol: L
+      meaning: number of ranked lists
+      lower: 1
+      upper: null
+    - symbol: U
+      meaning: distinct ids over all lists
+      lower: 1
+      upper: null
+    - symbol: n
+      meaning: length of each list
+      lower: 1
+      upper: U
+    constants: []
+    assumptions:
+    - id: A1
+      text: all lists have the same length, no list holds an id twice, and every distinct id is in some
+        list
+    - id: A2
+      text: each ranked id adds a term to the total of its id; the additions are not multiply-adds, since
+        the term is a quotient
+    - id: A3
+      text: the totals are put in order with the sort of the standard list; its own copy and auxiliary
+        buffer are not listed as steps of their own
+    operations:
+      query: required
+    steps:
+    - id: query.accumulate
+      status: required
+      units:
+      - unit: scalar_writes
+        component: work
+    - id: query.totals
+      status: required
+      units:
+      - unit: entries
+        shape: id,score
+        component: overhead
+    - id: query.order_totals
+      status: required
+      units:
+      - unit: scalar_comparisons
+        component: auxiliary_work
+attribution:
+- name: RAG
+  aliases:
+  - Retrieval-Augmented Generation
+  - retrieval-augmented generation
+  - Retrieval Augmented Generation
+  - retrieval augmented generation
+  kind: method
+  not_creditable:
+  - Retrieval Augmented Generation
+  - retrieval augmented generation
+- name: RAG-Sequence
+  aliases: []
+  kind: method
+- name: RAG-Token
+  aliases: []
+  kind: method
+- name: Fusion-in-Decoder
+  aliases:
+  - FiD
+  kind: method
+  not_creditable:
+  - FiD
+- name: DPR
+  aliases:
+  - Dense Passage Retriever
+  - Dense Passage Retrieval
+  kind: method
+- name: FLARE
+  aliases: []
+  kind: method
+- name: Self-RAG
+  aliases:
+  - SELF-RAG
+  kind: method
+  not_creditable:
+  - SELF-RAG
+- name: Ragas
+  aliases:
+  - RAGAS
+  - RAGAs
+  kind: framework
+  not_creditable:
+  - RAGAS
+  - RAGAs
+- name: BEIR
+  aliases:
+  - Benchmarking-IR
+  kind: benchmark
+- name: TriviaQA
+  aliases: []
+  kind: dataset
+- name: HotpotQA
+  aliases:
+  - HotPotQA
+  - HotPotQa
+  kind: dataset
+  not_creditable:
+  - HotPotQA
+  - HotPotQa
+- name: HNSW
+  aliases:
+  - Hierarchical NSW
+  - Hierarchical Navigable Small World
+  kind: method
+- name: InfoNCE
+  aliases: []
+  kind: loss
+- name: Contrastive Predictive Coding
+  aliases:
+  - CPC
+  kind: method
+- name: Sentence-BERT
+  aliases:
+  - SBERT
+  kind: method
+- name: Contriever
+  aliases: []
+  kind: method
+- name: E5
+  aliases: []
+  kind: method
+- name: CCPairs
+  aliases: []
+  kind: dataset
+- name: BERT
+  aliases: []
+  kind: architecture
+- name: T5
+  aliases:
+  - Text-to-Text Transfer Transformer
+  kind: architecture
+- name: GPT-3
+  aliases: []
+  kind: architecture
+- name: GPT-4
+  aliases: []
+  kind: architecture
+- name: Llama 2
+  aliases: []
+  kind: architecture
+- name: Llama 3
+  aliases: []
+  kind: architecture
+- name: Longformer
+  aliases: []
+  kind: architecture
+- name: Transformer
+  aliases:
+  - transformer
+  kind: architecture
+- name: Scaled Dot-Product Attention
+  aliases:
+  - scaled dot-product attention
+  kind: method
+- name: Multi-Head Attention
+  aliases:
+  - multi-head attention
+  kind: method
+- name: chain-of-thought prompting
+  aliases:
+  - Chain-of-thought prompting
+  - Chain-of-Thought Prompting
+  - chain-of-thought
+  - Chain-of-Thought
+  - CoT
+  kind: method
+  not_creditable:
+  - CoT
+- name: Adam
+  aliases: []
+  kind: method
+- name: layer normalization
+  aliases:
+  - Layer Normalization
+  - LayerNorm
+  kind: method
+  not_creditable:
+  - LayerNorm
+- name: BPE
+  aliases:
+  - byte pair encoding
+  - byte-pair encoding
+  - Byte Pair Encoding
+  kind: method
+  not_creditable:
+  - byte-pair encoding
+- name: Naive RAG
+  aliases: []
+  kind: taxonomy
+- name: Advanced RAG
+  aliases: []
+  kind: taxonomy
+- name: Modular RAG
+  aliases: []
+  kind: taxonomy
+- name: Seven Failure Points
+  aliases:
+  - seven failure points
+  kind: taxonomy
+  not_creditable:
+  - seven failure points
+- name: RGB
+  aliases: []
+  kind: benchmark
+- name: MultiHop-RAG
+  aliases: []
+  kind: dataset
+- name: MIRAGE
+  aliases: []
+  kind: benchmark
+- name: MedRAG
+  aliases: []
+  kind: framework
+- name: RAGGED
+  aliases: []
+  kind: framework
+- name: Blended RAG
+  aliases: []
+  kind: method
+- name: LoRAG
+  aliases: []
+  kind: framework
+- name: DuetRAG
+  aliases: []
+  kind: framework
+- name: SAM-RAG
+  aliases: []
+  kind: method
+- name: CalibRAG
+  aliases: []
+  kind: method
+- name: VISA
+  aliases: []
+  kind: method
+- name: DH-RAG
+  aliases: []
+  kind: method
+- name: SCAN
+  aliases: []
+  kind: method
+- name: HIRAG
+  aliases: []
+  kind: method
+- name: CARE
+  aliases: []
+  kind: method
+- name: HetaRAG
+  aliases: []
+  kind: framework
+- name: RAC
+  aliases: []
+  kind: framework
+- name: DF-RAG
+  aliases: []
+  kind: method
+- name: IGMiRAG
+  aliases: []
+  kind: framework
+- name: MASS-RAG
+  aliases: []
+  kind: method
+- name: ClusterRAG
+  aliases: []
+  kind: method
+- name: ISO-RAG
+  aliases: []
+  kind: framework
+- name: SA-RAG
+  aliases: []
+  kind: method
+- name: O-RAG
+  aliases:
+  - Opinion-Aware RAG
+  kind: method
+- name: VideoRAG
+  aliases: []
+  kind: framework
+- name: GFM-RAG
+  aliases: []
+  kind: method
+- name: KG-Infused RAG
+  aliases: []
+  kind: framework
+- name: Auto-RAG
+  aliases: []
+  kind: method
+- name: MAIN-RAG
+  aliases: []
+  kind: framework
+- name: Vendi-RAG
+  aliases: []
+  kind: framework
+- name: Stop-RAG
+  aliases: []
+  kind: method
+- name: FAIR-RAG
+  aliases: []
+  kind: framework
+- name: LitSearch
+  aliases: []
+  kind: benchmark
+- name: OP-RAG
+  aliases: []
+  kind: method
+- name: CommunityKG-RAG
+  aliases: []
+  kind: framework
+- name: Collab-RAG
+  aliases: []
+  kind: framework
+- name: PA-RAG
+  aliases: []
+  kind: method
+- name: RAG-Star
+  aliases: []
+  kind: method
+- name: SimGRAG
+  aliases: []
+  kind: method
+- name: Embodied-RAG
+  aliases: []
+  kind: framework
+- name: ALoFTRAG
+  aliases: []
+  kind: framework
+- name: L-RAG
+  aliases: []
+  kind: framework
+- name: Q-RAG
+  aliases: []
+  kind: method
+- name: MedRGB
+  aliases: []
+  kind: benchmark
+- name: LOFT
+  aliases: []
+  kind: benchmark
+- name: LaPraDoR
+  aliases: []
+  kind: method
+- name: SPAR
+  aliases: []
+  kind: method
+- name: Tevatron
+  aliases: []
+  kind: framework
+- name: AR-RAG
+  aliases: []
+  kind: method
+- name: RAGO
+  aliases: []
+  kind: framework
+- name: WavRAG
+  aliases: []
+  kind: framework
+- name: CG-RAG
+  aliases: []
+  kind: framework
+- name: DoTA-RAG
+  aliases: []
+  kind: method
+- name: CDF-RAG
+  aliases: []
+  kind: framework
+- name: MetRag
+  aliases: []
+  kind: framework
+- name: QA-RAG
+  aliases: []
+  kind: method
+- name: RAGPart
+  aliases: []
+  kind: method
+- name: RAGMask
+  aliases: []
+  kind: method
+- name: Reward-RAG
+  aliases: []
+  kind: method
+- name: R2AG
+  aliases:
+  - R^2AG
+  kind: method
+- name: T-RAG
+  aliases: []
+  kind: framework
+- name: CoRAG
+  aliases: []
+  kind: framework
+- name: RAG-Stack
+  aliases: []
+  kind: framework
+- name: BM25
+  aliases:
+  - Okapi BM25
+  kind: method
+  not_usable_yet: true
+- name: TF-IDF
+  aliases:
+  - tf-idf
+  kind: method
+  not_usable_yet: true
+- name: Reciprocal Rank Fusion
+  aliases:
+  - reciprocal rank fusion
+  - RRF
+  kind: method
+  not_usable_yet: true
+- name: product quantization
+  aliases:
+  - Product Quantization
+  - product quantisation
+  - PQ
+  kind: method
+  not_usable_yet: true
+- name: IVFADC
+  aliases:
+  - IVFPQ
+  - IVF-PQ
+  kind: method
+  not_usable_yet: true
+- name: OPQ
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: FAISS
+  aliases:
+  - Faiss
+  kind: framework
+  not_usable_yet: true
+- name: dual encoder
+  aliases:
+  - dual-encoder
+  - bi-encoder
+  kind: architecture
+  not_usable_yet: true
+- name: NSW
+  aliases:
+  - Navigable Small World
+  kind: method
+  not_usable_yet: true
+- name: HyDE
+  aliases:
+  - hypothetical document embeddings
+  - Hypothetical Document Embeddings
+  kind: method
+  not_usable_yet: true
+- name: Rewrite-Retrieve-Read
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RAG-Fusion
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Step-back Prompting
+  aliases:
+  - Step-Back Prompting
+  - step-back prompting
+  kind: method
+  not_usable_yet: true
+- name: CRAG
+  aliases:
+  - Corrective RAG
+  kind: method
+  not_usable_yet: true
+- name: IRCoT
+  aliases:
+  - IR-CoT
+  kind: method
+  not_usable_yet: true
+- name: ITER-RETGEN
+  aliases:
+  - Iter-RetGen
+  kind: method
+  not_usable_yet: true
+- name: ReAct
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Self-Ask
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Demonstrate-Search-Predict
+  aliases:
+  - DSP
+  kind: framework
+  not_usable_yet: true
+- name: Adaptive-RAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: GraphRAG
+  aliases:
+  - Graph RAG
+  kind: method
+  not_usable_yet: true
+- name: LightRAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: PathRAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: HippoRAG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RAPTOR
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: MetaRAG
+  aliases:
+  - Metacognitive Retrieval Augmented Generation
+  kind: framework
+  not_usable_yet: true
+- name: ARES
+  aliases: []
+  kind: framework
+  not_usable_yet: true
+- name: RAGChecker
+  aliases: []
+  kind: framework
+  not_usable_yet: true
+- name: MTEB
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: MS MARCO
+  aliases:
+  - MSMARCO
+  - MS-MARCO
+  kind: dataset
+  not_usable_yet: true
+- name: Natural Questions
+  aliases:
+  - NaturalQuestions
+  - NQ
+  kind: dataset
+  not_usable_yet: true
+- name: WebQuestions
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: SQuAD
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: PopQA
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: KILT
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: FEVER
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: MuSiQue
+  aliases: []
+  kind: dataset
+  not_usable_yet: true
+- name: 2WikiMultihopQA
+  aliases:
+  - 2WikiMultiHopQA
+  kind: dataset
+  not_usable_yet: true
+- name: ALCE
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: TruthfulQA
+  aliases: []
+  kind: benchmark
+  not_usable_yet: true
+- name: ColBERT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: ColBERTv2
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: SPLADE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: monoBERT
+  aliases:
+  - MonoBERT
+  kind: method
+  not_usable_yet: true
+- name: RankGPT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: ANCE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RocketQA
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: REALM
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RETRO
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: kNN-LM
+  aliases:
+  - KNN-LM
+  kind: method
+  not_usable_yet: true
+- name: Atlas
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: REPLUG
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RA-DIT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RAFT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RECOMP
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: LLMLingua
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: LongLLMLingua
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Toolformer
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: WebGPT
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: SimCSE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: MoCo
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: BGE
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: Matryoshka Representation Learning
+  aliases:
+  - MRL
+  kind: method
+  not_usable_yet: true
+- name: CLIP
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: ColPali
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: word2vec
+  aliases:
+  - Word2Vec
+  kind: method
+  not_usable_yet: true
+- name: GloVe
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RoBERTa
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: BART
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: GPT-2
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: LLaMA
+  aliases: []
+  kind: architecture
+  not_usable_yet: true
+- name: WordPiece
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: SentencePiece
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: LoRA
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: RoPE
+  aliases:
+  - Rotary Positional Embedding
+  - rotary positional embeddings
+  kind: method
+  not_usable_yet: true
+- name: ALiBi
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: FlashAttention
+  aliases: []
+  kind: method
+  not_usable_yet: true
+- name: BERTScore
+  aliases: []
+  kind: metric
+  not_usable_yet: true
+- name: ROUGE
+  aliases: []
+  kind: metric
+  not_usable_yet: true
+- name: BLEU
+  aliases: []
+  kind: metric
+  not_usable_yet: true
+- name: Maximal Marginal Relevance
+  aliases:
+  - MMR
+  - maximal marginal relevance
+  kind: method
+  not_usable_yet: true

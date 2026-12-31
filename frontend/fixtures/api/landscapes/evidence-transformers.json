@@ -1,0 +1,519 @@
+{
+  "name": "evidence-transformers",
+  "recorded_at": "2026-12-31T08:46:57.829Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/transformers/graph/evidence"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "links": [
+      {
+        "source": "paper:1910.03771",
+        "target": "concept:330",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Transformers"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Transformer architectures have facilitated building higher-capacity models and pretraining has made it possible to effectively utilize this capacity for a wide variety of tasks. \\textit{Transformers} is an open-source library with the goal of opening up these advances to the wider machine learning community.",
+            "char_start": 125,
+            "char_end": 434,
+            "quote_start": 311,
+            "quote_end": 323
+          }
+        ]
+      },
+      {
+        "source": "paper:1910.03771",
+        "target": "concept:330",
+        "relation": "USES",
+        "read_as": [
+          "Transformer architectures"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Transformer architectures have facilitated building higher-capacity models and pretraining has made it possible to effectively utilize this capacity for a wide variety of tasks. \\textit{Transformers} is an open-source library with the goal of opening up these advances to the wider machine learning community.",
+            "char_start": 125,
+            "char_end": 434,
+            "quote_start": 125,
+            "quote_end": 301
+          }
+        ]
+      },
+      {
+        "source": "paper:1910.03771",
+        "target": "concept:341",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "natural language processing"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Recent progress in natural language processing has been driven by advances in both model architecture and model pretraining.",
+            "char_start": 0,
+            "char_end": 124,
+            "quote_start": 0,
+            "quote_end": 123
+          }
+        ]
+      },
+      {
+        "source": "paper:2011.04006",
+        "target": "concept:352",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "LRA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "This paper proposes a systematic and unified benchmark, LRA, specifically focused on evaluating model quality under long-context scenarios.",
+            "char_start": 571,
+            "char_end": 710,
+            "quote_start": 627,
+            "quote_end": 630
+          }
+        ]
+      },
+      {
+        "source": "paper:2101.01169",
+        "target": "concept:283",
+        "relation": "SURVEYS",
+        "read_as": [
+          "self-attention"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We start with an introduction to fundamental concepts behind the success of Transformers i.e., self-attention, large-scale pre-training, and bidirectional encoding.",
+            "char_start": 1002,
+            "char_end": 1166,
+            "quote_start": 1002,
+            "quote_end": 1165
+          }
+        ]
+      },
+      {
+        "source": "paper:2101.01169",
+        "target": "concept:84",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "object detection"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We then cover extensive applications of transformers in vision including popular recognition tasks (e.g., image classification, object detection, action recognition, and segmentation), generative modeling, multi-modal tasks (e.g., visual-question answering, visual reasoning, and visual grounding), video processing (e.g., activity recognition, video forecasting), low-level vision (e.g., image super-resolution, image enhancement, and colorization) and 3D analysis (e.g., point cloud classification and segmentation).",
+            "char_start": 1167,
+            "char_end": 1685,
+            "quote_start": 1240,
+            "quote_end": 1349
+          }
+        ]
+      },
+      {
+        "source": "paper:2105.14424",
+        "target": "concept:283",
+        "relation": "USES",
+        "read_as": [
+          "self-attention mechanism"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We further conduct experiments to assess the effectiveness of the hybrid transformer and explore the advantage of self-attention mechanism.",
+            "char_start": 796,
+            "char_end": 935,
+            "quote_start": 885,
+            "quote_end": 934
+          }
+        ]
+      },
+      {
+        "source": "paper:2110.08037",
+        "target": "concept:283",
+        "relation": "USES",
+        "read_as": [
+          "self-attention"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "With the help of self-attention, our model was able to generalize and apply to different problems without a single modification.",
+            "char_start": 388,
+            "char_end": 516,
+            "quote_start": 388,
+            "quote_end": 515
+          }
+        ]
+      },
+      {
+        "source": "paper:2110.08037",
+        "target": "concept:382",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "tensor-to-image"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this paper, we utilized a vision transformer-based custom-designed model, tensor-to-image, for the image to image translation.",
+            "char_start": 258,
+            "char_end": 387,
+            "quote_start": 335,
+            "quote_end": 350
+          }
+        ]
+      },
+      {
+        "source": "paper:2202.07125",
+        "target": "concept:356",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "classification"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "From the perspective of applications, we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification.",
+            "char_start": 827,
+            "char_end": 987,
+            "quote_start": 865,
+            "quote_end": 986
+          }
+        ]
+      },
+      {
+        "source": "paper:2205.07417",
+        "target": "concept:283",
+        "relation": "SURVEYS",
+        "read_as": [
+          "self-attention mechanism"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Furthermore, we present the results of an investigation of the variants and improvements of the self-attention mechanism in 3D.",
+            "char_start": 981,
+            "char_end": 1108,
+            "quote_start": 994,
+            "quote_end": 1107
+          }
+        ]
+      },
+      {
+        "source": "paper:2205.07417",
+        "target": "concept:330",
+        "relation": "SURVEYS",
+        "read_as": [
+          "Transformer"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We start by introducing the theory of the Transformer architecture and reviewing its applications in 2D/3D fields.",
+            "char_start": 678,
+            "char_end": 792,
+            "quote_start": 678,
+            "quote_end": 791
+          }
+        ]
+      },
+      {
+        "source": "paper:2205.07417",
+        "target": "concept:356",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "classification"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To demonstrate the superiority of Transformers in point cloud analysis, we present comprehensive comparisons of various Transformer-based methods for classification, segmentation, and object detection.",
+            "char_start": 1109,
+            "char_end": 1310,
+            "quote_start": 1181,
+            "quote_end": 1309
+          }
+        ]
+      },
+      {
+        "source": "paper:2205.07417",
+        "target": "concept:84",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "object detection"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To demonstrate the superiority of Transformers in point cloud analysis, we present comprehensive comparisons of various Transformer-based methods for classification, segmentation, and object detection.",
+            "char_start": 1109,
+            "char_end": 1310,
+            "quote_start": 1181,
+            "quote_end": 1309
+          }
+        ]
+      },
+      {
+        "source": "paper:2207.03041",
+        "target": "concept:283",
+        "relation": "SURVEYS",
+        "read_as": [
+          "self-attention mechanism"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Due to the powerful capability of self-attention mechanism in transformers, researchers develop the vision transformers for a variety of computer vision tasks, such as image recognition, object detection, image segmentation, pose estimation, and 3D reconstruction.",
+            "char_start": 73,
+            "char_end": 337,
+            "quote_start": 73,
+            "quote_end": 231
+          }
+        ]
+      },
+      {
+        "source": "paper:2207.03041",
+        "target": "concept:84",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "object detection"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Due to the powerful capability of self-attention mechanism in transformers, researchers develop the vision transformers for a variety of computer vision tasks, such as image recognition, object detection, image segmentation, pose estimation, and 3D reconstruction.",
+            "char_start": 73,
+            "char_end": 337,
+            "quote_start": 233,
+            "quote_end": 336
+          }
+        ]
+      },
+      {
+        "source": "paper:2211.13184",
+        "target": "concept:337",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "TorchScale"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this work, we present TorchScale, an open-source toolkit that allows researchers and developers to scale up Transformers efficiently and effectively.",
+            "char_start": 202,
+            "char_end": 354,
+            "quote_start": 227,
+            "quote_end": 237
+          }
+        ]
+      },
+      {
+        "source": "paper:2307.00067",
+        "target": "concept:330",
+        "relation": "SURVEYS",
+        "read_as": [
+          "Transformers"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Transformer is a type of deep learning architecture initially developed to solve general-purpose Natural Language Processing (NLP) tasks and has subsequently been adapted in many fields, including healthcare.",
+            "char_start": 208,
+            "char_end": 416,
+            "quote_start": 208,
+            "quote_end": 344
+          }
+        ]
+      },
+      {
+        "source": "paper:2311.07184",
+        "target": "concept:344",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Cross-Axis Transformer"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this paper, we introduce the Cross-Axis Transformer.",
+            "char_start": 348,
+            "char_end": 403,
+            "quote_start": 380,
+            "quote_end": 402
+          }
+        ]
+      },
+      {
+        "source": "paper:2311.17633",
+        "target": "concept:330",
+        "relation": "SURVEYS",
+        "read_as": [
+          "Transformer"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "This includes a description of the standard Transformer architecture, a series of model refinements, and common applications.",
+            "char_start": 227,
+            "char_end": 352,
+            "quote_start": 227,
+            "quote_end": 351
+          }
+        ]
+      },
+      {
+        "source": "paper:2311.17633",
+        "target": "concept:341",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "natural language processing"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Transformers have dominated empirical machine learning models of natural language processing.",
+            "char_start": 0,
+            "char_end": 93,
+            "quote_start": 0,
+            "quote_end": 92
+          }
+        ]
+      },
+      {
+        "source": "paper:2404.00672",
+        "target": "concept:348",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Token Expansion"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this paper, we propose a novel token growth scheme Token Expansion (termed ToE) to achieve consistent training acceleration for ViTs.",
+            "char_start": 479,
+            "char_end": 615,
+            "quote_start": 533,
+            "quote_end": 548
+          }
+        ]
+      },
+      {
+        "source": "paper:2408.04040",
+        "target": "concept:357",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Amurth2"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We implemented our algorithm in a tool, Amurth2, and used it to synthesize abstract transformers for two product domains -- SAFE and JSAI -- available within the SAFEstr framework for JavaScript program analysis.",
+            "char_start": 1226,
+            "char_end": 1438,
+            "quote_start": 1266,
+            "quote_end": 1273
+          }
+        ]
+      },
+      {
+        "source": "paper:2411.03855",
+        "target": "concept:342",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "MambaPEFT"
+        ],
+        "sentences": [
+          {
+            "source": "title",
+            "text": "MambaPEFT: Exploring Parameter-Efficient Fine-Tuning for Mamba",
+            "char_start": 0,
+            "char_end": 62,
+            "quote_start": 0,
+            "quote_end": 9
+          }
+        ]
+      },
+      {
+        "source": "paper:2506.22084",
+        "target": "concept:283",
+        "relation": "USES",
+        "read_as": [
+          "self-attention"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We show how Transformers can be viewed as message passing GNNs operating on fully connected graphs of tokens, where the self-attention mechanism capture the relative importance of all tokens w.r.t. each-other, and positional encodings provide hints about sequential ordering or structure.",
+            "char_start": 190,
+            "char_end": 478,
+            "quote_start": 306,
+            "quote_end": 380
+          }
+        ]
+      },
+      {
+        "source": "paper:2507.17501",
+        "target": "concept:371",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Deeply Normalized Transformer"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this paper, we introduce a Deeply Normalized Transformer (DNT), which is meticulously engineered to overcome this limitation enabling seamless training with vanilla mSGDW while yielding comparable performance to the Transformers trained via AdamW.",
+            "char_start": 299,
+            "char_end": 549,
+            "quote_start": 329,
+            "quote_end": 358
+          }
+        ]
+      },
+      {
+        "source": "paper:2603.19272",
+        "target": "concept:360",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "stateless Differentiable Neural Computer (sDNC)"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "In this work we give a formal derivation showing that a causal Transformer layer is exactly a stateless Differentiable Neural Computer (sDNC) where (1) the controller has no recurrent internal state, (2) the external memory is a write-once matrix of value vectors, (3) content-based addressing via keys implements attention, and (4) multi-head attention corresponds to multiple parallel read heads.",
+            "char_start": 283,
+            "char_end": 681,
+            "quote_start": 377,
+            "quote_end": 423
+          }
+        ]
+      },
+      {
+        "source": "paper:2603.19954",
+        "target": "concept:380",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "C*-RASP"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To analyse the general setting where the number of objects -- and thus the effective input alphabet -- grows at test time, we introduce C*-RASP, an extension of C-RASP designed to establish length generalization guarantees for transformers under the simultaneous growth in sequence length and vocabulary size.",
+            "char_start": 332,
+            "char_end": 641,
+            "quote_start": 468,
+            "quote_end": 475
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -3,10 +3,12 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { paperQuery } from "../../api/queries";
 import { Modal } from "../../components/ui/Modal";
+import type { GraphModel } from "../../data/graphModel";
 import type { LandscapeModel } from "../../data/landscapeModel";
 import { Eyebrow, IconButton, Swatch } from "../../design/primitives";
 import { themeSwatch } from "../../design/classes";
 import { PaperEvidence } from "./PaperEvidence";
+import { ConceptDetail, ThemeDetail } from "./SelectionDetail";
 import type { Selection } from "./workspaceUrl";
 
 interface Described {
@@ -25,6 +27,7 @@ interface Described {
 function describe(
   selection: Selection,
   model: LandscapeModel | undefined,
+  graph: GraphModel | undefined,
   paperTitle: string | undefined,
 ): Described {
   switch (selection.kind) {
@@ -42,8 +45,8 @@ function describe(
       };
     }
     case "concept": {
-      let label: string | undefined;
-      for (const theme of model?.themes ?? []) {
+      let label = graph?.conceptById.get(selection.id)?.label;
+      for (const theme of label === undefined ? (model?.themes ?? []) : []) {
         const at = theme.concept_ids.indexOf(selection.id);
         if (at >= 0) {
           label = theme.concept_labels[at];
@@ -69,21 +72,27 @@ function describe(
 
 function Body({
   slug,
+  version,
   selection,
   model,
+  graph,
+  select,
   onClose,
   closeRef,
 }: {
   slug: string;
+  version: number | null;
   selection: Selection;
   model: LandscapeModel | undefined;
+  graph: GraphModel | undefined;
+  select: (selection: Selection) => void;
   onClose: () => void;
   closeRef?: React.Ref<HTMLButtonElement>;
 }) {
   const paperId = selection.kind === "paper" ? selection.arxivId : null;
   // Shares the cache entry PaperEvidence reads; asks nothing for a concept or a theme.
   const paper = useQuery({ ...paperQuery(paperId ?? ""), enabled: paperId !== null });
-  const { eyebrow, title, swatch } = describe(selection, model, paper.data?.paper.title);
+  const { eyebrow, title, swatch } = describe(selection, model, graph, paper.data?.paper.title);
   return (
     <div className="grid content-start gap-3">
       <div className="flex items-start justify-between gap-3">
@@ -99,12 +108,25 @@ function Body({
         </IconButton>
       </div>
       {selection.kind === "paper" ? (
-        <PaperEvidence slug={slug} arxivId={selection.arxivId} span={selection.span ?? null} />
+        <PaperEvidence
+          slug={slug}
+          version={version}
+          arxivId={selection.arxivId}
+          span={selection.span ?? null}
+          graph={graph}
+          select={select}
+        />
+      ) : selection.kind === "concept" ? (
+        <ConceptDetail
+          id={selection.id}
+          slug={slug}
+          version={version}
+          model={model}
+          graph={graph}
+          select={select}
+        />
       ) : (
-        <p className="text-sm text-muted">
-          The detail for this selection is not shown in this version of NOVARA yet. The selection is
-          kept in the address, so the link can be shared.
-        </p>
+        <ThemeDetail rank={selection.rank} model={model} graph={graph} select={select} />
       )}
     </div>
   );
@@ -118,15 +140,23 @@ function Body({
  */
 export function Inspector({
   slug,
+  version = null,
   selection,
   onClose,
+  select,
   model,
+  graph,
   variant = "pane",
 }: {
   slug: string;
+  /** The landscape version shown; null for the current one. */
+  version?: number | null;
   selection: Selection;
   onClose: () => void;
+  /** Shows another paper, concept or theme in place of this one. */
+  select: (selection: Selection) => void;
   model?: LandscapeModel;
+  graph?: GraphModel;
   variant?: "pane" | "sheet";
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -148,6 +178,18 @@ export function Inspector({
     };
   }, [variant, opener]);
 
+  // Following a link inside the Inspector removes that link: focus goes to the new content's
+  // top instead of being lost. Focus elsewhere on the page is left alone.
+  const subject =
+    selection.kind === "paper"
+      ? selection.arxivId
+      : `${selection.kind} ${String(selection.kind === "theme" ? selection.rank : selection.id)}`;
+  useEffect(() => {
+    if (document.activeElement === null || document.activeElement === document.body) {
+      closeRef.current?.focus();
+    }
+  }, [subject]);
+
   useEffect(() => {
     if (variant !== "pane") return;
     function onKeyDown(event: KeyboardEvent) {
@@ -165,9 +207,18 @@ export function Inspector({
   if (variant === "sheet") {
     return (
       <Modal open onClose={onClose} label="Inspector" placement="bottom">
-        <div className="grid max-h-[75dvh] gap-2 overflow-y-auto px-4 pt-2 pb-5">
+        <div className="grid max-h-[72dvh] gap-2 overflow-y-auto px-4 pt-2 pb-5">
           <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-line" />
-          <Body slug={slug} selection={selection} model={model} onClose={onClose} />
+          <Body
+            slug={slug}
+            version={version}
+            selection={selection}
+            model={model}
+            graph={graph}
+            select={select}
+            onClose={onClose}
+            closeRef={closeRef}
+          />
         </div>
       </Modal>
     );
@@ -178,7 +229,16 @@ export function Inspector({
       aria-label="Inspector"
       className="fixed inset-y-0 right-0 z-40 w-[360px] overflow-y-auto border-l border-line bg-raised p-4 shadow-raised min-[1100px]:static min-[1100px]:z-auto min-[1100px]:w-auto min-[1100px]:shadow-none"
     >
-      <Body slug={slug} selection={selection} model={model} onClose={onClose} closeRef={closeRef} />
+      <Body
+        slug={slug}
+        version={version}
+        selection={selection}
+        model={model}
+        graph={graph}
+        select={select}
+        onClose={onClose}
+        closeRef={closeRef}
+      />
     </aside>
   );
 }

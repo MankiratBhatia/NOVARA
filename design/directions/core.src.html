@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVARA, direction 2: Core</title>
+<style>
+/*FONT:SANS*//*FONT:SERIF*/
+:root{--ink:#1b1a1f;--chalk:#f6f1ea;--pad:clamp(18px,3.2vw,52px);--bg:#f2cfc6;--fg:#1b1a1f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--fg);font:450 18px/1.5 "Instrument Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol{margin:0;padding:0}ol{list-style:none}a,button{color:inherit;font:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+.nav{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;gap:28px;padding:18px var(--pad);font-weight:600;font-size:16px}
+.nav svg{height:19px;display:block;fill:currentColor}.nav a{background:var(--bg);padding:0 12px;margin:0 -12px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.nav .k{margin-left:auto}
+.sw{position:relative;overflow:hidden;display:inline-block;height:1.5em;line-height:1.5}.sw span{display:block;transition:transform .45s cubic-bezier(.7,0,.2,1)}a:hover .sw span,button:hover .sw span{transform:translateY(-100%)}
+/* the core: one fixed column of real papers */
+#core{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+#core img{position:absolute;left:0;top:0;width:var(--w);will-change:transform;user-select:none}
+#core i{position:absolute;left:0;top:0;font:600 clamp(13px,1vw,16px)/1 "Instrument Sans";white-space:nowrap;font-style:normal}
+#core i::before{content:"";display:inline-block;width:3.4vw;height:2px;background:currentColor;vertical-align:.28em;margin-right:10px}
+section{position:relative;min-height:100svh;padding:0 var(--pad)}
+.huge{font-weight:700;font-stretch:75%;letter-spacing:-.045em;line-height:.84;font-size:clamp(76px,min(16.4vw,27vh),300px)}
+.txt{position:relative;z-index:20;max-width:21em;font-size:clamp(18px,1.55vw,24px);line-height:1.38;text-wrap:pretty}
+/* opening */
+.hero{height:190svh}.pin{position:sticky;top:0;height:100svh;overflow:clip}
+.mark{position:absolute;left:0;right:0;top:50%;transform:translateY(-56%);z-index:5}
+.mark svg{display:block;width:100%;overflow:visible}.mark g{will-change:transform}
+.hero .txt{position:absolute;left:47vw;bottom:36px;font-weight:550}
+.hero .cta{position:absolute;right:0;bottom:36px;z-index:30;display:flex;gap:28px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:58px;padding:0 30px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:650;border:0;cursor:pointer;transition:background-color .3s,color .3s}
+.tl{text-decoration:none;font-weight:650;background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat;padding-bottom:3px;transition:background-size .4s}.tl:hover{background-size:0 2px}
+/* chapters */
+.ch{height:210svh}.ch .pin{display:grid;align-content:center}
+.ch .huge{position:relative;z-index:var(--z,5)}.r{text-align:right;justify-items:end}
+.ch .txt{margin-top:28px}
+.name{position:absolute;z-index:20;left:0;bottom:8vh;max-width:min(40vw,640px)}.name b{text-wrap:balance;display:block;font:500 clamp(22px,2.2vw,36px)/1.14 "Newsreader",serif;letter-spacing:-.015em}.name span{display:block;margin-top:10px;font-weight:600;font-size:16px}
+.say{position:relative;z-index:20;font:600 clamp(38px,5.7vw,104px)/1.02 "Instrument Sans";font-stretch:80%;letter-spacing:-.035em;max-width:9.6em}
+.say em{font-style:normal;display:inline-block;transition:font-size .7s cubic-bezier(.3,1.2,.4,1),color .5s;font-size:calc(1em*var(--s,1));line-height:.9}
+.say button{all:unset;cursor:pointer;border-bottom:.07em solid var(--key);line-height:.95}.say button:focus-visible{outline:3px solid currentColor;outline-offset:6px}
+.quote{font:500 clamp(36px,5vw,88px)/1.02 "Newsreader",serif;letter-spacing:-.03em;max-width:9em;position:relative;z-index:20}
+#lay{padding-top:12vh}#lay .name{bottom:4vh}
+/* shelf */
+.shelf{height:auto;min-height:130svh;padding-top:16vh;z-index:15}
+.shelf .huge{font-size:clamp(60px,11.4vw,210px)}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:3vw;align-items:end;margin-top:6vh}
+.row a{text-decoration:none;display:grid;gap:20px;align-content:end}.st{position:relative;display:block;transition:transform .6s cubic-bezier(.2,1,.3,1)}.st img{position:absolute;left:0;width:100%;transition:transform .55s cubic-bezier(.2,1.3,.4,1)}
+.row strong{font-weight:680;font-stretch:80%;font-size:clamp(22px,2.1vw,36px);line-height:1;letter-spacing:-.02em}.row small{font-size:16px;font-weight:550}
+/* inside */
+.app{background:#fbf8f3;z-index:50!important;color:var(--ink);min-height:100svh;z-index:16;padding:0;display:grid;grid-template-columns:minmax(200px,19vw) minmax(0,1fr)}
+.side{background:#1f4e56;color:var(--chalk);padding:32px 28px 32px var(--pad);position:relative;overflow:hidden}.side .st{width:min(210px,92%);margin:26px 0 24px}.side p{font-weight:600}.side small{font-size:16px;opacity:.85}
+.read{padding:clamp(28px,6vh,72px) clamp(22px,6vw,110px);max-width:1100px}.read h2{font-weight:700;font-stretch:78%;font-size:clamp(38px,4.8vw,80px);line-height:.95;letter-spacing:-.035em;max-width:11em}
+.read .b{font:400 clamp(20px,1.45vw,23px)/1.62 "Newsreader",serif;max-width:33em;margin-top:28px}.cut{margin:36px 0 0;display:grid;grid-template-columns:.24fr .09fr .67fr;height:96px;max-width:760px}.cut span{padding:12px 14px;font-weight:650;background-size:440px;background-position:50% 46%;overflow:hidden;white-space:nowrap}
+.cut span:nth-child(1){background:#e5a83a}.cut span:nth-child(2){background:#e9a9b4;writing-mode:vertical-rl;padding:8px}.cut span:nth-child(3){background:#dd6444}
+@media(max-width:800px){.nav .h{display:none}.huge{font-size:23vw}.mark{top:36%}.hero .cta{left:0;right:auto;bottom:28px}.hero .txt{left:0;bottom:104px;max-width:none}
+ .ch .pin{z-index:20}.hero .pin{position:static}.hero .mark,.hero .txt,.hero .cta{position:fixed!important}.hero .mark{left:var(--pad);right:var(--pad)}.hero .txt{z-index:20;left:0!important;margin:0!important}.hero .cta{left:var(--pad)!important} .ch .pin,#lay{align-content:start;padding-top:0}.r{text-align:left;justify-items:start}.ch .pin>*{width:100vw;max-width:none;margin:0 calc(-1*var(--pad))!important;padding:0 var(--pad);background:var(--bg);z-index:20}.ch .pin>:first-child{padding-top:92px}.ch .pin>.huge{z-index:21}.ch .pin>.txt{padding-top:18px;padding-bottom:20px}.ch .pin>.name{left:0!important;bottom:0!important;text-align:left!important;padding-top:18px;padding-bottom:26px}.hero .txt{width:100vw;margin:0 calc(-1*var(--pad));padding:18px var(--pad) 108px!important;bottom:0!important;background:var(--bg)}.name b{font-size:23px}.say{font-size:11vw}.quote{font-size:12vw}
+ .row{grid-template-columns:1fr 1fr;gap:44px 8vw}.app{grid-template-columns:1fr}.side .st{display:none}.side{padding:22px var(--pad)}}
+@media(prefers-reduced-motion:reduce){.hero,.ch{height:100svh}*{transition:none!important}}
+</style></head><body>
+<header class="nav"><a href="#top" aria-label="NOVARA home"><svg viewBox="0 0 624 100" aria-hidden="true"><use href="#nv"/></svg></a><a class="h" href="#map" style="margin-left:20px"><span class="sw"><span>How it works</span><span>How it works</span></span></a><a class="k" href="#shelf"><span class="sw"><span>Open NOVARA</span><span>Open NOVARA</span></span></a></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="nv"><path d="M0 0H30L64 56V0H92V100H62L28 44V100H0Z"/><circle cx="153" cy="50" r="51" class="o"/><path d="M200 0H236L254 48 272 0H308L271 100H237Z"/><path d="M302 100L339 0H373L410 100H374L356 52 338 100Z"/><path d="M420 0H474A32 32 0 0 1 486 61L508 100H474L456 66H449V100H420Z"/><path d="M516 100L553 0H587L624 100H588L570 52 552 100Z"/></g><g id="nw" transform="scale(1 1.76)"><path d="M0 0H30L64 56V0H92V100H62L28 44V100H0Z"/><g transform="translate(116)"><path d="M200 0H236L254 48 272 0H308L271 100H237Z"/><path d="M302 100L339 0H373L410 100H374L356 52 338 100Z"/><path d="M420 0H474A32 32 0 0 1 486 61L508 100H474L456 66H449V100H420Z"/><path d="M516 100L553 0H587L624 100H588L570 52 552 100Z"/></g></g></defs></svg>
+<div id="core" aria-hidden="true"></div>
+<main>
+<section class="hero" id="top"><div class="pin"><h1 class="mark" aria-label="NOVARA"><svg viewBox="0 0 740 176" fill="currentColor" id="wm"></svg></h1>
+<p class="txt">Get to the bottom of a research field. NOVARA takes you down through it, one layer at a time.</p><div class="cta"><a class="btn" href="#shelf"><span class="sw"><span>Pick a field</span><span>Pick a field</span></span></a></div></div></section>
+<section class="ch" id="map" data-c="#1f4e56" data-f="#f6f1ea"><div class="pin" id="lay" style="align-content:start"><h2 class="huge">Every paper<br>is a layer</h2><p class="txt">This is the field of Transformers. Newest work on top, older work beneath, one colour for each group of papers.</p><p class="name"><b id="pn"></b><span id="pm"></span></p></div></section>
+<section class="ch" data-c="#e5a83a" data-f="#1b1a1f"><div class="pin r"><h2 class="huge">Take one<br>layer out</h2><p class="txt">Look at it alone, turn it over, see what it is made of. Then slide it back and it makes sense of the ones around it.</p></div></section>
+<section class="ch" data-c="#3a1d3f" data-f="#f6f1ea"><div class="pin"><p class="say" id="say" style="--key:#e5a83a">The <em data-w="dog">dog</em> <em data-w="dropped">dropped</em> the <em data-w="ball">ball</em> because it was <button type="button" id="swap">slippery</button></p><p class="txt" id="told" aria-live="polite"></p></div></section>
+<section class="ch" data-c="#dd6444" data-f="#1b1a1f"><div class="pin r"><h2 class="huge">Bedrock</h2><p class="txt">At the bottom is the paper that started it. By now you can read it.</p><p class="name" style="left:auto;right:0;text-align:right"><b>“quality also drops off with too many heads.”</b><span>Attention Is All You Need, 2017</span></p></div></section>
+<section class="shelf" id="shelf" data-c="#f2cfc6" data-f="#1b1a1f"><h2 class="huge">Pick your field</h2><div class="row" id="row"></div></section>
+<section class="app" data-c="#f2cfc6" data-f="#1b1a1f"><aside class="side"><p>Transformers</p><span class="st" id="prog"></span><small>Lesson 3 of 10. Each lesson you finish adds a layer.</small></aside><div class="read"><h2>How one word finds the words it needs</h2><p class="b">The word “it” gives every other word a score, turns the scores into shares, and uses the shares to blend the other words’ numbers into its own.</p><div class="cut" role="img" aria-label="Shares: dog 0.24, dropped 0.09, ball 0.67"><span>dog 0.24</span><span>0.09</span><span>ball 0.67</span></div><p class="b">Here “it” gives “ball” about two thirds of its attention. The scores are made up for this lesson; the shares are worked out from them and add up to 1.</p></div></section>
+</main>
+<script>
+const P=/*PAPERS*/;P.push({t:"Attention Is All You Need",d:"2017-06-12",i:"1706.03762",g:9});
+const IMG=[..."0123456789ab"].map(k=>document.createElement("img"));const SRC=["art/d0.webp","art/d1.webp","art/d2.webp","art/d3.webp","art/d4.webp","art/d5.webp","art/d6.webp","art/d7.webp","art/d8.webp","art/d9.webp","art/d10.webp","art/d11.webp"];
+const TH=[.34,.20,.46,.16,.38,.24,.28,.18,.52,.40,.14,.30],G=[0,9,2,3,4,5,6,1,7,8]; /* group -> stone */
+const $=s=>document.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out=t=>1-Math.pow(1-t,4);
+/* wordmark cut into five strata */
+$("#wm").innerHTML=Array.from({length:5},(_,k)=>`<clipPath id="c${k}"><rect x="-1200" width="3000" y="${k*35.2}" height="35.4"/></clipPath>`).join("")+Array.from({length:5},(_,k)=>`<g clip-path="url(#c${k})"><g class="sl"><use href="#nw"/></g></g>`).join("");
+const slices=[...document.querySelectorAll(".sl")];
+/* build the column */
+const core=$("#core"),N=P.length,d=[],yr=[];let sum=0,ly="";
+P.forEach((p,i)=>{const m=document.createElement("img"),v=G[p.g];m.src=SRC[v];m.alt="";m.style.zIndex=N-i;core.append(m);d.push({m,v,c:sum+TH[v]/2,jx:Math.sin(i*7.3)*.045,f:i%2});sum+=TH[v];
+  const y=p.d.slice(0,4);});
+let W,H,w,u,sec;const secs=[...document.querySelectorAll("section")];
+function size(){W=innerWidth;H=innerHeight;w=W<800?W*.56:Math.min(W*.318,H*.66);u=w/2.24*.9455;core.style.setProperty("--w",w+"px");sec=secs.map(s=>({t:s.offsetTop,h:s.offsetHeight}))}
+const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),mix=(a,b,t)=>`rgb(${a.map((x,k)=>Math.round(lerp(x,b[k],t)))})`;
+const COL=[["#f2cfc6","#1b1a1f"],...secs.slice(1).map(s=>[s.dataset.c,s.dataset.f])].map(p=>p.map(hex));
+let Y=0,t0=performance.now(),last=-1,near=0;
+/* where the camera looks, in layers, and where the column stands, for each section */
+const KEY=[{x:.307,i:.0},{x:.815,i:9},{x:.23,i:19},{x:.80,i:27},{x:.22,i:39.4},{x:.5,i:52},{x:.5,i:60}];
+function frame(now){
+  const T=calm?9:(now-t0)/1000;Y=calm?scrollY:lerp(Y,scrollY,.12);if(Math.abs(Y-scrollY)<.3)Y=scrollY;
+  let k=0;while(k<sec.length-1&&Y+H*.5>=sec[k+1].t)k++;
+  const a=sec[k],inn=cl((Y+H*.5-a.t)/a.h),edge=H*.5/a.h,turn=cl((inn-(1-edge*.9))/(edge*.9)),e=io(turn);
+  const nx=Math.min(k+1,KEY.length-1);
+  document.body.style.setProperty("--bg",mix(COL[k][0],COL[nx][0],cl(e*1.6-.3)));document.body.style.setProperty("--fg",cl(e*1.6-.3)<.5?`rgb(${COL[k][1]})`:`rgb(${COL[nx][1]})`);
+  const mob=W<800,kx=mob?lerp(k?.5:.345,.5,e):lerp(KEY[k].x,KEY[nx].x,e),prog=cl(inn/(1-edge*.9));
+  let ci=k===0?lerp(0,4,prog):lerp(KEY[k].i-(k<5?3:0),KEY[k].i+(k<4?3:0),prog);const cn=nx===k?ci:KEY[nx].i-(nx<5?3:0);ci=lerp(ci,cn,e);
+  if(k===4)ci=lerp(KEY[4].i-3,KEY[4].i,Math.min(1,prog*1.4))*(1-e)+cn*e;
+  const f=cl(ci,0,N-1),fi=Math.floor(f),cy=ci>N-1?d[N-1].c+(ci-N+1)*.7:lerp(d[fi].c,d[Math.min(N-1,fi+1)].c,f-fi);
+  const mid=(k===0?lerp(mob?.36:.33,.55,e):mob?.66:.55)*H,h=w*480/760;
+  const ex=k===2?Math.sin(Math.PI*cl(inn*1.08))**.6:0,cut=19; /* the layer that is taken out */
+  const spread=k===1?Math.sin(Math.PI*cl(inn))*.34:k===4?.1*prog:0;
+  for(let i=0;i<N;i++){const q=d[i],drop=calm?1:out(cl((T-.15-(N-i>30?(i>12?0:(12-i)*.085):0))/.75));
+    let y=mid+(q.c-cy)*u+(i-ci)*spread*u*.9-(1-drop)*H*1.25,x=kx*W+q.jx*w*(1+spread*2),s="";
+    if(ex&&i<cut)y-=ex*H*.17;if(ex&&i>cut)y+=ex*H*.10;
+    if(ex&&i===cut){x+=ex*w*.30*(mob?.4:1);y-=ex*H*.02;s=` rotate(${-ex*13}deg) scale(${1+ex*.16})`}
+    const off=y<-h||y>H+h;q.m.style.visibility=off?"hidden":"visible";if(!off)q.m.style.transform=`translate(${x-w/2}px,${y-h/2}px)`+s+(q.f?" scaleX(-1)":"")}
+  yr.forEach(({e,i})=>{const y=mid+(d[i].c-cy)*u+(i-ci)*spread*u*.9;e.style.opacity=k===1?cl(Math.sin(Math.PI*inn)*3-.6):0;e.style.transform=`translate(${kx*W+w*.47}px,${y+w*.03}px)`});
+  const hf=calm?1:1-cl(inn*2.6-.75);if(k<2)document.querySelectorAll('.hero .txt,.hero .cta').forEach(q=>{q.style.opacity=k?0:hf;q.style.visibility=k||hf<.03?'hidden':'visible'});
+  slices.forEach((g,j)=>{const s=j%2?1:-1,i=calm?1:out(cl((T-.05-j*.07)/1.1)),o=calm?+(k>0):k===0?io(cl(inn-.32)*1.75):1;g.setAttribute("transform",`translate(${s*(1-i)*760+s*o*(420+j*120)} 0)`)});
+  $('.mark').style.visibility=k?'hidden':'visible';const nr=Math.round(cl(ci,0,N-1));if(nr!==last){last=nr;$("#pn").textContent=P[nr].t;$("#pm").textContent=P[nr].d.slice(0,4)+", arXiv "+P[nr].i}
+  requestAnimationFrame(frame)}
+/* words take on the size of their share */
+const S={slippery:{dog:.24,dropped:.09,ball:.67},tired:{dog:.67,dropped:.09,ball:.24}};let wd="slippery";
+function say(){for(const q in S[wd]){const e=$(`[data-w=${q}]`),v=S[wd][q];e.style.setProperty("--s",.62+v*1.35);e.style.color=v>.5?"#e5a83a":""}$("#swap").textContent=wd;
+ $("#told").textContent=wd==="slippery"?"“It” means the ball, so the ball carries the most weight. Press “slippery” to change one word.":"One word changed, and the weight moved to the dog. That is attention, the idea inside every Transformer."}
+$("#swap").onclick=()=>{wd=wd==="slippery"?"tired":"slippery";say()};say();
+/* a small core for any field */
+function stack(el,list,wide){let y=0;const U=100/2.24*.9455,tot=list.reduce((a,v)=>a+TH[v],0)*U+100*.33*.9;el.style.aspectRatio=`100/${tot}`;[...list].reverse().forEach((v,j)=>{const m=new Image;m.src=SRC[v];m.alt="";const c=y+TH[v]*U/2;m.style.bottom=`${(c+100*.33*.45-31.6)/tot*100}%`;m.style.left=Math.sin(j*5.1)*2+"%";m.style.zIndex=j;y+=TH[v]*U;el.append(m)})}
+[["Transformers","10 lessons, 40 papers",[1,3,9,5,0,2,4]],["Retrieval-augmented generation","10 lessons, 40 papers",[4,10,5,8,3,11,6]],["Hyperspectral image fusion","Map of 40 papers",[7,2,3,0,10,6,7]],["Text-to-motion diffusion","Map of 6 papers",[5,11,3]]].forEach(([n,c,l])=>{const a=document.createElement("a");a.href="#shelf";a.innerHTML='<span class="st" aria-hidden="true"></span><strong></strong><small></small>';a.children[1].textContent=n;a.children[2].textContent=c;$("#row").append(a);stack(a.children[0],l);
+ a.onpointerenter=()=>a.querySelectorAll("img").forEach((m,j)=>m.style.transform=`translateY(${-j*7}%)`);a.onpointerleave=()=>a.querySelectorAll("img").forEach(m=>m.style.transform="")});
+stack($("#prog"),[1,3,9]);
+size();addEventListener("resize",size);document.fonts.ready.then(size);requestAnimationFrame(t=>{t0=t;frame(t)});
+</script></body></html>

@@ -338,6 +338,37 @@ def test_a_product_of_powers_cannot_stall() -> None:
         normal_form(parse_general("*".join(["2^5000"] * 1000)), Symbols({}))
 
 
+def test_only_a_declared_set_gives_its_members_a_kind() -> None:
+    """DR-14, and DR-25 for a set with a subscript."""
+    kinds = {
+        "v": Declaration("vector"),
+        "C": Declaration("set", elements="vector"),
+        "D_i": Declaration("set", elements="vector"),
+        "near": Declaration("function", result="set", elements="vector"),
+    }
+
+    def commutes(domain: str, around: str = "{}") -> bool:
+        texts = [around.format(f"sum(a in {domain}, {body})") for body in ("a*v", "v*a")]
+        return structurally_equal(parse_general(texts[0]), parse_general(texts[1]), kinds)
+
+    assert not commutes("C")
+    assert not commutes("C_i")
+    assert commutes("near(q)")
+    assert not commutes("D_i", "sum(D=1..2, {})")  # declared whole, so not the bound `D`
+    assert commutes("C_i", "sum(C=1..2, {})")
+
+
+def test_the_size_limit_is_on_the_value_itself() -> None:
+    """DR-25: 10,000 bits for the numerator and for the denominator, each on its own."""
+    assert evaluate_exact(parse_exact("2^9999", []), {}) == 2**9999
+    assert evaluate_exact(parse_exact("3^6309", []), {}) == 3**6309  # 10,000 bits
+    assert evaluate_exact(parse_exact("(2/3)^6309", []), {}) == Fraction(2, 3) ** 6309
+    assert structurally_equal(parse_general("2^9999"), parse_general("2*2^9998"), Symbols({}))
+    for text in ("2^10000", "3^6310", "(1/2)^10000", "2^9999*2"):
+        with pytest.raises(ExpressionError):
+            evaluate_exact(parse_exact(text, []), {})
+
+
 @pytest.mark.parametrize("text", ["floor(log(N-1, 2))", "ceil(log(0-N, 2))", "(N^9999)^9999"])
 def test_an_exact_count_without_a_value(text: str) -> None:
     with pytest.raises(ExpressionError):

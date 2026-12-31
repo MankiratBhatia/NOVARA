@@ -21,8 +21,11 @@ const GRID = SLUGS.flatMap((slug) =>
   course(slug).lessons.flatMap((lesson) => lesson.levels.map((level) => ({ slug, lesson, level }))),
 );
 
+// These tests cover the concept course, which a topic shows when it has no beginner's course
+// (Journey.test.tsx covers a topic that has one).
 beforeEach(() => {
   window.localStorage.clear();
+  server.use(http.get("*/api/journeys", () => replay(recorded.journeysNone)));
 });
 const WIDTH = window.innerWidth;
 afterEach(() => {
@@ -297,13 +300,13 @@ describe("quote cards and the Inspector", () => {
     expect(mark.textContent).toBe(evidence.text);
   });
 
-  it("highlights nothing for a sentence the course does not quote", async () => {
+  it("highlights nothing for a sentence neither the course nor the map uses", async () => {
     if (evidence === undefined) throw new Error("no quote");
     renderRoute(`/l/rag?paper=${evidence.paper_id}&span=0-5`);
     const inspector = await screen.findByRole("complementary", { name: "Inspector" });
     expect(
       await within(inspector).findByText(
-        "The address names a sentence the course does not quote, so nothing is highlighted.",
+        "The address names a sentence that neither the course nor the map uses, so nothing is highlighted.",
       ),
     ).toBeVisible();
     expect(inspector.querySelector("mark")).toBeNull();

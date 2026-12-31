@@ -1,0 +1,240 @@
+# How NOVARA should teach: audit and proposal
+
+30 December 2026. **Approved and built on 30 December 2026 as `app/learn/journey/`; see section 11 for what
+exists and what does not. Nothing was spent.** It answers the owner's
+review of the five test lessons. The four new prompts are in `docs/teaching_v2/`.
+
+## 1. The short version
+
+- About half of the weaknesses come from the **prompt**. The other half come from the **system around
+  it**, and no prompt could fix those.
+- The system asks a model to write each lesson **alone, in one go**, without knowing what other lessons
+  teach. Afterwards it checks quotes and wording. **Nothing checks whether a beginner could understand.**
+- The proposal: **plan the journey → write → check by program → review as a beginner → correct → check
+  again.** A lesson that fails twice is held back, never published.
+- One topic becomes about **8 to 10 focused lessons in three levels**, not 5 crowded ones.
+- This costs more per topic, so it affects the budget. Section 8 has the numbers.
+
+## 2. What the audit found
+
+"Prompt" means the instructions. "System" means the code around them.
+
+| Your finding | Cause | Where |
+|---|---|---|
+| Terms used before they are explained | The brief never says what was already taught or comes later. Nothing checks the order | System |
+| Definitions without intuition | The prompt asked for a definition "in the same sentence" as the term. I wrote that rule, and it causes this | Prompt |
+| Transformer lessons teach too much at once | The outline is five fixed lessons for every topic, so tokens, embeddings, position, attention and layers all fall in one. I also asked for 700–1000 words | System and prompt |
+| Components explained vaguely | Nothing asked for each part's input, output, purpose, or what fails without it | Prompt |
+| Training and use mixed up | Never mentioned | Prompt |
+| Quotes repeat the lesson | The prompt lets a research sentence only restate its quote, and gives no place to explain why it matters | Both |
+| Ambiguous or wrong examples | The model invents an example while writing. Nobody checks it | System |
+| Few worked examples | The system has a calculator (similarity, softmax, attention weights and more), but **the writer is not allowed to use it** | System |
+| Few visuals | The writer has only box-and-arrow diagrams | System |
+| Memory questions | The prompt asked for two questions and did not say what kind | Prompt |
+| Internal messages shown | "No stored source supports this point…" is a fixed text in the code, shown on purpose | System |
+| One lesson never finished | The 12,000 limit covers the model's private thinking as well as the lesson | System |
+
+**Two more problems you could not have seen:**
+
+1. **Teaching sentences were not really checked against sources.** The system is meant to compare them
+   with reference articles, but **no reference article was ever downloaded**. In the five lessons, 0 of
+   304 teaching sentences are backed by a source. The database still records these lessons as
+   "checked", which means only that the checker ran. That is misleading, and I should have caught it before the paid test.
+2. **The founding papers were not used.** "Attention Is All You Need" and the original RAG paper are
+   stored in full, but the search did not favour them. No test lesson quotes either one.
+
+One example mistake I promised to show you: a transformer lesson translated "the cat sat" as
+"le chat assis", which means "the seated cat". The review step below looks for exactly this.
+
+## 3. The learning journey
+
+The levels are one path. A later level uses an earlier one and does not explain it again.
+
+| Level | The learner can then | Mathematics |
+|---|---|---|
+| **1. The idea** | Say what it is, why it exists, what came before and why that was not enough | None |
+| **2. How it works** | Follow one example through every part, and predict what breaks without a part | Small calculations |
+| **3. Reading research** | Read the main formula, weigh design choices, and read the founding paper | Formulas, each symbol explained first |
+
+**Example: transformers.** The planner would produce something like this:
+
+| # | Level | Lesson | New ideas |
+|---|---|---|---|
+| – | Basics | Language models · Tokens · Vectors and similarity · Embeddings | Already written, and shared between topics |
+| 1 | 1 | Why understanding a sentence is hard for a computer | Context, sequence |
+| 2 | 1 | What came before, and the idea that changed it | Reading word by word, attention |
+| 3 | 2 | How one word finds the words it needs | Relevance score, attention weight |
+| 4 | 2 | Keeping track of word order | Position information |
+| 5 | 2 | From attention to a full layer | Feed-forward step, layer |
+| 6 | 2 | Predicting a word, and how the model learned to | Next-word scores, training, use |
+| 7 | 3 | The attention formula, piece by piece | Query, key, value, scaling |
+| 8 | 3 | Design choices and what they cost | Heads, encoder and decoder, cost of length |
+| 9 | 3 | Reading "Attention Is All You Need" | How to read the paper |
+| 10 | 3 | What is still unsolved | Limits, open problems |
+
+## 4. How a lesson is made
+
+1. **Plan the journey** (once per topic). A model lists the ideas, what each depends on, the working
+   parts and **one running example**. *Code* refuses a plan that uses an idea before it is taught, puts
+   more than four new ideas in a lesson, or leaves out a part.
+2. **Write.** The writer gets the outcome, everything already taught with its meaning, the new terms,
+   the terms **not to use yet**, the fixed example, and passages with the founding papers first.
+3. **Check by program** (free): section 5.
+4. **Review as a beginner.** A separate request reads the lesson knowing only what was taught, does the
+   exercises using only the lesson, and scores the rubric.
+5. **Correct** only the faulty blocks. This is cheaper than rewriting, and good parts stay unchanged.
+6. **Check and review again.** Pass: ready for your reading. Fail: held back.
+
+**Length.** Lessons get no word target. The technical limit rises from 12,000 to 32,000. If a lesson
+is still cut off, the system splits it into two lessons instead of failing.
+
+## 5. Quality control
+
+**By program, on every lesson:** each new term is explained before it is used; no term from a later
+lesson; every part has its purpose, input, output and "without it"; training or use is stated; every
+number is calculated by code; at least two thirds of exercises need the idea to be used; every quote is
+exact; no internal message can appear.
+
+**By review, scored 1 to 4:** accessibility, intuition, progression, accuracy, examples, mathematics,
+grounding, visuals, practice, economy. **A lesson passes only if every score is at least 3 and there is
+no serious fault.** Mathematics and visuals are skipped only when the plan says the lesson needs none.
+
+**What this cannot promise.** The reviewer is also an AI, so it can miss mistakes, especially ones the
+writer would make too. It is a filter, not proof. Your reading stays the real test, and lessons keep the
+label "written by AI, not independently evaluated". NOVARA's evaluation rules forbid using an AI judge
+as *evidence* of quality; the review score would be used only to hold lessons back, never published.
+
+## 6. Research, visuals and exercises
+
+**Each research excerpt** has: the exact quote · what the authors say · in plain words · why it matters ·
+how it connects · its limits. The first two are checked against the quote. The rest is labelled as
+NOVARA's explanation. If the paper states no limit, that line is left out, not invented.
+
+**Labels the learner sees:** From the paper · Explanation · Analogy · Made-up example · Assumption.
+
+**If a point has no support,** it is left out and logged for us. The learner sees no notice.
+
+**Visuals are drawn by NOVARA from calculated numbers,** so a picture cannot disagree with its lesson:
+points on a plane, bars, a heat map of attention, a labelled formula, and the existing flow diagrams.
+
+## 7. What the difference looks like
+
+**Embeddings, before (test lesson):** "Each token is then swapped for a list of numbers called an
+embedding. … Tokens used in similar ways often end up with similar embeddings."
+
+**Embeddings, after:**
+
+> A computer cannot tell that "dog" and "puppy" are related. To it they are just different spellings.
+> We need a way to place words so that related ones sit close together.
+>
+> Imagine a map with two directions: the first number says how animal-like a word is, the second how
+> machine-like. *(Made-up numbers.)*
+>
+> | Word | Animal-like | Machine-like | Distance from "dog" |
+> |---|---|---|---|
+> | dog | 4 | 1 | 0 |
+> | puppy | 4 | 2 | 1.0 |
+> | car | 1 | 4 | 4.2 |
+>
+> Now "related" is something we can measure: "puppy" is 1.0 away from "dog", and "car" is 4.2 away.
+> A list of numbers that places a word like this is called an **embedding**.
+>
+> *Where the picture stops being true:* real embeddings have hundreds of directions or more. The model
+> learns them during training, and usually no single direction has a neat name like "animal-like".
+>
+> **Try it:** you add the word "robot dog". Roughly where would you put it, and which words would it sit
+> between? What does that tell you about what this map can and cannot express?
+
+**Attention, a small calculation:** in "The dog dropped the ball because it was slippery", suppose "it"
+gives these made-up relevance scores: dog 2, dropped 1, ball 4. The calculator turns them into shares
+of about 0.11, 0.04 and 0.84. So "it" takes most of its information from "ball".
+
+## 8. Cost, and the choice it creates
+
+You have about **$3.67**. Test costs were measured; the figures below are estimates from them.
+
+| Written by | One lesson, with review and correction | One topic (9 new lessons) |
+|---|---|---|
+| Sonnet, reviewed by Haiku | about $0.18 | **about $1.70** |
+| Haiku, reviewed by Haiku | about $0.02 | **about $0.15 to $0.20** |
+
+Which model wrote what: Sonnet wrote RAG B (your benchmark), the transformers introduction, and
+transformers step by step A. Haiku wrote RAG A and transformers step by step B, and failed the
+introduction. This does not choose a model: both were working under the weaker method.
+
+With Sonnet, the whole budget covers about two topics and nothing else. So I recommend:
+
+1. **I write the ready-made topics here,** in our development sessions, as your 37 RAG lessons were.
+   They use **no API credits** and go through the same plan, program checks and rubric.
+2. **Credits are kept** for one test of the new method, live topics, and the own-key route.
+3. **For February: the full journey for RAG and transformers.** The other two topics launch with the
+   research map, and get lessons after the release.
+
+## 9. What would change in the code
+
+| # | Change | Why |
+|---|---|---|
+| 1 | Remove internal messages from lessons; record "checked" only when a source was really compared | Trust. Small and needed anyway |
+| 2 | Put founding papers first in each brief | Better evidence, already stored |
+| 3 | Journey planner with dependency checks; replaces the five fixed lessons | Order, prerequisites, crowding |
+| 4 | New brief: taught, teach now, not yet, running example | Stops unexplained terms |
+| 5 | New blocks: calculated example, formula, paper note, exercise with hint; labels for analogy and example | Visuals, mathematics, research, practice |
+| 6 | Program checks of section 5 | Free and repeatable |
+| 7 | Review and correction steps, with the pass rule | Quality gate |
+| 8 | Limit of 32,000, and splitting when cut off | No failed lessons |
+| 9 | Reading page, then the website, shows the new blocks | So you can see it |
+
+**Reused:** the calculator, quote checks, saved drafts, the spending cap, storage and the site's
+learning pages. The formula reader and the drawings can come from the parked advanced format, so that
+work is used after all. The research map is not touched, and the old course format keeps working. I
+expect no database change; if one turns out to be needed I will ask first.
+
+**Needs a separate yes:** downloading the 25 listed reference articles. It is free, but it uses the
+network and Wikipedia asks for a contact address. Without them, teaching text stays labelled as
+unchecked explanation.
+
+## 10. Order of work
+
+1. Changes 1 to 9, tested on recorded replies. **Free.**
+2. I write **one** lesson with the new method (transformers lesson 3, "How one word finds the words it
+   needs"). **You read it.** If the method is wrong, we find out before writing twenty. **Free.**
+3. After your yes, the RAG and transformers journeys. **Free.**
+4. A small paid test of whether Haiku or Sonnet can follow the method. **Only with your approval.**
+
+**Risk to the date.** This is more than the plan's N3 allowed for. If the two journeys are not ready by
+20 January, we publish Levels 1 and 2 first and add Level 3 after the release. Lessons are never rushed
+through the quality gate to meet the date.
+
+## 11. What was built (30 December 2026)
+
+| Built | Where |
+|---|---|
+| Journey plan and lesson blocks (no block can carry an internal message) | `app/learn/journey/models.py` |
+| Calculations, always computed by the program | `calc.py` |
+| Plan and lesson checks | `checks.py` |
+| Briefs, founding papers first | `brief.py` |
+| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v1`, `journey_review_v1`, `journey_revise_v1` |
+| Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
+| The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
+| Both journeys on the website (2026-12-31): the API `/api/journeys` and the Learn pages, in plain styling | `app/api/routers/journeys.py`, `view.py`, `frontend/src/features/learn/journey/` |
+| The Transformers journey: the plan and all ten lessons, written in development sessions at no cost | `data/curriculum/journeys/transformers/` |
+
+Different from the proposal:
+
+- Journeys are a **new format beside the old one**, not new blocks in it: stored courses and their
+  hashes stay exactly as they are. They live in files, so no database change was needed.
+- The hidden-message and "checked" faults are fixed by the new format. **The 37 older RAG lessons
+  still have them** and are to be replaced by the RAG journey, not repaired.
+
+The owner read lesson 3 and approved writing the rest. The other nine have passed the program checks and
+the author's own reading only; the owner has not read them yet.
+
+The RAG journey (ten lessons, `data/curriculum/journeys/rag/`) was written the same way on 2026-12-30.
+It needed one addition to the format: a part can work in the `preparation` phase, before the first
+question. The owner has not read it yet.
+
+Not done yet: building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
+tested with scripted replies, so how well a model follows them is **not known**.
+
+The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or
+true. The review's scores only hold lessons back and are never reported as evidence.

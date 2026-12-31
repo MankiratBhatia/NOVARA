@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { components } from "../src/api/schema.gen.ts";
-import { a11yViolations, expect, recordedBody, test } from "./fixtures.ts";
+import { a11yViolations, expect, recordedBody, test, useRecording } from "./fixtures.ts";
 
 type Evidence = components["schemas"]["SentenceEvidenceDTO"];
 /** The Learn lens groups a level's quotes by role in this order, keeping the course's order. */
@@ -23,6 +23,12 @@ async function sidewaysOverflow(page: Page): Promise<number> {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
 }
+
+// The concept course, as on a topic without a beginner's course (journey.spec.ts covers those).
+test.beforeEach(async ({ page, guard }) => {
+  expect(guard.unexpected).toEqual([]); // the guard's routes come first, so this one wins
+  await useRecording(page, "journeys-none");
+});
 
 test.describe("Learn lens", () => {
   for (const slug of SLUGS) {

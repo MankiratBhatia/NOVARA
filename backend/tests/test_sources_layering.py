@@ -4,9 +4,10 @@
   (`ResponseCache`) and `app.ingestion.arxiv_client` (`RateLimiter`, `get_default_limiter`),
   plus the standard library, `httpx` and `structlog`: never storage, the learning layer, the
   model client or any model.
-- `app/pipeline/{fulltext,foundations,references}.py` import storage, `app.sources`,
-  `app.ingestion`, `app.ml` (and the config and topic helpers), never `app.llm`. This row is
-  needed because `tests/test_llm_call_sites.py` lets all of `app/pipeline/` import the client.
+- `app/pipeline/{fulltext,foundations,references,reference_papers}.py` import storage,
+  `app.sources`, `app.ingestion`, `app.ml` (and the config and topic helpers; the last one also
+  the entry of its reviewed list), never `app.llm`. This row is needed because
+  `tests/test_llm_call_sites.py` lets all of `app/pipeline/` import the client.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ APP = Path(__file__).resolve().parents[1] / "app"
 SOURCES_APP = ("app.sources", "app.config", "app.ingestion.cache", "app.ingestion.arxiv_client")
 SOURCES_THIRD_PARTY = {"httpx", "structlog"}
 ARXIV_CLIENT_NAMES = {"RateLimiter", "get_default_limiter"}
-STAGES = ("fulltext.py", "foundations.py", "references.py")
+STAGES = ("fulltext.py", "foundations.py", "references.py", "reference_papers.py")
 STAGE_APP = (
     "app.storage",
     "app.sources",
@@ -30,6 +31,7 @@ STAGE_APP = (
     "app.pipeline.foundations",
     "app.pipeline.fulltext",
 )
+STAGE_EXTRA = {"reference_papers.py": ("app.learn.format3.files",)}  # its reviewed list's entry
 
 
 def imports(path: Path) -> list[tuple[str, list[str]]]:
@@ -72,7 +74,11 @@ def test_the_source_stages_never_import_the_model_client() -> None:
     offenders: dict[str, list[str]] = {}
     for name in STAGES:
         modules = [m for m, _ in imports(APP / "pipeline" / name)]
-        bad = [m for m in modules if m.startswith("app") and not m.startswith(STAGE_APP)]
+        bad = [
+            m
+            for m in modules
+            if m.startswith("app") and not m.startswith((*STAGE_APP, *STAGE_EXTRA.get(name, ())))
+        ]
         bad += [m for m in modules if m == "app.llm" or m.startswith("app.llm.")]
         if bad:
             offenders[name] = bad

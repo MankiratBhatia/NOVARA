@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+import structlog
 from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
@@ -32,6 +33,17 @@ def clear_settings_cache() -> Iterator[None]:
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def reset_logging() -> Iterator[None]:
+    """Undo `configure_logging` after every test.
+
+    It points structlog at the output pytest captured for that test, which is closed afterwards:
+    the next test that logs would fail, or not, depending on the order of the files.
+    """
+    yield
+    structlog.reset_defaults()
 
 
 @pytest.fixture

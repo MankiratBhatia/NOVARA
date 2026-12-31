@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { http } from "msw";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Course, Lesson } from "../../api/types";
-import { landscapeRecording } from "../../test/fixtures";
+import { landscapeRecording, recorded } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
+import { replay, server } from "../../test/server";
 import { FlowDiagram } from "./FlowDiagram";
 import { HybridWalkthrough } from "./models/HybridWalkthrough";
 import { RankFusion } from "./models/RankFusion";
@@ -25,6 +27,12 @@ async function open(path: string, title: string) {
   renderRoute(path);
   return screen.findByRole("article", { name: title });
 }
+
+// These tests cover the concept course, which a topic shows when it has no beginner's course
+// (Journey.test.tsx covers a topic that has one).
+beforeEach(() => {
+  server.use(http.get("*/api/journeys", () => replay(recorded.journeysNone)));
+});
 
 describe("lesson page (L1)", () => {
   it("the recording holds lesson 7 with every new field", () => {

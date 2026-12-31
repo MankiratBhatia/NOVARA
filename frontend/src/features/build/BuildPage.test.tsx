@@ -199,7 +199,7 @@ describe("Build page: after a stop", () => {
     const user = userEvent.setup();
     const { router } = mount(FAILING, [build.jobFailingFailed]);
     await user.click(await screen.findByRole("link", { name: "Try again" }));
-    expect(router.state.location.pathname).toBe("/");
+    expect(router.state.location.pathname).toBe("/atlas");
     expect(new URLSearchParams(router.state.location.search).get("topic")).toBe(
       build.jobFailingFailed.body.topic,
     );
@@ -212,7 +212,7 @@ describe("Build page: after a stop", () => {
     mount(SECOND, [build.jobCancelled]);
     expect(await screen.findByRole("link", { name: "Try again" })).toHaveAttribute(
       "href",
-      `/?topic=${encodeURIComponent(build.jobCancelled.body.topic)}`,
+      `/atlas?topic=${encodeURIComponent(build.jobCancelled.body.topic)}`,
     );
   });
 

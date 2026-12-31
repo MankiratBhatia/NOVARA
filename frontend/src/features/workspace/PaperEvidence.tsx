@@ -1,12 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { courseQuery, paperQuery } from "../../api/queries";
+import { courseQuery, graphEvidenceQuery, paperQuery } from "../../api/queries";
 import type { PaperDetail } from "../../api/types";
 import { Failure } from "../../components/ui/Failure";
+import { byRelation, relationWords, type GraphModel } from "../../data/graphModel";
+import { abstractSpan, conceptsReadFrom, linkEvidence } from "../../data/linkEvidence";
 import { Eyebrow } from "../../design/primitives";
-import { quotedInCourse, slicePoints } from "./quotes";
-import { arxivUrl, type Span } from "./workspaceUrl";
+import { slicePoints } from "../../lib/points";
+import { PickButton } from "../lenses/PickButton";
+import { quotedInCourse } from "./quotes";
+import { arxivUrl, type Selection, type Span } from "./workspaceUrl";
 
 const AUTHORS_SHOWN = 3;
 
@@ -19,27 +23,48 @@ function authors(list: readonly string[]): string {
 
 /**
  * The Inspector's paper evidence (R5.2's part of R5.4's paper tabs): year and authors, the
- * abstract exactly as stored, and, when a quote card opened it, the quoted sentence marked in
- * place. Everything is React text; the arXiv link is built from the validated id.
+ * abstract exactly as stored, and the concepts the map links it to. A sentence the address names
+ * is marked in place only when the course quotes it or a link was read from it. Everything is
+ * React text; the arXiv link is built from the validated id.
  */
 export function PaperEvidence({
   slug,
+  version = null,
   arxivId,
   span,
+  graph,
+  select,
 }: {
   slug: string;
+  version?: number | null;
   arxivId: string;
   span: Span | null;
+  graph: GraphModel | undefined;
+  select: (selection: Selection) => void;
 }) {
   const detail = useQuery(paperQuery(arxivId));
   const course = useQuery({ ...courseQuery(slug), enabled: span !== null });
+  const concepts = graph?.conceptsByPaper.get(arxivId) ?? [];
+  const links = useQuery({
+    ...graphEvidenceQuery(slug, version),
+    enabled: span !== null || concepts.length > 0,
+  });
   const mark = useRef<HTMLElement>(null);
   const data: PaperDetail | undefined = detail.data;
   const abstract = data?.paper.abstract ?? "";
-  const confirmed =
+  const quoted =
     span !== null &&
     course.data !== undefined &&
     quotedInCourse(course.data, arxivId, span, abstract);
+  const readFrom =
+    span === null || links.data === undefined
+      ? []
+      : conceptsReadFrom(links.data, arxivId, span, abstract).flatMap(
+          (id) => graph?.conceptById.get(id)?.label ?? [],
+        );
+  const confirmed = quoted || readFrom.length > 0;
+  const checked = !course.isPending && !links.isPending && graph !== undefined;
+  const checkFailed = course.data === undefined || links.data === undefined;
 
   useEffect(() => {
     // jsdom has no scrollIntoView; browsers bring the quoted sentence into view.
@@ -64,16 +89,23 @@ export function PaperEvidence({
       </p>
       <section aria-labelledby="paper-evidence" className="grid gap-2">
         <Eyebrow id="paper-evidence">Evidence: the abstract</Eyebrow>
-        {span !== null && course.data !== undefined && !confirmed && (
+        {span !== null && checked && !confirmed && (
           <p className="text-muted">
-            The address names a sentence the course does not quote, so nothing is highlighted.
+            {checkFailed
+              ? "The sentence the address names could not be checked, so nothing is highlighted."
+              : "The address names a sentence that neither the course nor the map uses, so nothing is highlighted."}
           </p>
         )}
-        {confirmed && (
+        {quoted && (
           <p className="text-muted">The highlighted sentence is the one the course quotes.</p>
         )}
+        {readFrom.length > 0 && (
+          <p className="[overflow-wrap:anywhere] text-muted">
+            The highlighted sentence links this paper to: {readFrom.join(", ")}.
+          </p>
+        )}
         <p className="leading-relaxed [overflow-wrap:anywhere] text-ink">
-          {confirmed ? (
+          {span !== null && confirmed ? (
             <>
               {slicePoints(abstract, 0, span.start)}
               <mark
@@ -89,6 +121,51 @@ export function PaperEvidence({
           )}
         </p>
       </section>
+      {concepts.length > 0 && (
+        <section aria-labelledby="paper-links" className="grid gap-2">
+          <Eyebrow id="paper-links">On the map</Eyebrow>
+          <dl className="grid gap-2">
+            {byRelation(concepts).map(({ relation, links: group }) => (
+              <div key={relation} className="grid gap-1">
+                <dt className="text-muted">{relationWords(relation, "paper")}</dt>
+                <dd className="m-0">
+                  <ul className="grid gap-1">
+                    {group.map(({ conceptId }) => {
+                      const label = graph?.conceptById.get(conceptId)?.label ?? "";
+                      const at =
+                        links.data &&
+                        abstractSpan(linkEvidence(links.data, arxivId, conceptId, relation));
+                      return (
+                        <li key={conceptId} className="flex flex-wrap items-baseline gap-x-3">
+                          <PickButton
+                            onClick={() => {
+                              select({ kind: "concept", id: conceptId });
+                            }}
+                          >
+                            {label}
+                          </PickButton>
+                          {at != null && (
+                            <PickButton
+                              className="text-[13px]"
+                              label={`Show the sentence for ${label}`}
+                              pressed={span?.start === at.start && span.end === at.end}
+                              onClick={() => {
+                                select({ kind: "paper", arxivId, span: at });
+                              }}
+                            >
+                              Show the sentence
+                            </PickButton>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {url !== null && (
         <p>
           <a

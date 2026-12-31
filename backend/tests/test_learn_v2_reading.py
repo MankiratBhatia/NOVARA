@@ -68,8 +68,12 @@ class Page(HTMLParser):
         element = _Element(tag, given, hidden=inside or given.get("class") == "hidden")
         for outer in self.open:
             outer.children += 1
-        for which in ("sentence", "quote", "row"):
+        for which in ("sentence", "quote", "row", "reference"):
             value = given.get(f"data-{which}")
+            if which == "sentence" and "data-reference" in given:
+                continue  # a reference quote names its sentence, and is not it
+            if which == "reference" and value is not None:
+                value = f"{given['data-sentence']}.{value}"
             if value is not None:
                 key = (str(given["data-lesson"]), str(given["data-block"]), which, value)
                 assert key not in self.addressed, key
@@ -230,6 +234,36 @@ def test_text_of_the_documents_is_never_markup(report: Course3BuildReport, html:
     assert {k: e.text for k, e in page.addressed.items() if k[0] == LESSON and k[2] != "row"} == (
         wanted
     )
+
+
+def test_a_reference_quote_has_its_own_address(report: Course3BuildReport) -> None:
+    """DR-23: beside its sentence, by its place among all the support records, as inert text."""
+    lesson = report.lessons[LESSON]
+    raw = lesson.model_dump()
+    block, at = next(
+        (b, i)
+        for b in raw["blocks"]
+        if b["label"] == "teaching"
+        for i, s in enumerate(b["sentences"])
+        if not s["synthesis"]
+    )
+    quote = f"A quoted reference.{HOSTILE}"
+    block["sentences"][at] |= {
+        "support": "referenced",
+        "support_checked": True,
+        "support_records": [
+            {"passage_id": 7},
+            {"passage_id": 8, "reference_quote": quote, "char_start": 0, "char_end": len(quote)},
+        ],
+    }
+    changed = LessonDocument.model_validate(raw, strict=False)
+    page = parse(reading_copy(report.document, {**report.lessons, LESSON: changed}))
+    found = {k: e for k, e in page.addressed.items() if k[2] == "reference"}
+    assert {k: e.text for k, e in found.items()} == {
+        (LESSON, block["id"], "reference", f"{at}.1"): quote
+    }
+    sentence = page.addressed[(LESSON, block["id"], "sentence", str(at))]
+    assert sentence.text == block["sentences"][at]["text"]
 
 
 @pytest.mark.parametrize(

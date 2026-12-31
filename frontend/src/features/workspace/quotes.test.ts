@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Course } from "../../api/types";
-import { quotedInCourse, slicePoints } from "./quotes";
+import { slicePoints } from "../../lib/points";
+import { quotedInCourse } from "./quotes";
 
 /** Abstract text with a math letter (outside the BMP: two UTF-16 units, one code point). */
 const ABSTRACT = "We study 𝒪(n) attention. It scales linearly.";

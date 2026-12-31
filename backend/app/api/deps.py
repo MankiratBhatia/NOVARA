@@ -30,6 +30,7 @@ from fastapi import Request
 from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.pipeline.journey import JourneyShelf
 
 WINDOW_SECONDS = 3600.0
 # Checkpoint key under which a job keeps the sha256 of its cancel token (never the token).
@@ -101,6 +102,11 @@ def get_session(request: Request) -> Iterator[Session]:
     """One session per request; a route commits what it writes."""
     with request.app.state.sessions() as session:
         yield session
+
+
+def get_journeys(request: Request) -> JourneyShelf:
+    shelf: JourneyShelf = request.app.state.journeys
+    return shelf
 
 
 class LimitScope(enum.StrEnum):

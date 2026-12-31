@@ -17,7 +17,8 @@ Spend: **₹0.** No model request, no network request, no new dependency.
 2. **One database change**, migration `0009` (section 3): allow course format 3, allow two new
    labels, add one table for credit records.
 3. **A bug found while planning comes first** (section 2). Earlier migrations silently cleared
-   links in `data/app.db`, and **the API now answers 410 for all four stored landscapes.** The same
+   links in `data/app.db`, and **the API answered 410 for all four stored landscapes** (repaired
+   2026-12-29). The same
    fault would make `0009` delete every stored support record. The lost links can be restored from
    backups.
 4. **Six steps in one pull request** (section 5), starting with that fix.
@@ -30,8 +31,8 @@ Spend: **₹0.** No model request, no network request, no new dependency.
 | E-1 | Build V2-4a as the six steps of section 5 | Approve |
 | E-2 | **Schema:** migration `0009` exactly as section 3 | Approve |
 | E-3 | **Fix migrations first** (section 2.3): foreign keys off while a migration runs, then checked | Approve |
-| E-4 | **Repair `data/app.db`** (section 2.4): restore 5 landscape links and 66 request links from backups, after a new backup and a dry run shown to the owner | Approve the code now; the run is a separate yes |
-| E-5 | Apply `0009` to `data/app.db` after V2-4a is merged, with a new backup | A separate yes at that point |
+| E-4 | **Repair `data/app.db`** (section 2.4): restore 5 landscape links and 66 request links from backups, after a new backup and a dry run shown to the owner | Approve the code now; the run is a separate yes. **Done 2026-12-29** (owner, "Yes, do all three") |
+| E-5 | Apply `0009` to `data/app.db` after V2-4a is merged, with a new backup | A separate yes at that point. **Done 2026-12-29** (the same yes) |
 
 Approving this plan does not approve a commit, push, merge, or any write to `data/app.db`.
 
@@ -61,9 +62,9 @@ side.
 | `0005` (2026-11-20 to 11-23) | `jobs` | `llm_calls.job_id` on all 46 requests then stored |
 | `0008` (2026-12-07 to 12-12) | `jobs` | `llm_calls.job_id` on the 20 later requests, and `landscapes.job_id` on all 5 landscapes |
 
-- **Effect now:** a landscape is reloaded through its job, so `GET /api/landscapes/<slug>` answers
+- **Effect until the repair of 2026-12-29:** a landscape is reloaded through its job, so `GET /api/landscapes/<slug>` answered
   **410** for `rag`, `transformers`, `hyperspectral-image-fusion` and
-  `text-to-motion-diffusion-model`. The ledger can no longer say which job a past request was for.
+  `text-to-motion-diffusion-model`. The ledger could not say which job a past request was for.
 - **Not affected:** the landscapes' own data, the papers, insights and graph links, the courses and
   lessons, the v1 baseline. These two migrations deleted no row of the tables checked.
 - **What `0009` would do without the fix:** run on a scratch copy, it deleted **all 330
@@ -155,7 +156,7 @@ carries the records it credits. The digits of `work_id` are checked in code, bec
 has no regular expressions. The table stays empty until a record fetch is approved. A stored record
 is never overwritten: storing other content for the same id is refused.
 
-**Open, for V2-4b, before any record is fetched:** the sources policy (section 6) deletes a stored
+**Open, before any record is fetched** (V2-4b fetches papers only): the sources policy (section 6) deletes a stored
 abstract on request. That needs a method, and a rule for what `record_sha256` then covers; if the
 rule changes contract 8.4, the owner gets a proposed dated row.
 

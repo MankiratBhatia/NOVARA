@@ -212,7 +212,7 @@ test.describe("command palette (native dialog under the CSP)", () => {
     guard,
   }) => {
     // Radix's scroll lock (react-remove-scroll) injects exactly this; the policy must not allow it.
-    await page.goto("/");
+    await page.goto("/atlas");
     await expect(page.getByRole("link", { name: "Builds paused" })).toBeVisible();
     const painted = await page.evaluate(() => {
       const style = document.createElement("style");
@@ -262,7 +262,7 @@ test.describe("command palette (native dialog under the CSP)", () => {
   });
 
   test("jumps to another landscape and to the status page", async ({ page, guard }) => {
-    await page.goto("/");
+    await page.goto("/atlas");
     await page.getByRole("button", { name: /Jump to/ }).click();
     const dialog = page.getByRole("dialog", { name: "Jump to" });
     await dialog.getByRole("option", { name: /transformers/ }).click();
@@ -287,7 +287,7 @@ test.describe("theme", () => {
     });
     // Block the app bundle: only the bootstrap script and the stylesheet can have acted.
     await page.route("**/assets/*.js", (route) => route.abort("blockedbyclient"));
-    await page.goto("/");
+    await page.goto("/atlas");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(background).toBe("rgb(22, 21, 19)"); // --bg, dark (#161513)

@@ -1,0 +1,123 @@
+{
+  "name": "journey-transformers",
+  "recorded_at": "2026-12-31T07:58:03.583Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/transformers"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "transformers",
+    "title": "Transformers",
+    "notice": "Written by an AI. Quotes are checked word for word against the papers, and calculations are done by a program. The explanations have not been checked by an independent expert.",
+    "running_example": {
+      "situation": "A computer reads a sentence and has to work out what the word \"it\" refers to.",
+      "input": "The dog dropped the ball because it was slippery.",
+      "result": "\"it\" refers to the ball."
+    },
+    "basics": [
+      {
+        "label": "language model",
+        "meaning": "A program that has learned from a great deal of text which words tend to follow which."
+      },
+      {
+        "label": "training",
+        "meaning": "The stage in which a model's internal numbers are adjusted until its predictions improve; when it is used afterwards they stay fixed."
+      },
+      {
+        "label": "parameter",
+        "meaning": "One of the internal numbers that training adjusts and use leaves alone."
+      },
+      {
+        "label": "token",
+        "meaning": "A small piece of text, often a word or part of a word, that a language model handles as one unit."
+      },
+      {
+        "label": "vector",
+        "meaning": "An ordered list of numbers."
+      },
+      {
+        "label": "dot product",
+        "meaning": "One number worked out from two vectors that is large when they point the same way."
+      },
+      {
+        "label": "embedding",
+        "meaning": "The vector a model has learned for a word, so that words with similar meanings have similar vectors."
+      }
+    ],
+    "lessons": [
+      {
+        "id": "why-sentences-are-hard",
+        "number": 1,
+        "level": 1,
+        "title": "Why is a simple sentence hard for a computer?",
+        "outcome": "Explain why a word's meaning cannot be looked up on its own."
+      },
+      {
+        "id": "before-and-the-idea",
+        "number": 2,
+        "level": 1,
+        "title": "What people tried before, and the new idea",
+        "outcome": "Explain what reading word by word loses, and what attention changes."
+      },
+      {
+        "id": "how-a-word-finds-words",
+        "number": 3,
+        "level": 2,
+        "title": "How one word finds the words it needs",
+        "outcome": "Calculate how a word shares out its attention, and predict what changes when a score changes."
+      },
+      {
+        "id": "word-order",
+        "number": 4,
+        "level": 2,
+        "title": "How the model knows the order of the words",
+        "outcome": "Predict what attention alone would confuse, and say how the position signal prevents it."
+      },
+      {
+        "id": "a-full-layer",
+        "number": 5,
+        "level": 2,
+        "title": "From one step of attention to a full layer",
+        "outcome": "Follow one word through a complete layer and say what each part changes."
+      },
+      {
+        "id": "predicting-and-training",
+        "number": 6,
+        "level": 2,
+        "title": "How it predicts a word, and how it learned to",
+        "outcome": "Say for any step whether it belongs to training or to use, and what is fixed in each."
+      },
+      {
+        "id": "the-attention-formula",
+        "number": 7,
+        "level": 3,
+        "title": "Reading the attention formula",
+        "outcome": "Work the attention formula through by hand and say what each symbol is for."
+      },
+      {
+        "id": "choices-and-costs",
+        "number": 8,
+        "level": 3,
+        "title": "Several heads, and what attention costs",
+        "outcome": "Weigh what a design choice buys against what it costs."
+      },
+      {
+        "id": "reading-the-paper",
+        "number": 9,
+        "level": 3,
+        "title": "Reading the paper that introduced it",
+        "outcome": "Read the paper's results and its variations table and judge what they support."
+      },
+      {
+        "id": "what-is-unsolved",
+        "number": 10,
+        "level": 3,
+        "title": "What is still unsolved",
+        "outcome": "Name an open question and say what evidence would answer it."
+      }
+    ]
+  }
+}

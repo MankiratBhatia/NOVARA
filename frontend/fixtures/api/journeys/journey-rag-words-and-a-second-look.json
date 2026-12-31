@@ -1,0 +1,526 @@
+{
+  "name": "journey-rag-words-and-a-second-look",
+  "recorded_at": "2026-12-31T07:58:03.548Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag/lessons/words-and-a-second-look"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "lesson": {
+      "id": "words-and-a-second-look",
+      "number": 5,
+      "level": 2,
+      "title": "Finding by words, and a second look",
+      "outcome": "Choose between searching by words, by meaning or by both, for a given question."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "A customer asks: \"Do you have a spare cable for the HX-7?\" Vector search brings pages about cables for the HX-5 and the HX-9. They mean nearly the same thing, and they are useless.",
+          "Sometimes the exact word is all that matters. How do you search for that, and how do you get the best of both?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "You count the words that the question and a chunk have in common, and let rare words count more. Then you join that list with the one from vector search.",
+          "If the order still is not good enough, a slower and more careful step looks at the best few again."
+        ]
+      },
+      {
+        "id": "count",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Counting words",
+        "sentences": [
+          "Start with the simplest idea: count shared words. Our question has four words that matter: return, headphones, opening, box.",
+          "We compare it with three chunks. One is the rule for headphones. One is the general page on returns. The third is a page on postage, which says that the box you return must carry a label."
+        ]
+      },
+      {
+        "id": "equal",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "dot",
+        "question": "How many of the four words does each chunk contain?",
+        "columns": [
+          "return",
+          "headphones",
+          "opening",
+          "box"
+        ],
+        "view": "table",
+        "items": [
+          {
+            "label": "headphones rule",
+            "values": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "shown_values": [
+              "1",
+              "1",
+              "0",
+              "0"
+            ],
+            "result": 2,
+            "shown_result": "2",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "general returns",
+            "values": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "shown_values": [
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            "result": 1,
+            "shown_result": "1",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "postage label",
+            "values": [
+              1,
+              0,
+              0,
+              1
+            ],
+            "shown_values": [
+              "1",
+              "0",
+              "0",
+              "1"
+            ],
+            "result": 2,
+            "shown_result": "2",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": {
+          "label": "the question",
+          "values": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "shown_values": [
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "A 1 means that the word is there, and \"returned\" counts as \"return\".",
+          "The rule for headphones and the page on postage are level with 2 each. That cannot be right. \"Headphones\" tells us much more than \"box\"."
+        ]
+      },
+      {
+        "id": "rare",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Why does it tell us more? Because it is rare. In a shop's folder, \"return\" and \"box\" stand on many pages, and \"headphones\" on two or three.",
+          "A word that is everywhere does not help you choose. So let each word count by how rare it is. Say 1 for \"return\" and \"box\", 2 for \"opening\", and 3 for \"headphones\"."
+        ]
+      },
+      {
+        "id": "weighted",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "dot",
+        "question": "And if rare words count more?",
+        "columns": [
+          "return",
+          "headphones",
+          "opening",
+          "box"
+        ],
+        "view": "table",
+        "items": [
+          {
+            "label": "headphones rule",
+            "values": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "shown_values": [
+              "1",
+              "1",
+              "0",
+              "0"
+            ],
+            "result": 4,
+            "shown_result": "4",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "general returns",
+            "values": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "shown_values": [
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            "result": 1,
+            "shown_result": "1",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "postage label",
+            "values": [
+              1,
+              0,
+              0,
+              1
+            ],
+            "shown_values": [
+              "1",
+              "0",
+              "0",
+              "1"
+            ],
+            "result": 2,
+            "shown_result": "2",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": {
+          "label": "the question",
+          "values": [
+            1,
+            3,
+            2,
+            1
+          ],
+          "shown_values": [
+            "1",
+            "3",
+            "2",
+            "1"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "Now the rule for headphones has 4 and the page on postage only 2. The right chunk is clearly first.",
+          "We chose the numbers for \"rare\" by hand. A real system works them out by counting how many chunks contain each word."
+        ]
+      },
+      {
+        "id": "keyword",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "This is keyword search. The best known recipe for it is called BM25. It adds two refinements: a word that appears ten times does not count ten times as much, and long chunks get no advantage for being long.",
+          "Notice what it needs: no training and no vectors. And you can see exactly why a chunk was found."
+        ]
+      },
+      {
+        "id": "try-earbuds",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "A customer writes: \"Can I send back earbuds I have already tried on?\" Which of the shop's words does this share with the rule for headphones? Which kind of search will do better here, and which would do better for \"cable HX-7\"?",
+        "hint": "Compare it word by word with: Headphones can only be returned while the seal is unbroken.",
+        "answer": "None of the words that matter are shared, so keyword search finds nothing useful, and vector search does better. For \"cable HX-7\" the exact code decides, and keyword search does better.",
+        "why": "Each search is blind where the other sees. One cannot see that different words mean the same. The other cannot see that nearly the same is not the same."
+      },
+      {
+        "id": "both",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "Situation",
+          "By words",
+          "By meaning"
+        ],
+        "rows": [
+          [
+            "Other words, same meaning",
+            "Misses it",
+            "Finds it"
+          ],
+          [
+            "Codes, names, exact terms",
+            "Finds them",
+            "Often brings a neighbour"
+          ],
+          [
+            "Do you see why it was found?",
+            "Yes, the shared words",
+            "Hardly"
+          ],
+          [
+            "Does it need a trained model?",
+            "No",
+            "Yes"
+          ]
+        ]
+      },
+      {
+        "id": "join",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Using both",
+        "sentences": [
+          "So run both and join the results. But how? One search gives numbers such as 4 and 2. The other gives numbers that are never above 1. Adding them would be like adding metres and kilos.",
+          "The places in the lists can be compared. First place is first place in both. A chunk that stands near the top of both lists should come out ahead of one that is first in one list and missing in the other."
+        ]
+      },
+      {
+        "id": "hybrid",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Running both searches and joining the two lists, usually by place, is called hybrid search."
+        ]
+      },
+      {
+        "id": "places",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "Chunk",
+          "Place by words",
+          "Place by meaning",
+          "Together"
+        ],
+        "rows": [
+          [
+            "headphones rule",
+            "first",
+            "first",
+            "first"
+          ],
+          [
+            "general returns",
+            "third",
+            "second",
+            "second"
+          ],
+          [
+            "postage label",
+            "second",
+            "not in the list",
+            "third"
+          ]
+        ]
+      },
+      {
+        "id": "rerank-why",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "A second look",
+        "sentences": [
+          "One weakness is left. In both searches the chunks were prepared before the question was known. The search compares two summaries, and it never reads question and chunk side by side.",
+          "A person would do that. You would take the ten best pages, read each with the question in mind, and put them in order again."
+        ]
+      },
+      {
+        "id": "rerank",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "A model can do this too. It takes the question and one chunk together and gives a number for how well this chunk answers this question. This step is called reranking, and the model is a reranker.",
+          "Why not use it for the whole folder? Because it has to read every chunk anew for each question. For ten chunks that takes a moment. For a million it is hopeless.",
+          "So the two steps share the work. The first is fast and rough and makes sure the right chunk is somewhere in the list. The second is slow and careful and moves it to the top."
+        ]
+      },
+      {
+        "id": "two-steps",
+        "layer": "core",
+        "kind": "diagram",
+        "caption": "From the whole folder to the few chunks the model will read.",
+        "nodes": [
+          {
+            "id": "all",
+            "text": "All chunks in the folder"
+          },
+          {
+            "id": "w",
+            "text": "Found by words or by meaning: dozens"
+          },
+          {
+            "id": "r",
+            "text": "Read again together with the question"
+          },
+          {
+            "id": "k",
+            "text": "The best few"
+          }
+        ],
+        "edges": [
+          {
+            "source": "all",
+            "target": "w",
+            "text": "fast and rough"
+          },
+          {
+            "source": "w",
+            "target": "r",
+            "text": "one at a time"
+          },
+          {
+            "source": "r",
+            "target": "k",
+            "text": "slow and careful"
+          }
+        ]
+      },
+      {
+        "id": "part-second",
+        "layer": "core",
+        "kind": "part",
+        "label": "The second look",
+        "phase": "use",
+        "receives": "The question, and the few dozen chunks found by the first search.",
+        "does": "It reads each chunk together with the question, rates how well it answers it, and sorts by that rating.",
+        "passes_on": "The best few chunks in a better order.",
+        "purpose": "It can tell \"is about returns\" from \"answers this question\", which the first search cannot.",
+        "without": "The general page on returns might stay above the rule for headphones, and the model would read the wrong rule first."
+      },
+      {
+        "id": "paper",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2004.04906",
+        "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+        "year": 2020,
+        "quote": "Term-matching methods like BM25 are sensitive to highly selective keywords and phrases, while DPR captures lexical variations or semantic relationships better.",
+        "shown_quote": "Term-matching methods like BM25 are sensitive to highly selective keywords and phrases, while DPR captures lexical variations or semantic relationships better.",
+        "says": [
+          "Term-matching methods like BM25 are sensitive to highly selective keywords and phrases.",
+          "DPR captures lexical variations or semantic relationships better."
+        ],
+        "plain": [
+          "DPR is the vector search that these authors built. \"Highly selective\" words are our rare words, the ones that pick out few pages.",
+          "\"Lexical variations\" are different words for the same thing, such as \"opening the box\" and \"breaking the seal\"."
+        ],
+        "matters": "The authors had built the vector search themselves, and still they say what the older method does well. The two find different things.",
+        "connects": "It is the table above in one sentence.",
+        "limits": "The passage also says that DPR performs better than BM25 in general."
+      },
+      {
+        "id": "old",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "Keyword search is outdated now that we have vectors.",
+        "tempting": "It is much older, and it knows nothing about meaning.",
+        "truth": "It is hard to beat for names, codes and rare terms, it needs no training, and it shows its reasons. Many systems use both for that reason."
+      },
+      {
+        "id": "try-order",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "A system finds the right chunk in most cases, but it often stands in eighth place, and only the best three go to the model. The team wants to replace the search. What could they try first, and why might it work?",
+        "hint": "Is the chunk missing, or is it in the wrong place?",
+        "answer": "They could add reranking for the best ten or twenty chunks. The right one is already among them, so a careful second look can move it into the first three.",
+        "why": "Reranking can only sort what was found. Here that is enough. If the chunk were missing from the list altogether, it could not help."
+      },
+      {
+        "id": "try-rare",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "calculate",
+        "question": "The shop now sells hundreds of kinds of headphones, and the word stands on almost every page. Use 1 for \"headphones\" and keep the other numbers of the second table. What do the three chunks get, and what does that tell you?",
+        "hint": "Add up the numbers of the words each chunk contains.",
+        "answer": "The rule for headphones gets 2, the general page 1, and the page on postage 2. The first and the third are level again.",
+        "why": "How much a word helps depends on the collection. In a shop that sells only headphones, the word tells you nothing."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now choose between searching by words, by meaning or by both, and say what a second look adds.",
+          "The right chunk lies on the table. The last step of the method is the one the customer sees: the model writes the answer."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "keyword search",
+        "meaning": "Finding chunks that contain the question's own words, with rare words counting more."
+      },
+      {
+        "label": "hybrid search",
+        "meaning": "Running both kinds of search and joining their two lists."
+      },
+      {
+        "label": "reranking",
+        "meaning": "A slower second look that reads the question and each found chunk together and sorts again."
+      }
+    ]
+  }
+}

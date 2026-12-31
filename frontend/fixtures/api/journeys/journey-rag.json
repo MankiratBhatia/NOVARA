@@ -1,0 +1,127 @@
+{
+  "name": "journey-rag",
+  "recorded_at": "2026-12-31T07:58:03.516Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "title": "Retrieval-Augmented Generation",
+    "notice": "Written by an AI. Quotes are checked word for word against the papers, and calculations are done by a program. The explanations have not been checked by an independent expert.",
+    "running_example": {
+      "situation": "A shop's assistant program answers customers' questions, and the shop has its own written rules.",
+      "input": "Can I return headphones after opening the box?",
+      "result": "No, not once the seal is broken."
+    },
+    "basics": [
+      {
+        "label": "language model",
+        "meaning": "A program that has learned from a great deal of text which words tend to follow which."
+      },
+      {
+        "label": "training",
+        "meaning": "The stage in which a model's internal numbers are adjusted until its predictions improve; when it is used afterwards they stay fixed."
+      },
+      {
+        "label": "parameter",
+        "meaning": "One of the internal numbers that training adjusts and use leaves alone."
+      },
+      {
+        "label": "token",
+        "meaning": "A small piece of text, often a word or part of a word, that a language model handles as one unit."
+      },
+      {
+        "label": "context window",
+        "meaning": "The most text a model can take in at once."
+      },
+      {
+        "label": "vector",
+        "meaning": "An ordered list of numbers."
+      },
+      {
+        "label": "cosine similarity",
+        "meaning": "A number that says how far two vectors point the same way; 1 means exactly the same way."
+      },
+      {
+        "label": "embedding",
+        "meaning": "A vector a model makes for a text, so that texts with similar meanings get similar vectors."
+      }
+    ],
+    "lessons": [
+      {
+        "id": "why-good-models-get-it-wrong",
+        "number": 1,
+        "level": 1,
+        "title": "Why does a good model give a wrong answer?",
+        "outcome": "Explain why a language model can sound sure and be wrong, and tell which questions are risky."
+      },
+      {
+        "id": "look-it-up-first",
+        "number": 2,
+        "level": 1,
+        "title": "The idea: look it up first",
+        "outcome": "Explain the idea in your own words, and say when it helps and when it does not."
+      },
+      {
+        "id": "preparing-the-documents",
+        "number": 3,
+        "level": 2,
+        "title": "Preparing the documents",
+        "outcome": "Cut a document into useful pieces and predict what a bad cut will break."
+      },
+      {
+        "id": "finding-by-meaning",
+        "number": 4,
+        "level": 2,
+        "title": "Finding the right piece by meaning",
+        "outcome": "Work out which piece a question will find, and say why a near miss can win."
+      },
+      {
+        "id": "words-and-a-second-look",
+        "number": 5,
+        "level": 2,
+        "title": "Finding by words, and a second look",
+        "outcome": "Choose between searching by words, by meaning or by both, for a given question."
+      },
+      {
+        "id": "writing-the-answer",
+        "number": 6,
+        "level": 2,
+        "title": "Writing the answer from what was found",
+        "outcome": "Put a request together for the model, and judge whether its answer is backed by the passages."
+      },
+      {
+        "id": "the-rag-formula",
+        "number": 7,
+        "level": 3,
+        "title": "Reading the formula of the first RAG paper",
+        "outcome": "Work the formula through by hand and say how today's systems differ from it."
+      },
+      {
+        "id": "finding-the-fault",
+        "number": 8,
+        "level": 3,
+        "title": "Measuring, and finding the fault",
+        "outcome": "Trace a wrong answer to the step that caused it, and pick a measurement that would have shown it."
+      },
+      {
+        "id": "reading-the-rag-paper",
+        "number": 9,
+        "level": 3,
+        "title": "Reading the results of the first RAG paper",
+        "outcome": "Read three experiments and say what each supports and what it leaves open."
+      },
+      {
+        "id": "what-is-unsolved",
+        "number": 10,
+        "level": 3,
+        "title": "What is still unsolved",
+        "outcome": "Name an open question about RAG and say what evidence would answer it."
+      }
+    ]
+  }
+}

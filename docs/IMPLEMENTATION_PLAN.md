@@ -3,7 +3,7 @@
 **Project codename:** AI Research Landscape (working name: `research-cartographer`)
 **Document status:** v1.0 — source of truth for implementation
 **Owner:** Mankirat
-**Last updated:** 2026-12-05 (section 29 added: the learning layer, owner decision A1)
+**Last updated:** 2026-12-30 (section 30 added: the February release, which sets the current order of work)
 
 > This document is the single source of truth. Every phase below is written so it can be handed to Claude/Cursor one phase at a time. Do not implement out of order — the build order at the very end is dependency-strict.
 
@@ -40,6 +40,7 @@
 27. [Master Implementation Checklist](#27-master-implementation-checklist)
 28. [Strict Dependency-Aware Build Order](#28-strict-dependency-aware-build-order)
 29. [Learning Layer: Courses That Teach a Subject (amendment, 2026-12-05)](#29-learning-layer-courses-that-teach-a-subject-amendment-2026-12-05)
+30. [February Release (amendment, 2026-12-30)](#30-february-release-amendment-2026-12-30)
 
 ---
 
@@ -65,6 +66,9 @@ None of these answer the actual question: **"What is the shape of this field, wh
 > - **Research**: what specific papers proposed and found, span-verified as above.
 >
 > The rule in section 16.2 still governs every claim about a paper.
+
+> **Amended 2026-12-30 (section 30).** For the February release, NOVARA **helps you get started in any ML topic, with evidence you can check**: the map plus a short guide of five lessons. Full-depth courses come after the release.
+
 ### 1.3 Goals (ranked, non-negotiable order)
 
 | # | Goal | Why it is ranked here |
@@ -2184,6 +2188,17 @@ one PR each.
   - if the owner's writer choice (A1-9) makes the writer and the checker the same model, the course coverage statement says so.
 - The rule that tests never touch the network.
 
+## 30. February Release (amendment, 2026-12-30)
+
+The owner set two limits on 2026-12-30: $3.93 of API credits in total, and completion before 1 February 2027. **`docs/RELEASE_PLAN_FEBRUARY.md` is the current order of work** (steps N0–N8, with dates, spending caps and the decision of 6 January). Until the release it takes precedence over sections 18.3, 28 and 29.3 wherever they differ.
+
+- **Scope:** map plus a five-lesson guide per topic, on course format 2. Format 3, the 30-lesson course and several planned screens wait.
+- **New:** a user may build a topic with their own API key, if its security review is done by 23 January.
+- **Phases 9 and 10** shrink to step N7: failure handling, accessibility, deployment and README.
+- Sections 16.2 and 29.4 are unchanged.
+
+---
+
 ## Appendix A. Recorded deviations
 
 | Date | Deviation | Approval and record |
@@ -2193,6 +2208,7 @@ one PR each.
 | 2026-12-05 | **Section 28, hard rule 5 (deploy before V1 features), excepted for the learning layer.** Full-text ingestion (section 19, V1 item 1), references (V1 item 3), the global concept graph (V2 item 11) and the known-concepts filter (V2 item 13) are brought forward into section 29, ahead of Phases 9 and 10. | Owner: decisions A1-1 and A1-7, 2026-12-05 |
 | 2026-12-05 | **Sources beyond arXiv abstracts.** Full text from arXiv HTML (section 1.4 non-goal amended), one level of OpenAlex references for foundation papers (section 1.4 amended), OpenAlex instead of Semantic Scholar for citation counts (section 7.5 amended), and allow-listed reference sources (Wikipedia at pinned revisions), all under `docs/SOURCES_POLICY.md` | Owner: decision A1-4, 2026-12-05; the policy itself awaits approval in A2 |
 | 2026-12-07 | **Reference sources without Wikipedia.** Wikipedia stays off (policy S-2, 2026-12-06). Allow-listed arXiv papers whose full text is stored may be Teaching reference sources (A4-3); the list needs the owner's review before any check uses it | Owner: "Approve as recommended", 2026-12-07 (`docs/PHASE_8_LEARNING_A4_PLAN.md`, A4-3; policy change log P-2) |
+| 2026-12-30 | **February release (section 30).** Scope cut to the map plus a five-lesson model-written guide per topic. Generation (A8) moves ahead of the course's acceptance and of A6's full interface; the paid pilot A7 becomes a small lesson test (step N2); format 3 work (V2-4c onwards) is parked. Guides are labelled as not independently evaluated. The courses protocol needs its own deviation row before the lesson test runs (step N1). | Owner's instruction, 2026-12-30: change the plan and divide the work by deadline and budget (`docs/RELEASE_PLAN_FEBRUARY.md`). Approves no paid run |
 
 ---
 

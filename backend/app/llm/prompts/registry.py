@@ -44,8 +44,19 @@ PLAN_V1 = "plan_v1"
 PLAN_PROMPT_VERSION = PLAN_V1
 LESSON_V1 = "lesson_v1"
 LESSON_PROMPT_VERSION = LESSON_V1
+# February release N2: `lesson_v1` with the same rules, for the short guide's newcomer reader
+# (how to teach is spelled out). Used only when `build_course` gets a guide.
+GUIDE_LESSON_V1 = "guide_lesson_v1"
+GUIDE_LESSON_PROMPT_VERSION = GUIDE_LESSON_V1
 CHECK_V1 = "check_v1"
 CHECK_PROMPT_VERSION = CHECK_V1
+
+# Teaching method v2 (docs/TEACHING_METHOD_V2.md): plan a journey, write, review and correct a
+# lesson. A correction is sent `journey_revise_v1` followed by `journey_lesson_v1`.
+JOURNEY_PLAN_V1 = "journey_plan_v1"
+JOURNEY_LESSON_V1 = "journey_lesson_v1"
+JOURNEY_REVIEW_V1 = "journey_review_v1"
+JOURNEY_REVISE_V1 = "journey_revise_v1"
 
 # Version -> sha256 of the file's text (newlines normalised to "\n").
 PINNED_DIGESTS: dict[str, str] = {
@@ -57,7 +68,12 @@ PINNED_DIGESTS: dict[str, str] = {
     DEEP_EXTRACT_V1: "e54cc9c07e276a1a8f5eae67e6fe2bf26a4817922df233765b8315778b3d1020",
     PLAN_V1: "fd8e3a287028913821bc3d10b2c83d22762e010cd969416699054d94768ffedf",
     LESSON_V1: "e4f183d0c42de7f6116d5d119af504cbecf82757652acf01e26dfa7ec2428a03",
+    GUIDE_LESSON_V1: "1837894b5ebd9a31d8cb63f8e0749ab3c315de0559da58210dd6b1ece340471f",
     CHECK_V1: "c1964f869b5bd477077b81ee89593eaff0f493d80a32d2d4b119d710e32eb2fa",
+    JOURNEY_PLAN_V1: "ec66768ad31a8e1924f69f75123df056b39df9c7851e2c45ddc0d4a9a8959b54",
+    JOURNEY_LESSON_V1: "4e134cecbc368090d686497a58662a0927e26d1a564f3d2a11f6be4099e19ebd",
+    JOURNEY_REVIEW_V1: "3dff2e1468efa5336d54d43d77b1dd106f17ece21abe0739dcfd93cca530784f",
+    JOURNEY_REVISE_V1: "59c013d3ebf2f517b112abf90d83bbb9d9f90f620248822723f7a21d330057db",
 }
 
 
@@ -123,6 +139,12 @@ def deep_extract_prompt() -> Prompt:
 def plan_prompt() -> Prompt:
     """The current course planner prompt, loaded and verified once per process."""
     return load_prompt(PLAN_PROMPT_VERSION)
+
+
+@lru_cache
+def guide_lesson_prompt() -> Prompt:
+    """The short guide's lesson writer prompt, loaded and verified once per process."""
+    return load_prompt(GUIDE_LESSON_PROMPT_VERSION)
 
 
 @lru_cache

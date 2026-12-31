@@ -1,0 +1,392 @@
+{
+  "name": "journey-transformers-word-order",
+  "recorded_at": "2026-12-31T07:58:03.600Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/transformers/lessons/word-order"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "transformers",
+    "lesson": {
+      "id": "word-order",
+      "number": 4,
+      "level": 2,
+      "title": "How the model knows the order of the words",
+      "outcome": "Predict what attention alone would confuse, and say how the position signal prevents it."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "The last lesson ended with a worry. Compare two sentences: The dog chased the ball. The ball chased the dog.",
+          "They use the same words and mean very different things. Can our three steps tell them apart?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "No, they cannot. Attention on its own does not see order.",
+          "The repair is short: before the first round, add a few numbers to each word that say which place it stands in."
+        ]
+      },
+      {
+        "id": "blind",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "What attention cannot see",
+        "sentences": [
+          "Follow \"dog\" through the three steps in the first sentence. Its relevance score with \"ball\" is worked out from the numbers of \"dog\" and the numbers of \"ball\". Nothing in that calculation says which came first.",
+          "Now do the same in the second sentence. The numbers of \"dog\" are the same and the numbers of \"ball\" are the same. So the scores are the same, the shares are the same, and the blend is the same.",
+          "For the model the two sentences are one and the same."
+        ]
+      },
+      {
+        "id": "bag",
+        "layer": "core",
+        "kind": "prose",
+        "role": "analogy",
+        "heading": null,
+        "sentences": [
+          "Imagine writing each word on a card and dropping the cards into a bag. You can still see which words there are. You can no longer see in which order they stood.",
+          "The match: attention receives the words as if they came out of the bag.",
+          "Where the picture stops working: with cards, the order is lost for good. In a model we can write the place on each card before it goes in. That is exactly the repair."
+        ]
+      },
+      {
+        "id": "cost-of-idea",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "A recurrent network never had this problem. It read from left to right, so the order was built in.",
+          "When the Transformer gave up the running memory, it lost the order along with it. One gain, one new problem to solve."
+        ]
+      },
+      {
+        "id": "try-pairs",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "Which of these pairs would look the same to attention without the repair? First pair: \"Anna called Ben\" and \"Ben called Anna\". Second pair: \"Anna called Ben\" and \"Anna called Tom\".",
+        "hint": "Put the words of each sentence in a bag and compare the bags.",
+        "answer": "Only the first pair. Its two sentences contain exactly the same words. In the second pair \"Ben\" and \"Tom\" are different words with different numbers.",
+        "why": "Attention can always tell different words apart. What it cannot see is the same words in another order."
+      },
+      {
+        "id": "signal",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "The repair: number the places",
+        "sentences": [
+          "So we tell it. Every place in the text gets its own list of numbers: one list for place 1, another for place 2, and so on.",
+          "Before the first round, the list for a place is added to the vector of the word that stands there.",
+          "These added numbers are called a positional encoding. \"Encoding\" just means writing something down as numbers, and here that something is the position."
+        ]
+      },
+      {
+        "id": "place-two",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "blend",
+        "question": "What does \"dog\" look like in \"The dog chased the ball\", where it stands in place 2?",
+        "columns": [
+          "living thing",
+          "object you can hold"
+        ],
+        "view": "table",
+        "items": [
+          {
+            "label": "dog",
+            "values": [
+              4,
+              1
+            ],
+            "shown_values": [
+              "4",
+              "1"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 1,
+            "shown_weight": "1",
+            "shown_products": [
+              "4",
+              "1"
+            ]
+          },
+          {
+            "label": "signal for place 2",
+            "values": [
+              0.2,
+              0.1
+            ],
+            "shown_values": [
+              "0.20",
+              "0.10"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 1,
+            "shown_weight": "1",
+            "shown_products": [
+              "0.20",
+              "0.10"
+            ]
+          }
+        ],
+        "query": null,
+        "total": {
+          "label": "added up",
+          "values": [
+            4.2,
+            1.1
+          ],
+          "shown_values": [
+            "4.20",
+            "1.10"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "shares": false,
+        "sentences": [
+          "All these numbers are made up. The signals are small next to the word's own numbers.",
+          "\"dog\" in place 2 becomes 4.20 and 1.10."
+        ]
+      },
+      {
+        "id": "place-five",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "blend",
+        "question": "And in \"The ball chased the dog\", where it stands in place 5?",
+        "columns": [
+          "living thing",
+          "object you can hold"
+        ],
+        "view": "table",
+        "items": [
+          {
+            "label": "dog",
+            "values": [
+              4,
+              1
+            ],
+            "shown_values": [
+              "4",
+              "1"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 1,
+            "shown_weight": "1",
+            "shown_products": [
+              "4",
+              "1"
+            ]
+          },
+          {
+            "label": "signal for place 5",
+            "values": [
+              0.5,
+              0.4
+            ],
+            "shown_values": [
+              "0.50",
+              "0.40"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 1,
+            "shown_weight": "1",
+            "shown_products": [
+              "0.50",
+              "0.40"
+            ]
+          }
+        ],
+        "query": null,
+        "total": {
+          "label": "added up",
+          "values": [
+            4.5,
+            1.4
+          ],
+          "shown_values": [
+            "4.50",
+            "1.40"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "shares": false,
+        "sentences": [
+          "\"dog\" in place 5 becomes 4.50 and 1.40.",
+          "It is still clearly \"dog\", but the two are no longer identical. The scores that are worked out from these numbers can now differ too, and so can everything that follows."
+        ]
+      },
+      {
+        "id": "flow",
+        "layer": "core",
+        "kind": "diagram",
+        "caption": "Where the signal enters. It is added once, before the first round of attention.",
+        "nodes": [
+          {
+            "id": "word",
+            "text": "The word's own numbers"
+          },
+          {
+            "id": "place",
+            "text": "The signal for its place"
+          },
+          {
+            "id": "sum",
+            "text": "Word and place together"
+          },
+          {
+            "id": "rounds",
+            "text": "First round of attention"
+          }
+        ],
+        "edges": [
+          {
+            "source": "place",
+            "target": "sum",
+            "text": "added"
+          },
+          {
+            "source": "word",
+            "target": "sum",
+            "text": "added"
+          },
+          {
+            "source": "sum",
+            "target": "rounds",
+            "text": "goes in"
+          }
+        ]
+      },
+      {
+        "id": "part-signal",
+        "layer": "core",
+        "kind": "part",
+        "label": "The position signal",
+        "phase": "both",
+        "receives": "The vector of a word, and the number of the place it stands in.",
+        "does": "It adds the list of numbers that belongs to that place.",
+        "passes_on": "A vector that carries both what the word is and where it stands.",
+        "purpose": "Attention treats its input like a bag of words, so the order has to be written into the numbers.",
+        "without": "\"The dog chased the ball\" and \"The ball chased the dog\" would give every word the same new numbers, and the model could not say who chased whom."
+      },
+      {
+        "id": "confuse",
+        "layer": "deeper",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Does adding not spoil the meaning? With only two numbers for each word it could. You could not tell a dog in place 5 from a slightly livelier animal in place 1.",
+          "Real models use hundreds of numbers for each word. That leaves room, and training can settle on numbers for words and places that do not get in each other's way."
+        ]
+      },
+      {
+        "id": "where-from",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Fixed or learned?",
+        "sentences": [
+          "Where do the signals come from? There are two common answers.",
+          "They can be fixed in advance by a formula. The best-known one uses waves: some of the numbers go up and down quickly from place to place and others slowly, a little like the hands of a clock, so each place gets its own pattern.",
+          "Or they can be learned: they start as random numbers and are adjusted during training, like everything else in the model. When the model is used, they stay fixed in both cases."
+        ]
+      },
+      {
+        "id": "paper",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "1706.03762",
+        "title": "Attention Is All You Need",
+        "year": 2017,
+        "quote": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training.",
+        "shown_quote": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training.",
+        "says": [
+          "Learned signals and fixed ones produced nearly identical results.",
+          "The authors chose the fixed, wave-shaped version because it may help with lengths longer than those in training."
+        ],
+        "plain": [
+          "\"Sinusoidal\" means shaped like a wave. \"To extrapolate\" means to carry on beyond what you have seen.",
+          "Learned signals exist only for places that occurred in training. A formula can be worked out for any place."
+        ],
+        "matters": "You might expect such a basic choice to matter a lot. Here it hardly did. What matters is that the model gets some signal for each place.",
+        "connects": "It answers the question you have just met, fixed or learned, and shows how such a question is settled: build both and compare.",
+        "limits": "The authors write only that the fixed version \"may\" allow longer texts, as a reason for the choice and not as a measured result."
+      },
+      {
+        "id": "counting",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "The model counts the words, so it knows that \"dog\" is word number two.",
+        "tempting": "We just gave every place a number, and that is how a person would keep track.",
+        "truth": "The model never sees \"2\". It sees a vector that is a little different from the vector of \"dog\" in another place. Training has to discover how to make use of such differences."
+      },
+      {
+        "id": "try-bug",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "A team builds a translation model. By mistake, every place gets the same signal. The model still learns, and many short sentences come out right. In which kind of sentence would you look for mistakes, and why?",
+        "hint": "What does the same signal in every place tell the model about order?",
+        "answer": "In sentences where only the order says who does what, such as \"Anna called Ben\". Sentences whose words fit together in only one sensible way, such as \"The dog ate the bone\", may still come out right.",
+        "why": "The same signal everywhere carries no information about place, so the model is back to a bag of words. It can still guess well when the words alone make the meaning likely, which is why the mistake is easy to overlook."
+      },
+      {
+        "id": "try-long",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "A model learned its position signals from texts of at most 500 words. A colleague says: \"Then it can read texts of 800 words just as well, because attention can look at any number of words.\" What has been overlooked?",
+        "hint": "Which list of numbers would be added in place 501?",
+        "answer": "No signal was ever learned for places 501 to 800. Attention can take in that many words, but the model has nothing sensible to add for those places.",
+        "why": "The colleague is right about attention and forgot the position signal. A signal made by a formula could at least be worked out for place 501, although even that does not promise good results."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now say what attention alone would confuse, and how a position signal prevents it.",
+          "We have a word with a place, and one step of attention. But one step is not a model. What else happens before the model can answer anything?"
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "positional encoding",
+        "meaning": "Numbers added to each word's vector that say where in the text the word stands."
+      }
+    ]
+  }
+}

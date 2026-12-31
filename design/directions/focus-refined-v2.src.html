@@ -1,0 +1,375 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVARA — Focus</title>
+<style>
+/*FONT:SANS*//*FONT:SERIF*//*FONT:ITALIC*/
+:root{--tom:#ea4b2a;--ox:#360a15;--bl:#fbdcd2;--cel:#bcd8bd;--lem:#f4ec9c;--pad:clamp(18px,3vw,48px)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--tom);color:var(--ox);font:450 18px/1.5 "Instrument Sans",sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0;padding:0}a,button{color:inherit;font:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+#ring{position:fixed;left:0;top:0;z-index:30;pointer-events:none;will-change:transform;transform-origin:0 0;width:1100px;height:1100px;filter:drop-shadow(0 22px 26px rgba(40,0,8,.38))}
+#ring img{width:100%;display:block}#ring::after{content:"";position:absolute;inset:8.6%;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 62%,rgba(255,255,255,.22) 69%,transparent 70.5%);mask:linear-gradient(125deg,#000 22%,transparent 40%,transparent 66%,#000 88%)}
+section{position:relative}.pin{position:sticky;top:0;height:100svh;overflow:clip}.raw,.clr{position:absolute;inset:0}.clr{clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,50%))}
+.nav{position:fixed;inset:0 0 auto;z-index:40;display:flex;justify-content:space-between;padding:14px var(--pad);font-weight:600;font-size:16px}.nav a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;gap:10px}
+.nav a::before{content:"";width:11px;height:11px;border:2px solid;border-radius:50%;transition:.3s cubic-bezier(.3,1.6,.5,1)}.nav a:hover::before{background:currentColor;transform:scale(1.5)}
+.mark{position:absolute;left:var(--pad);right:var(--pad);top:11vh}.mark svg{display:block;width:100%;overflow:visible}
+.wall{position:absolute;left:var(--pad);right:var(--pad);top:calc(13vh + 17.5vw);font:400 italic clamp(27px,5.1vw,96px)/1.06 "Newsreader",serif;letter-spacing:-.025em;text-wrap:pretty}
+.wall button{all:unset;cursor:none;padding:.04em 0;margin-right:.42em;display:inline-block;transition:opacity .3s}.wall.on button{opacity:.38}.wall.on button.hit{opacity:1}.wall button:focus-visible{outline:3px solid}
+#mean{position:fixed;z-index:29;left:0;top:0;display:grid;place-content:center;text-align:center;color:var(--ox);font-weight:600;line-height:1.16;letter-spacing:-.012em;pointer-events:none;border-radius:50%;background:var(--bl);will-change:transform}
+#mean b{font:500 italic 1.16em/1.1 "Newsreader",serif;margin-bottom:.45em}
+.cta{position:absolute;right:var(--pad);bottom:28px;z-index:3}.btn{display:inline-flex;align-items:center;min-height:58px;padding:0 30px;text-decoration:none;font-weight:650;background:radial-gradient(circle at var(--bx,50%) var(--by,50%),var(--bl) var(--br,0px),transparent calc(var(--br,0px) + 1px)),var(--ox);color:#fff;transition:color .2s}.btn:hover{color:var(--ox)}
+.lead{text-wrap:pretty;margin-right:var(--pad);position:absolute;left:var(--pad);bottom:30px;max-width:25em;font-weight:550;font-size:clamp(17px,1.35vw,21px);line-height:1.36}
+.big{font-weight:680;font-stretch:88%;letter-spacing:-.05em;line-height:.86;font-size:clamp(66px,14.6vw,270px)}
+.app{background:#fff8f4;min-height:100svh;z-index:45;padding:26px var(--pad) 70px;display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,4fr);gap:5vw}.app h2{font-weight:680;font-stretch:88%;font-size:clamp(40px,5.6vw,92px);line-height:.9;letter-spacing:-.045em;margin:38px 0 34px}
+.app .b{font:400 clamp(20px,1.5vw,24px)/1.62 "Newsreader",serif;max-width:32em}.app .b+.b{margin-top:1em}.app u{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--tom);font-style:italic}
+.loupe{position:sticky;top:12vh;align-self:start;aspect-ratio:1;display:grid;place-content:center;text-align:center;padding:17%;font-weight:600;font-size:clamp(17px,1.4vw,22px);line-height:1.24}.loupe::before{content:"";position:absolute;inset:8%;border-radius:50%;background:var(--cel);z-index:-1}.loupe{isolation:isolate}.loupe img{position:absolute;inset:0;width:100%}.loupe b{font:500 italic 1.4em/1 "Newsreader",serif;margin-bottom:.4em}
+@media(max-width:800px){.wall{top:29vh;font-size:29px}.clr .lead{bottom:104px!important}#now{bottom:20vh!important}.mark{top:14vh}.q{font-size:11.4vw}.lead{bottom:104px}.cta{left:var(--pad);right:auto}.app{grid-template-columns:1fr}.loupe{position:relative;top:0;max-width:340px}.big{font-size:18vw}}
+
+.nav{align-items:center;pointer-events:none;transition:color .18s;font-size:15px}
+.nav a{pointer-events:auto}.nav a:last-child:before{display:none}.nav a:last-child:after,.btn:after{content:"↗";transition:transform .3s}
+.nav a:hover:after,.btn:hover:after{transform:translate(3px,-3px)}
+.nav .jump{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:550}
+.nav .jump:before{display:none}.jump:hover{text-decoration:underline;text-underline-offset:5px}
+.btn{gap:18px}.btn:hover{background-color:var(--bl)}.btn{transition:background-color .32s,color .24s}
+.mark{top:max(72px,11svh)}.wall{top:calc(max(72px,11svh) + 17vw);font-size:min(4.85vw,8.3svh);line-height:1.04}
+.wall button{cursor:default}.wall.on button{opacity:.52}.wall.on .hit{font-style:normal}
+#mean{opacity:0;transition:opacity .16s;overflow:hidden}#mean span{display:block;text-wrap:balance}
+#ring{visibility:hidden}.mark svg circle{fill:none;stroke:currentColor;stroke-width:9}
+#top .clr .big{top:19svh!important;font-size:min(15vw,24svh)}
+.label,.count{font-size:clamp(12px,1vw,16px);font-weight:600;letter-spacing:.04em}
+#focus{height:265svh;background:var(--ox);color:var(--bl)}
+#focus .pin{background:var(--ox)}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(72px,13svh,170px) var(--pad) 5svh}
+.label{display:flex;align-items:center;justify-content:space-between;border-top:1px solid;padding-top:12px}
+.label span:first-child{display:flex;align-items:center;gap:10px}
+.label span:first-child:before{content:"";height:9px;width:9px;background:currentColor;border-radius:50%}
+.quote,.answer{margin:auto 0;font:400 min(9.8vw,16svh)/.96 Newsreader,serif;letter-spacing:-.048em}
+.quote em{display:inline-block;color:var(--lem);position:relative;z-index:2}
+.quote span{display:block}
+.quote i{font-style:normal}
+.note{font-size:clamp(16px,1.36vw,23px);max-width:44em;line-height:1.35;text-wrap:balance}
+#plain{background:var(--lem);color:var(--ox);clip-path:circle(0 at center)}
+.answer{font:690 min(10vw,16.5svh)/.92 "Instrument Sans",sans-serif;font-stretch:87%;letter-spacing:-.055em}
+.answer span{display:block;overflow:hidden;padding:.05em 0 .12em;margin:-.05em 0 -.12em}
+.answer b{display:block;font-weight:inherit}
+#end .mark{top:19svh!important}
+#now{font-size:min(9vw,16svh)!important}
+.app{padding-top:10svh}.app>div>p:first-child{border-top:1px solid;padding-top:14px}
+.back{margin-top:40px;display:inline-flex;text-underline-offset:5px}
+@media(max-width:800px){
+.nav{font-size:13px;padding-block:8px}.nav .jump{font-size:12px}.nav a{gap:5px}
+.nav a:first-child:before{width:7px;height:7px}
+.mark{top:13svh}.wall{top:calc(17svh + 16vw);font-size:min(7vw,4.4svh);line-height:1.1}
+.lead{font-size:16px;bottom:100px}.btn{min-height:50px;padding:0 18px}
+#top .clr .big{font-size:18vw}
+.scene{padding-top:12svh;padding-bottom:7svh}
+.quote{font-size:min(11vw,14svh);line-height:1.08}
+.answer{font-size:min(11.6vw,15svh);line-height:1}
+#now{font-size:15vw!important;bottom:25svh!important}
+#end .mark{top:24svh!important}
+.app .loupe{width:min(100%,340px);margin:auto}
+}
+@media(max-width:550px) and (orientation:portrait){
+.quote{font-size:min(15.5vw,10svh)}.answer{font-size:min(15.5vw,10.8svh)}
+}
+@media(max-height:540px) and (orientation:landscape){
+.nav{padding-block:0}.mark{top:11svh;right:40%}.wall{top:calc(11svh + 10vw);font-size:5.6svh}
+.lead{font-size:13px;max-width:55%;bottom:12px}.cta{bottom:12px;left:auto;right:var(--pad)}
+.btn{min-height:40px;font-size:14px}
+.scene{padding-top:14svh}.note{font-size:13px}.label{padding-top:4px}
+#now{font-size:12svh!important;bottom:6svh!important}#top .clr .big{font-size:19svh}
+}
+@media(prefers-reduced-motion:reduce){
+*{transition:none!important}#focus{height:auto}#focus .pin{position:relative;height:auto}
+.scene{position:relative;min-height:95svh;clip-path:none!important}#ring{display:none}
+#top,#end{height:100svh!important}#top .clr{display:none}
+}
+
+.wall.on .hit{font-style:italic}
+@media(max-width:550px){.answer{font-size:min(13.8vw,10svh)}.quote{font-size:min(14.3vw,10svh)}.nav{font-size:12px}.nav .jump{font-size:11px}}
+@media(max-height:680px) and (orientation:portrait){.wall{font-size:min(6.75vw,4svh)}}
+@media(min-width:801px){.answer{font-size:min(9.65vw,16svh)}}
+.answer{word-spacing:.048em}.quote{word-spacing:.035em}.app{overflow-anchor:none}
+/* scene 02: the stage lies over the end of scene 01, and scene 03 waits underneath it */
+#papers{height:676svh;margin-top:-100svh;z-index:2;pointer-events:none}#field{visibility:hidden}
+#scene2{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fp{position:absolute;left:var(--pad);bottom:4.4svh;font-size:min(12vw,21.5svh);white-space:nowrap;margin-left:-.035em}
+#fp span{display:block;overflow:clip;padding:.08em .06em .2em;margin:-.08em -.06em -.2em}#fp b{display:block;font-weight:inherit}
+#field .count{position:absolute;right:var(--pad);bottom:5svh}#loose{opacity:0;max-width:15em}
+#focus{height:340svh;margin-top:-175svh}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+.nav .plays{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:clamp(12px,1.8vw,28px);white-space:nowrap}.nav .plays .jump{position:static;transform:none}
+.nav .plays a:after{display:none!important}
+@media(max-width:800px),(max-aspect-ratio:1){#fp{font-size:min(13.4vw,13svh);bottom:7.4svh}#field .count{right:auto;left:var(--pad);bottom:3.6svh}#loose{bottom:5svh}}
+@media(max-height:540px) and (orientation:landscape){#fp{font-size:19svh}#field .count{display:none}#loose{max-width:20em}}
+@media(max-width:550px){.nav .plays{position:static;transform:none;gap:12px}}
+@media(prefers-reduced-motion:reduce){#papers{height:100svh;margin-top:0}#focus{margin-top:0;height:auto}#field{visibility:visible}#loose{display:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="v"><path d="M0 0H30L64 56V0H92V100H62L28 44V100H0Z"/><path d="M200 0H236L254 48 272 0H308L271 100H237Z"/><path d="M302 100L339 0H373L410 100H374L356 52 338 100Z"/><path d="M420 0H474A32 32 0 0 1 486 61L508 100H474L456 66H449V100H420Z"/><path d="M516 100L553 0H587L624 100H588L570 52 552 100Z"/></g></defs></svg>
+<header class="nav"><a href="#top">NOVARA</a><span class="plays"><a class="jump" id="play2" href="#papers">Play scene 02</a><a class="jump" id="play3" href="#focus">Play scene 03</a></span><a href="#app">Open the app</a></header>
+<div id="ring" aria-hidden="true"><img src="art/ring.webp" alt=""></div><div id="mean" aria-live="polite"></div>
+<main>
+<section id="top" style="height:200svh"><div class="pin"><div class="raw" style="background:var(--tom)"><h1 class="mark" aria-label="NOVARA"><svg viewBox="0 0 624 100" fill="currentColor"><use href="#v"/><circle cx="153" cy="50" r="45.5"/></svg></h1><div class="wall" id="wall"></div><p class="lead">Research has its own language. Hover over or tap a term and read what it means.</p><p class="cta"><a class="btn" href="#app">Start reading</a></p></div><div class="clr" style="background:var(--cel)"><h2 class="big" style="position:absolute;left:var(--pad);top:9vh">Up close,<br>it is simple</h2><p class="lead" style="bottom:9vh">NOVARA explains every term before a lesson uses it, so you always know what you are looking at.</p></div></div></section>
+<section id="papers" aria-label="Find the pattern"><div class="pin" id="field"><canvas id="scene2" aria-hidden="true"></canvas><p class="lead" id="loose">39 papers on one topic, and no obvious place to start.</p><h2 class="big" id="fp"><span><b>Find the pattern</b></span></h2><p class="count">39 papers · 2019–2026</p><ul class="sr" id="groups" aria-label="The papers, by group"></ul></div></section>
+<section id="focus" aria-label="From the paper to plain language"><div class="pin">
+<div class="scene" id="paper">
+<div class="label"><span>From the paper</span><span>03 / 04</span></div>
+<blockquote class="quote"><span>“quality also</span><span>drops off with</span><span><i>too many </i><em>heads</em><i>.”</i></span></blockquote>
+<p class="note"><cite>Attention Is All You Need</cite> · Vaswani et al., 2017</p>
+</div>
+<div class="scene" id="plain">
+<div class="label"><span>In plain language</span><span>03 / 04</span></div>
+<h2 class="answer"><span><b>More heads</b></span><span><b>didn’t always</b></span><span><b>mean better results.</b></span></h2>
+<p class="note">Each attention head can focus on different words at the same time. In this experiment, adding too many heads made the model perform worse.</p>
+</div></div></section><section id="end" style="height:150svh"><div class="pin"><div class="raw" style="background:var(--lem)"><h2 class="mark" style="top:16vh" aria-label="NOVARA"><svg viewBox="0 0 624 100" fill="currentColor"><use href="#v"/><circle cx="153" cy="50" r="45.5"/></svg></h2><h2 class="big" style="position:absolute;left:var(--pad);bottom:9vh;font-size:clamp(54px,8.6vw,160px)" id="now">Now you<br>can read it</h2><p class="cta" style="bottom:9vh"><a class="btn" href="#app">Open Transformers</a></p></div></div></section>
+<section class="app" id="app"><div><p style="font-weight:600">Transformers, lesson 3 of 10</p><h2>How one word finds the words it needs</h2><p class="b">The word “it” gives every other word a score, turns the scores into shares, and uses the shares to blend the other words’ numbers into its own.</p><p class="b">Each share is called an <u>attention weight</u>. Here “it” gives “ball” an attention weight of 0.67, about two thirds of its attention.</p><a class="back" href="#top">↑ Back to NOVARA</a></div><aside class="loupe"><img src="art/ring.webp" alt=""><b>attention weight</b>One word’s share of another word’s attention. All the shares a word gives out add up to 1.</aside></section>
+</main>
+<script>
+const P=/*PAPERS*/,TERMS=/*TERMS*/;const $=s=>document.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)").matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const wall=$("#wall");let hit=null;
+TERMS.forEach(([t,m],i)=>{const b=document.createElement("button");b.type="button";b.textContent=t+(i<TERMS.length-1?",":".");b.setAttribute("aria-label",`${t}: ${m}`);const on=()=>{wake();hit={b,t,m};wall.classList.add("on");wall.querySelectorAll(".hit").forEach(x=>x.classList.remove("hit"));b.classList.add("hit");fill(t,m)};b.onpointerenter=on;b.onfocus=on;b.onclick=on;wall.append(b)});
+wall.onpointerleave=ev=>{if(ev?.pointerType==="touch")return;hit=null;wall.classList.remove("on");fill()};const mean=$("#mean");function fill(t,m){mean.replaceChildren();if(!t){const s=document.createElement("span");s.textContent="Hold me over a word";mean.append(s);return}const b=document.createElement("b"),s=document.createElement("span");b.textContent=t;s.textContent=m;mean.append(b,s)}fill();
+const secs=[...document.querySelectorAll("section")], nav=$(".nav"), ring=$("#ring"), field=$("#field"), plain=$("#plain"), word=$(".quote em"), rest=[...document.querySelectorAll(".quote>span:nth-child(-n+2),.quote i,#paper .note,#paper .label")], lines=[...document.querySelectorAll(".answer b")];
+let targets,W,H,points,marks,focusPoint,mx=0,my=0,dirty=true,request=0,last=0,lx,ly,lr,wasHit=false;
+const smooth=(x,a,b)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+const move=(x,y,r,fine)=>{const base=fine&&r<95?260:1100,z=r*2/.862/base*1.03;if(ring.offsetWidth!==base){ring.style.width=ring.style.height=base+'px';ring.style.filter=base===1100?'':'drop-shadow(0 5px 6px rgba(40,0,8,.34))'}ring.style.transform='translate3d('+(x-base/2*z)+'px,'+(y-base/2*z)+'px,0) scale('+z+')'};
+const circle=(el,x,y,r)=>{el.style.clipPath='circle('+Math.max(0,r)+'px at '+x+'px '+y+'px)'};
+/* ============================================================
+   SCENE 02: FROM CHAOS TO CLARITY
+   Every paper is a small title page. Loose at first; the lens reads
+   three of them; a thread then joins the papers of one group, colours them
+   and pulls them in, where each page folds into one piece of a ring. A piece takes one eighth of a circle, so the shape
+   shows the size of the group: eight papers close the ring, four make half.
+   Everything is a function of s, the screens scrolled inside the scene.
+   ============================================================ */
+const PAPER="#fbdcd2",INKED="#360a15",TOMATO="#ea4b2a",LEMON="#f4ec9c",GREEN="#bcd8bd",GLASS="#d3e6d0";
+/* names are terms stored for that group on the Transformers map */
+const GROUPS={
+ 1:{name:"Natural language processing",fill:INKED,ink:PAPER,scale:1.5},
+ 2:{name:"Object detection",fill:LEMON,ink:INKED,scale:1},
+ 3:{name:"Efficient Transformers",fill:PAPER,ink:INKED,scale:1},
+ 4:{name:"Context-free recognition",fill:PAPER,ink:INKED,scale:1},
+ 5:{name:"Average hard attention",fill:TOMATO,ink:INKED,scale:1},
+ 6:{name:"Clinical diagnosis",fill:LEMON,ink:INKED,scale:1},
+ 7:{name:"Formal language tasks",fill:PAPER,ink:INKED,scale:1},
+ 8:{name:"Forecasting",fill:TOMATO,ink:INKED,scale:1}};
+/* upright screens: two columns on a phone, three on a tablet, filled from the menu to the headline */
+const PHONE=[[1,4,6,7],[2,3,5,8]],TABLET=[[1,4,7],[2,6,8],[3,5]];
+/* the film: s in screens */
+const CUE={lens:[.62,1.16],read:[1.16,1.4],to2:[1.4,1.68],read2:[1.68,1.9],to3:[1.9,2.18],read3:[2.18,2.42],hub:[2.42,2.95],head:[3.56,4],hold:4.5,pick:[4.5,4.88],read4:[4.88,5.11],fill:[5.11,5.34],open:[5.21,5.76]};
+/* each group in turn: its thread runs, its pages take its colour, then they are pulled in */
+const TURN={from:2.3,spread:.72,thread:.3,wait:.24,len:.72,file:.12};
+const FILM=5.76,EARLY=.75;
+const EIGHTH=Math.PI/4,TALLNESS=1.36,INNER=.43;
+const mix2=(a,b,t)=>a+(b-a)*t,geo=(a,b,t)=>a*Math.pow(b/a,t),seg=(s,a,b)=>cl((s-a)/(b-a));
+const ease=t=>t*t*t*(t*(6*t-15)+10),settle=t=>1-Math.pow(1-t,3.2);
+/* a small breath back before the pull, then a long glide in */
+const pull=t=>(1-Math.cos(Math.PI*t))/2-.045*Math.pow(Math.sin(Math.PI*cl(t/.4)),2);
+const cue=(s,k)=>seg(s,CUE[k][0],CUE[k][1]);
+const rgb=h=>h[0]==="#"?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):h.match(/\d+/g).map(Number),tint=(a,b,t)=>{const p=rgb(a),q=rgb(b);return `rgb(${p.map((v,i)=>Math.round(mix2(v,q[i],t))).join()})`};
+const turn=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
+$("#loose").textContent=`${P.length} papers on one topic, and no obvious place to start.`;
+const cv=$("#scene2"),cx=cv.getContext("2d"),fp=$("#fp"),count=$("#field .count"),fpw=$("#fp b"),lone=$("#loose"),paperScene=$("#paper");
+const pages=P.map(p=>({id:p.i,t:p.t.replace("$μ$P","μP").replace(/: (A|An|The) /,": $1\u00a0"),y:p.d.slice(0,4),d:p.d,g:p.g})).sort((a,b)=>a.g-b.g||a.d.localeCompare(b.d));
+const READ=["Transformers in Vision","Are Transformers More","Transformers in Healthcare"],PICK="Introduction to Transformers";
+const groups=Object.keys(GROUPS).map(k=>({...GROUPS[k],k:+k,pages:pages.filter(p=>p.g===+k)}));
+count.textContent=`${pages.length} papers · ${pages.reduce((a,p)=>p.y<a?p.y:a,"9")}–${pages.reduce((a,p)=>p.y>a?p.y:a,"0")}`;
+groups.forEach(g=>{const li=document.createElement("li");li.textContent=`${g.name}: ${g.pages.map(p=>p.t).join("; ")}`;$("#groups").append(li)});
+/* set each title on a page 100 wide */
+function typeset(){
+ cx.font='500 100px "Newsreader"';const wide=s=>cx.measureText(s).width/100;
+ for(const p of pages){const words=p.t.split(/(?<=-)| +/),glue=words.map((w,i)=>i&&!words[i-1].endsWith("-")?" ":"");
+  let best=-1;for(let f=13.6;f>=7;f-=.3){const lines=[];let line="";words.forEach((w,i)=>{const next=line+(line?glue[i]:"")+w;if(!line||wide(next)*f<=80)line=next;else{lines.push(line);line=w}});lines.push(line);
+   if(lines.every(l=>wide(l)*f<=80.5)&&lines.length*f*1.09<=88){const score=f-4.5*lines.filter(l=>wide(l)*f<30).length;if(score>best){best=score;p.f=f;p.lines=lines;p.bars=lines.map(l=>wide(l)*f)}}}}
+}
+let G={};
+function plan(){
+ const dp=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cx.setTransform(dp,0,0,dp,0,0);typeset();
+ const tall=W<H*1.02,pad=parseFloat(getComputedStyle(fp).left),top=tall?64:78,headTop=fp.offsetTop-parseFloat(getComputedStyle(fp).fontSize)*.1,columns=W<640?PHONE:TABLET,low=tall?headTop-10:H-40;
+ const ro=tall?W<640?Math.min(W*.168,(headTop-top-W*.035*9-70)/6.95):Math.min((W-2*pad)/8,(headTop-top-190)/5.6):Math.min(W*.0935,H*.158,(headTop-top)*.236,(H-150)/5.3),u=ro*(tall?.44:.4);
+ const label=tall?cl(W*.031,11.5,17):H<540?10.5:cl(W*.0098,13.5,19);
+ G={tall,u,dp,rl:tall?Math.min(W*.37,H*.22):Math.min(H*.262,W*.2),headTop,label};
+ /* wide: four columns; the rings share one centre line, the fans one ground line, and the paper that stands alone sits by the headline */
+ const side=Math.max(ro,W*.06),gapX=(W-2*pad-7*ro-2*side)/3,c1=pad+side,cBig=pad+side+ro+gapX+1.5*ro,c3=cBig+1.5*ro+gapX+ro,c4=W-pad-side,line=top+ro*1.06,ground=line+ro*2.62,wide={2:[c1,line],6:[c1,ground],1:[cBig,line+ro*.62],3:[c3,line],7:[c3,ground],4:[c4,line],5:[c4,ground],8:[c4,H-ro*.62]};
+ if(tall)columns.forEach((col,c)=>{const x=!c?pad+1.5*ro:c===columns.length-1?W-pad-ro:(pad+3*ro+W-pad-2*ro)/2,parts=col.map(k=>{const g=groups[k-1],n=g.pages.length,R=ro*g.scale;wrapName(g);const down=n>4?R*Math.sin(Math.min(Math.PI/2,(n*EIGHTH)/2-Math.PI/2)):n===4?0:-R*INNER*Math.sin(Math.PI/2-n*EIGHTH/2);return{k,R,h:R+down+label*(1.75+1.2*(g.lines.length-1)+.3)}}),space=Math.min((headTop-26-top-parts.reduce((a,p)=>a+p.h,0))/(parts.length-1),ro*(columns===PHONE?.9:1.1));let y=top+8;parts.forEach(p=>{wide[p.k]=[x,y+p.R];y+=p.h+space})});
+ const spot=k=>wide[k];
+ groups.forEach(g=>{wrapName(g);const face=0,R=ro*g.scale,w=R*(1-INNER)/TALLNESS;g.out=R;g.r=R*INNER;const at=spot(g.k);g.x=at[0];g.y=at[1];const n=g.pages.length,shift=g.k===1?g.pages.findIndex(p=>p.t.startsWith(PICK)):(n-1)/2;
+  g.pages.forEach((p,i)=>{const a=-Math.PI/2+face+(i-shift)*EIGHTH;p.a1=a;p.R1=(g.r+R)/2;p.w1=w;p.x1=g.x+Math.cos(a)*p.R1;p.y1=g.y+Math.sin(a)*p.R1;p.i=i;p.group=g})});
+ /* the loose field: every new page takes the emptiest of many seeded places; a clearing stays open around the first words */
+ let seed=20;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const box={x0:pad+u,x1:W-pad-u,y0:top+u*1.05+H*.022,y1:H-(tall?H*.1:u*1.5)},L=lone.getBoundingClientRect(),F=field.getBoundingClientRect(),clear={x:L.left-F.left-u*1.4,y:L.top-F.top-u*1.6,x1:L.right-F.left+u*1.6,y1:L.bottom-F.top+u*2};
+ const seats=tall?[[.60,.27],[.36,.50],[.62,.70]]:[[.30,.40],[.545,.60],[.755,.41]];const put=[];
+ const special=READ.map((t,i)=>{const p=pages.find(p=>p.t.startsWith(t));p.z=1.05;p.x0=W*seats[i][0];p.y0=H*seats[i][1];p.r0=[-.13,.16,-.1][i];put.push(p);return p});G.read=special;G.pick=pages.find(p=>p.t.startsWith(PICK));
+ const order=[...pages].filter(p=>!special.includes(p)).sort((a,b)=>a.id.slice(-3)-b.id.slice(-3));
+ order.forEach((p,i)=>{p.z=[1.45,.5,.86,.36,1.12,.56,.72,.42][i%8];if(p===G.pick)p.z=1.2;let best=-1e9;
+  for(let k=0;k<260;k++){const x=mix2(box.x0,box.x1,rnd()),y=mix2(box.y0,box.y1,rnd());if(x>clear.x&&x<clear.x1&&y>clear.y&&y<clear.y1)continue;
+   let d=1e9;for(const q of put)d=Math.min(d,Math.hypot(q.x0-x,(q.y0-y)*.92)-u*.98*(q.z+p.z)*.8);
+   const score=Math.min(d,u*3.1)+u*.9*rnd()+(tall?0:u*.7*Math.sin(x/W*5.2-y/H*4));if(d>u*.16&&score>best){best=score;p.x0=x;p.y0=y}}
+  if(best===-1e9){p.z=.42;p.x0=mix2(box.x0,box.x1,rnd());p.y0=mix2(box.y0,box.y0+(box.y1-box.y0)*.4,rnd())}
+  p.r0=(rnd()-.5)*1.05;put.push(p)});
+ /* the way in: each page curls round the centre of its own group */
+ pages.forEach(p=>{const g=p.group;p.w0=u*p.z;p.R0=Math.hypot(p.x0-g.x,p.y0-g.y);p.a0=Math.atan2(p.y0-g.y,p.x0-g.x);p.da=turn(p.a1-p.a0);p.dr=turn(p.a1+Math.PI/2-p.r0)});
+ const by=[...groups].sort((a,b)=>b.pages.length-a.pages.length||a.k-b.k);by.forEach((g,i)=>{g.at=i/(by.length-1);g.start=TURN.from+TURN.spread*g.at});
+ [...pages].sort((a,b)=>a.z-b.z).forEach((p,i)=>p.depth=i);G.sorted=[...pages].sort((a,b)=>a.depth-b.depth)
+}
+/* where a page is at s */
+function where(p,s){
+ const g=p.group,t=seg(s,g.start+TURN.wait+TURN.file*p.i/8,g.start+TURN.wait+TURN.file*p.i/8+TURN.len),e=t<=0?0:t>=1?1:pull(t);
+ const q=1-s,late=(q+Math.sqrt(q*q+.012))/2,rise=H*late*(1+.55*p.z),drift=-H*.022*p.z*Math.tanh(Math.max(0,s-1)*.8)*(1-ease(t));
+ let x,y;const R=e<0?p.R0*(1-e*.9):mix2(geo(p.R0,p.R1,e),mix2(p.R0,p.R1,e),.62),A=p.a0+p.da*Math.max(0,e);x=g.x+Math.cos(A)*R;y=g.y+Math.sin(A)*R+rise+drift;
+ if(e&&s>1){const m=mix2(p.w0,p.w1,cl(e))*.78,hold=cl(Math.abs(e)*(e<0?25:8)),keep=(v,a,b)=>{const c=(a+b)/2,h=(b-a)/2,d=(v-c)/h,q=Math.abs(d);return q<.8?v:c+Math.sign(d)*h*(.8+.2*Math.tanh((q-.8)/.2))};x=mix2(x,keep(x,m,W-m),hold*(1-ease(cl((e-.86)*7.2))));y=mix2(y,keep(y,58+m,H-m),hold*(1-ease(cl((e-.86)*7.2))))}
+ const tinted=ease(seg(s,g.start+TURN.thread*.8*p.i/8,g.start+TURN.thread*.8*p.i/8+.2));return{x,y,w:mix2(p.w0,p.w1,cl(e)),r:p.r0+p.dr*cl(e),e:cl(e),tinted,fold:ease(cl((e-.62)/.38))}
+}
+/* a title page: bars from far away, words up close; folded, it is one eighth of a ring */
+function outline(p,k,fold){const h=50*TALLNESS,g=p.group,n=fold?9:1,R1=p.R1/k*1,gap=g.out*.034/k;cx.beginPath();
+ for(const side of[0,1])for(let i=0;i<=n;i++){const t=(side?1-i/n:i/n)*2-1,rad=side?g.r/k:g.out/k,phi=t*(EIGHTH/2-Math.asin(gap/2/rad)),x=mix2(t*50,rad*Math.sin(phi),fold),y=mix2(side?h:-h,R1-rad*Math.cos(phi),fold);side||i?cx.lineTo(x,y):cx.moveTo(x,y)}
+ cx.closePath()}
+function page(p,o,x,y,w,rot,glass){
+ const g=p.group,c=o.tinted,fold=o.fold,k=w/100,h=100*TALLNESS,dark=p===G.pick;cx.save();cx.translate(x,y);cx.rotate(rot);cx.scale(k,k);
+ const far=cl((1.05-p.z)*.95,0,.55)*(1-c),fill=dark?INKED:tint(tint(PAPER,GREEN,far),g.fill,c),ink=dark||c>.5&&g.ink===PAPER?PAPER:INKED;
+ const unit=o.w/p.w1*(p.w1/100);/* the ring's own scale, before the lens enlarges it */
+ outline(p,unit,fold);const lift=(1-fold)*(dark?1:.35+.55*p.z);
+ if(lift>.02){if(glass){cx.shadowColor="rgba(54,10,21,.26)";cx.shadowBlur=G.rl*.12*G.dp;cx.shadowOffsetY=G.rl*.05*G.dp;cx.fillStyle=fill;cx.fill();cx.shadowColor="transparent"}
+  else{cx.save();cx.rotate(-rot);cx.translate(2*lift/k*G.u/40,4.5*lift/k*G.u/40);cx.rotate(rot);outline(p,unit,fold);cx.fillStyle=`rgba(54,10,21,${(.15*lift).toFixed(3)})`;cx.fill();cx.restore();outline(p,unit,fold)}}
+ cx.fillStyle=fill;cx.fill();cx.fillStyle=ink;
+ const show=(1-cl(fold*2.2))*(o.quiet??1);if(show>0){const f=p.f,lh=f*1.09,y0=-h/2+27,rest=G.rl*1.13,up=cl((w-rest*.6)/(rest*.32)),bars=1-cl(up*1.9),text=cl(up*1.9-.9);
+ if(bars>0){const base=bars*show*(dark?.9:mix2(cl(.3+.5*p.z,0,.85),.85,c));cx.globalAlpha=base;const th=Math.max(f*.4,Math.min(1/k,6.4));p.bars.forEach((b,i)=>cx.fillRect(-40,y0+i*lh+f*.28,b,th));cx.globalAlpha=base*.7;cx.fillRect(-40,-h/2+11,17,th*.8)}
+ if(text>0){cx.globalAlpha=text*show;cx.textAlign="left";cx.textBaseline="alphabetic";cx.scale(1/k,1/k);/* set at its real size, so the display cut of the typeface is used */
+  cx.font=`500 ${f*k}px "Newsreader"`;cx.letterSpacing=(-.012*f*k).toFixed(2)+"px";p.lines.forEach((l,i)=>cx.fillText(l,-40*k,(y0+i*lh+f*.86)*k));cx.letterSpacing="0px";
+  cx.font=`600 ${6.7*k}px "Instrument Sans"`;cx.fillText(p.y,-40*k,(17-h/2)*k);cx.fillText("arXiv "+p.id,-40*k,(h/2-10)*k)}}
+ cx.restore()}
+/* one thread per group, page to page in the order they were published */
+function threads(s,pos,view){
+ cx.lineCap="round";for(const g of groups){const n=g.pages.length;if(n<2)continue;const whole=n===8?8:n-1;
+  for(let i=0;i<whole;i++){const a=g.pages[i],b=g.pages[(i+1)%n],start=g.start+TURN.thread*.8*i/8+(i===7?.5:0),d=ease(seg(s,start,start+.2));if(d<=0)continue;
+   const A=pos.get(a),B=pos.get(b),foot=(o)=>{const k=(a.R1-g.r*.86)*o.e;return[o.x-Math.sin(o.r)*k,o.y+Math.cos(o.r)*k]};let[ax,ay]=foot(A),[bx,by]=foot(B);
+   const c=Math.min(A.e,B.e),dx=bx-ax,dy=by-ay,bow=.207;let qx=(ax+bx)/2+dy*bow,qy=(ay+by)/2-dx*bow;
+   if(view){[ax,ay]=view(ax,ay);[bx,by]=view(bx,by);[qx,qy]=view(qx,qy)}
+   /* draw only the first part of the curve while the thread is still travelling */
+   const mx=mix2(ax,qx,d),my=mix2(ay,qy,d),ex=mix2(mx,mix2(qx,bx,d),d),ey=mix2(my,mix2(qy,by,d),d);
+   cx.globalAlpha=mix2(.62,1,c);cx.strokeStyle=INKED;cx.lineWidth=mix2(1.25,1.5,c)*(view?1.5:1);cx.beginPath();cx.moveTo(ax,ay);cx.quadraticCurveTo(mx,my,ex,ey);cx.stroke()}}
+ cx.globalAlpha=1}
+function wrapName(g){cx.font=`600 ${G.label}px "Instrument Sans"`;const max=G.tall?W*.31:W*.5,w=g.name.split(" "),L=[];let l="";w.forEach(x=>{const n=l?l+" "+x:x;if(l&&cx.measureText(n).width>max){L.push(l);l=x}else l=n});L.push(l);g.lines=L}
+function names(s,gone){
+ cx.textAlign="center";cx.textBaseline="alphabetic";for(const g of groups){const end=g.start+TURN.wait+TURN.file+TURN.len-.16,t=settle(seg(s,end,end+.3))*(1-gone);if(t<=0)continue;
+  const a=g.pages.map(p=>p.a1),reach=Math.max(...a.flatMap(v=>[v-EIGHTH/2,v,v+EIGHTH/2].flatMap(q=>[Math.sin(q)*g.out,Math.sin(q)*g.r]))),below=g.y+Math.max(reach,g.pages.length===1?-g.r:0)+G.label*1.75;
+  cx.save();cx.beginPath();cx.rect(g.x-W*.3,below-G.label*1.05,W*.6,G.label*1.22*g.lines.length+G.label*.35);cx.clip();cx.fillStyle=INKED;cx.font=`600 ${G.label}px "Instrument Sans"`;g.lines.forEach((l,i)=>cx.fillText(l,g.x,below+i*G.label*1.2+(1-t)*G.label*1.6*g.lines.length));cx.restore()}}
+/* the lens: where it is, what it looks at, how much it enlarges */
+function lensAt(s,pos){
+ const D=Math.hypot(W,H),R=G.rl,near=(p,x,y)=>{const o=pos.get(p);return{x:x??cl(o.x,R*1.24,W-R*1.24),y:y??cl(o.y,R*1.2+(G.tall?46:34),H-R*1.24),r:R,qx:o.x,qy:o.y,m:R*1.13/o.w}};
+ const go=(a,b,t,lift=0)=>{const e=ease(t);return{x:mix2(a.x,b.x,e),y:mix2(a.y,b.y,e),r:geo(a.r,b.r,e)*(1-lift*Math.sin(Math.PI*e)),qx:mix2(a.qx,b.qx,e),qy:mix2(a.qy,b.qy,e),m:geo(a.m,b.m,e)}};
+ const[p1,p2,p3]=G.read,a=near(p1);
+ if(s<CUE.lens[1])return go({x:W/2,y:H/2,r:D*.57,qx:W/2,qy:H/2,m:1},a,cue(s,"lens"));
+ if(s<CUE.read[1])return a;if(s<CUE.read2[1])return go(a,near(p2),cue(s,"to2"),.13);if(s<CUE.read3[1])return go(near(p2),near(p3),cue(s,"to3"),.13);
+ const g=groups[0],hub={x:g.x,y:g.y,r:g.r*.62,qx:g.x,qy:g.y,m:1.02};if(s<CUE.pick[0])return go(near(p3),hub,cue(s,"hub"));
+ const y=G.tall?Math.max(R*1.22+56,H*.34):H*.46,z=near(G.pick,G.tall?W/2:g.x,y);const l=go(hub,z,cue(s,"pick"));if(s<CUE.fill[0])return l;
+ const f=ease(cue(s,"fill")),o=ease(cue(s,"open"));return{...l,x:mix2(l.x,W/2,o),y:mix2(l.y,H/2,o),m:l.m*mix2(1,2.15,f),r:geo(l.r,D*.6,o),hole:f>=1,fill:f}
+}
+let shown=null,soft=0,clock=0;
+function scene2(y){
+ /* the film follows the scroll with a touch of weight, and exactly at both ends, where it meets its neighbours */
+ const true_s=calm?CUE.hold-.1:(y-points[1][0])/H,now=performance.now(),on=calm||true_s>0&&true_s<FILM;
+ if(calm||!on||Math.abs(true_s-soft)>1.1)soft=true_s;else soft+=(true_s-soft)*(1-Math.exp(-Math.min(50,now-clock)/75));clock=now;
+ if(Math.abs(true_s-soft)*H<.3)soft=true_s;else wake();
+ const s=true_s+(soft-true_s)*(calm?0:ease(seg(true_s,1,1.3))*(1-ease(seg(true_s,FILM-.34,FILM-.04))));
+ if(shown!==on){shown=on;field.style.visibility=on?"visible":"hidden"}
+ if(!on)return null;
+ cx.clearRect(0,0,W,H);const edge=H*(1-cl(s));cx.fillStyle=GREEN;cx.fillRect(0,Math.max(0,edge-2),W,H);
+ const pos=new Map(pages.map(p=>[p,where(p,s)])),L=calm?null:lensAt(s,pos);
+ /* a page under the lens lies straight, so its title reads level */
+ if(L)for(const p of[...G.read,G.pick]){const o=pos.get(p),k=ease(cl(1.7-Math.hypot(o.x-L.qx,o.y-L.qy)/(o.w*1.5)))*(p===G.pick?cue(s,"pick"):1-cue(s,"hub"));o.r=mix2(o.r,0,k)}
+ threads(s,pos);names(s,0);
+ /* a page on its way passes under the rings that are already made */
+ const order=[...G.sorted].sort((a,b)=>pos.get(a).fold-pos.get(b).fold);
+ for(const p of order){const o=pos.get(p);if(o.y<H+o.w*2)page(p,o,o.x,o.y,o.w,o.r,false)}
+ /* words of the scene */
+ const a=calm?0:settle(seg(s,1.12,1.36))*(1-ease(seg(s,2.34,2.6)));lone.style.opacity=a.toFixed(3);lone.style.visibility=a>.002?"visible":"hidden";
+ const up=calm?1:settle(cue(s,"head"));fpw.style.transform=`translateY(${((1-up)*112).toFixed(2)}%)`;fpw.style.visibility=up>0?"visible":"hidden";
+ const cnt=calm?1:settle(seg(s,3.82,4.12));count.style.opacity=cnt.toFixed(3);
+ if(L){
+  if(L.hole){const d=Math.max(0,L.r*.995);field.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0ZM${(L.x-d).toFixed(1)} ${L.y.toFixed(1)}a${d.toFixed(1)} ${d.toFixed(1)} 0 1 0 ${(2*d).toFixed(1)} 0a${d.toFixed(1)} ${d.toFixed(1)} 0 1 0 ${(-2*d).toFixed(1)} 0Z")`}
+  else field.style.clipPath="none";
+  /* what the glass shows */
+  if(s>CUE.lens[0]&&!L.hole){cx.save();cx.beginPath();cx.arc(L.x,L.y,L.r*1.005,0,7);cx.clip();cx.fillStyle=tint(GREEN,GLASS,ease(seg(s,.98,1.25)));cx.fillRect(L.x-L.r*1.1,Math.max(L.y-L.r*1.1,edge),L.r*2.2,L.r*2.2);
+   const view=(x,y)=>[L.x+(x-L.qx)*L.m,L.y+(y-L.qy)*L.m];if(L.m>1.1||s<CUE.read[1]){if(s<CUE.pick[0])threads(s,pos,view);for(const p of G.sorted){const o=pos.get(p);let[x,y]=view(o.x,o.y);const w=o.w*L.m;if(p!==G.pick&&s>CUE.pick[0]){const k=1+2.4*ease(cue(s,"pick"));x=L.x+(x-L.x)*k;y=L.y+(y-L.y)*k}if(Math.hypot(x-L.x,y-L.y)<L.r+w*.9)page(p,p===G.pick?{...o,fold:o.fold*(1-ease(seg(s,CUE.pick[0]+.08,CUE.pick[1]))),quiet:1-ease(cl((L.fill||0)*1.7))}:o,x,y,w,o.r,true)}}
+   cx.restore()}
+ }
+ return L
+}
+function layout(){
+ W=document.documentElement.clientWidth;H=$(".pin").offsetHeight;
+ points=secs.map(el=>[el.offsetTop,Math.max(1,el.offsetHeight-H)]);
+ if(!calm){points[2][0]+=EARLY*H;points[2][1]-=EARLY*H}
+ marks=[...document.querySelectorAll(".mark svg")].map(el=>{let r=el.getBoundingClientRect();return [r.left+r.width*153/624,r.top-el.closest(".pin").getBoundingClientRect().top+r.height*.5,r.height*.455]});
+ paperScene.style.transform="none";const a=word.getBoundingClientRect(),b=$("#paper").getBoundingClientRect();
+ focusPoint=[a.left+a.width*.5,a.top-b.top+a.height*.42,Math.min(a.width*.64,H*.26,W*.4)];
+ plan();dirty=false
+}
+function wake(){if(!request)request=requestAnimationFrame(frame)}
+function frame(now){
+ request=0;if(dirty)layout();
+ const dt=Math.min(55,now-last||16);last=now;
+ const y=scrollY,D=Math.hypot(W,H),progress=i=>cl((y-points[i][0])/points[i][1]),u=progress(0),v=progress(1),p=progress(2);
+ const [ox,oy,or]=marks[0],[ex,ey,er]=marks[1],[fx,fy,fr]=focusPoint;
+ let x=ox,z=oy,r=or;
+ const hover=hit&&u<.08&&y<50;
+ mean.style.opacity=hover?1:0;
+ if(hover){
+ const rect=hit.b.getBoundingClientRect(),touch=W<=800||matchMedia("(pointer:coarse)").matches;
+ r=Math.min(W*.433,H*.356,Math.max(139,W*.102));
+ x=touch?W/2:cl(mx||rect.left+rect.width/2,r+10,W-r-10);
+ z=touch?cl(rect.top>H*.5?rect.top-r-12:rect.bottom+r+12,r+6,H-r-6):cl(my||rect.top,r+10,H-r-10);
+ Object.assign(mean.style,{width:r*2+"px",height:r*2+"px",padding:r*.34+"px",fontSize:Math.min(20,r*.119)+"px"});
+ }
+ const e=smooth(u,.12,.84);
+ if(!hover){x=lerp(ox,W/2,e);z=lerp(oy,H/2,e);r=lerp(or,D*.56,e)}
+ if(y<points[1][0]&&!calm){
+ if((hover||wasHit)&&lx!=null&&u<.1){const t=1-Math.exp(-dt/65);x=lerp(lx,x,t);z=lerp(ly,z,t);r=lerp(lr,r,t);
+ if(Math.abs(x-lx)+Math.abs(z-ly)+Math.abs(r-lr)>.04)wake();else wasHit=false}
+ if(hover)wasHit=true;lx=x;ly=z;lr=r;
+ circle($("#top .clr"),x,z,e>0?r:0);
+ }else if(!calm)circle($("#top .clr"),W/2,H/2,D);
+ if(hover)mean.style.transform="translate("+(x-r)+"px,"+(z-r)+"px)";
+ const view=scene2(y);
+ if(view)({x,y:z,r}=view);
+ const into=smooth(p,.09,.31),open=smooth(p,.397,.703),fade=smooth(p,.14,.35);
+ if(!calm){
+ const wait=view&&y<points[2][0]?settle(seg((y-points[1][0])/H,CUE.open[0]+.12,CUE.open[1])):1;paperScene.style.opacity=wait;paperScene.style.transform=wait<1?"scale("+(1.09-.09*wait)+")":"none";
+ rest.forEach(n=>n.style.opacity=1-.85*fade);
+ word.style.opacity=1-smooth(p,.385,.425);
+ const cx=lerp(lerp(W*.83,fx,into),W*.5,open),cy=lerp(lerp(H*.83,fy,into),H*.5,open);
+ const radius=fr*into+(D*.6-fr)*open;
+ circle(plain,cx,cy,radius*smooth(p,.395,.5));
+ lines.forEach((line,i)=>line.style.transform="translateY("+110*(1-io(cl((p-.485-i*.073)/.155)))+"%)");
+ plain.lastElementChild.style.opacity=smooth(p,.76,.86);
+ if(y>=points[2][0]&&y<points[3][0]){x=cx;z=cy;r=radius}
+ if(y>=points[3][0]){const t=smooth(progress(3),0,.76);x=lerp(W*.5,ex,t);z=lerp(H*.5,ey,t);r=lerp(D*.59,er,t);z-=Math.max(0,y-points[3][0]-points[3][1])}
+ }
+ const on=(link,at)=>link.style.color=view?.hole&&Math.hypot(at-view.x,40-view.y)<view.r?"var(--bl)":"";
+ nav.style.transform="translateY("+Math.min(0,points[4][0]-y-H)+"px)";
+ const inside=y>=points[2][0]-40&&y<points[3][0];
+ nav.style.color=inside&&(calm?y<plain.getBoundingClientRect().top+y-40:p<.61)?"var(--bl)":"var(--ox)";
+ $("#play3").style.color=inside&&!calm&&p>.54?"var(--ox)":"inherit";
+ if(y<points[2][0]){on(nav.children[0],W*.05);on($(".plays"),W*.5);on(nav.children[2],W*.94)}else for(const n of nav.children)n.style.color="";
+ const label=calm?"Scene 03":inside?"Replay scene":"Play scene 03";if($("#play3").textContent!==label)$("#play3").textContent=label;
+ ring.style.visibility=(!calm&&r>2&&r<D*.57&&y<points[4][0])?"visible":"hidden";
+ move(x,z,r,view)
+}
+wall.addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;wake()});
+wall.addEventListener("focusin",()=>{mx=my=0;wake()});
+wall.addEventListener("focusout",()=>{if(!wall.matches(":hover"))wall.onpointerleave();wake()});
+wall.addEventListener("pointerleave",wake);
+document.addEventListener("click",e=>{if(!wall.contains(e.target))wall.onpointerleave();wake()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")wall.onpointerleave();wake()});
+addEventListener("scroll",wake,{passive:true});
+addEventListener("resize",()=>{dirty=true;wake()});
+Promise.all(['500 20px "Newsreader"','600 20px "Instrument Sans"'].map(f=>document.fonts.load(f))).then(()=>document.fonts.ready).then(()=>{dirty=true;wake()});
+let play=0;
+function stop(){cancelAnimationFrame(play);play=0}
+function start(top,dist,time){
+ stop();scrollTo(0,top);wake();if(calm)return;
+ const begin=performance.now();
+ function loop(now){let t=cl((now-begin)/time);scrollTo(0,top+t*dist);if(t<1)play=requestAnimationFrame(loop)}
+ play=requestAnimationFrame(loop)
+}
+$("#play2").onclick=e=>{e.preventDefault();if(dirty)layout();calm?start(points[1][0]):start(points[1][0]+.3*H,(FILM-.3)*H,19000)};
+$("#play3").onclick=e=>{e.preventDefault();if(dirty)layout();start(...points[2],8200)};
+for(const event of ["wheel","touchstart","keydown","pointerdown"])addEventListener(event,stop,{passive:true});
+wake();</script></body></html>

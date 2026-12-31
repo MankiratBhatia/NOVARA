@@ -1,15 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListFilter, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { landscapeQuery } from "../../api/queries";
 import type { TopicSummary } from "../../api/types";
+import { Failure } from "../../components/ui/Failure";
 import { Modal } from "../../components/ui/Modal";
+import { buildGraphModel } from "../../data/graphModel";
 import { buildLandscapeModel } from "../../data/landscapeModel";
 import { Button, Eyebrow, IconButton } from "../../design/primitives";
 import { rememberOpened } from "../../lib/recent";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { SignatureStrip } from "../../visuals/charts";
 import { LearnLens } from "../learn/LearnLens";
+import type { LensProps } from "../lenses/lensProps";
+import { MapLens } from "../lenses/MapLens";
+import { OverviewLens } from "../lenses/OverviewLens";
+import { PapersLens } from "../lenses/PapersLens";
 import { Inspector } from "./Inspector";
 import { LENS_INFO, STAGE_NAMES } from "./lenses";
 import { LensRail } from "./LensRail";
@@ -17,11 +23,18 @@ import { ThemeKey } from "./ThemeKey";
 import { useWorkspaceView } from "./useWorkspaceView";
 import type { Lens } from "./workspaceUrl";
 
+/** The analysis lenses built so far; each reads only the landscape document. */
+const DOCUMENT_LENSES: Partial<Record<Lens, ComponentType<LensProps>>> = {
+  overview: OverviewLens,
+  map: MapLens,
+  papers: PapersLens,
+};
+
 /**
  * The workspace frame (R5.1): a header band with the landscape's context, the rail (lenses by
  * learning stage, the theme key, the filters), the lens canvas and the Inspector. The rail is a
  * column from 720 px; below that the lenses are a row under the header and the key opens as a
- * sheet. Lenses are placeholders until their own steps (R5.2 onwards).
+ * sheet. A lens that is not built yet says so.
  */
 export function WorkspaceLayout({
   slug,
@@ -43,11 +56,17 @@ export function WorkspaceLayout({
   const current = view.params.version === null || view.params.version === topic.version;
 
   // The current version is asked for without `?version`, so it shares one cache entry.
-  const doc = useQuery(landscapeQuery(slug, current ? null : view.params.version));
+  const version = current ? null : view.params.version;
+  const doc = useQuery(landscapeQuery(slug, version));
   const model = useMemo(
     () => (doc.data === undefined ? undefined : buildLandscapeModel(doc.data)),
     [doc.data],
   );
+  const graph = useMemo(
+    () => (model === undefined ? undefined : buildGraphModel(model.doc.graph, model)),
+    [model],
+  );
+  const DocumentLens = DOCUMENT_LENSES[lens];
 
   const key = (
     <ThemeKey
@@ -153,6 +172,26 @@ export function WorkspaceLayout({
               selection={view.selection}
               select={view.select}
             />
+          ) : DocumentLens !== undefined ? (
+            model !== undefined && graph !== undefined ? (
+              <DocumentLens
+                // Another topic starts with its own filters.
+                key={slug}
+                model={model}
+                graph={graph}
+                params={view.params}
+                selection={view.selection}
+                select={view.select}
+                setParams={view.setParams}
+                href={view.href}
+              />
+            ) : doc.error !== null && !doc.isPending ? (
+              <Failure error={doc.error} onRetry={() => void doc.refetch()} />
+            ) : (
+              <p role="status" className="text-muted">
+                Loading the landscape…
+              </p>
+            )
           ) : (
             <div className="grid gap-1 rounded-card border border-dashed border-line bg-sunk p-6 text-muted">
               <p className="text-ink">{info?.summary}</p>
@@ -164,9 +203,12 @@ export function WorkspaceLayout({
         {view.selection !== null && (
           <Inspector
             slug={slug}
+            version={version}
             selection={view.selection}
             onClose={view.closeInspector}
+            select={view.select}
             model={model}
+            graph={graph}
             variant={wide ? "pane" : "sheet"}
           />
         )}

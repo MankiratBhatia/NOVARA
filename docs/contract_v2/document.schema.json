@@ -1,0 +1,8157 @@
+{
+ "claim_row": {
+  "$defs": {
+   "ClaimLabel": {
+    "enum": [
+     "teaching",
+     "research",
+     "metadata",
+     "example",
+     "computed",
+     "gap",
+     "about",
+     "rule_of_thumb",
+     "practice"
+    ],
+    "title": "ClaimLabel",
+    "type": "string"
+   },
+   "SupportMethod": {
+    "enum": [
+     "span",
+     "model_check",
+     "computed",
+     "metadata"
+    ],
+    "title": "SupportMethod",
+    "type": "string"
+   },
+   "SupportRecord": {
+    "properties": {
+     "method": {
+      "$ref": "#/$defs/SupportMethod"
+     },
+     "passage_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Passage Id"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Score"
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/SupportVerdict"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "method"
+    ],
+    "title": "SupportRecord",
+    "type": "object"
+   },
+   "SupportVerdict": {
+    "enum": [
+     "supports",
+     "does_not_support",
+     "contradicts",
+     "no_relevant_passage"
+    ],
+    "title": "SupportVerdict",
+    "type": "string"
+   }
+  },
+  "properties": {
+   "block_id": {
+    "title": "Block Id",
+    "type": "string"
+   },
+   "idx": {
+    "title": "Idx",
+    "type": "integer"
+   },
+   "label": {
+    "$ref": "#/$defs/ClaimLabel"
+   },
+   "supports": {
+    "default": [],
+    "items": {
+     "$ref": "#/$defs/SupportRecord"
+    },
+    "title": "Supports",
+    "type": "array"
+   },
+   "text": {
+    "title": "Text",
+    "type": "string"
+   }
+  },
+  "required": [
+   "block_id",
+   "idx",
+   "label",
+   "text"
+  ],
+  "title": "ClaimRecord",
+  "type": "object"
+ },
+ "course": {
+  "$defs": {
+   "Coverage": {
+    "additionalProperties": false,
+    "properties": {
+     "checker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checker"
+     },
+     "lessons": {
+      "title": "Lessons",
+      "type": "integer"
+     },
+     "needs_review": {
+      "title": "Needs Review",
+      "type": "integer"
+     },
+     "part_gaps": {
+      "title": "Part Gaps",
+      "type": "integer"
+     },
+     "shared": {
+      "title": "Shared",
+      "type": "integer"
+     },
+     "unwritten": {
+      "title": "Unwritten",
+      "type": "integer"
+     },
+     "writer_checker_same": {
+      "title": "Writer Checker Same",
+      "type": "boolean"
+     },
+     "writers": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Writers",
+      "type": "array"
+     },
+     "written": {
+      "title": "Written",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "lessons",
+     "written",
+     "unwritten",
+     "shared",
+     "part_gaps",
+     "needs_review",
+     "writers",
+     "checker",
+     "writer_checker_same"
+    ],
+    "title": "Coverage",
+    "type": "object"
+   },
+   "LessonSummary": {
+    "additionalProperties": false,
+    "properties": {
+     "concept_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Concept Ids",
+      "type": "array"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "needs_review": {
+      "title": "Needs Review",
+      "type": "boolean"
+     },
+     "needs_review_reasons": {
+      "items": {
+       "anyOf": [
+        {
+         "enum": [
+          "standard_share",
+          "no_core_teaching",
+          "many_dropped"
+         ],
+         "type": "string"
+        },
+        {
+         "const": "incomplete",
+         "type": "string"
+        }
+       ]
+      },
+      "title": "Needs Review Reasons",
+      "type": "array"
+     },
+     "prerequisites": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Prerequisites",
+      "type": "array"
+     },
+     "review": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Review"
+     },
+     "shared": {
+      "title": "Shared",
+      "type": "boolean"
+     },
+     "split_from": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Split From"
+     },
+     "support_state": {
+      "enum": [
+       "checked",
+       "partly_checked",
+       "not_checked",
+       "none"
+      ],
+      "title": "Support State",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     },
+     "writer": {
+      "title": "Writer",
+      "type": "string"
+     },
+     "written": {
+      "title": "Written",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "key",
+     "version",
+     "title",
+     "concept_ids",
+     "prerequisites",
+     "shared",
+     "writer",
+     "written",
+     "needs_review",
+     "needs_review_reasons",
+     "support_state",
+     "review",
+     "split_from"
+    ],
+    "title": "LessonSummary",
+    "type": "object"
+   },
+   "OutlineHashes": {
+    "additionalProperties": false,
+    "properties": {
+     "course": {
+      "title": "Course",
+      "type": "string"
+     },
+     "library": {
+      "title": "Library",
+      "type": "string"
+     }
+    },
+    "required": [
+     "library",
+     "course"
+    ],
+    "title": "OutlineHashes",
+    "type": "object"
+   },
+   "OutlinePart": {
+    "additionalProperties": false,
+    "properties": {
+     "gap": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gap"
+     },
+     "lessons": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Lessons",
+      "type": "array"
+     },
+     "part": {
+      "title": "Part",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "part",
+     "title",
+     "lessons",
+     "gap"
+    ],
+    "title": "OutlinePart",
+    "type": "object"
+   },
+   "ShownBibliographicRecord": {
+    "additionalProperties": false,
+    "properties": {
+     "authors": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Authors",
+      "type": "array"
+     },
+     "fetched_on": {
+      "format": "date",
+      "title": "Fetched On",
+      "type": "string"
+     },
+     "record_id": {
+      "title": "Record Id",
+      "type": "string"
+     },
+     "record_sha256": {
+      "title": "Record Sha256",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "venue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Venue"
+     },
+     "work_id": {
+      "title": "Work Id",
+      "type": "string"
+     },
+     "year": {
+      "title": "Year",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "record_id",
+     "source",
+     "work_id",
+     "title",
+     "authors",
+     "year",
+     "venue",
+     "fetched_on",
+     "record_sha256"
+    ],
+    "title": "ShownBibliographicRecord",
+    "type": "object"
+   },
+   "ShownTerm": {
+    "additionalProperties": false,
+    "properties": {
+     "block": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Block"
+     },
+     "home": {
+      "title": "Home",
+      "type": "string"
+     },
+     "sentence": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sentence"
+     },
+     "term": {
+      "title": "Term",
+      "type": "string"
+     },
+     "variants": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Variants",
+      "type": "array"
+     }
+    },
+    "required": [
+     "term",
+     "variants",
+     "home",
+     "block",
+     "sentence"
+    ],
+    "title": "ShownTerm",
+    "type": "object"
+   },
+   "SymbolEntry": {
+    "additionalProperties": false,
+    "properties": {
+     "elements": {
+      "default": "scalar",
+      "enum": [
+       "scalar",
+       "vector",
+       "matrix",
+       "set",
+       "function"
+      ],
+      "title": "Elements",
+      "type": "string"
+     },
+     "kind": {
+      "default": "scalar",
+      "enum": [
+       "scalar",
+       "vector",
+       "matrix",
+       "set",
+       "function"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "meaning": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Meaning",
+      "type": "string"
+     },
+     "result": {
+      "default": "scalar",
+      "enum": [
+       "scalar",
+       "vector",
+       "matrix",
+       "set",
+       "function"
+      ],
+      "title": "Result",
+      "type": "string"
+     },
+     "symbol": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Symbol",
+      "type": "string"
+     },
+     "units": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Units"
+     }
+    },
+    "required": [
+     "symbol",
+     "meaning"
+    ],
+    "title": "SymbolEntry",
+    "type": "object"
+   }
+  },
+  "additionalProperties": false,
+  "properties": {
+   "compute_version": {
+    "title": "Compute Version",
+    "type": "string"
+   },
+   "contract_version": {
+    "title": "Contract Version",
+    "type": "string"
+   },
+   "coverage": {
+    "$ref": "#/$defs/Coverage"
+   },
+   "format": {
+    "const": 3,
+    "default": 3,
+    "title": "Format",
+    "type": "integer"
+   },
+   "glossary": {
+    "items": {
+     "$ref": "#/$defs/ShownTerm"
+    },
+    "title": "Glossary",
+    "type": "array"
+   },
+   "lessons": {
+    "additionalProperties": {
+     "$ref": "#/$defs/LessonSummary"
+    },
+    "title": "Lessons",
+    "type": "object"
+   },
+   "lexicons_sha256": {
+    "title": "Lexicons Sha256",
+    "type": "string"
+   },
+   "notation": {
+    "items": {
+     "$ref": "#/$defs/SymbolEntry"
+    },
+    "title": "Notation",
+    "type": "array"
+   },
+   "outline": {
+    "items": {
+     "$ref": "#/$defs/OutlinePart"
+    },
+    "title": "Outline",
+    "type": "array"
+   },
+   "outline_sha256": {
+    "$ref": "#/$defs/OutlineHashes"
+   },
+   "records": {
+    "items": {
+     "$ref": "#/$defs/ShownBibliographicRecord"
+    },
+    "title": "Records",
+    "type": "array"
+   },
+   "topic": {
+    "title": "Topic",
+    "type": "string"
+   },
+   "verifier_version": {
+    "title": "Verifier Version",
+    "type": "string"
+   },
+   "version_hash": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Version Hash"
+   }
+  },
+  "required": [
+   "topic",
+   "contract_version",
+   "verifier_version",
+   "compute_version",
+   "lexicons_sha256",
+   "outline",
+   "outline_sha256",
+   "lessons",
+   "glossary",
+   "notation",
+   "records",
+   "coverage"
+  ],
+  "title": "CourseDocument",
+  "type": "object"
+ },
+ "lesson": {
+  "$defs": {
+   "Constant": {
+    "additionalProperties": false,
+    "properties": {
+     "meaning": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Meaning",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "value",
+     "meaning"
+    ],
+    "title": "Constant",
+    "type": "object"
+   },
+   "FinalForm": {
+    "additionalProperties": false,
+    "properties": {
+     "block": {
+      "anyOf": [
+       {
+        "pattern": "^[a-z0-9][a-z0-9_.-]{0,40}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Block"
+     },
+     "expression": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Expression"
+     }
+    },
+    "title": "FinalForm",
+    "type": "object"
+   },
+   "Footer": {
+    "additionalProperties": false,
+    "properties": {
+     "about_unverified": {
+      "title": "About Unverified",
+      "type": "integer"
+     },
+     "computed_examples": {
+      "title": "Computed Examples",
+      "type": "integer"
+     },
+     "credits": {
+      "title": "Credits",
+      "type": "integer"
+     },
+     "findings": {
+      "title": "Findings",
+      "type": "integer"
+     },
+     "gaps": {
+      "title": "Gaps",
+      "type": "integer"
+     },
+     "papers": {
+      "title": "Papers",
+      "type": "integer"
+     },
+     "practice_items": {
+      "title": "Practice Items",
+      "type": "integer"
+     },
+     "quotes": {
+      "title": "Quotes",
+      "type": "integer"
+     },
+     "record_credits": {
+      "title": "Record Credits",
+      "type": "integer"
+     },
+     "referenced_share": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referenced Share"
+     },
+     "review_state": {
+      "enum": [
+       "reviewed",
+       "not_reviewed"
+      ],
+      "title": "Review State",
+      "type": "string"
+     },
+     "rule_of_thumb": {
+      "title": "Rule Of Thumb",
+      "type": "integer"
+     },
+     "teaching_referenced": {
+      "title": "Teaching Referenced",
+      "type": "integer"
+     },
+     "teaching_standard": {
+      "title": "Teaching Standard",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "papers",
+     "quotes",
+     "computed_examples",
+     "teaching_referenced",
+     "teaching_standard",
+     "about_unverified",
+     "referenced_share",
+     "review_state",
+     "rule_of_thumb",
+     "findings",
+     "credits",
+     "record_credits",
+     "practice_items",
+     "gaps"
+    ],
+    "title": "Footer",
+    "type": "object"
+   },
+   "Implements": {
+    "additionalProperties": false,
+    "properties": {
+     "algorithm": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Algorithm"
+     },
+     "none": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "None"
+     },
+     "variant": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Variant"
+     }
+    },
+    "title": "Implements",
+    "type": "object"
+   },
+   "LessonHeader": {
+    "additionalProperties": false,
+    "properties": {
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "mechanisms": {
+      "items": {
+       "$ref": "#/$defs/ShownMechanism"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "$ref": "#/$defs/ShownObjective"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "time_estimate": {
+      "$ref": "#/$defs/TimeEstimate"
+     }
+    },
+    "required": [
+     "objectives",
+     "mechanisms",
+     "credits",
+     "time_estimate"
+    ],
+    "title": "LessonHeader",
+    "type": "object"
+   },
+   "MetadataRecord": {
+    "additionalProperties": false,
+    "properties": {
+     "fetched_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fetched On"
+     },
+     "field": {
+      "title": "Field",
+      "type": "string"
+     },
+     "record_key": {
+      "title": "Record Key",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "arxiv",
+       "openalex"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source",
+     "record_key",
+     "field",
+     "value",
+     "fetched_on"
+    ],
+    "title": "MetadataRecord",
+    "type": "object"
+   },
+   "Missing": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "rule": {
+      "enum": [
+       "objective_untaught",
+       "objective_unassessed",
+       "objective_recall_only",
+       "closing_missing",
+       "duty_missing",
+       "element_missing",
+       "floor_missing",
+       "recall_share",
+       "part_missing",
+       "recap_missing",
+       "deeper_evidence_missing",
+       "term_undefined"
+      ],
+      "title": "Rule",
+      "type": "string"
+     }
+    },
+    "required": [
+     "rule",
+     "id"
+    ],
+    "title": "Missing",
+    "type": "object"
+   },
+   "ShownCell": {
+    "additionalProperties": false,
+    "properties": {
+     "source": {
+      "$ref": "#/$defs/ShownSource"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "source"
+    ],
+    "title": "ShownCell",
+    "type": "object"
+   },
+   "ShownCheck": {
+    "additionalProperties": false,
+    "properties": {
+     "answer": {
+      "minimum": 0,
+      "title": "Answer",
+      "type": "integer"
+     },
+     "check_kind": {
+      "enum": [
+       "recall",
+       "apply",
+       "predict",
+       "diagnose",
+       "derive"
+      ],
+      "title": "Check Kind",
+      "type": "string"
+     },
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "givens": {
+      "items": {
+       "$ref": "#/$defs/ShownGiven"
+      },
+      "title": "Givens",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "check",
+      "default": "check",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objective": {
+      "title": "Objective",
+      "type": "string"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "question": {
+      "minimum": 0,
+      "title": "Question",
+      "type": "integer"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "objective",
+     "records",
+     "givens",
+     "question",
+     "answer",
+     "check_kind"
+    ],
+    "title": "ShownCheck",
+    "type": "object"
+   },
+   "ShownCode": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "implements": {
+      "additionalProperties": {
+       "$ref": "#/$defs/Implements"
+      },
+      "title": "Implements",
+      "type": "object"
+     },
+     "kind": {
+      "const": "code",
+      "default": "code",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "lines": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "lines",
+     "implements"
+    ],
+    "title": "ShownCode",
+    "type": "object"
+   },
+   "ShownCodeRef": {
+    "additionalProperties": false,
+    "properties": {
+     "block": {
+      "title": "Block",
+      "type": "string"
+     },
+     "function": {
+      "title": "Function",
+      "type": "string"
+     }
+    },
+    "required": [
+     "block",
+     "function"
+    ],
+    "title": "ShownCodeRef",
+    "type": "object"
+   },
+   "ShownComparison": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "header": {
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "title": "Header",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "comparison",
+      "default": "comparison",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/$defs/ShownRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "header",
+     "rows"
+    ],
+    "title": "ShownComparison",
+    "type": "object"
+   },
+   "ShownComplexity": {
+    "additionalProperties": false,
+    "properties": {
+     "algorithm": {
+      "title": "Algorithm",
+      "type": "string"
+     },
+     "assumptions": {
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "title": "Assumptions",
+      "type": "array"
+     },
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "code_block": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/ShownCodeRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "constants": {
+      "items": {
+       "$ref": "#/$defs/Constant"
+      },
+      "title": "Constants",
+      "type": "array"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "complexity",
+      "default": "complexity",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/$defs/ShownComplexityRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "variables": {
+      "items": {
+       "$ref": "#/$defs/Variable"
+      },
+      "title": "Variables",
+      "type": "array"
+     },
+     "variant": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variant"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "algorithm",
+     "variant",
+     "code_block",
+     "variables",
+     "assumptions",
+     "constants",
+     "rows"
+    ],
+    "title": "ShownComplexity",
+    "type": "object"
+   },
+   "ShownComplexityRow": {
+    "additionalProperties": false,
+    "properties": {
+     "case": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Case"
+     },
+     "component": {
+      "title": "Component",
+      "type": "string"
+     },
+     "converted_from": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Converted From"
+     },
+     "distribution": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Distribution"
+     },
+     "distribution_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Distribution Text"
+     },
+     "expression": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Expression"
+     },
+     "factor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Factor"
+     },
+     "form": {
+      "anyOf": [
+       {
+        "enum": [
+         "exact",
+         "asymptotic"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Form"
+     },
+     "growing": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Growing"
+     },
+     "growth_policy": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Growth Policy"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "initial_state": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Initial State"
+     },
+     "instance": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/ShownInstance"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     },
+     "justification": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Justification"
+     },
+     "length_variable": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Length Variable"
+     },
+     "not_applicable": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Not Applicable"
+     },
+     "operation_sequence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Operation Sequence"
+     },
+     "sequence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Sequence"
+     },
+     "shape": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Shape"
+     },
+     "step": {
+      "title": "Step",
+      "type": "string"
+     },
+     "total_of": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Total Of"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Unit"
+     }
+    },
+    "required": [
+     "id",
+     "step",
+     "component"
+    ],
+    "title": "ShownComplexityRow",
+    "type": "object"
+   },
+   "ShownComputed": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "computed",
+      "default": "computed",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "paper_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Paper Ids",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "query": {
+      "title": "Query",
+      "type": "string"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "rule": {
+      "enum": [
+       "bm25",
+       "cosine",
+       "rrf"
+      ],
+      "title": "Rule",
+      "type": "string"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "rule",
+     "query",
+     "paper_ids"
+    ],
+    "title": "ShownComputed",
+    "type": "object"
+   },
+   "ShownCount": {
+    "additionalProperties": false,
+    "properties": {
+     "shape": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shape"
+     },
+     "step": {
+      "title": "Step",
+      "type": "string"
+     },
+     "unit": {
+      "title": "Unit",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "step",
+     "unit",
+     "shape",
+     "value"
+    ],
+    "title": "ShownCount",
+    "type": "object"
+   },
+   "ShownCredit": {
+    "additionalProperties": false,
+    "properties": {
+     "line": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "name_checked": {
+      "title": "Name Checked",
+      "type": "boolean"
+     },
+     "relation": {
+      "enum": [
+       "names",
+       "follows"
+      ],
+      "title": "Relation",
+      "type": "string"
+     },
+     "shown": {
+      "title": "Shown",
+      "type": "boolean"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "source",
+     "relation",
+     "shown",
+     "line",
+     "name_checked"
+    ],
+    "title": "ShownCredit",
+    "type": "object"
+   },
+   "ShownDerivation": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "constants": {
+      "items": {
+       "$ref": "#/$defs/Constant"
+      },
+      "title": "Constants",
+      "type": "array"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "final": {
+      "$ref": "#/$defs/FinalForm"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "derivation",
+      "default": "derivation",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/$defs/ShownDerivationStep"
+      },
+      "title": "Steps",
+      "type": "array"
+     },
+     "symbols": {
+      "items": {
+       "$ref": "#/$defs/SymbolEntry"
+      },
+      "title": "Symbols",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "steps",
+     "final",
+     "symbols",
+     "constants"
+    ],
+    "title": "ShownDerivation",
+    "type": "object"
+   },
+   "ShownDerivationStep": {
+    "additionalProperties": false,
+    "properties": {
+     "expression": {
+      "title": "Expression",
+      "type": "string"
+     },
+     "justification": {
+      "minimum": 0,
+      "title": "Justification",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "expression",
+     "justification"
+    ],
+    "title": "ShownDerivationStep",
+    "type": "object"
+   },
+   "ShownDiagram": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "diagram_type": {
+      "enum": [
+       "flow",
+       "sequence",
+       "architecture",
+       "timeline"
+      ],
+      "title": "Diagram Type",
+      "type": "string"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "edges": {
+      "items": {
+       "$ref": "#/$defs/ShownEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "diagram",
+      "default": "diagram",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/$defs/ShownNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "diagram_type",
+     "nodes",
+     "edges"
+    ],
+    "title": "ShownDiagram",
+    "type": "object"
+   },
+   "ShownDisagreement": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "findings": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Findings",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "disagreement",
+      "default": "disagreement",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/$defs/ShownLink"
+      },
+      "title": "Links",
+      "type": "array"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentence": {
+      "minimum": 0,
+      "title": "Sentence",
+      "type": "integer"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "findings",
+     "sentence",
+     "links"
+    ],
+    "title": "ShownDisagreement",
+    "type": "object"
+   },
+   "ShownEdge": {
+    "additionalProperties": false,
+    "properties": {
+     "from": {
+      "title": "From",
+      "type": "string"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "to": {
+      "title": "To",
+      "type": "string"
+     }
+    },
+    "required": [
+     "from",
+     "to",
+     "text"
+    ],
+    "title": "ShownEdge",
+    "type": "object"
+   },
+   "ShownExample": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "example",
+      "default": "example",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "records"
+    ],
+    "title": "ShownExample",
+    "type": "object"
+   },
+   "ShownExercise": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "exercise_type": {
+      "enum": [
+       "problem",
+       "application",
+       "derivation"
+      ],
+      "title": "Exercise Type",
+      "type": "string"
+     },
+     "final": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final"
+     },
+     "givens": {
+      "items": {
+       "$ref": "#/$defs/ShownGiven"
+      },
+      "title": "Givens",
+      "type": "array"
+     },
+     "hints": {
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "title": "Hints",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "exercise",
+      "default": "exercise",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objective": {
+      "title": "Objective",
+      "type": "string"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "prompt": {
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "title": "Prompt",
+      "type": "array"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "solution": {
+      "items": {
+       "$ref": "#/$defs/ShownSolutionStep"
+      },
+      "title": "Solution",
+      "type": "array"
+     },
+     "symbols": {
+      "items": {
+       "$ref": "#/$defs/SymbolEntry"
+      },
+      "title": "Symbols",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "objective",
+     "records",
+     "givens",
+     "exercise_type",
+     "prompt",
+     "hints",
+     "solution",
+     "symbols",
+     "final"
+    ],
+    "title": "ShownExercise",
+    "type": "object"
+   },
+   "ShownFinding": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "investigated": {
+      "minimum": 0,
+      "title": "Investigated",
+      "type": "integer"
+     },
+     "kind": {
+      "const": "finding",
+      "default": "finding",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/$defs/ShownLink"
+      },
+      "title": "Links",
+      "type": "array"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "paper_id": {
+      "title": "Paper Id",
+      "type": "string"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "quotes": {
+      "items": {
+       "$ref": "#/$defs/ShownQuote"
+      },
+      "title": "Quotes",
+      "type": "array"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "result": {
+      "minimum": 0,
+      "title": "Result",
+      "type": "integer"
+     },
+     "role": {
+      "enum": [
+       "result",
+       "ablation",
+       "comparison",
+       "limitation",
+       "question",
+       "method"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "setup": {
+      "$ref": "#/$defs/ShownSetup"
+     },
+     "short_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Short Name"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "paper_id",
+     "short_name",
+     "role",
+     "investigated",
+     "setup",
+     "result",
+     "quotes",
+     "links"
+    ],
+    "title": "ShownFinding",
+    "type": "object"
+   },
+   "ShownFormula": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "constants": {
+      "items": {
+       "$ref": "#/$defs/Constant"
+      },
+      "title": "Constants",
+      "type": "array"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "expression": {
+      "title": "Expression",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "formula",
+      "default": "formula",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "symbols": {
+      "items": {
+       "$ref": "#/$defs/SymbolEntry"
+      },
+      "title": "Symbols",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "expression",
+     "symbols",
+     "constants"
+    ],
+    "title": "ShownFormula",
+    "type": "object"
+   },
+   "ShownGap": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "evidence": {
+      "default": false,
+      "title": "Evidence",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "gap",
+      "default": "gap",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "missing": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Missing"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label"
+    ],
+    "title": "ShownGap",
+    "type": "object"
+   },
+   "ShownGiven": {
+    "additionalProperties": false,
+    "properties": {
+     "role": {
+      "enum": [
+       "given",
+       "distractor"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "value",
+     "role"
+    ],
+    "title": "ShownGiven",
+    "type": "object"
+   },
+   "ShownGraph": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "edges": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Edges",
+      "type": "array"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "graph",
+      "default": "graph",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "layer": {
+      "minimum": 0,
+      "title": "Layer",
+      "type": "integer"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "nodes": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Nodes",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "record": {
+      "minimum": 0,
+      "title": "Record",
+      "type": "integer"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "records",
+     "record",
+     "layer",
+     "nodes",
+     "edges"
+    ],
+    "title": "ShownGraph",
+    "type": "object"
+   },
+   "ShownInstance": {
+    "additionalProperties": false,
+    "properties": {
+     "result": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Result"
+     },
+     "show_as": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Show As"
+     },
+     "shown": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shown"
+     },
+     "values": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Values",
+      "type": "object"
+     }
+    },
+    "required": [
+     "values",
+     "result",
+     "show_as",
+     "shown"
+    ],
+    "title": "ShownInstance",
+    "type": "object"
+   },
+   "ShownLab": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "command": {
+      "title": "Command",
+      "type": "string"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "givens": {
+      "items": {
+       "$ref": "#/$defs/ShownGiven"
+      },
+      "title": "Givens",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "lab",
+      "default": "lab",
+      "title": "Kind",
+      "type": "string"
+     },
+     "lab_id": {
+      "title": "Lab Id",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objective": {
+      "title": "Objective",
+      "type": "string"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "prompt": {
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "title": "Prompt",
+      "type": "array"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "solution": {
+      "$ref": "#/$defs/ShownLabFile"
+     },
+     "starter": {
+      "$ref": "#/$defs/ShownLabFile"
+     },
+     "tests": {
+      "$ref": "#/$defs/ShownLabFile"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "objective",
+     "records",
+     "givens",
+     "lab_id",
+     "prompt",
+     "starter",
+     "solution",
+     "tests",
+     "command"
+    ],
+    "title": "ShownLab",
+    "type": "object"
+   },
+   "ShownLabFile": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "title": "Path",
+      "type": "string"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "sha256"
+    ],
+    "title": "ShownLabFile",
+    "type": "object"
+   },
+   "ShownLink": {
+    "additionalProperties": false,
+    "properties": {
+     "block": {
+      "title": "Block",
+      "type": "string"
+     },
+     "relation": {
+      "enum": [
+       "supports",
+       "qualifies",
+       "contradicts",
+       "illustrates",
+       "result_discussed"
+      ],
+      "title": "Relation",
+      "type": "string"
+     },
+     "sentence": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sentence"
+     }
+    },
+    "required": [
+     "block",
+     "sentence",
+     "relation"
+    ],
+    "title": "ShownLink",
+    "type": "object"
+   },
+   "ShownMatrix": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "column_labels": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Column Labels",
+      "type": "array"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "matrix",
+      "default": "matrix",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "row_labels": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Row Labels",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "values": {
+      "$ref": "#/$defs/ShownRef"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "records",
+     "values",
+     "row_labels",
+     "column_labels"
+    ],
+    "title": "ShownMatrix",
+    "type": "object"
+   },
+   "ShownMechanism": {
+    "additionalProperties": false,
+    "properties": {
+     "credit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credit"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "not_applicable": {
+      "items": {
+       "$ref": "#/$defs/Waiver"
+      },
+      "title": "Not Applicable",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "credit",
+     "not_applicable"
+    ],
+    "title": "ShownMechanism",
+    "type": "object"
+   },
+   "ShownMetadata": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "metadata",
+       "evolution"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/MetadataRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "kind",
+     "records"
+    ],
+    "title": "ShownMetadata",
+    "type": "object"
+   },
+   "ShownMisconception": {
+    "additionalProperties": false,
+    "properties": {
+     "belief": {
+      "minimum": 0,
+      "title": "Belief",
+      "type": "integer"
+     },
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "correction": {
+      "minimum": 0,
+      "title": "Correction",
+      "type": "integer"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "misconception",
+      "default": "misconception",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "belief",
+     "correction"
+    ],
+    "title": "ShownMisconception",
+    "type": "object"
+   },
+   "ShownNode": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "text": {
+      "minimum": 0,
+      "title": "Text",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "text"
+    ],
+    "title": "ShownNode",
+    "type": "object"
+   },
+   "ShownObjective": {
+    "additionalProperties": false,
+    "properties": {
+     "assessed_by": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assessed By",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "level": {
+      "enum": [
+       "core",
+       "deeper",
+       "under_the_hood"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "taught_by": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Taught By",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "verb": {
+      "title": "Verb",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "level",
+     "verb",
+     "text",
+     "mechanisms",
+     "taught_by",
+     "assessed_by"
+    ],
+    "title": "ShownObjective",
+    "type": "object"
+   },
+   "ShownOption": {
+    "additionalProperties": false,
+    "properties": {
+     "correct": {
+      "title": "Correct",
+      "type": "boolean"
+     },
+     "text": {
+      "minimum": 0,
+      "title": "Text",
+      "type": "integer"
+     },
+     "why": {
+      "minimum": 0,
+      "title": "Why",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "text",
+     "correct",
+     "why"
+    ],
+    "title": "ShownOption",
+    "type": "object"
+   },
+   "ShownPaperComparison": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "header": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Header",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "comparison",
+      "default": "comparison",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/$defs/ShownLink"
+      },
+      "title": "Links",
+      "type": "array"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "row_labels": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Row Labels",
+      "type": "array"
+     },
+     "rows": {
+      "items": {
+       "items": {
+        "$ref": "#/$defs/ShownCell"
+       },
+       "type": "array"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "header",
+     "row_labels",
+     "rows",
+     "records",
+     "links"
+    ],
+    "title": "ShownPaperComparison",
+    "type": "object"
+   },
+   "ShownPlot": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "plot",
+      "default": "plot",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "plot_type": {
+      "enum": [
+       "scatter",
+       "line",
+       "bar",
+       "vectors"
+      ],
+      "title": "Plot Type",
+      "type": "string"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "series": {
+      "items": {
+       "$ref": "#/$defs/ShownSeries"
+      },
+      "title": "Series",
+      "type": "array"
+     },
+     "x_label": {
+      "title": "X Label",
+      "type": "string"
+     },
+     "y_label": {
+      "title": "Y Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "records",
+     "plot_type",
+     "x_label",
+     "y_label",
+     "series"
+    ],
+    "title": "ShownPlot",
+    "type": "object"
+   },
+   "ShownPoint": {
+    "additionalProperties": false,
+    "properties": {
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "x": {
+      "$ref": "#/$defs/ShownRef"
+     },
+     "y": {
+      "$ref": "#/$defs/ShownRef"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "label"
+    ],
+    "title": "ShownPoint",
+    "type": "object"
+   },
+   "ShownQuiz": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "givens": {
+      "items": {
+       "$ref": "#/$defs/ShownGiven"
+      },
+      "title": "Givens",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "item_type": {
+      "enum": [
+       "recall",
+       "apply",
+       "predict",
+       "diagnose",
+       "derive"
+      ],
+      "title": "Item Type",
+      "type": "string"
+     },
+     "kind": {
+      "const": "quiz",
+      "default": "quiz",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "multi_select": {
+      "title": "Multi Select",
+      "type": "boolean"
+     },
+     "objective": {
+      "title": "Objective",
+      "type": "string"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "options": {
+      "items": {
+       "$ref": "#/$defs/ShownOption"
+      },
+      "title": "Options",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "question": {
+      "minimum": 0,
+      "title": "Question",
+      "type": "integer"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/$defs/ShownRecord"
+      },
+      "title": "Records",
+      "type": "array"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "objective",
+     "records",
+     "givens",
+     "question",
+     "options",
+     "multi_select",
+     "item_type"
+    ],
+    "title": "ShownQuiz",
+    "type": "object"
+   },
+   "ShownQuote": {
+    "additionalProperties": false,
+    "properties": {
+     "abstract": {
+      "title": "Abstract",
+      "type": "boolean"
+     },
+     "abstract_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abstract Sha256"
+     },
+     "char_end": {
+      "title": "Char End",
+      "type": "integer"
+     },
+     "char_start": {
+      "title": "Char Start",
+      "type": "integer"
+     },
+     "passage_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Passage Id"
+     },
+     "quote": {
+      "title": "Quote",
+      "type": "string"
+     },
+     "source_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Id"
+     }
+    },
+    "required": [
+     "quote",
+     "abstract",
+     "passage_id",
+     "source_id",
+     "abstract_sha256",
+     "char_start",
+     "char_end"
+    ],
+    "title": "ShownQuote",
+    "type": "object"
+   },
+   "ShownRecord": {
+    "additionalProperties": false,
+    "properties": {
+     "counters": {
+      "items": {
+       "$ref": "#/$defs/ShownCount"
+      },
+      "title": "Counters",
+      "type": "array"
+     },
+     "function": {
+      "title": "Function",
+      "type": "string"
+     },
+     "inputs": {
+      "additionalProperties": true,
+      "title": "Inputs",
+      "type": "object"
+     },
+     "outputs": {
+      "title": "Outputs"
+     },
+     "precision": {
+      "title": "Precision",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "function",
+     "inputs",
+     "precision",
+     "outputs",
+     "counters"
+    ],
+    "title": "ShownRecord",
+    "type": "object"
+   },
+   "ShownRef": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "title": "Path",
+      "type": "string"
+     },
+     "record": {
+      "minimum": 0,
+      "title": "Record",
+      "type": "integer"
+     },
+     "value": {
+      "title": "Value"
+     }
+    },
+    "required": [
+     "record",
+     "path",
+     "value"
+    ],
+    "title": "ShownRef",
+    "type": "object"
+   },
+   "ShownResearch": {
+    "additionalProperties": false,
+    "properties": {
+     "abstract": {
+      "title": "Abstract",
+      "type": "boolean"
+     },
+     "abstract_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abstract Sha256"
+     },
+     "char_end": {
+      "title": "Char End",
+      "type": "integer"
+     },
+     "char_start": {
+      "title": "Char Start",
+      "type": "integer"
+     },
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "research",
+      "default": "research",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/$defs/ShownLink"
+      },
+      "title": "Links",
+      "type": "array"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "paper_id": {
+      "title": "Paper Id",
+      "type": "string"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "passage_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Passage Id"
+     },
+     "quote": {
+      "title": "Quote",
+      "type": "string"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "short_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Short Name"
+     },
+     "source_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Id"
+     }
+    },
+    "required": [
+     "quote",
+     "abstract",
+     "passage_id",
+     "source_id",
+     "abstract_sha256",
+     "char_start",
+     "char_end",
+     "id",
+     "section",
+     "label",
+     "paper_id",
+     "short_name",
+     "links"
+    ],
+    "title": "ShownResearch",
+    "type": "object"
+   },
+   "ShownRow": {
+    "additionalProperties": false,
+    "properties": {
+     "cells": {
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "title": "Cells",
+      "type": "array"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     }
+    },
+    "required": [
+     "label",
+     "cells"
+    ],
+    "title": "ShownRow",
+    "type": "object"
+   },
+   "ShownSentence": {
+    "additionalProperties": false,
+    "properties": {
+     "claim_class": {
+      "anyOf": [
+       {
+        "enum": [
+         "definition",
+         "explanation",
+         "empirical"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Claim Class"
+     },
+     "credits": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/$defs/ShownCredit"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Credits"
+     },
+     "defines": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Defines"
+     },
+     "links": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Links"
+     },
+     "support": {
+      "anyOf": [
+       {
+        "enum": [
+         "referenced",
+         "standard"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Support"
+     },
+     "support_checked": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Support Checked"
+     },
+     "support_records": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/$defs/SupportRecord"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Support Records"
+     },
+     "synthesis": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Synthesis"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "ShownSentence",
+    "type": "object"
+   },
+   "ShownSeries": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/$defs/ShownPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name",
+     "points"
+    ],
+    "title": "ShownSeries",
+    "type": "object"
+   },
+   "ShownSetup": {
+    "additionalProperties": false,
+    "properties": {
+     "compared": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Compared",
+      "type": "array"
+     },
+     "datasets": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Datasets",
+      "type": "array"
+     },
+     "metric": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metric"
+     }
+    },
+    "required": [
+     "datasets",
+     "metric",
+     "compared"
+    ],
+    "title": "ShownSetup",
+    "type": "object"
+   },
+   "ShownSolutionStep": {
+    "additionalProperties": false,
+    "properties": {
+     "expression": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expression"
+     },
+     "sentence": {
+      "minimum": 0,
+      "title": "Sentence",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "sentence",
+     "expression"
+    ],
+    "title": "ShownSolutionStep",
+    "type": "object"
+   },
+   "ShownSource": {
+    "additionalProperties": false,
+    "properties": {
+     "block": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Block"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Quote"
+     },
+     "record": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Record"
+     }
+    },
+    "title": "ShownSource",
+    "type": "object"
+   },
+   "ShownText": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "prose",
+       "steps"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "kind"
+    ],
+    "title": "ShownText",
+    "type": "object"
+   },
+   "ShownTrace": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "const": "trace",
+      "default": "trace",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "record": {
+      "$ref": "#/$defs/ShownRecord"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "states": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "States",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "record",
+     "states"
+    ],
+    "title": "ShownTrace",
+    "type": "object"
+   },
+   "ShownWidget": {
+    "additionalProperties": false,
+    "properties": {
+     "closing": {
+      "default": false,
+      "title": "Closing",
+      "type": "boolean"
+     },
+     "credits": {
+      "items": {
+       "$ref": "#/$defs/ShownCredit"
+      },
+      "title": "Credits",
+      "type": "array"
+     },
+     "duty": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Duty"
+     },
+     "element": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "purpose",
+          "plain_steps",
+          "worked_example",
+          "visual",
+          "failure",
+          "check",
+          "internals",
+          "second_example",
+          "trade_offs",
+          "comparison",
+          "diagnosis",
+          "formulation",
+          "derivation",
+          "complexity",
+          "full_code",
+          "walkthrough",
+          "quantitative_results"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Element"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "inputs": {
+      "additionalProperties": true,
+      "title": "Inputs",
+      "type": "object"
+     },
+     "kind": {
+      "const": "widget",
+      "default": "widget",
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "teaching",
+       "rule_of_thumb",
+       "research",
+       "example",
+       "computed",
+       "metadata",
+       "practice",
+       "gap",
+       "about"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "enum": [
+         "core",
+         "deeper",
+         "under_the_hood"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Level"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "objectives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Objectives",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "enum": [
+         "R1",
+         "R2",
+         "R3",
+         "R4",
+         "R5",
+         "R6",
+         "R7",
+         "R8",
+         "R9"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Part"
+     },
+     "recap": {
+      "default": false,
+      "title": "Recap",
+      "type": "boolean"
+     },
+     "section": {
+      "enum": [
+       "header",
+       "core",
+       "deeper",
+       "under_the_hood",
+       "research_exploration",
+       "summary"
+      ],
+      "title": "Section",
+      "type": "string"
+     },
+     "sentences": {
+      "items": {
+       "$ref": "#/$defs/ShownSentence"
+      },
+      "title": "Sentences",
+      "type": "array"
+     },
+     "widget": {
+      "enum": [
+       "cosine-playground",
+       "bm25-explorer",
+       "chunk-splitter",
+       "rank-fusion",
+       "hybrid-walkthrough",
+       "rerank-demo",
+       "metrics-calculator"
+      ],
+      "title": "Widget",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "section",
+     "label",
+     "widget",
+     "inputs"
+    ],
+    "title": "ShownWidget",
+    "type": "object"
+   },
+   "SupportRecord": {
+    "additionalProperties": false,
+    "properties": {
+     "char_end": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Char End"
+     },
+     "char_start": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Char Start"
+     },
+     "method": {
+      "const": "model_check",
+      "default": "model_check",
+      "title": "Method",
+      "type": "string"
+     },
+     "passage_id": {
+      "title": "Passage Id",
+      "type": "integer"
+     },
+     "reference_quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Reference Quote"
+     },
+     "verdict": {
+      "const": "supports",
+      "default": "supports",
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "passage_id"
+    ],
+    "title": "SupportRecord",
+    "type": "object"
+   },
+   "SymbolEntry": {
+    "additionalProperties": false,
+    "properties": {
+     "elements": {
+      "default": "scalar",
+      "enum": [
+       "scalar",
+       "vector",
+       "matrix",
+       "set",
+       "function"
+      ],
+      "title": "Elements",
+      "type": "string"
+     },
+     "kind": {
+      "default": "scalar",
+      "enum": [
+       "scalar",
+       "vector",
+       "matrix",
+       "set",
+       "function"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "meaning": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Meaning",
+      "type": "string"
+     },
+     "result": {
+      "default": "scalar",
+      "enum": [
+       "scalar",
+       "vector",
+       "matrix",
+       "set",
+       "function"
+      ],
+      "title": "Result",
+      "type": "string"
+     },
+     "symbol": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Symbol",
+      "type": "string"
+     },
+     "units": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Units"
+     }
+    },
+    "required": [
+     "symbol",
+     "meaning"
+    ],
+    "title": "SymbolEntry",
+    "type": "object"
+   },
+   "TimeEstimate": {
+    "additionalProperties": false,
+    "properties": {
+     "practice_minutes": {
+      "title": "Practice Minutes",
+      "type": "integer"
+     },
+     "reading_minutes": {
+      "title": "Reading Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reading_minutes",
+     "practice_minutes"
+    ],
+    "title": "TimeEstimate",
+    "type": "object"
+   },
+   "Variable": {
+    "additionalProperties": false,
+    "properties": {
+     "lower": {
+      "minimum": 1,
+      "title": "Lower",
+      "type": "integer"
+     },
+     "meaning": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Meaning",
+      "type": "string"
+     },
+     "symbol": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Symbol",
+      "type": "string"
+     },
+     "upper": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Upper"
+     }
+    },
+    "required": [
+     "symbol",
+     "meaning",
+     "lower"
+    ],
+    "title": "Variable",
+    "type": "object"
+   },
+   "Waiver": {
+    "additionalProperties": false,
+    "properties": {
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "target": {
+      "title": "Target",
+      "type": "string"
+     }
+    },
+    "required": [
+     "target",
+     "reason"
+    ],
+    "title": "Waiver",
+    "type": "object"
+   }
+  },
+  "additionalProperties": false,
+  "properties": {
+   "blocks": {
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ShownText"
+      },
+      {
+       "$ref": "#/$defs/ShownComparison"
+      },
+      {
+       "$ref": "#/$defs/ShownPaperComparison"
+      },
+      {
+       "$ref": "#/$defs/ShownDiagram"
+      },
+      {
+       "$ref": "#/$defs/ShownMisconception"
+      },
+      {
+       "$ref": "#/$defs/ShownCode"
+      },
+      {
+       "$ref": "#/$defs/ShownFormula"
+      },
+      {
+       "$ref": "#/$defs/ShownDerivation"
+      },
+      {
+       "$ref": "#/$defs/ShownComplexity"
+      },
+      {
+       "$ref": "#/$defs/ShownExample"
+      },
+      {
+       "$ref": "#/$defs/ShownTrace"
+      },
+      {
+       "$ref": "#/$defs/ShownPlot"
+      },
+      {
+       "$ref": "#/$defs/ShownMatrix"
+      },
+      {
+       "$ref": "#/$defs/ShownGraph"
+      },
+      {
+       "$ref": "#/$defs/ShownWidget"
+      },
+      {
+       "$ref": "#/$defs/ShownComputed"
+      },
+      {
+       "$ref": "#/$defs/ShownResearch"
+      },
+      {
+       "$ref": "#/$defs/ShownFinding"
+      },
+      {
+       "$ref": "#/$defs/ShownDisagreement"
+      },
+      {
+       "$ref": "#/$defs/ShownMetadata"
+      },
+      {
+       "$ref": "#/$defs/ShownCheck"
+      },
+      {
+       "$ref": "#/$defs/ShownQuiz"
+      },
+      {
+       "$ref": "#/$defs/ShownExercise"
+      },
+      {
+       "$ref": "#/$defs/ShownLab"
+      },
+      {
+       "$ref": "#/$defs/ShownGap"
+      }
+     ]
+    },
+    "title": "Blocks",
+    "type": "array"
+   },
+   "completeness": {
+    "items": {
+     "$ref": "#/$defs/Missing"
+    },
+    "title": "Completeness",
+    "type": "array"
+   },
+   "concept_ids": {
+    "items": {
+     "type": "string"
+    },
+    "title": "Concept Ids",
+    "type": "array"
+   },
+   "footer": {
+    "$ref": "#/$defs/Footer"
+   },
+   "header": {
+    "$ref": "#/$defs/LessonHeader"
+   },
+   "key": {
+    "title": "Key",
+    "type": "string"
+   },
+   "needs_review": {
+    "title": "Needs Review",
+    "type": "boolean"
+   },
+   "needs_review_reasons": {
+    "items": {
+     "anyOf": [
+      {
+       "enum": [
+        "standard_share",
+        "no_core_teaching",
+        "many_dropped"
+       ],
+       "type": "string"
+      },
+      {
+       "const": "incomplete",
+       "type": "string"
+      }
+     ]
+    },
+    "title": "Needs Review Reasons",
+    "type": "array"
+   },
+   "outline_entry_sha256": {
+    "title": "Outline Entry Sha256",
+    "type": "string"
+   },
+   "prerequisites": {
+    "items": {
+     "type": "string"
+    },
+    "title": "Prerequisites",
+    "type": "array"
+   },
+   "review": {
+    "anyOf": [
+     {
+      "type": "integer"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Review"
+   },
+   "shared": {
+    "title": "Shared",
+    "type": "boolean"
+   },
+   "split_from": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Split From"
+   },
+   "support_state": {
+    "enum": [
+     "checked",
+     "partly_checked",
+     "not_checked",
+     "none"
+    ],
+    "title": "Support State",
+    "type": "string"
+   },
+   "title": {
+    "title": "Title",
+    "type": "string"
+   },
+   "version": {
+    "title": "Version",
+    "type": "integer"
+   },
+   "writer": {
+    "title": "Writer",
+    "type": "string"
+   },
+   "written": {
+    "title": "Written",
+    "type": "boolean"
+   }
+  },
+  "required": [
+   "key",
+   "version",
+   "title",
+   "concept_ids",
+   "prerequisites",
+   "shared",
+   "writer",
+   "written",
+   "needs_review",
+   "needs_review_reasons",
+   "support_state",
+   "review",
+   "split_from",
+   "outline_entry_sha256",
+   "header",
+   "blocks",
+   "footer",
+   "completeness"
+  ],
+  "title": "LessonDocument",
+  "type": "object"
+ },
+ "log_entry": {
+  "additionalProperties": false,
+  "properties": {
+   "block_id": {
+    "title": "Block Id",
+    "type": "string"
+   },
+   "candidates": {
+    "anyOf": [
+     {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Candidates"
+   },
+   "discarded_passage_id": {
+    "anyOf": [
+     {
+      "type": "integer"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Discarded Passage Id"
+   },
+   "lesson_key": {
+    "title": "Lesson Key",
+    "type": "string"
+   },
+   "original": {
+    "title": "Original",
+    "type": "string"
+   },
+   "outcome": {
+    "enum": [
+     "dropped",
+     "relabelled",
+     "replaced",
+     "kept"
+    ],
+    "title": "Outcome",
+    "type": "string"
+   },
+   "position": {
+    "anyOf": [
+     {
+      "type": "integer"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Position"
+   },
+   "reference_candidates": {
+    "anyOf": [
+     {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Reference Candidates"
+   },
+   "rule": {
+    "enum": [
+     "span",
+     "quote_length",
+     "quote_boundary",
+     "quote_cap",
+     "unknown_paper",
+     "unknown_passage",
+     "number",
+     "name",
+     "comparative",
+     "research_in_teaching",
+     "copied_wording",
+     "plain_text",
+     "computed_value",
+     "uncomputed_number",
+     "checker_not_supported",
+     "checker_contradicted",
+     "checker_not_stated",
+     "not_allow_listed",
+     "not_retrieved",
+     "support_consulted",
+     "unsupported_general",
+     "unattributed_research",
+     "unlinked_research",
+     "synthesis_links",
+     "finding_fields",
+     "complexity_invalid",
+     "expression_invalid",
+     "undeclared_symbol",
+     "final_form",
+     "code_invalid",
+     "pseudocode_open",
+     "writer_credit",
+     "credit_unresolved",
+     "credit_name_absent",
+     "practice_invalid",
+     "record_invalid",
+     "block_incomplete"
+    ],
+    "title": "Rule",
+    "type": "string"
+   },
+   "verdict": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Verdict"
+   }
+  },
+  "required": [
+   "lesson_key",
+   "block_id",
+   "original",
+   "rule",
+   "outcome"
+  ],
+  "title": "LogEntry",
+  "type": "object"
+ }
+}

@@ -1,0 +1,278 @@
+{
+  "name": "journey-rag-finding-by-meaning",
+  "recorded_at": "2026-12-31T07:58:03.542Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag/lessons/finding-by-meaning"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "lesson": {
+      "id": "finding-by-meaning",
+      "number": 4,
+      "level": 2,
+      "title": "Finding the right piece by meaning",
+      "outcome": "Work out which piece a question will find, and say why a near miss can win."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "The customer writes \"after opening the box\". The shop's page says \"once the seal is broken\". The two share no important word, yet they are about the same thing.",
+          "How can a search notice that?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "By comparing meanings and not letters. The question is turned into a vector too, and the search looks for the chunks whose vectors point most nearly the same way.",
+          "This works well, and you will also see how it can be fooled."
+        ]
+      },
+      {
+        "id": "plane",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "The question becomes a vector",
+        "sentences": [
+          "Real vectors have hundreds of numbers, and nobody can say what a single one stands for. To see the idea, we use two numbers whose meaning we choose: how much a text is about sending things back, and how much it is about things that were opened or used.",
+          "The question is about both. So is the rule for headphones. The page on returns is mostly about sending back. The page on repairs is about used things only."
+        ]
+      },
+      {
+        "id": "cosine",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "cosine",
+        "question": "Which piece points the same way as the question?",
+        "columns": [
+          "sending back",
+          "opened or used"
+        ],
+        "view": "plane",
+        "items": [
+          {
+            "label": "headphones rule",
+            "values": [
+              3,
+              4
+            ],
+            "shown_values": [
+              "3",
+              "4"
+            ],
+            "result": 0.9899494936611667,
+            "shown_result": "0.99",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "general returns",
+            "values": [
+              4,
+              1
+            ],
+            "shown_values": [
+              "4",
+              "1"
+            ],
+            "result": 0.8574929257125442,
+            "shown_result": "0.86",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "repairs",
+            "values": [
+              0,
+              4
+            ],
+            "shown_values": [
+              "0",
+              "4"
+            ],
+            "result": 0.7071067811865476,
+            "shown_result": "0.71",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": {
+          "label": "the question",
+          "values": [
+            3,
+            3
+          ],
+          "shown_values": [
+            "3",
+            "3"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "The numbers are made up. The results are cosine similarities: 1 would mean exactly the same direction.",
+          "The rule for headphones wins with 0.99. The general page on returns follows with 0.86, and repairs come last with 0.71.",
+          "Look at the directions in the picture and not at the lengths. A longer arrow is not a better match."
+        ]
+      },
+      {
+        "id": "search",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Turning the question into a vector and finding the chunks with the most similar vectors is called vector search.",
+          "The same model has to make both kinds of vectors, or a pair of models trained to match. Otherwise their numbers would not mean the same."
+        ]
+      },
+      {
+        "id": "near",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Close is not the same as right",
+        "sentences": [
+          "Look at second place again. The page on general returns reached 0.86, which is close. It says \"Unopened items can be returned within thirty days.\"",
+          "It is about the right subject and it gives the wrong answer. A vector tells you what a text is about. It does not tell you whether the text answers your question."
+        ]
+      },
+      {
+        "id": "try-unopened",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "calculate",
+        "question": "A second customer asks about sending back something still in its box. Say the vector is 4 for sending back and 1 for opened or used. Without a calculator: which piece wins now, and what is its similarity?",
+        "hint": "Compare this vector with the numbers of the three pieces.",
+        "answer": "The page on general returns wins, with a similarity of 1. The two vectors are the same.",
+        "why": "The same direction gives the highest value there is. The other question had a different vector, so it found a different piece."
+      },
+      {
+        "id": "topk",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "How many to keep",
+        "sentences": [
+          "How many pieces should the search hand over? The best one alone is risky, because the right piece may stand in second or third place. All of them would bring back the problem we started with.",
+          "So you choose a number, called k, and keep the k best. This is known as top-k. Common choices lie between a handful and a few dozen.",
+          "A larger k makes it more likely that the right piece is among them. It also brings along more pieces that do not help, and the model has to read them all."
+        ]
+      },
+      {
+        "id": "part-finder",
+        "layer": "core",
+        "kind": "part",
+        "label": "The finder",
+        "phase": "use",
+        "receives": "The question, and the index.",
+        "does": "It has the question turned into a vector, compares it with the vectors in the index and sorts by similarity.",
+        "passes_on": "The k most similar chunks, best first, with their origins.",
+        "purpose": "It reduces a whole folder to a few pieces in a moment.",
+        "without": "The model would get no page about headphones and would have to answer from memory, as in the first lesson."
+      },
+      {
+        "id": "fast",
+        "layer": "deeper",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Comparing the question with every single chunk is fine for a few thousand of them. For many millions it becomes slow. Large systems arrange the vectors in advance so that the search needs to look only in the promising areas.",
+          "That is much faster, and once in a while it misses a chunk that a full comparison would have found."
+        ]
+      },
+      {
+        "id": "paper",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2401.05856",
+        "title": "Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+        "year": 2024,
+        "quote": "In theory, all documents are ranked and used in the next steps. However, in practice the top K documents are returned where K is a value selected based on performance.",
+        "shown_quote": "In theory, all documents are ranked and used in the next steps. However, in practice the top K documents are returned where K is a value selected based on performance.",
+        "says": [
+          "In theory, all documents are ranked and used.",
+          "In practice the top K documents are returned."
+        ],
+        "plain": [
+          "To \"rank\" is to sort by how well the pieces fit.",
+          "The authors write this about a failure they met in systems they had built: the right piece was in the folder, but it stood below the line drawn by k."
+        ],
+        "matters": "From outside, this failure looks as if the model were stupid. In fact the model never saw the right piece.",
+        "connects": "It would happen to us if the general page came first and k were 1.",
+        "limits": "The answer is in the document but did not rank highly enough to be returned to the user."
+      },
+      {
+        "id": "high",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "A similarity of 0.86 means that the piece is 86 parts in a hundred correct.",
+        "tempting": "It is a number just below 1, so it looks like a mark in an exam.",
+        "truth": "It only says how closely two directions agree. What counts as high differs from one model to the next. Use it to compare pieces for the same question, and not as a chance of being right."
+      },
+      {
+        "id": "try-k",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "A system with k set to 1 often answers general questions well, but fails on exceptions such as our headphones. Someone sets k to 50. The exceptions are now found, but the answers get vague and mix up rules. Explain both effects and suggest something better.",
+        "hint": "What does a larger k bring along besides the right piece?",
+        "answer": "With 1, the general rule often takes the only place. With 50, the exception is included, and so are dozens of pieces that do not matter, which the model mixes in. Something in between is better, or a second step that sorts the found pieces more carefully.",
+        "why": "k trades missing the right piece against drowning it. The next lesson shows a way to ease that trade."
+      },
+      {
+        "id": "try-not",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "Someone asks: \"Which items can I not return?\" The search brings mostly pages about what can be returned. A colleague says the index must be broken. What is a more likely explanation?",
+        "hint": "What are the two texts about?",
+        "answer": "Both kinds of page are about returning things, so their vectors are close. The small word \"not\" changes the answer completely but hardly changes the subject.",
+        "why": "Vector search compares what texts are about. It is weak where one short word turns the meaning around."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now work out which piece a question will find, and say why a near miss can win.",
+          "Meaning is not everything, though. If a customer asks about the model with the number HX-7, you want exactly that one, and not something similar. That needs another kind of search."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "vector search",
+        "meaning": "Finding the chunks whose vectors point most nearly the same way as the question's vector."
+      },
+      {
+        "label": "top-k",
+        "meaning": "Keeping only the k best results, where k is a number you choose."
+      }
+    ]
+  }
+}

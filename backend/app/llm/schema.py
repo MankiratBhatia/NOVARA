@@ -69,6 +69,10 @@ def _convert(node: Any, definitions: dict[str, Any], seen: tuple[str, ...]) -> A
             limits.append((key, _LIMITS[key].format(value)))
         elif key in _DROPPED:
             continue
+        elif key == "discriminator":
+            continue  # Pydantic's hint; the provider refuses keywords outside JSON Schema
+        elif key == "oneOf":
+            out["anyOf"] = _convert(value, definitions, seen)  # the provider has no `oneOf`
         elif key == "properties":
             out[key] = {name: _convert(sub, definitions, seen) for name, sub in value.items()}
         else:

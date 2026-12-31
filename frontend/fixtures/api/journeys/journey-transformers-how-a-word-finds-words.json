@@ -1,0 +1,497 @@
+{
+  "name": "journey-transformers-how-a-word-finds-words",
+  "recorded_at": "2026-12-31T07:58:03.595Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/transformers/lessons/how-a-word-finds-words"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "transformers",
+    "lesson": {
+      "id": "how-a-word-finds-words",
+      "number": 3,
+      "level": 2,
+      "title": "How one word finds the words it needs",
+      "outcome": "Calculate how a word shares out its attention, and predict what changes when a score changes."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Read this sentence: The dog dropped the ball because it was slippery.",
+          "You knew at once that \"it\" means the ball.",
+          "The last lesson gave the idea that makes this possible for a computer. With attention, every word can look directly at every other word and take more from the useful ones.",
+          "That leaves the real question: how does a word know which words are useful?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "It takes three small steps. The word gives every other word a score, turns the scores into shares, and uses the shares to blend the other words' numbers into its own.",
+          "We will follow the word \"it\" through all three, with numbers small enough to check by hand."
+        ]
+      },
+      {
+        "id": "why",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "What the word is missing",
+        "sentences": [
+          "First, what is missing. A model stores each word as a vector, a list of numbers it has learned.",
+          "The word \"it\" starts with the same list in every sentence ever written. That list cannot say \"ball\", because in the next sentence \"it\" may be a dog, a train or an idea.",
+          "So the starting numbers for \"it\" are nearly empty of meaning. What \"it\" means here has to come from the words around it."
+        ]
+      },
+      {
+        "id": "picture",
+        "layer": "core",
+        "kind": "prose",
+        "role": "analogy",
+        "heading": null,
+        "sentences": [
+          "Imagine you missed the start of a meeting and want to know what \"it\" refers to. You ask everyone in the room, listen hard to the person who knows, and only half listen to the others.",
+          "The match with attention: you hear from everybody, but not equally.",
+          "Where the picture stops working is that nobody in a model talks or knows anything. There are only calculations on lists of numbers, as you will now see."
+        ]
+      },
+      {
+        "id": "score",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Step one: rate every word",
+        "sentences": [
+          "Step one. Take the numbers of \"it\" and the numbers of one other word, and work out a single number from the pair: high if that word is useful for \"it\", low if it is not.",
+          "Do this for every word in the sentence. Suppose \"dog\" gets 2, \"dropped\" gets 1 and \"ball\" gets 3.",
+          "This number is called a relevance score.",
+          "A score on its own says little. What counts is how it compares with the other scores for the same word."
+        ]
+      },
+      {
+        "id": "score-origin",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Who decides that \"ball\" deserves a high score? No person does, and there is no grammar rule inside.",
+          "During training, the model's internal numbers were adjusted again and again so that its predictions got better. Scoring useful words highly makes predictions better, so the numbers drifted towards doing that.",
+          "When you use the model, those internal numbers no longer change. Only the sentence is new, so the scores are worked out fresh for each sentence."
+        ]
+      },
+      {
+        "id": "part-scorer",
+        "layer": "core",
+        "kind": "part",
+        "label": "The scorer",
+        "phase": "both",
+        "receives": "The numbers of the word we are working on, and the numbers of every word in the sentence.",
+        "does": "It works out one number for each pair, using a calculation whose settings were learned in training.",
+        "passes_on": "One relevance score for each word. For \"it\", that is 2 for \"dog\", 1 for \"dropped\" and 3 for \"ball\".",
+        "purpose": "It turns \"which words matter to me?\" into numbers that can be compared.",
+        "without": "\"it\" would have no reason to prefer \"ball\" to \"dropped\", and would have to treat every word alike."
+      },
+      {
+        "id": "shares-why",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Step two: turn ratings into shares",
+        "sentences": [
+          "Step two. We want to mix the words, so we need to know how much of each to take. Scores are not amounts yet. They can be below zero, and a longer sentence has more of them, so their total keeps changing.",
+          "A recipe has the same need: it works for any size of cake if every ingredient is given as a share of the whole."
+        ]
+      },
+      {
+        "id": "shares",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "shares",
+        "question": "How does \"it\" divide its attention between the three words?",
+        "columns": [
+          "relevance score"
+        ],
+        "view": "bars",
+        "items": [
+          {
+            "label": "dog",
+            "values": [
+              2
+            ],
+            "shown_values": [
+              "2"
+            ],
+            "result": 0.24472847105479764,
+            "shown_result": "0.24",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "dropped",
+            "values": [
+              1
+            ],
+            "shown_values": [
+              "1"
+            ],
+            "result": 0.09003057317038046,
+            "shown_result": "0.09",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "ball",
+            "values": [
+              3
+            ],
+            "shown_values": [
+              "3"
+            ],
+            "result": 0.6652409557748218,
+            "shown_result": "0.67",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": null,
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "The scores are made up for this lesson. The shares are worked out from them and add up to 1.",
+          "Each share is called an attention weight. Here \"it\" gives \"ball\" an attention weight of 0.67, about two thirds of its attention.",
+          "Look at the gaps. The score of \"ball\" is only one point above \"dog\", yet its share is almost three times as large."
+        ]
+      },
+      {
+        "id": "shares-how",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "That is how the step is built. Each extra point of score makes a word count almost three times as much.",
+          "You can check it. Let \"dropped\" count as 1 part. \"dog\" is one point higher, so it counts as almost 3 parts. \"ball\" is one point higher again, so it counts as a little over 7 parts.",
+          "Together that is a little over 11 parts, and \"ball\" holds a little over 7 of them. That is the two thirds you saw.",
+          "This way of making shares does two useful things. It works even for scores below zero, and it lets a clearly better word stand out without silencing the rest."
+        ]
+      },
+      {
+        "id": "part-sharer",
+        "layer": "core",
+        "kind": "part",
+        "label": "The step from scores to shares",
+        "phase": "both",
+        "receives": "All the relevance scores of one word.",
+        "does": "It turns each score into a positive amount that grows quickly with the score, then divides by the total.",
+        "passes_on": "One attention weight for each word, adding up to 1.",
+        "purpose": "It turns scores of any size into amounts that are safe to mix with.",
+        "without": "Adding up words by their raw scores could give bigger and bigger numbers as sentences got longer, and a score below zero would take a word away instead of merely ignoring it."
+      },
+      {
+        "id": "try-shares",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "calculate",
+        "question": "Suppose the score of \"dog\" rises from 2 to 3, and nothing else changes. Without a calculator, what happens to the shares of \"dog\", \"ball\" and \"dropped\"?",
+        "hint": "Two words now have the same score. And remember what all the shares add up to.",
+        "answer": "\"dog\" and \"ball\" now have equal shares, each a little under half. \"dropped\" has the small remainder, less than before.",
+        "why": "Equal scores always give equal shares. The shares must still add up to 1, so when \"dog\" takes more, \"ball\" and \"dropped\" both lose some, even though their own scores never changed."
+      },
+      {
+        "id": "blend-why",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Step three: mix the words",
+        "sentences": [
+          "Step three is where \"it\" gains its meaning. Take each word's numbers, multiply them by that word's share, and add everything up.",
+          "To see it happen, give each word just two numbers: how much it is like a living thing, and how much it is like an object you can hold."
+        ]
+      },
+      {
+        "id": "blend",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "blend",
+        "question": "What does \"it\" receive when the words are mixed by their shares?",
+        "columns": [
+          "living thing",
+          "object you can hold"
+        ],
+        "view": "plane",
+        "items": [
+          {
+            "label": "dog",
+            "values": [
+              4,
+              1
+            ],
+            "shown_values": [
+              "4",
+              "1"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 0.24,
+            "shown_weight": "0.24",
+            "shown_products": [
+              "0.96",
+              "0.24"
+            ]
+          },
+          {
+            "label": "dropped",
+            "values": [
+              1,
+              1
+            ],
+            "shown_values": [
+              "1",
+              "1"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 0.09,
+            "shown_weight": "0.09",
+            "shown_products": [
+              "0.09",
+              "0.09"
+            ]
+          },
+          {
+            "label": "ball",
+            "values": [
+              0,
+              4
+            ],
+            "shown_values": [
+              "0",
+              "4"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 0.67,
+            "shown_weight": "0.67",
+            "shown_products": [
+              "0",
+              "2.68"
+            ]
+          }
+        ],
+        "query": null,
+        "total": {
+          "label": "added up",
+          "values": [
+            1.05,
+            3.0100000000000002
+          ],
+          "shown_values": [
+            "1.05",
+            "3.01"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "shares": true,
+        "sentences": [
+          "The words' numbers are made up too. The shares are the ones from step two.",
+          "The blend is 1.05 for living thing and 3.01 for object you can hold. It lies much nearer to \"ball\" than to \"dog\".",
+          "So \"it\", which began with almost no meaning of its own, now carries numbers that say \"mostly an object you can hold\". This is called a context-aware vector, because it depends on the sentence around the word.",
+          "A little of \"dog\" is still in the mixture. Nothing was chosen and nothing was thrown away. The words were only given different amounts."
+        ]
+      },
+      {
+        "id": "part-blender",
+        "layer": "core",
+        "kind": "part",
+        "label": "The blender",
+        "phase": "both",
+        "receives": "The attention weights of one word, and the numbers of every word.",
+        "does": "It multiplies each word's numbers by its weight and adds the results.",
+        "passes_on": "One new list of numbers for the word.",
+        "purpose": "It moves information from the useful words into the word that needs it.",
+        "without": "The model would know that \"ball\" matters to \"it\", but \"it\" would still carry the same empty numbers as before."
+      },
+      {
+        "id": "flow",
+        "layer": "core",
+        "kind": "diagram",
+        "caption": "The three steps for the word \"it\". Every other word goes through the same three steps at the same time.",
+        "nodes": [
+          {
+            "id": "words",
+            "text": "The numbers of \"it\" and of every word"
+          },
+          {
+            "id": "scores",
+            "text": "Scores: dog 2, dropped 1, ball 3"
+          },
+          {
+            "id": "weights",
+            "text": "Shares: dog 0.24, dropped 0.09, ball 0.67"
+          },
+          {
+            "id": "new",
+            "text": "New numbers for \"it\", close to \"ball\""
+          }
+        ],
+        "edges": [
+          {
+            "source": "words",
+            "target": "scores",
+            "text": "compare each pair"
+          },
+          {
+            "source": "scores",
+            "target": "weights",
+            "text": "turn into shares of 1"
+          },
+          {
+            "source": "weights",
+            "target": "new",
+            "text": "blend the words' numbers by share"
+          }
+        ]
+      },
+      {
+        "id": "try-tired",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "Change one word: The dog dropped the ball because it was tired. Suppose the scores for \"it\" are now 3 for \"dog\", 1 for \"dropped\" and 2 for \"ball\". What are the shares, and where does the new \"it\" land in the picture above?",
+        "hint": "Compare these three scores with the ones you already have. You do not need to calculate anything again.",
+        "answer": "\"dog\" gets 0.67, \"dropped\" 0.09 and \"ball\" 0.24. The new \"it\" lands nearer to \"dog\", on the living-thing side.",
+        "why": "The scores are the same three numbers with \"dog\" and \"ball\" swapped, so the shares swap as well. The blend follows the largest share. The same word \"it\" ends up with different numbers in the two sentences, which is exactly what we wanted."
+      },
+      {
+        "id": "simplified",
+        "layer": "core",
+        "kind": "prose",
+        "role": "assumption",
+        "heading": "What we left out",
+        "sentences": [
+          "We left some things out to keep the numbers small.",
+          "We scored three words. A real model scores every word in the sentence, including \"it\" itself.",
+          "We used two numbers for each word and gave them names. Real models use hundreds of numbers or more, and most of them have no meaning a person could name.",
+          "We let \"it\" look at the whole sentence. Models that write text one word after another look only at the words that came before."
+        ]
+      },
+      {
+        "id": "slippery",
+        "layer": "deeper",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "You may have noticed a puzzle. The score between \"it\" and \"ball\" is worked out from those two words alone. So how can \"slippery\" or \"tired\" change it?",
+          "In a single round, it cannot. But a model repeats the three steps many times, each round starting from the numbers the last one produced.",
+          "In an early round \"it\" can pick up something from \"slippery\". In a later round \"it\" already carries a hint of slipperiness, and that can raise its score with \"ball\".",
+          "Our example shows such a later round. Lesson 5 puts the rounds together."
+        ]
+      },
+      {
+        "id": "not-an-answer",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "The word with the largest share is the model's answer to the question \"what does it refer to?\"",
+        "tempting": "In our example the largest share did go to the right word, and the bars look like a vote.",
+        "truth": "No question was asked and no winner was picked. A share only sets how much of a word's numbers flows into the mixture. A model also makes many such mixtures side by side, and in some of them the largest share goes to a word no person would choose."
+      },
+      {
+        "id": "paper-distance",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "1706.03762",
+        "title": "Attention Is All You Need",
+        "year": 2017,
+        "quote": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19].",
+        "shown_quote": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19].",
+        "says": [
+          "Attention had become a central part of strong models for various tasks.",
+          "It lets a model connect parts of the input or the output whatever the distance between them."
+        ],
+        "plain": [
+          "A sequence is anything in order, such as the words of a sentence. Transduction means turning one sequence into another, as a translator does.",
+          "Dependencies are the links between words that belong together, like \"it\" and \"ball\".",
+          "Put simply: attention can link two words just as well when they are far apart as when they are neighbours."
+        ],
+        "matters": "Look back at our three steps. Nowhere did we ask how many words stand between \"it\" and \"ball\". A recurrent network has to carry \"ball\" through every word in between and may lose it on the way.",
+        "connects": "This is the promise from the last lesson, and you can now see where it comes from. It also hides a problem. If the steps ignore distance, they ignore word order too. The next lesson repairs that.",
+        "limits": "The passage adds that in all but a few cases attention was used together with a recurrent network."
+      },
+      {
+        "id": "try-shop",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "A customer writes to a shop: I bought a lamp and a chair, and it arrived broken, the chair I mean. The assistant answers with advice about the lamp. You can look at the shares that \"it\" gave to each word. What would you look for, and what would each result tell you?",
+        "hint": "Think about which step could have gone wrong. Then think about what you would see if that step had gone right.",
+        "answer": "Compare the shares of \"lamp\" and \"chair\". If \"lamp\" has the larger share, the scoring step is a likely cause, because \"it\" was filled with the wrong word's numbers. If \"chair\" has the larger share, this mixture was sensible and the mistake probably came from somewhere else.",
+        "why": "The shares show what flowed into \"it\", so they can point to a step. They are a clue and not a proof, because a model makes many mixtures and you are looking at one of them."
+      },
+      {
+        "id": "try-error",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "A friend says: \"ball\" scored 3 and \"dog\" scored 2, so \"ball\" gets one and a half times as much attention as \"dog\". What is wrong?",
+        "hint": "Read the two bars again, or count in parts.",
+        "answer": "Shares do not grow in step with scores. One extra point makes a word count almost three times as much, so \"ball\" gets almost three times the attention of \"dog\".",
+        "why": "It is the difference between two scores that sets how their shares compare. Scores of 11 and 10 would give the same comparison as 3 and 2, while your friend's method would call them nearly equal."
+      },
+      {
+        "id": "try-explain",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "explain",
+        "question": "Explain to a friend who has never studied computers how the word \"it\" can come to mean \"ball\" in one sentence and \"dog\" in another. Do not use any of the new terms.",
+        "hint": "Use the three steps in order, and say what is different between the two sentences.",
+        "answer": "One good answer: the computer begins with the same blank notes for \"it\" every time. It then rates how useful each other word is, and copies a bit of every word into those notes, much more from the useful ones. In one sentence most of the notes come from \"ball\" and in the other from \"dog\".",
+        "why": "A good explanation has all three steps, and it says that the notes start the same and end differently. If yours says that the computer picks a word, look again at the misunderstanding above."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now take a word's scores, say roughly how its attention is shared out, and predict which way its numbers will move.",
+          "One thing should bother you. Swap two words, and \"The dog chased the ball\" becomes \"The ball chased the dog\". Our three steps would give every word exactly the same numbers in both. How does a model know the difference?"
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "relevance score",
+        "meaning": "A number that says how useful one word is for understanding another. The model works it out from the two words' vectors."
+      },
+      {
+        "label": "attention weight",
+        "meaning": "One word's share of another word's attention. All the shares a word gives out add up to 1."
+      },
+      {
+        "label": "context-aware vector",
+        "meaning": "A word's new numbers, blended from the words it paid attention to, so they fit this sentence."
+      }
+    ]
+  }
+}

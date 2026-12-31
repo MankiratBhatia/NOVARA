@@ -13,7 +13,8 @@
    worker runs it. Only this path is rate limited, since only it spends money.
 
 The read routes reload the stored landscape document (`load_landscape_row`); `/graph` and
-`/papers` are views of that document.
+`/papers` are views of that document, and `/graph/evidence` adds the sentence behind each of
+its links (`app.pipeline.link_evidence`).
 
 Layering: api.
 """
@@ -45,12 +46,13 @@ from app.api.readiness import generation_status
 from app.api.schemas import CreateLandscapeRequest, JobAccepted, LandscapeCached, PapersPage
 from app.config import Settings
 from app.core.topic import TopicError, expand_topic
-from app.graph.dto import GraphDTO
+from app.graph.dto import GraphDTO, GraphEvidenceDTO
 from app.landscape.dto import LandscapeDTO
 from app.learn.dto import CourseDTO
 from app.pipeline.course import load_course
 from app.pipeline.landscape import CHECKPOINT as MAP_CHECKPOINT
 from app.pipeline.landscape import LandscapeError, load_landscape_row
+from app.pipeline.link_evidence import link_evidence
 from app.pipeline.orchestrator import JobRequest
 from app.storage.models import ConceptKind, Job, Landscape, LandscapeStatus, PaperRole, Topic
 from app.storage.repositories import (
@@ -292,6 +294,19 @@ def get_graph(
     wanted = _kinds(kinds)
     cap = min(max_nodes or settings.max_concept_nodes, settings.max_concept_nodes)
     return filter_graph(load(session, slug, version).graph, max_nodes=cap, kinds=wanted)
+
+
+@router.get(
+    "/{slug}/graph/evidence",
+    response_model=GraphEvidenceDTO,
+    summary="The sentence of the paper behind each link of the graph",
+    responses=problems(404, 410, 422),
+)
+def get_graph_evidence(
+    slug: str, session: SessionDep, settings: SettingsDep, version: Version = None
+) -> GraphEvidenceDTO:
+    graph = load(session, slug, version).graph
+    return link_evidence(session, graph, settings.concept_aliases_path)
 
 
 @router.get(

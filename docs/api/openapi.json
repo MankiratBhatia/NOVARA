@@ -25,6 +25,96 @@
         "title": "BlockDTO",
         "type": "object"
       },
+      "CalculatedItem": {
+        "additionalProperties": false,
+        "description": "A row of a calculation. Every `shown_…` text is the number as the lesson writes it.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for `blend`, whose result is `total`.",
+            "title": "Result"
+          },
+          "shown_products": {
+            "description": "`blend` only: each value times the weight.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Shown Products",
+            "type": "array"
+          },
+          "shown_result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown Result"
+          },
+          "shown_values": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shown Values",
+            "type": "array"
+          },
+          "shown_weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown Weight"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`blend` only.",
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "label",
+          "values",
+          "shown_values",
+          "result",
+          "shown_result",
+          "weight",
+          "shown_weight",
+          "shown_products"
+        ],
+        "title": "CalculatedItem",
+        "type": "object"
+      },
       "CheckDTO": {
         "additionalProperties": false,
         "properties": {
@@ -1061,6 +1151,23 @@
         "title": "GraphEdgeDTO",
         "type": "object"
       },
+      "GraphEvidenceDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkEvidenceDTO"
+            },
+            "title": "Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "title": "GraphEvidenceDTO",
+        "type": "object"
+      },
       "GraphNodeDTO": {
         "additionalProperties": false,
         "properties": {
@@ -1671,6 +1778,945 @@
           "finished_at"
         ],
         "title": "JobStatusDTO",
+        "type": "object"
+      },
+      "JourneyCalculation": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "function": {
+            "enum": [
+              "distance",
+              "dot",
+              "cosine",
+              "shares",
+              "blend"
+            ],
+            "title": "Function",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CalculatedItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "const": "calculation",
+            "default": "calculation",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalculatedItem"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the items are compared with."
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "shares": {
+            "description": "`blend` only: whether the weights add up to 1.",
+            "title": "Shares",
+            "type": "boolean"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalculatedItem"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`blend` only: the products added up."
+          },
+          "view": {
+            "enum": [
+              "table",
+              "bars",
+              "heat",
+              "plane"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "function",
+          "question",
+          "columns",
+          "view",
+          "items",
+          "query",
+          "total",
+          "shares",
+          "sentences"
+        ],
+        "title": "JourneyCalculation",
+        "type": "object"
+      },
+      "JourneyComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "header": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Header",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "comparison",
+            "default": "comparison",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "header",
+          "rows"
+        ],
+        "title": "JourneyComparison",
+        "type": "object"
+      },
+      "JourneyDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "basics": {
+            "description": "What a learner should know before lesson 1.",
+            "items": {
+              "$ref": "#/components/schemas/JourneyTerm"
+            },
+            "title": "Basics",
+            "type": "array"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyLessonRef"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "notice": {
+            "title": "Notice",
+            "type": "string"
+          },
+          "running_example": {
+            "$ref": "#/components/schemas/JourneyExample"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "notice",
+          "running_example",
+          "basics",
+          "lessons"
+        ],
+        "title": "JourneyDTO",
+        "type": "object"
+      },
+      "JourneyDiagram": {
+        "additionalProperties": false,
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "diagram",
+            "default": "diagram",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "caption",
+          "nodes",
+          "edges"
+        ],
+        "title": "JourneyDiagram",
+        "type": "object"
+      },
+      "JourneyEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "text"
+        ],
+        "title": "JourneyEdge",
+        "type": "object"
+      },
+      "JourneyExample": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "title": "Input",
+            "type": "string"
+          },
+          "result": {
+            "title": "Result",
+            "type": "string"
+          },
+          "situation": {
+            "title": "Situation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "situation",
+          "input",
+          "result"
+        ],
+        "title": "JourneyExample",
+        "type": "object"
+      },
+      "JourneyExercise": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "hint": {
+            "title": "Hint",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "exercise",
+            "default": "exercise",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "explain",
+              "apply",
+              "scenario",
+              "calculate",
+              "spot_the_error",
+              "read_the_paper"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "type",
+          "question",
+          "hint",
+          "answer",
+          "why"
+        ],
+        "title": "JourneyExercise",
+        "type": "object"
+      },
+      "JourneyFormula": {
+        "additionalProperties": false,
+        "properties": {
+          "formula": {
+            "$ref": "#/components/schemas/MathDTO"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "formula",
+            "default": "formula",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "symbols": {
+            "items": {
+              "$ref": "#/components/schemas/JourneySymbol"
+            },
+            "title": "Symbols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "question",
+          "formula",
+          "symbols",
+          "sentences"
+        ],
+        "title": "JourneyFormula",
+        "type": "object"
+      },
+      "JourneyLessonDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "calculation": "#/components/schemas/JourneyCalculation",
+                  "comparison": "#/components/schemas/JourneyComparison",
+                  "diagram": "#/components/schemas/JourneyDiagram",
+                  "exercise": "#/components/schemas/JourneyExercise",
+                  "formula": "#/components/schemas/JourneyFormula",
+                  "misconception": "#/components/schemas/JourneyMisconception",
+                  "paper": "#/components/schemas/JourneyPaper",
+                  "part": "#/components/schemas/JourneyPart",
+                  "prose": "#/components/schemas/JourneyProse",
+                  "steps": "#/components/schemas/JourneySteps"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/JourneyProse"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneySteps"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyDiagram"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyComparison"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyCalculation"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyFormula"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyPart"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyPaper"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyMisconception"
+                },
+                {
+                  "$ref": "#/components/schemas/JourneyExercise"
+                }
+              ]
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/JourneyLessonRef"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "terms": {
+            "description": "The new words of this lesson.",
+            "items": {
+              "$ref": "#/components/schemas/JourneyTerm"
+            },
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slug",
+          "lesson",
+          "blocks",
+          "terms"
+        ],
+        "title": "JourneyLessonDTO",
+        "type": "object"
+      },
+      "JourneyLessonRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "title": "Level",
+            "type": "integer"
+          },
+          "number": {
+            "description": "Its place in the journey, from 1.",
+            "title": "Number",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "level",
+          "title",
+          "outcome"
+        ],
+        "title": "JourneyLessonRef",
+        "type": "object"
+      },
+      "JourneyMisconception": {
+        "additionalProperties": false,
+        "properties": {
+          "belief": {
+            "title": "Belief",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "misconception",
+            "default": "misconception",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "tempting": {
+            "title": "Tempting",
+            "type": "string"
+          },
+          "truth": {
+            "title": "Truth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "belief",
+          "tempting",
+          "truth"
+        ],
+        "title": "JourneyMisconception",
+        "type": "object"
+      },
+      "JourneyNode": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "JourneyNode",
+        "type": "object"
+      },
+      "JourneyPaper": {
+        "additionalProperties": false,
+        "description": "An exact quote, and NOVARA's own explanation of it.",
+        "properties": {
+          "connects": {
+            "title": "Connects",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "paper",
+            "default": "paper",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "limits": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limits"
+          },
+          "matters": {
+            "title": "Matters",
+            "type": "string"
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "plain": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Plain",
+            "type": "array"
+          },
+          "quote": {
+            "description": "Exactly as in the stored paper.",
+            "title": "Quote",
+            "type": "string"
+          },
+          "says": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Says",
+            "type": "array"
+          },
+          "shown_quote": {
+            "description": "The same words without the typesetting codes.",
+            "title": "Shown Quote",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "paper_id",
+          "title",
+          "year",
+          "quote",
+          "shown_quote",
+          "says",
+          "plain",
+          "matters",
+          "connects",
+          "limits"
+        ],
+        "title": "JourneyPaper",
+        "type": "object"
+      },
+      "JourneyPart": {
+        "additionalProperties": false,
+        "properties": {
+          "does": {
+            "title": "Does",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "part",
+            "default": "part",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "passes_on": {
+            "title": "Passes On",
+            "type": "string"
+          },
+          "phase": {
+            "enum": [
+              "preparation",
+              "training",
+              "use",
+              "both"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "receives": {
+            "title": "Receives",
+            "type": "string"
+          },
+          "without": {
+            "title": "Without",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "phase",
+          "receives",
+          "does",
+          "passes_on",
+          "purpose",
+          "without"
+        ],
+        "title": "JourneyPart",
+        "type": "object"
+      },
+      "JourneyProse": {
+        "additionalProperties": false,
+        "properties": {
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "prose",
+            "default": "prose",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "explanation",
+              "analogy",
+              "example",
+              "assumption"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "role",
+          "heading",
+          "sentences"
+        ],
+        "title": "JourneyProse",
+        "type": "object"
+      },
+      "JourneySteps": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "steps",
+            "default": "steps",
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "sentences"
+        ],
+        "title": "JourneySteps",
+        "type": "object"
+      },
+      "JourneySummaryDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "lessons"
+        ],
+        "title": "JourneySummaryDTO",
+        "type": "object"
+      },
+      "JourneySymbol": {
+        "additionalProperties": false,
+        "properties": {
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/MathDTO"
+          }
+        },
+        "required": [
+          "symbol",
+          "meaning"
+        ],
+        "title": "JourneySymbol",
+        "type": "object"
+      },
+      "JourneyTerm": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "meaning"
+        ],
+        "title": "JourneyTerm",
         "type": "object"
       },
       "LandscapeCached": {
@@ -2344,6 +3390,160 @@
           "gap"
         ],
         "title": "LevelDTO",
+        "type": "object"
+      },
+      "LinkEvidenceDTO": {
+        "additionalProperties": false,
+        "description": "One stored edge of the graph and what it was read from.",
+        "properties": {
+          "read_as": {
+            "description": "The words extracted from the paper for this link.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Read As",
+            "type": "array"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "sentences": {
+            "description": "Empty when the link can no longer be matched to its sentence.",
+            "items": {
+              "$ref": "#/components/schemas/LinkSentenceDTO"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "read_as",
+          "sentences"
+        ],
+        "title": "LinkEvidenceDTO",
+        "type": "object"
+      },
+      "LinkSentenceDTO": {
+        "additionalProperties": false,
+        "description": "A whole sentence of the paper's stored text, word for word. Offsets count characters\nof the abstract (or title); `quote_*` is the part the link was read from.",
+        "properties": {
+          "char_end": {
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "quote_end": {
+            "title": "Quote End",
+            "type": "integer"
+          },
+          "quote_start": {
+            "title": "Quote Start",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "abstract",
+              "title"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "text",
+          "char_start",
+          "char_end",
+          "quote_start",
+          "quote_end"
+        ],
+        "title": "LinkSentenceDTO",
+        "type": "object"
+      },
+      "MathDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "description": "The expression as text, for a screen reader.",
+            "title": "Source",
+            "type": "string"
+          },
+          "tree": {
+            "$ref": "#/components/schemas/MathNode"
+          }
+        },
+        "required": [
+          "source",
+          "tree"
+        ],
+        "title": "MathDTO",
+        "type": "object"
+      },
+      "MathNode": {
+        "additionalProperties": false,
+        "description": "One MathML element: its text (`mi`, `mn`, `mo`) or its children (none: an empty list).",
+        "properties": {
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/MathNode"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "tag": {
+            "enum": [
+              "math",
+              "mrow",
+              "mi",
+              "mn",
+              "mo",
+              "mspace",
+              "mfrac",
+              "msqrt",
+              "msup",
+              "msub",
+              "munder",
+              "munderover"
+            ],
+            "title": "Tag",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "tag",
+          "children"
+        ],
+        "title": "MathNode",
         "type": "object"
       },
       "MetadataRecord": {
@@ -4893,6 +6093,161 @@
         ]
       }
     },
+    "/api/journeys": {
+      "get": {
+        "operationId": "list_journeys_api_journeys_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JourneySummaryDTO"
+                  },
+                  "title": "Response List Journeys Api Journeys Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The topics that have a course",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/api/journeys/{slug}": {
+      "get": {
+        "operationId": "get_journey_api_journeys__slug__get",
+        "parameters": [
+          {
+            "description": "The topic's slug.",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "The topic's slug.",
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneyDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "A course's contents: its lessons in order and what to know first",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/api/journeys/{slug}/lessons/{lesson_id}": {
+      "get": {
+        "operationId": "get_journey_lesson_api_journeys__slug__lessons__lesson_id__get",
+        "parameters": [
+          {
+            "description": "The topic's slug.",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "The topic's slug.",
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneyLessonDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "One lesson of a course",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
     "/api/landscapes": {
       "post": {
         "operationId": "create_landscape_api_landscapes_post",
@@ -5255,6 +6610,91 @@
           }
         },
         "summary": "The landscape's graph only (lazy load)",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/landscapes/{slug}/graph/evidence": {
+      "get": {
+        "operationId": "get_graph_evidence_api_landscapes__slug__graph_evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A past version; default: current.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A past version; default: current.",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphEvidenceDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "The sentence of the paper behind each link of the graph",
         "tags": [
           "landscapes"
         ]

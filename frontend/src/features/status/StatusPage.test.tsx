@@ -81,7 +81,7 @@ describe("status page", () => {
 
   it("is reachable from the badge", async () => {
     const user = userEvent.setup();
-    const { router } = renderRoute("/");
+    const { router } = renderRoute("/atlas");
     await user.click(await screen.findByRole("link", { name: "Builds paused" }));
     expect(router.state.location.pathname).toBe("/status");
     expect(await screen.findByRole("heading", { level: 1, name: "Status" })).toBeVisible();

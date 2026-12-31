@@ -1,10 +1,10 @@
 """The LLM call boundary (plan section 13.3; learning plan A4 section 3.4).
 
 Every LLM call site is inside `app/extraction/` (the extractor and deep extraction),
-`app/landscape/labeller.py` / `app/landscape/narrator.py`, or the three model call sites of the
-learning layer, `app/learn/planner.py`, `writer.py` and `checker.py`. `app/pipeline/` builds
-the client and hands it down (wiring), but never calls it. Checked on the syntax tree, so a
-comment or a string cannot trip it.
+`app/landscape/labeller.py` / `app/landscape/narrator.py`, or the model call sites of the
+learning layer (`learn/planner.py`, `writer.py`, `checker.py`, `journey/author.py`).
+`app/pipeline/` builds the client and hands it down (wiring), but never calls it. Checked on the
+syntax tree, so a comment or a string cannot trip it.
 """
 
 from __future__ import annotations
@@ -23,8 +23,14 @@ CALL_SITES = {
     "learn/planner.py",  # A4.5: the course planner (plan_v1)
     "learn/writer.py",  # A4.5: the lesson writer (lesson_v1)
     "learn/checker.py",  # A4.5: the support checker (check_v1)
+    "learn/journey/author.py",  # teaching method v2: plan, write, review and correct
 }
-LEARN_CALL_SITES = {"learn/planner.py", "learn/writer.py", "learn/checker.py"}
+LEARN_CALL_SITES = {
+    "learn/planner.py",
+    "learn/writer.py",
+    "learn/checker.py",
+    "learn/journey/author.py",
+}
 # Files that may import the client or a provider: the call sites, the rest of extraction
 # (its runner drives the extractor), and the pipeline stages that wire a client in.
 IMPORTERS = (
@@ -93,9 +99,9 @@ def test_pure_packages_never_import_the_llm_layer():
     assert offenders == []
 
 
-def test_in_the_learning_layer_only_the_three_call_sites_import_the_llm_layer():
-    """Plan A4 section 3.1: `planner.py`, `writer.py` and `checker.py` are the only
-    `app/learn` modules that may import `app.llm`."""
+def test_in_the_learning_layer_only_the_call_sites_import_the_llm_layer():
+    """Plan A4 section 3.1: the call sites are the only `app/learn` modules that
+    may import `app.llm`."""
     importers = {
         name
         for name, tree in _sources()
