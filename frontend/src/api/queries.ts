@@ -12,6 +12,9 @@ export const queryKeys = {
   landscape: (slug: string, version: number | null) => ["landscape", slug, version] as const,
   graph: (slug: string, version: number | null) => ["graph", slug, version] as const,
   course: (slug: string) => ["course", slug] as const,
+  journeys: ["journeys"] as const,
+  journey: (slug: string) => ["journey", slug] as const,
+  journeyLesson: (slug: string, lessonId: string) => ["journey", slug, lessonId] as const,
   paper: (arxivId: string, insightId: number | null = null) =>
     ["paper", arxivId, insightId] as const,
 };
@@ -57,6 +60,40 @@ export function courseQuery(slug: string, client: ApiClient = api) {
     queryFn: ({ signal }) =>
       unwrap(() =>
         client.GET("/api/landscapes/{slug}/course", { params: { path: { slug } }, signal }),
+      ),
+    ...STORED,
+  });
+}
+
+/** The topics that have a beginner's course (a "journey"). */
+export function journeysQuery(client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.journeys,
+    queryFn: ({ signal }) => unwrap(() => client.GET("/api/journeys", { signal })),
+    ...STORED,
+  });
+}
+
+/** A beginner's course: its contents page. */
+export function journeyQuery(slug: string, client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.journey(slug),
+    queryFn: ({ signal }) =>
+      unwrap(() => client.GET("/api/journeys/{slug}", { params: { path: { slug } }, signal })),
+    ...STORED,
+  });
+}
+
+/** One lesson of a beginner's course. */
+export function journeyLessonQuery(slug: string, lessonId: string, client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.journeyLesson(slug, lessonId),
+    queryFn: ({ signal }) =>
+      unwrap(() =>
+        client.GET("/api/journeys/{slug}/lessons/{lesson_id}", {
+          params: { path: { slug, lesson_id: lessonId } },
+          signal,
+        }),
       ),
     ...STORED,
   });

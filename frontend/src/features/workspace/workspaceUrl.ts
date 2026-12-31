@@ -1,6 +1,6 @@
 /**
  * The workspace URL is the whole view state: `/l/:slug/:lens?` plus the search parameters
- * `v`, `paper`, `span`, `concept`, `theme`, `year`, `lesson`, `level` and `step`. Everything here is
+ * `v`, `paper`, `span`, `concept`, `theme`, `year`, `course`, `lesson`, `level` and `step`. Everything here is
  * pure. A parameter that does not validate is dropped (never echoed anywhere), so a hostile or
  * stale link degrades to the default view instead of reaching the page.
  *
@@ -94,6 +94,11 @@ export interface WorkspaceParams {
   theme: number | null;
   /** A four-digit publication year filter. */
   year: number | null;
+  /**
+   * Learn: `papers` asks for the earlier course, built from the papers' abstracts, on a topic
+   * that also has a beginner's course; absent means the topic's main course.
+   */
+  course: "papers" | null;
   /** Learn: the open lesson's id. Unknown ids are the lens's to ignore (it knows the course). */
   lesson: string | null;
   /** Learn: the reading level; absent means beginner. */
@@ -109,6 +114,7 @@ export const EMPTY_PARAMS: WorkspaceParams = {
   concept: null,
   theme: null,
   year: null,
+  course: null,
   lesson: null,
   level: null,
   step: null,
@@ -140,6 +146,7 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
     ...selection,
     version: positive(q.get("v")),
     year: year !== null && YEAR.test(year) ? Number(year) : null,
+    course: q.get("course") === "papers" ? "papers" : null,
     lesson: lesson !== null && LESSON_ID.test(lesson) ? lesson : null,
     level: (LEVEL_VALUES as readonly (string | null)[]).includes(level)
       ? (level as LevelParam)
@@ -158,6 +165,7 @@ export function buildSearch(params: WorkspaceParams): string {
   if (params.concept !== null) q.set("concept", String(params.concept));
   if (params.theme !== null) q.set("theme", String(params.theme));
   if (params.year !== null) q.set("year", String(params.year));
+  if (params.course !== null) q.set("course", params.course);
   if (params.lesson !== null) q.set("lesson", params.lesson);
   if (params.level !== null) q.set("level", params.level);
   if (params.step !== null) q.set("step", String(params.step));

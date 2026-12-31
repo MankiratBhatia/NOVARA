@@ -1,0 +1,40 @@
+{
+  "name": "paper-2009.06732",
+  "recorded_at": "2026-12-31T07:58:03.657Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2009.06732"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2009.06732",
+      "title": "Efficient Transformers: A Survey",
+      "abstract": "Transformer model architectures have garnered immense interest lately due to their effectiveness across a range of domains like language, vision and reinforcement learning. In the field of natural language processing for example, Transformers have become an indispensable staple in the modern deep learning stack. Recently, a dizzying number of \"X-former\" models have been proposed - Reformer, Linformer, Performer, Longformer, to name a few - which improve upon the original Transformer architecture, many of which make improvements around computational and memory efficiency. With the aim of helping the avid researcher navigate this flurry, this paper characterizes a large and thoughtful selection of recent efficiency-flavored \"X-former\" models, providing an organized and comprehensive overview of existing work and models across multiple domains.",
+      "authors": [
+        "Yi Tay",
+        "Mostafa Dehghani",
+        "Dara Bahri",
+        "Donald Metzler"
+      ],
+      "published_at": "2020-09-14T20:38:14Z",
+      "year": 2020,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL",
+        "cs.CV",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2009.06732v3",
+      "pdf_url": "https://arxiv.org/pdf/2009.06732v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

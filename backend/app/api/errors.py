@@ -56,6 +56,7 @@ class ApiErrorCode(enum.StrEnum):
     CURRICULUM_COURSE_NOT_FOUND = "CURRICULUM_COURSE_NOT_FOUND"
     CURRICULUM_COURSE_UNAVAILABLE = "CURRICULUM_COURSE_UNAVAILABLE"
     LESSON_NOT_FOUND = "LESSON_NOT_FOUND"
+    JOURNEY_NOT_FOUND = "JOURNEY_NOT_FOUND"
     CONCEPT_NOT_FOUND = "CONCEPT_NOT_FOUND"
     PASSAGE_NOT_FOUND = "PASSAGE_NOT_FOUND"
     TOPIC_BUSY = "TOPIC_BUSY"
@@ -121,6 +122,10 @@ _API: dict[ApiErrorCode, tuple[str, str]] = {
     ApiErrorCode.LESSON_NOT_FOUND: (
         "Lesson not found",
         "This course has no lesson with this key.",
+    ),
+    ApiErrorCode.JOURNEY_NOT_FOUND: (
+        "Course not found",
+        "There is no beginner's course for this topic.",
     ),
     ApiErrorCode.CONCEPT_NOT_FOUND: (
         "Concept not found",

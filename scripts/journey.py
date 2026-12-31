@@ -10,7 +10,6 @@ ends with an error.
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from collections.abc import Sequence
 from html import escape
@@ -39,6 +38,8 @@ from app.learn.journey.models import (  # noqa: E402
     Prose,
     Steps,
 )
+from app.learn.journey.view import NOTICE, readable  # noqa: E402
+from app.learn.journey.view import shown_number as number  # noqa: E402
 from app.pipeline.journey import load_lessons, load_plan, open_world  # noqa: E402
 
 JOURNEYS = ROOT / "data" / "curriculum" / "journeys"
@@ -97,18 +98,8 @@ summary:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
 """
 
 
-def readable(quote: str) -> str:
-    """The quote without the paper's typesetting codes for symbols; its words stay as they are."""
-    plain = re.sub(r"\$([^$]*)\$", lambda m: re.sub(r"[{}\\]", "", m[1]), quote)
-    return re.sub(r" \.$", ".", plain)
-
-
 def paragraphs(sentences: Sequence[str]) -> str:
     return "".join(f"<p>{escape(s)}</p>" for s in sentences)
-
-
-def number(value: float, decimals: int) -> str:
-    return str(int(value)) if float(value).is_integer() else f"{value:.{decimals}f}"
 
 
 def svg(width: int, height: int, label: str, body: str) -> str:
@@ -403,14 +394,14 @@ def page(plan: JourneyPlan, lessons: Sequence[JourneyLesson], titles: dict[str, 
     contents = []
     for level, name in LEVELS.items():
         items = []
-        for number, x in enumerate(plan.lessons, 1):
+        for place, x in enumerate(plan.lessons, 1):
             if x.level != level:
                 continue
             title = escape(x.title)
             shown = (
                 f'<a href="#{x.id}">{title}</a>' if x.id in written else f"{title} (not written)"
             )
-            items.append(f'<li value="{number}">{shown}</li>')
+            items.append(f'<li value="{place}">{shown}</li>')
         contents.append(f'<h3>{name}</h3><ol class="plan">{"".join(items)}</ol>')
     basics = [(c.label, c.meaning) for c in plan.concepts if c.basics is not None]
     return (
@@ -418,9 +409,7 @@ def page(plan: JourneyPlan, lessons: Sequence[JourneyLesson], titles: dict[str, 
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>{escape(plan.title)}</title><style>{CSS}</style></head><body><main>"
         f'<header id="top"><h1>{escape(plan.title)}: from the idea to the paper</h1>'
-        '<p class="ui">Written by an AI. Quotes are checked word for word against the papers, and '
-        "calculations are done by a program. The explanations have not been checked by an "
-        f"independent expert.</p>{''.join(contents)}"
+        f'<p class="ui">{escape(NOTICE)}</p>{"".join(contents)}'
         f'<section class="box"><span class="tag">Before you start, you should know these</span>'
         f"{definitions(basics)}</section></header>"
         f"{''.join(lesson_html(plan, x, titles) for x in lessons)}</main></body></html>\n"

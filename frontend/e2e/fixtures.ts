@@ -32,18 +32,20 @@ const all = [
   // Every stored landscape's reading set (document, graph, course, paper details), GET only.
   ...read(new URL("landscapes/", DIR)),
   ...read(new URL("papers/", DIR)),
+  ...read(new URL("journeys/", DIR)),
 ];
 
 /**
  * Recorded responses keyed by "GET /api/path?query" (see scripts/record-fixtures.ts). The
  * health-* variants share the health path, so they are served only when a test asks for them
- * by name (`useRecording`), never by default.
+ * by name (`useRecording`), never by default. `journeys-none` (no topic has a beginner's course)
+ * likewise.
  */
 const BUILD_DIR_NAMES = new Set(read(BUILD_DIR).map((r) => r.name));
 
 export const recorded = new Map<string, Recorded>(
   all
-    .filter((r) => !/^health-/.test(r.name) && !BUILD_DIR_NAMES.has(r.name))
+    .filter((r) => !/^health-|^journeys-none$/.test(r.name) && !BUILD_DIR_NAMES.has(r.name))
     .map((r) => [`${r.request.method} ${r.request.path}`, r]),
 );
 

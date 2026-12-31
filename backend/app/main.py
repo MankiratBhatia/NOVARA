@@ -19,9 +19,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api.deps import Limits, RateLimiter
 from app.api.errors import install_error_handlers
-from app.api.routers import concepts, courses, health, jobs, landscapes, papers, topics
+from app.api.routers import (
+    concepts,
+    courses,
+    health,
+    jobs,
+    journeys,
+    landscapes,
+    papers,
+    topics,
+)
 from app.config import Settings, get_settings
 from app.logging_conf import configure_logging, get_logger
+from app.pipeline.journey import JourneyShelf
 from app.storage.db import make_engine, make_session_factory
 from app.worker.runner import BackgroundWorker
 
@@ -30,7 +40,7 @@ log = get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Start the worker (when `API_RUN_WORKER`), and stop it and the engine on shutdown."""
+    """Start the worker (when `API_RUN_WORKER`) and check the courses; stop both on shutdown."""
     settings: Settings = app.state.settings
     log.info(
         "application_startup",
@@ -43,11 +53,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if worker is not None:
         worker.start()
     app.state.worker = worker
+    warming = app.state.journeys.warm(app.state.sessions)
     try:
         yield
     finally:
         if worker is not None:
             worker.stop()
+        warming.join()
         app.state.engine.dispose()
         log.info("application_shutdown", version=__version__)
 
@@ -79,6 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessions = make_session_factory(engine)
+    app.state.journeys = JourneyShelf(settings.data_dir / "curriculum" / "journeys")
     app.state.limits = Limits(
         per_address=RateLimiter(settings.landscape_rate_limit_per_hour),
         # A limit of 0 never reaches the limiter: the route refuses new jobs first.
@@ -105,6 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(topics.router)
     app.include_router(courses.router)
     app.include_router(concepts.router)
+    app.include_router(journeys.router)
 
     return app
 

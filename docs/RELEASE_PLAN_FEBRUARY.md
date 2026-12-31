@@ -49,6 +49,11 @@ five-lesson guide (`docs/TEACHING_METHOD_V2.md`). RAG and Transformers get full 
 release date does not move: 31 January 2027. If the journeys are not ready by 20 January, Levels 1 and 2
 launch first and Level 3 follows.
 
+**Changed on 31 December 2026:** the owner does not like the look of the pages after the landing page. Their
+redesign is the **last step**: it starts when the application and its courses work, and before the launch
+(N7). Until then screens are built to work, in plain styling. The guide reader of N4 is done for the RAG and
+Transformers journeys; Overview, Papers and the Map's list are still placeholders.
+
 ## 3. Work by date
 
 Dates include the owner's decisions and reading. The first date to protect is **6 January**.

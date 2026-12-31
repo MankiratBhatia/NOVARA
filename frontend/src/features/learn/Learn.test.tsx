@@ -21,8 +21,11 @@ const GRID = SLUGS.flatMap((slug) =>
   course(slug).lessons.flatMap((lesson) => lesson.levels.map((level) => ({ slug, lesson, level }))),
 );
 
+// These tests cover the concept course, which a topic shows when it has no beginner's course
+// (Journey.test.tsx covers a topic that has one).
 beforeEach(() => {
   window.localStorage.clear();
+  server.use(http.get("*/api/journeys", () => replay(recorded.journeysNone)));
 });
 const WIDTH = window.innerWidth;
 afterEach(() => {

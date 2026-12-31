@@ -216,6 +216,7 @@ through the quality gate to meet the date.
 | Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v1`, `journey_review_v1`, `journey_revise_v1` |
 | Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
 | The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
+| Both journeys on the website (2026-12-31): the API `/api/journeys` and the Learn pages, in plain styling | `app/api/routers/journeys.py`, `view.py`, `frontend/src/features/learn/journey/` |
 | The Transformers journey: the plan and all ten lessons, written in development sessions at no cost | `data/curriculum/journeys/transformers/` |
 
 Different from the proposal:
@@ -232,8 +233,7 @@ The RAG journey (ten lessons, `data/curriculum/journeys/rag/`) was written the s
 It needed one addition to the format: a part can work in the `preparation` phase, before the first
 question. The owner has not read it yet.
 
-Not done yet: the website's screens for journeys,
-building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
+Not done yet: building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
 tested with scripted replies, so how well a model follows them is **not known**.
 
 The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or

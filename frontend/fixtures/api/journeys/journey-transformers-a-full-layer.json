@@ -1,0 +1,474 @@
+{
+  "name": "journey-transformers-a-full-layer",
+  "recorded_at": "2026-12-31T07:58:03.604Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/transformers/lessons/a-full-layer"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "transformers",
+    "lesson": {
+      "id": "a-full-layer",
+      "number": 5,
+      "level": 2,
+      "title": "From one step of attention to a full layer",
+      "outcome": "Follow one word through a complete layer and say what each part changes."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "In lesson 3 the word \"it\" ended up with a blend of the other words' numbers. That is a good start, but it leaves two gaps.",
+          "A blend can only mix what is already there. And if the blend replaces the old numbers, whatever \"it\" knew before is gone.",
+          "How does a Transformer close these gaps?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "It adds two things to attention: a small calculation that lets each word draw conclusions from what it has gathered, and a habit of adding new results to the old numbers instead of replacing them.",
+          "Together they make one full round. The model then repeats that round many times."
+        ]
+      },
+      {
+        "id": "conclude",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Drawing a conclusion",
+        "sentences": [
+          "Say that \"ball\" has taken something from \"slippery\". Its numbers now say two things: can be held, and slippery.",
+          "A person would conclude: likely to be dropped. No blend can do that. A blend of \"can be held\" and \"slippery\" is just some of each.",
+          "What we need is a calculation that answers \"are both of these true at once?\""
+        ]
+      },
+      {
+        "id": "detector",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "dot",
+        "question": "Which of these is both an object you can hold and slippery?",
+        "columns": [
+          "can be held",
+          "slippery",
+          "always 1"
+        ],
+        "view": "table",
+        "items": [
+          {
+            "label": "slippery ball",
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "shown_values": [
+              "1",
+              "1",
+              "1"
+            ],
+            "result": 1,
+            "shown_result": "1",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "dry ball",
+            "values": [
+              1,
+              0,
+              1
+            ],
+            "shown_values": [
+              "1",
+              "0",
+              "1"
+            ],
+            "result": -1,
+            "shown_result": "-1",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "wet floor",
+            "values": [
+              0,
+              1,
+              1
+            ],
+            "shown_values": [
+              "0",
+              "1",
+              "1"
+            ],
+            "result": -1,
+            "shown_result": "-1",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": {
+          "label": "the question",
+          "values": [
+            2,
+            2,
+            -3
+          ],
+          "shown_values": [
+            "2",
+            "2",
+            "-3"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "The numbers are made up. The question is a list of three adjustable numbers: 2, 2 and minus 3. Each thing's numbers are multiplied by them and added up.",
+          "Only the slippery ball gets a result above zero. The other two have one of the properties but not both.",
+          "One more rule: a result below zero is replaced by 0. So the answer is 1 for the slippery ball and 0 for the rest. The calculation has become a small detector for \"both at once\"."
+        ]
+      },
+      {
+        "id": "small",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Put many such detectors side by side, each with its own adjustable numbers. Then put a second row of adjustable numbers behind them to combine their answers into a new list. That is a neural network.",
+          "Nobody chooses the 2, the 2 and the minus 3. They are parameters, and training sets them. Real detectors seldom have a meaning as tidy as ours.",
+          "In a Transformer this small network works on each word separately. \"ball\" cannot see \"dog\" here. Looking at other words is attention's job, and drawing conclusions is this one's."
+        ]
+      },
+      {
+        "id": "part-network",
+        "layer": "core",
+        "kind": "part",
+        "label": "The small network in each layer",
+        "phase": "both",
+        "receives": "The numbers of one word, after attention has added something from the others.",
+        "does": "It runs them through many small detectors and combines the answers.",
+        "passes_on": "A new list of numbers for the same word.",
+        "purpose": "It lets the model react to combinations, which mixing alone cannot do.",
+        "without": "\"ball\" could carry \"can be held\" and \"slippery\" side by side, and nothing would ever turn them into \"likely to be dropped\"."
+      },
+      {
+        "id": "try-detector",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "calculate",
+        "question": "Change the last adjustable number from minus 3 to minus 1 and leave the other two numbers at 2. Work out the result for the slippery ball, the dry ball and the wet floor. What does the detector find now?",
+        "hint": "For the dry ball: 1 times 2, plus 0 times 2, minus 1.",
+        "answer": "The slippery ball gets 3, the dry ball 1 and the wet floor 1. All are above zero, so the detector now finds things that have at least one of the two properties.",
+        "why": "Changing a single number turned \"both\" into \"at least one\". That is how training can change what a network looks for: by moving numbers, never by writing rules."
+      },
+      {
+        "id": "round",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "One full round",
+        "sentences": [
+          "Now we can name the whole round. First attention lets each word gather from the others. Then the small network lets each word work on what it gathered.",
+          "One such round is called a layer."
+        ]
+      },
+      {
+        "id": "keep",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Keeping what was there",
+        "sentences": [
+          "The second gap is still open. After attention, should the blend replace the old numbers of \"it\"?",
+          "That would throw away what \"it\" already carried, including its place in the sentence. So the model keeps the old numbers and adds the blend to them. It does the same after the small network.",
+          "This is called a residual connection. The name comes from \"residue\", what is left over: each part only has to supply what is still missing."
+        ]
+      },
+      {
+        "id": "added",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "blend",
+        "question": "What does \"it\" carry after attention, when the blend is added to its old numbers?",
+        "columns": [
+          "living thing",
+          "object you can hold"
+        ],
+        "view": "table",
+        "items": [
+          {
+            "label": "\"it\" before",
+            "values": [
+              0.5,
+              0.5
+            ],
+            "shown_values": [
+              "0.50",
+              "0.50"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 1,
+            "shown_weight": "1",
+            "shown_products": [
+              "0.50",
+              "0.50"
+            ]
+          },
+          {
+            "label": "blend from lesson 3",
+            "values": [
+              1.05,
+              3.01
+            ],
+            "shown_values": [
+              "1.05",
+              "3.01"
+            ],
+            "result": null,
+            "shown_result": null,
+            "weight": 1,
+            "shown_weight": "1",
+            "shown_products": [
+              "1.05",
+              "3.01"
+            ]
+          }
+        ],
+        "query": null,
+        "total": {
+          "label": "added up",
+          "values": [
+            1.55,
+            3.51
+          ],
+          "shown_values": [
+            "1.55",
+            "3.51"
+          ],
+          "result": null,
+          "shown_result": null,
+          "weight": null,
+          "shown_weight": null,
+          "shown_products": []
+        },
+        "shares": false,
+        "sentences": [
+          "The old numbers of \"it\" are made up. They are small, because \"it\" says little on its own.",
+          "After the addition \"it\" carries 1.55 and 3.51. The hint \"object you can hold\" has arrived, and nothing was lost."
+        ]
+      },
+      {
+        "id": "part-carry",
+        "layer": "core",
+        "kind": "part",
+        "label": "The carry-over",
+        "phase": "both",
+        "receives": "The numbers a word had before a part of the round, and the result of that part.",
+        "does": "It adds the two lists, place by place.",
+        "passes_on": "The word's old numbers with something new on top.",
+        "purpose": "A word can go through many rounds without losing what it started with.",
+        "without": "After each round \"it\" would hold only the latest blend. Its place in the sentence and everything gathered earlier would have to survive by luck."
+      },
+      {
+        "id": "layer-flow",
+        "layer": "core",
+        "kind": "diagram",
+        "caption": "One word going through one layer. The arrows on the right carry the old numbers past each part, so that they can be added to its result.",
+        "nodes": [
+          {
+            "id": "before",
+            "text": "\"it\" before the layer"
+          },
+          {
+            "id": "mix",
+            "text": "Attention: gather from other words"
+          },
+          {
+            "id": "sum",
+            "text": "Old numbers plus what was gathered"
+          },
+          {
+            "id": "net",
+            "text": "Small network: draw conclusions"
+          },
+          {
+            "id": "after",
+            "text": "Those numbers plus the conclusions"
+          }
+        ],
+        "edges": [
+          {
+            "source": "before",
+            "target": "mix",
+            "text": "goes in"
+          },
+          {
+            "source": "mix",
+            "target": "sum",
+            "text": "is added"
+          },
+          {
+            "source": "sum",
+            "target": "net",
+            "text": "goes in"
+          },
+          {
+            "source": "net",
+            "target": "after",
+            "text": "is added"
+          },
+          {
+            "source": "before",
+            "target": "sum",
+            "text": "old numbers"
+          },
+          {
+            "source": "sum",
+            "target": "after",
+            "text": "old numbers"
+          }
+        ]
+      },
+      {
+        "id": "repeat",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Many layers",
+        "sentences": [
+          "One layer is not much. A model stacks many, and each one starts from the numbers the one before produced.",
+          "This solves the puzzle from lesson 3, how \"slippery\" can change the score between \"it\" and \"ball\"."
+        ]
+      },
+      {
+        "id": "rounds",
+        "layer": "core",
+        "kind": "steps",
+        "sentences": [
+          "In an early layer, \"it\" gathers a little from \"slippery\". It now carries a hint of slipperiness.",
+          "In the same layer, \"ball\" gathers something from \"dropped\" and from \"slippery\" as well.",
+          "In a later layer, scores are worked out again from these richer numbers. \"it\" and \"ball\" now have something in common, so their score can rise.",
+          "Later still, \"it\" gathers from a \"ball\" that already carries what happened to it."
+        ]
+      },
+      {
+        "id": "left-out",
+        "layer": "core",
+        "kind": "prose",
+        "role": "assumption",
+        "heading": "What we left out",
+        "sentences": [
+          "After each addition, a real model also rescales the numbers so that they neither explode nor vanish over many layers. We left that step out.",
+          "Our story of what each layer gathers is a way to picture it. Real layers are not told what to look for, and what they do is often hard to name.",
+          "Attention and the small network work the same way in training and in use. Only in training are their parameters adjusted."
+        ]
+      },
+      {
+        "id": "paper",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "1706.03762",
+        "title": "Attention Is All You Need",
+        "year": 2017,
+        "quote": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully connected feed-forward network, which is applied to each position separately and identically.",
+        "shown_quote": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully connected feed-forward network, which is applied to each position separately and identically.",
+        "says": [
+          "Each layer contains a fully connected feed-forward network in addition to attention.",
+          "The network is applied to each position separately and identically."
+        ],
+        "plain": [
+          "\"Feed-forward\" means the numbers pass through once, from one end to the other. \"Fully connected\" means that every number going in can influence every number coming out.",
+          "A \"position\" is a word's place. \"Identically\" means that all words use the same network with the same parameters.",
+          "The passage also names two halves of the model. The next lesson explains them."
+        ],
+        "matters": "It confirms the division of work. Attention moves information between words, and this network never does.",
+        "connects": "This is the small network of this lesson, under the name you will meet in papers.",
+        "limits": null
+      },
+      {
+        "id": "later-words",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "The first layer reads the first word, the second layer the second word, and so on.",
+        "tempting": "We say that layers come one after another, and so do words.",
+        "truth": "Every layer works on all the words at once. The layers are rounds of work on the whole sentence, not places in it."
+      },
+      {
+        "id": "try-hops",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "To understand word A, the model needs something from word B. But B only becomes useful after it has taken something from word C. How many layers does this take at least, and why?",
+        "hint": "In one layer, all words gather at the same moment, from the numbers they had before that layer.",
+        "answer": "Two. In the first layer B gathers from C. In the second A gathers from the B that now carries what came from C.",
+        "why": "Within one layer A sees the B from before the layer, which knows nothing of C yet. Conclusions that build on each other need layers that follow each other."
+      },
+      {
+        "id": "try-remove",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "An engineer removes every residual connection from a model with many layers, to save a little time. The early layers look normal. Later layers seem to have forgotten which word they are working on. What happened?",
+        "hint": "What does each part pass on when nothing is added back?",
+        "answer": "Each part now replaces the word's numbers with its own result. Anything a part does not pass on is lost for good, and over many layers the word's own identity and place are worn away.",
+        "why": "It is the same trouble as with the running memory of a recurrent network: repeated rewriting. Adding instead of replacing gives the old information a direct way through."
+      },
+      {
+        "id": "try-who",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "A friend explains: \"In the small network, 'it' compares itself with 'ball' once more to be sure.\" What is wrong?",
+        "hint": "Which numbers does the small network receive?",
+        "answer": "The small network receives the numbers of one word only. \"it\" cannot see \"ball\" there. Whatever it knows about \"ball\" was gathered during attention.",
+        "why": "Attention is the only place where words exchange information. Keeping the two jobs apart helps you to say which part could have caused a mistake."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now follow one word through a complete layer and say what each part changes.",
+          "After the last layer every word has a rich list of numbers. But we wanted words, not numbers. How does the model write an answer, and how did it learn all those parameters?"
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "neural network",
+        "meaning": "A calculation with many adjustable numbers that turns one list of numbers into another."
+      },
+      {
+        "label": "layer",
+        "meaning": "One full round: attention, then a small neural network. A model repeats many of them."
+      },
+      {
+        "label": "residual connection",
+        "meaning": "Adding a round's result to what was there before, instead of replacing it."
+      }
+    ]
+  }
+}

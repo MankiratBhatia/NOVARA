@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseProgress, serialiseProgress } from "./progress";
+import type { Store } from "../../lib/storage";
+import { doneCount, parseProgress, serialiseProgress } from "./progress";
 
 describe("lesson progress record", () => {
   it("round-trips, sorted", () => {
@@ -15,6 +16,20 @@ describe("lesson progress record", () => {
     expect(parseProgress('{"done":["what","<b>",7,null,"A","-x","ok-2"]}')).toEqual(
       new Set(["what", "ok-2"]),
     );
+  });
+
+  it("counts a topic's lessons in both of its courses", () => {
+    const records: Record<string, string> = {
+      "novara:learn:v1:rag": '{"done":["what"]}',
+      "novara:journey:v1:rag": '{"done":["one","two"]}',
+    };
+    const store: Store = {
+      read: (key) => records[key] ?? null,
+      write: () => true,
+      available: () => true,
+    };
+    expect(doneCount("rag", store)).toBe(3);
+    expect(doneCount("transformers", store)).toBe(0);
   });
 
   it("bounds what it reads", () => {

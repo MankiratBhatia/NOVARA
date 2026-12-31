@@ -21,6 +21,7 @@ const FULL: WorkspaceParams = {
   concept: null,
   theme: null,
   year: 2024,
+  course: null,
   lesson: null,
   level: null,
   step: null,
@@ -46,15 +47,16 @@ describe("parseParams", () => {
   });
 
   it("reads the learning parameters and drops what does not validate", () => {
-    expect(parseParams("lesson=vectorsearch&level=technical&step=12")).toEqual({
+    expect(parseParams("course=papers&lesson=vectorsearch&level=technical&step=12")).toEqual({
       ...EMPTY_PARAMS,
+      course: "papers",
       lesson: "vectorsearch",
       level: "technical",
       step: 12,
     });
     for (const bad of [
       "lesson=Vector&level=expert&step=0",
-      "lesson=-x&level=BEGINNER&step=100",
+      "lesson=-x&level=BEGINNER&step=100&course=other",
       "lesson=a/b&level=&step=1.5",
       `lesson=${"a".repeat(65)}&step=-1`,
     ]) {

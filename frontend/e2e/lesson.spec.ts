@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { components } from "../src/api/schema.gen.ts";
-import { a11yViolations, expect, recordedBody, test } from "./fixtures.ts";
+import { a11yViolations, expect, recordedBody, test, useRecording } from "./fixtures.ts";
 
 type Course = components["schemas"]["CourseDTO"];
 
@@ -51,6 +51,12 @@ async function smallText(page: Page): Promise<string[]> {
     return small;
   });
 }
+
+// The concept course, as on a topic without a beginner's course (journey.spec.ts covers those).
+test.beforeEach(async ({ page, guard }) => {
+  expect(guard.unexpected).toEqual([]); // the guard's routes come first, so this one wins
+  await useRecording(page, "journeys-none");
+});
 
 test.describe("Lesson page (L1)", () => {
   for (const width of WIDTHS) {

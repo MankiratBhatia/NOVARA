@@ -1,0 +1,351 @@
+{
+  "name": "journey-rag-writing-the-answer",
+  "recorded_at": "2026-12-31T07:58:03.553Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag/lessons/writing-the-answer"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "lesson": {
+      "id": "writing-the-answer",
+      "number": 6,
+      "level": 2,
+      "title": "Writing the answer from what was found",
+      "outcome": "Put a request together for the model, and judge whether its answer is backed by the passages."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "The search has done its work. The rule for headphones has been found. But the language model does not know that. It cannot open a folder. It only continues the text it is given.",
+          "So how do the passages get into the model, and will it use them?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "They are simply written into the text, in front of the question. The model reads instructions, passages and question as one piece of writing and goes on from there.",
+          "That is enough to change its answer. It is not enough to be sure of it."
+        ]
+      },
+      {
+        "id": "prompt",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Putting the request together",
+        "sentences": [
+          "The whole text that a model is given is called the prompt. For our question it has three parts."
+        ]
+      },
+      {
+        "id": "parts",
+        "layer": "core",
+        "kind": "steps",
+        "sentences": [
+          "The instructions: Answer only from the passages below. Name the passage you used. If they do not contain the answer, say so.",
+          "The passages, each with a number and its origin: Passage 1, page on headphones: Headphones can only be returned while the seal is unbroken. Once it is broken we cannot take them back.",
+          "The question: Can I return headphones after opening the box?"
+        ]
+      },
+      {
+        "id": "why-parts",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Each part has a reason. The instructions say what to do when the passages do not help. The numbers let the model point to a passage, so that you can check it. The origin tells the reader where to look.",
+          "The model reads its prompt anew each time. When the next customer writes, the passages of the last one are gone."
+        ]
+      },
+      {
+        "id": "part-assembler",
+        "layer": "core",
+        "kind": "part",
+        "label": "The assembler",
+        "phase": "use",
+        "receives": "The best few chunks with their origins, and the question.",
+        "does": "It writes the instructions, the numbered passages and the question into one text that fits into the context window.",
+        "passes_on": "The finished prompt.",
+        "purpose": "It is the only way in. What is not in the prompt and not in the parameters does not exist for the model.",
+        "without": "The right rule would have been found and then left lying on the table."
+      },
+      {
+        "id": "effect",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "What a passage changes",
+        "sentences": [
+          "What happens inside the model? Remember that it gives every possible next word a score and turns the scores into shares that add up to 1. A higher share means a more likely word.",
+          "Let us look at the very first word of the answer and at two candidates only."
+        ]
+      },
+      {
+        "id": "before",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "shares",
+        "question": "Without the passage: how likely are \"Yes\" and \"No\"?",
+        "columns": [
+          "score"
+        ],
+        "view": "bars",
+        "items": [
+          {
+            "label": "Yes",
+            "values": [
+              2
+            ],
+            "shown_values": [
+              "2"
+            ],
+            "result": 0.7310585786300049,
+            "shown_result": "0.73",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "No",
+            "values": [
+              1
+            ],
+            "shown_values": [
+              "1"
+            ],
+            "result": 0.2689414213699951,
+            "shown_result": "0.27",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": null,
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "The scores are made up. \"Yes\" gets 0.73, because most shops do take things back. This is the wrong answer from the first lesson."
+        ]
+      },
+      {
+        "id": "after",
+        "layer": "core",
+        "kind": "calculation",
+        "function": "shares",
+        "question": "With the passage in the prompt?",
+        "columns": [
+          "score"
+        ],
+        "view": "bars",
+        "items": [
+          {
+            "label": "Yes",
+            "values": [
+              1
+            ],
+            "shown_values": [
+              "1"
+            ],
+            "result": 0.04742587317756679,
+            "shown_result": "0.05",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          },
+          {
+            "label": "No",
+            "values": [
+              4
+            ],
+            "shown_values": [
+              "4"
+            ],
+            "result": 0.9525741268224334,
+            "shown_result": "0.95",
+            "weight": null,
+            "shown_weight": null,
+            "shown_products": []
+          }
+        ],
+        "query": null,
+        "total": null,
+        "shares": false,
+        "sentences": [
+          "Now \"No\" gets 0.95. The text in front of the model says \"cannot take them back\", and after that a \"No\" is far more likely.",
+          "The parameters are exactly the same in both pictures. Only the prompt has changed."
+        ]
+      },
+      {
+        "id": "rest",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Notice what is left: \"Yes\" still has 0.05. The passage has shifted the shares. It has not switched anything off.",
+          "Usually the model follows the passage. Now and then it does not, for example when its training speaks strongly for something else or when the passage is hard to understand."
+        ]
+      },
+      {
+        "id": "grounded",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Is the answer backed up?",
+        "sentences": [
+          "How do you judge the result? Take each statement of the answer and ask which passage says so.",
+          "If every statement can be traced to a passage, it is a grounded answer. \"No, not once the seal is broken\" is grounded in passage 1.",
+          "Now suppose the model writes: \"No, not once the seal is broken. But you can exchange them for another colour.\" The first half is grounded. The second is not in any passage. It may even sound helpful, and the shop has promised no such thing."
+        ]
+      },
+      {
+        "id": "check",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "Statement",
+          "Passage that says so",
+          "Verdict"
+        ],
+        "rows": [
+          [
+            "Opened headphones cannot be returned.",
+            "Passage 1",
+            "Backed up"
+          ],
+          [
+            "The seal decides it.",
+            "Passage 1",
+            "Backed up"
+          ],
+          [
+            "You can exchange them for another colour.",
+            "None",
+            "Made up"
+          ]
+        ]
+      },
+      {
+        "id": "part-writer",
+        "layer": "core",
+        "kind": "part",
+        "label": "The writer",
+        "phase": "use",
+        "receives": "The prompt.",
+        "does": "It writes one token after another, each chosen by its share given everything before it, passages included.",
+        "passes_on": "The answer, with the numbers of the passages it used.",
+        "purpose": "It turns a rule into a reply to this customer's question, in ordinary language.",
+        "without": "The customer would get a list of pages and would have to find the answer alone."
+      },
+      {
+        "id": "abstain",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "When the answer is not there",
+        "sentences": [
+          "And if nobody has written down a rule? A customer asks whether the shop repairs headphones bought elsewhere. The search always brings something, because some chunk is always the most similar. So the model gets passages about repairs that do not answer the question.",
+          "The right reply is: \"The shop's pages do not say. Please ask our staff.\" Saying that the answer is not there, and giving none, is called abstention.",
+          "Models find this hard. They have learned from texts in which questions are followed by answers."
+        ]
+      },
+      {
+        "id": "paper",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2401.05856",
+        "title": "Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+        "year": 2024,
+        "quote": "However, for questions that are related to the content but don’t have answers the system could be fooled into giving a response.",
+        "shown_quote": "However, for questions that are related to the content but don’t have answers the system could be fooled into giving a response.",
+        "says": [
+          "Questions that are related to the content but do not have answers could fool the system into giving a response."
+        ],
+        "plain": [
+          "This is the first failure on the authors' list, called missing content.",
+          "A question about something quite different is easy to refuse. The dangerous one is close to the subject, because then the passages look as if they fit."
+        ],
+        "matters": "It names the case you should test before you trust such a system: a sensible question that the documents do not answer.",
+        "connects": "It is the customer with headphones from another shop.",
+        "limits": "In the happy case the system will respond with something like \"Sorry, I don't know\"."
+      },
+      {
+        "id": "source",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "If the answer names a source, it is correct.",
+        "tempting": "A source looks like proof, and few people open it.",
+        "truth": "The model writes the number of a passage in the same way as any other word. It can name a passage that says something else. The number makes checking easy, but somebody still has to check."
+      },
+      {
+        "id": "try-ground",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "The passage says: \"Repairs are free for two years after you bought the item. Please bring the receipt.\" The model answers: \"Repairs are free for two years. Bring your receipt and the original box.\" Which statement is not backed up, and why might the model have added it?",
+        "hint": "Go through the answer piece by piece.",
+        "answer": "The original box is not in the passage. Many shops ask for it, so it is a likely thing to write.",
+        "why": "It is the mistake from the first lesson, only smaller. It hides more easily, because everything around it is true."
+      },
+      {
+        "id": "try-instruction",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "A developer says: \"I wrote 'answer only from the passages' into the prompt, so every answer is now backed up.\" What is wrong with the conclusion?",
+        "hint": "What does an instruction do to the shares?",
+        "answer": "The instruction makes backed-up answers more likely. It does not force them. The developer still has to check answers against the passages.",
+        "why": "For the model, an instruction is text like all other text. It shifts what is likely, as the passage does."
+      },
+      {
+        "id": "try-missing",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "A bank tests its system with a hundred questions taken from its own documents and gets a hundred good answers. In the first week, customers receive invented answers. What was missing in the test?",
+        "hint": "Which kind of question can you not find by reading the documents?",
+        "answer": "Questions that sound right for a bank but are not answered in the documents. The test never checked whether the system can say that it does not know.",
+        "why": "Whoever writes questions from the documents only gets questions with answers. Customers do not know what is in the documents."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You have now followed a question all the way: documents cut and filed, chunks found by meaning and by words, a second look, a prompt, and an answer you can check.",
+          "That is a complete RAG system. In the next level you will read the research behind it, starting with the formula in the paper that gave it its name."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "prompt",
+        "meaning": "The whole text a model is given: here the instructions, the passages and the question."
+      },
+      {
+        "label": "grounded answer",
+        "meaning": "An answer in which every statement can be traced to a passage."
+      },
+      {
+        "label": "abstention",
+        "meaning": "Saying that the passages do not contain the answer, and giving none."
+      }
+    ]
+  }
+}

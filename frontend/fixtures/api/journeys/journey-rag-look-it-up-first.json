@@ -1,0 +1,267 @@
+{
+  "name": "journey-rag-look-it-up-first",
+  "recorded_at": "2026-12-31T07:58:03.531Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag/lessons/look-it-up-first"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "lesson": {
+      "id": "look-it-up-first",
+      "number": 2,
+      "level": 1,
+      "title": "The idea: look it up first",
+      "outcome": "Explain the idea in your own words, and say when it helps and when it does not."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "A new assistant in the shop is asked: Can I return headphones after opening the box? The assistant does not know. So what happens? They open the folder with the shop's rules, find the page on headphones, read it, and answer.",
+          "Can a language model do the same?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Yes. Before the model writes anything, a search finds the right page. The model gets the question together with that page, and answers from what it reads.",
+          "The model itself does not change. Only what it has in front of it changes."
+        ]
+      },
+      {
+        "id": "exam",
+        "layer": "core",
+        "kind": "prose",
+        "role": "analogy",
+        "heading": "An exam with the book open",
+        "sentences": [
+          "It is the difference between two kinds of exam. In one, you answer from memory. In the other, you may bring the book.",
+          "The match: with the book open you need to remember less, and you can point to the line you used.",
+          "Where the picture stops working: you know which chapter to open. The model does not choose the page by itself here. A separate search does that, and it can bring the wrong one."
+        ]
+      },
+      {
+        "id": "passage",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Step by step",
+        "sentences": [
+          "Let us walk through it. The shop's folder says: \"Headphones can only be returned while the seal is unbroken. Once it is broken we cannot take them back.\"",
+          "This short piece of the folder is what the model needs. A short piece of a document that is given to the model is called a passage."
+        ]
+      },
+      {
+        "id": "retrieval",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Finding it is a job of its own. The folder may have hundreds of pages, and only one or two matter for this question. Finding the texts that are likely to help is called retrieval. The part of the system that does it is the retriever."
+        ]
+      },
+      {
+        "id": "rag",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Then the model writes. It receives the question and the passage, and it produces likely words, as it always does. But now the most likely words are different, because the text in front of it says that the seal matters.",
+          "Finding first and writing second is called retrieval-augmented generation, or RAG for short. \"Augmented\" means that something was added, and \"generation\" is the writing."
+        ]
+      },
+      {
+        "id": "flow",
+        "layer": "core",
+        "kind": "diagram",
+        "caption": "With RAG the question goes to the search first. The passage it finds travels to the model together with the question.",
+        "nodes": [
+          {
+            "id": "q",
+            "text": "The question"
+          },
+          {
+            "id": "s",
+            "text": "Search in the folder"
+          },
+          {
+            "id": "p",
+            "text": "The passage about headphones"
+          },
+          {
+            "id": "m",
+            "text": "The language model"
+          },
+          {
+            "id": "a",
+            "text": "\"No, not once the seal is broken.\""
+          }
+        ],
+        "edges": [
+          {
+            "source": "q",
+            "target": "s",
+            "text": "first"
+          },
+          {
+            "source": "s",
+            "target": "p",
+            "text": "finds"
+          },
+          {
+            "source": "p",
+            "target": "m",
+            "text": "is read by"
+          },
+          {
+            "source": "m",
+            "target": "a",
+            "text": "writes"
+          },
+          {
+            "source": "q",
+            "target": "m",
+            "text": "goes along"
+          }
+        ]
+      },
+      {
+        "id": "compare",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "What differs",
+          "From memory",
+          "With RAG"
+        ],
+        "rows": [
+          [
+            "What the model has to go on",
+            "What it met in training",
+            "That, and the passages it is given"
+          ],
+          [
+            "When a rule changes",
+            "Train again",
+            "Change the page in the folder"
+          ],
+          [
+            "Can you check the answer?",
+            "There is no page to look at",
+            "Yes, open the passage"
+          ]
+        ]
+      },
+      {
+        "id": "try-change",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "The shop changes its rule: headphones may now be returned within a week, even when opened. What has to be done so that the RAG system answers correctly? What does not have to be done?",
+        "hint": "Where does the rule live in this system?",
+        "answer": "The page in the folder has to be replaced, and the search has to use the new page. The model does not have to be trained again.",
+        "why": "The knowledge sits in the folder and not in the model. That is why it can be changed in minutes."
+      },
+      {
+        "id": "paper",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "While this development is exciting, such models do have downsides: They cannot easily expand or revise their memory, can’t straightforwardly provide insight into their predictions, and may produce “hallucinations” [38].",
+        "shown_quote": "While this development is exciting, such models do have downsides: They cannot easily expand or revise their memory, can’t straightforwardly provide insight into their predictions, and may produce “hallucinations” [38].",
+        "says": [
+          "Such models have downsides.",
+          "They cannot easily expand or revise their memory.",
+          "They may produce hallucinations."
+        ],
+        "plain": [
+          "This comes from the paper that gave RAG its name. \"Such models\" are language models that work from memory alone.",
+          "\"Provide insight into their predictions\" means to show where an answer came from."
+        ],
+        "matters": "It lists the three troubles that the method was built to ease: old knowledge, no source to check, and made-up answers.",
+        "connects": "They are the three rows of the table above, seen from the side of the problem.",
+        "limits": null
+      },
+      {
+        "id": "not",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "What it cannot do",
+        "sentences": [
+          "What does RAG not do? It does not make the model wiser. If the folder contains a mistake, the answer will contain it too. If the search brings the wrong page, the model writes from the wrong page.",
+          "And if the answer is nowhere in the folder, the model may fall back on likely words, just as before."
+        ]
+      },
+      {
+        "id": "guarantee",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "With RAG the model can no longer make things up.",
+        "tempting": "It has the true page in front of it, so why would it?",
+        "truth": "The model still produces likely words. A good passage makes the true answer much more likely, but nothing forces the model to follow it."
+      },
+      {
+        "id": "try-when",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "Three people want to use RAG. The first wants a model that answers questions about the company's travel rules. The second wants a model that writes birthday poems. The third wants answers from a folder that nobody has updated for years. Who gains most, and who should do something else first?",
+        "hint": "For each one ask: is there a text that contains the answer, and is it right?",
+        "answer": "The first gains most. The second hardly needs it, because no page holds the answer. The third should bring the folder up to date first, or the system will repeat old rules very convincingly.",
+        "why": "RAG passes on what the documents say. It helps when the answer is written down somewhere, and it is only as good as what is written."
+      },
+      {
+        "id": "try-explain",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "explain",
+        "question": "Explain RAG to a friend who has never heard of it, in three sentences and without the words \"retrieval\" and \"generation\".",
+        "hint": "Tell it as a story about the shop.",
+        "answer": "For example: The program first looks for the page that fits your question. Then it reads the question and the page together and writes an answer. So it can use things it never learned, and you can check the page yourself.",
+        "why": "If you can say it without the technical words, you have the idea and not just the name."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now explain the idea of RAG and say when it helps.",
+          "But the whole idea rests on one step: finding the right passage among very many. The next lessons take that apart. It begins long before anyone asks a question, with the preparation of the documents."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "passage",
+        "meaning": "A short piece of a document, given to the model to read."
+      },
+      {
+        "label": "retrieval",
+        "meaning": "Finding the texts that are likely to help with a question."
+      },
+      {
+        "label": "retrieval-augmented generation",
+        "meaning": "Finding helpful passages first, then letting a language model write the answer with them in front of it."
+      }
+    ]
+  }
+}

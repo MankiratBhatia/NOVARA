@@ -1,0 +1,38 @@
+{
+  "name": "paper-2401.05856",
+  "recorded_at": "2026-12-31T07:58:03.675Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2401.05856"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2401.05856",
+      "title": "Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+      "abstract": "Software engineers are increasingly adding semantic search capabilities to applications using a strategy known as Retrieval Augmented Generation (RAG). A RAG system involves finding documents that semantically match a query and then passing the documents to a large language model (LLM) such as ChatGPT to extract the right answer using an LLM. RAG systems aim to: a) reduce the problem of hallucinated responses from LLMs, b) link sources/references to generated responses, and c) remove the need for annotating documents with meta-data. However, RAG systems suffer from limitations inherent to information retrieval systems and from reliance on LLMs. In this paper, we present an experience report on the failure points of RAG systems from three case studies from separate domains: research, education, and biomedical. We share the lessons learned and present 7 failure points to consider when designing a RAG system. The two key takeaways arising from our work are: 1) validation of a RAG system is only feasible during operation, and 2) the robustness of a RAG system evolves rather than designed in at the start. We conclude with a list of potential research directions on RAG systems for the software engineering community.",
+      "authors": [
+        "Scott Barnett",
+        "Stefanus Kurniawan",
+        "Srikanth Thudumu",
+        "Zach Brannelly",
+        "Mohamed Abdelrazek"
+      ],
+      "published_at": "2024-01-11T12:04:11Z",
+      "year": 2024,
+      "primary_category": "cs.SE",
+      "categories": [
+        "cs.SE",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2401.05856v1",
+      "pdf_url": "https://arxiv.org/pdf/2401.05856v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

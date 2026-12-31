@@ -97,6 +97,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/journeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The topics that have a course */
+        get: operations["list_journeys_api_journeys_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/journeys/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A course's contents: its lessons in order and what to know first */
+        get: operations["get_journey_api_journeys__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/journeys/{slug}/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One lesson of a course */
+        get: operations["get_journey_lesson_api_journeys__slug__lessons__lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landscapes": {
         parameters: {
             query?: never;
@@ -246,6 +297,37 @@ export interface components {
             kind: "general" | "example" | "app";
             /** Text */
             text: string;
+        };
+        /**
+         * CalculatedItem
+         * @description A row of a calculation. Every `shown_…` text is the number as the lesson writes it.
+         */
+        CalculatedItem: {
+            /** Label */
+            label: string;
+            /**
+             * Result
+             * @description Null for `blend`, whose result is `total`.
+             */
+            result: number | null;
+            /**
+             * Shown Products
+             * @description `blend` only: each value times the weight.
+             */
+            shown_products: string[];
+            /** Shown Result */
+            shown_result: string | null;
+            /** Shown Values */
+            shown_values: string[];
+            /** Shown Weight */
+            shown_weight: string | null;
+            /** Values */
+            values: number[];
+            /**
+             * Weight
+             * @description `blend` only.
+             */
+            weight: number | null;
         };
         /** CheckDTO */
         CheckDTO: {
@@ -925,6 +1007,372 @@ export interface components {
             /** Topic */
             topic: string;
         };
+        /** JourneyCalculation */
+        JourneyCalculation: {
+            /** Columns */
+            columns: string[];
+            /**
+             * Function
+             * @enum {string}
+             */
+            function: "distance" | "dot" | "cosine" | "shares" | "blend";
+            /** Id */
+            id: string;
+            /** Items */
+            items: components["schemas"]["CalculatedItem"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "calculation";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** @description What the items are compared with. */
+            query: components["schemas"]["CalculatedItem"] | null;
+            /** Question */
+            question: string;
+            /** Sentences */
+            sentences: string[];
+            /**
+             * Shares
+             * @description `blend` only: whether the weights add up to 1.
+             */
+            shares: boolean;
+            /** @description `blend` only: the products added up. */
+            total: components["schemas"]["CalculatedItem"] | null;
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "table" | "bars" | "heat" | "plane";
+        };
+        /** JourneyComparison */
+        JourneyComparison: {
+            /** Header */
+            header: string[];
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "comparison";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Rows */
+            rows: string[][];
+        };
+        /** JourneyDTO */
+        JourneyDTO: {
+            /**
+             * Basics
+             * @description What a learner should know before lesson 1.
+             */
+            basics: components["schemas"]["JourneyTerm"][];
+            /** Lessons */
+            lessons: components["schemas"]["JourneyLessonRef"][];
+            /** Notice */
+            notice: string;
+            running_example: components["schemas"]["JourneyExample"];
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+        };
+        /** JourneyDiagram */
+        JourneyDiagram: {
+            /** Caption */
+            caption: string;
+            /** Edges */
+            edges: components["schemas"]["JourneyEdge"][];
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "diagram";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Nodes */
+            nodes: components["schemas"]["JourneyNode"][];
+        };
+        /** JourneyEdge */
+        JourneyEdge: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Text */
+            text: string | null;
+        };
+        /** JourneyExample */
+        JourneyExample: {
+            /** Input */
+            input: string;
+            /** Result */
+            result: string;
+            /** Situation */
+            situation: string;
+        };
+        /** JourneyExercise */
+        JourneyExercise: {
+            /** Answer */
+            answer: string;
+            /** Hint */
+            hint: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "exercise";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Question */
+            question: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "explain" | "apply" | "scenario" | "calculate" | "spot_the_error" | "read_the_paper";
+            /** Why */
+            why: string;
+        };
+        /** JourneyFormula */
+        JourneyFormula: {
+            formula: components["schemas"]["MathDTO"];
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "formula";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Question */
+            question: string;
+            /** Sentences */
+            sentences: string[];
+            /** Symbols */
+            symbols: components["schemas"]["JourneySymbol"][];
+        };
+        /** JourneyLessonDTO */
+        JourneyLessonDTO: {
+            /** Blocks */
+            blocks: (components["schemas"]["JourneyProse"] | components["schemas"]["JourneySteps"] | components["schemas"]["JourneyDiagram"] | components["schemas"]["JourneyComparison"] | components["schemas"]["JourneyCalculation"] | components["schemas"]["JourneyFormula"] | components["schemas"]["JourneyPart"] | components["schemas"]["JourneyPaper"] | components["schemas"]["JourneyMisconception"] | components["schemas"]["JourneyExercise"])[];
+            lesson: components["schemas"]["JourneyLessonRef"];
+            /** Slug */
+            slug: string;
+            /**
+             * Terms
+             * @description The new words of this lesson.
+             */
+            terms: components["schemas"]["JourneyTerm"][];
+        };
+        /** JourneyLessonRef */
+        JourneyLessonRef: {
+            /** Id */
+            id: string;
+            /**
+             * Level
+             * @enum {integer}
+             */
+            level: 1 | 2 | 3;
+            /**
+             * Number
+             * @description Its place in the journey, from 1.
+             */
+            number: number;
+            /** Outcome */
+            outcome: string;
+            /** Title */
+            title: string;
+        };
+        /** JourneyMisconception */
+        JourneyMisconception: {
+            /** Belief */
+            belief: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "misconception";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Tempting */
+            tempting: string;
+            /** Truth */
+            truth: string;
+        };
+        /** JourneyNode */
+        JourneyNode: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * JourneyPaper
+         * @description An exact quote, and NOVARA's own explanation of it.
+         */
+        JourneyPaper: {
+            /** Connects */
+            connects: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "paper";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Limits */
+            limits: string | null;
+            /** Matters */
+            matters: string;
+            /** Paper Id */
+            paper_id: string;
+            /** Plain */
+            plain: string[];
+            /**
+             * Quote
+             * @description Exactly as in the stored paper.
+             */
+            quote: string;
+            /** Says */
+            says: string[];
+            /**
+             * Shown Quote
+             * @description The same words without the typesetting codes.
+             */
+            shown_quote: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+        };
+        /** JourneyPart */
+        JourneyPart: {
+            /** Does */
+            does: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "part";
+            /** Label */
+            label: string;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Passes On */
+            passes_on: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "preparation" | "training" | "use" | "both";
+            /** Purpose */
+            purpose: string;
+            /** Receives */
+            receives: string;
+            /** Without */
+            without: string;
+        };
+        /** JourneyProse */
+        JourneyProse: {
+            /** Heading */
+            heading: string | null;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "prose";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "explanation" | "analogy" | "example" | "assumption";
+            /** Sentences */
+            sentences: string[];
+        };
+        /** JourneySteps */
+        JourneySteps: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "steps";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper";
+            /** Sentences */
+            sentences: string[];
+        };
+        /** JourneySummaryDTO */
+        JourneySummaryDTO: {
+            /** Lessons */
+            lessons: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+        };
+        /** JourneySymbol */
+        JourneySymbol: {
+            /** Meaning */
+            meaning: string;
+            symbol: components["schemas"]["MathDTO"];
+        };
+        /** JourneyTerm */
+        JourneyTerm: {
+            /** Label */
+            label: string;
+            /** Meaning */
+            meaning: string;
+        };
         /**
          * LandscapeCached
          * @description 200: the topic already has a current landscape; no job was created.
@@ -1137,6 +1585,30 @@ export interface components {
              * @enum {string}
              */
             level: "beginner" | "intermediate" | "technical";
+        };
+        /** MathDTO */
+        MathDTO: {
+            /**
+             * Source
+             * @description The expression as text, for a screen reader.
+             */
+            source: string;
+            tree: components["schemas"]["MathNode"];
+        };
+        /**
+         * MathNode
+         * @description One MathML element: its text (`mi`, `mn`, `mo`) or its children (none: an empty list).
+         */
+        MathNode: {
+            /** Children */
+            children: components["schemas"]["MathNode"][];
+            /**
+             * Tag
+             * @enum {string}
+             */
+            tag: "math" | "mrow" | "mi" | "mn" | "mo" | "mspace" | "mfrac" | "msqrt" | "msup" | "msub" | "munder" | "munderover";
+            /** Text */
+            text?: string | null;
         };
         /** MetadataRecord */
         MetadataRecord: {
@@ -2242,6 +2714,113 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    list_journeys_api_journeys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneySummaryDTO"][];
+                };
+            };
+        };
+    };
+    get_journey_api_journeys__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The topic's slug. */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_journey_lesson_api_journeys__slug__lessons__lesson_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The topic's slug. */
+                slug: string;
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyLessonDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

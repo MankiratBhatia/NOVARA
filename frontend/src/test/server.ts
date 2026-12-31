@@ -65,8 +65,9 @@ export function sequenceHandler(path: string, steps: Recorded[]) {
 export const handlers = [
   http.get("*/api/health", () => replay(recorded.health)),
   http.get("*/api/topics", () => replay(recorded.topics)),
-  ...[...reading.landscapes.values(), ...reading.papers.values()].map((r) =>
-    http.get(`*${r.request.path}`, () => replay(r)),
+  http.get("*/api/journeys", () => replay(recorded.journeys)),
+  ...[...reading.landscapes.values(), ...reading.papers.values(), ...reading.journeys.values()].map(
+    (r) => http.get(`*${r.request.path}`, () => replay(r)),
   ),
 ];
 

@@ -1,0 +1,316 @@
+{
+  "name": "journey-rag-what-is-unsolved",
+  "recorded_at": "2026-12-31T07:58:03.575Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/rag/lessons/what-is-unsolved"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "lesson": {
+      "id": "what-is-unsolved",
+      "number": 10,
+      "level": 3,
+      "title": "What is still unsolved",
+      "outcome": "Name an open question about RAG and say what evidence would answer it."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "RAG is used everywhere. Is there anything left to find out?",
+          "Yes, and some of it concerns the most basic choices. How much should the model read? Whom should it believe? And does the answer really come from the source it names?"
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "For each of these, papers disagree or admit that they have no full solution. We will look at what they say, and at what kind of evidence would bring us closer."
+        ]
+      },
+      {
+        "id": "open",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "What an open question is",
+        "sentences": [
+          "\"Is RAG good?\" is not a question you can work on, because no result would settle it.",
+          "An open problem in research is a question that published work has not settled, but for which you can say what an answer would look like. Keep that in mind for the three that follow."
+        ]
+      },
+      {
+        "id": "q-one",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "First question: how much should the model read?",
+        "sentences": [
+          "In lesson 4 you chose k and learned that it is a trade. Is there at least a rule, such as \"more is better\"? Here is what the first RAG paper found."
+        ]
+      },
+      {
+        "id": "more",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "quote": "Figure 3 (left) shows that retrieving more documents at test time monotonically improves Open-domain QA results for RAG-Sequence, but performance peaks for RAG-Token at 10 retrieved documents.",
+        "shown_quote": "Figure 3 (left) shows that retrieving more documents at test time monotonically improves Open-domain QA results for RAG-Sequence, but performance peaks for RAG-Token at 10 retrieved documents.",
+        "says": [
+          "Retrieving more documents improves the results for RAG-Sequence all the way.",
+          "For RAG-Token, performance peaks at 10 retrieved documents."
+        ],
+        "plain": [
+          "The two names are the two ways of adding up passages from lesson 7: once for the whole answer, or at every token.",
+          "\"Monotonically\" means that it only ever goes up. \"Peaks\" means that it goes up and then down again."
+        ],
+        "matters": "Even within one paper, the same step helps one version for as long as you go on, and the other only up to a point.",
+        "connects": "It is the choice of k, measured.",
+        "limits": "Retrieving more documents can affect performance and runtime."
+      },
+      {
+        "id": "less",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "quote": "Redundant information can interfere with the final generation of LLM, and overly long contexts can also lead LLM to the “Lost in the middle” problem [98].",
+        "shown_quote": "Redundant information can interfere with the final generation of LLM, and overly long contexts can also lead LLM to the “Lost in the middle” problem [98].",
+        "says": [
+          "Redundant information can interfere with the final generation.",
+          "Overly long contexts can lead to the lost in the middle problem."
+        ],
+        "plain": [
+          "\"Redundant\" means that it repeats or adds nothing. \"Lost in the middle\" is a name for something people have observed: models use the beginning and the end of a long prompt better than the middle."
+        ],
+        "matters": "It warns against filling the prompt just because there is room.",
+        "connects": "This is about systems that put everything into one prompt, as in lesson 6. The paper before it read passages one at a time.",
+        "limits": "The survey says that the retrieved content typically needs further processing."
+      },
+      {
+        "id": "settle-one",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "So do the two disagree? Not necessarily. They describe different ways of giving passages to a model. That is why \"how many passages are best?\" has no single answer.",
+          "A better question names its conditions: for this model, this kind of question and this way of building the prompt, where does adding a passage begin to hurt? And does that point move when models get better at reading long texts? You could measure it by adding passages that do not help, a few at a time, and moving the right one from the beginning to the middle to the end."
+        ]
+      },
+      {
+        "id": "try-position",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "You suspect that your model overlooks passages in the middle of the prompt. Plan a small experiment. What do you change, what stays the same, and which result would show that you are wrong?",
+        "hint": "Only one thing should move.",
+        "answer": "Take questions with one right passage and nine others. Keep all ten passages and change only the place of the right one: first, fifth, last. If the answers are equally good in all three places, the suspicion is wrong for this model.",
+        "why": "Because the text is the same each time, any difference must come from the place."
+      },
+      {
+        "id": "q-two",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Second question: whom should it believe?",
+        "sentences": [
+          "In lesson 6 the passage said \"No\", the model's training said \"Yes\", and the passage won. That was good, because the passage was right.",
+          "Now suppose the page is out of date and the model knows better. Or the found page comes from a prankster. Should the model still obey?"
+        ]
+      },
+      {
+        "id": "conflict",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2508.15253",
+        "title": "Conflict-Aware Soft Prompting for Retrieval-Augmented Generation",
+        "year": 2025,
+        "quote": "However, when the retrieved context contradicts the LLM’s internal knowledge, it causes a critical vulnerability: the challenge of resolving the conflict between incorrect external context and correct internal knowledge, known as context-memory conflict.",
+        "shown_quote": "However, when the retrieved context contradicts the LLM’s internal knowledge, it causes a critical vulnerability: the challenge of resolving the conflict between incorrect external context and correct internal knowledge, known as context-memory conflict.",
+        "says": [
+          "Retrieved context can contradict the internal knowledge of the LLM.",
+          "The challenge is to resolve the conflict between incorrect external context and correct internal knowledge."
+        ],
+        "plain": [
+          "\"Internal knowledge\" is the parametric memory of lesson 7, and \"external context\" is what the search brought.",
+          "A \"vulnerability\" is a weak spot, a place where things can go badly wrong."
+        ],
+        "matters": "We introduced RAG to correct what the model believes. Here the model is right and the passage is wrong. One fixed rule, such as \"always trust the passage\", fails in one of the two cases.",
+        "connects": "It is the other side of our headphones: there the passage was right and the model was wrong.",
+        "limits": null
+      },
+      {
+        "id": "settle-two",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "What would help? You would need cases of both kinds: some where the passage is wrong and some where the memory is wrong. A method counts as progress only if it does well on both. If you test only one kind, a system that always trusts one side looks perfect.",
+          "There is a harder part behind it. For our shop, only the shop can say which page holds. No model can work that out from the text alone."
+        ]
+      },
+      {
+        "id": "try-one-sided",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "A paper presents a method that makes a model ignore wrong passages. In the test, all passages contain mistakes, and the method does very well. What would you ask the authors?",
+        "hint": "Which very simple system would do just as well on this test?",
+        "answer": "How does it do when the passages are right and the model is wrong? A system that ignores every passage would pass their test and would be no RAG system at all.",
+        "why": "A test has to contain the case in which the new behaviour does harm."
+      },
+      {
+        "id": "q-three",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Third question: is the source really the source?",
+        "sentences": [
+          "In lesson 6 we asked the model to name its passage. A named source makes an answer look solid. But does the passage really say it?"
+        ]
+      },
+      {
+        "id": "support",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "quote": "While our method shows significant improvements in terms of performance, factuality, and citation accuracy, it can still generate outputs that are not fully supported by the citations.",
+        "shown_quote": "While our method shows significant improvements in terms of performance, factuality, and citation accuracy, it can still generate outputs that are not fully supported by the citations.",
+        "says": [
+          "The method shows improvements in factuality and citation accuracy.",
+          "It can still generate outputs that are not fully supported by the citations."
+        ],
+        "plain": [
+          "\"Citation accuracy\" asks whether the named source backs the statement.",
+          "These authors trained a model to check its own work while it writes. They say themselves that it does not always succeed."
+        ],
+        "matters": "It is a frank statement by people who worked on just this problem. An improvement is not a solution.",
+        "connects": "It is the made-up exchange for another colour, which might carry a neat little \"Passage 1\" behind it.",
+        "limits": null
+      },
+      {
+        "id": "settle-three",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Checking by hand works for a hundred answers and not for a million. So people let another language model do the checking. Then a new question appears: who checks the program that checks? You can compare its verdicts with those of careful people on the same answers, and look especially at the cases in which they differ."
+        ]
+      },
+      {
+        "id": "try-hope",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "read_the_paper",
+        "question": "Compare the two halves of the last quote. A company quotes only the first half in its advertising. What does the reader miss, and which word in the second half matters most?",
+        "hint": "Look for a small word that limits the claim.",
+        "answer": "The reader misses that unsupported statements still occur. The word \"fully\" matters: an output can be partly supported, and that is the kind of mistake people overlook most easily.",
+        "why": "Limits are often in the second half of the sentence. Read to the full stop before you use a claim."
+      },
+      {
+        "id": "own",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Making a question of your own",
+        "sentences": [
+          "You can use the same steps for a question of your own."
+        ]
+      },
+      {
+        "id": "steps",
+        "layer": "core",
+        "kind": "steps",
+        "sentences": [
+          "Start from something that surprised you, or that a paper only suspects.",
+          "Say it as a claim that could turn out to be false, with its conditions: which model, which documents, which questions.",
+          "Find out what others have measured, and what they kept the same.",
+          "Choose one thing to change.",
+          "Write down before you start which result would change your mind."
+        ]
+      },
+      {
+        "id": "three",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "Question",
+          "What we have",
+          "What would help"
+        ],
+        "rows": [
+          [
+            "How much should the model read?",
+            "Findings that depend on the system",
+            "Tests that add passages and move the right one"
+          ],
+          [
+            "Whom should it believe?",
+            "Methods for one side of the conflict",
+            "Tests with wrong passages and with wrong memories"
+          ],
+          [
+            "Is the source really the source?",
+            "Improvements that are not complete",
+            "Checkers that have themselves been checked"
+          ]
+        ]
+      },
+      {
+        "id": "long-context",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "Models can soon read whole libraries at once, so all of this will go away.",
+        "tempting": "The amount of text a model can take in has grown quickly.",
+        "truth": "It might change some answers, and nobody knows yet how far. Reading everything for every question costs time and money. And a larger prompt does not decide which of two contradicting pages is right."
+      },
+      {
+        "id": "try-vague",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "Turn this vague question into one that could be worked on: Does RAG stop hallucinations?",
+        "hint": "Name the documents, the kind of question, what you change and what you measure.",
+        "answer": "For example: on questions that our handbook does not answer, how often does the system give an answer anyway, with and without the instruction to say so?",
+        "why": "The new question names a situation, one change and something to count. You can also imagine a result that would surprise you."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now name open questions about RAG and say what evidence would bring an answer closer.",
+          "Two questions to carry into every paper from here on. What do the authors know, and what do they only hope? And what would you try next?",
+          "You began with a pair of headphones and a friendly wrong answer. You can now open the paper that introduced RAG, find your way through its formula and its results, and disagree with it where it leaves room. Go slowly. Everyone does."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "open problem",
+        "meaning": "A question that published work has not settled, although one can say what an answer would look like."
+      }
+    ]
+  }
+}

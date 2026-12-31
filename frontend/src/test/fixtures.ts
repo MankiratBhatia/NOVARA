@@ -44,6 +44,8 @@ import healthWorkerStopped from "../../fixtures/api/health-worker-stopped.json";
 import invalidVersion from "../../fixtures/api/invalid-version.json";
 import landscapeNotFound from "../../fixtures/api/landscape-not-found.json";
 import paperInvalidId from "../../fixtures/api/paper-invalid-id.json";
+import journeys from "../../fixtures/api/journeys.json";
+import journeysNone from "../../fixtures/api/journeys-none.json";
 import topics from "../../fixtures/api/topics.json";
 import courseNotFound from "../../fixtures/api/course-not-found.json";
 import courseUnavailable from "../../fixtures/api/course-unavailable.json";
@@ -66,6 +68,8 @@ export const recorded = {
   healthWorkerStopped,
   healthLlmFixtures,
   topics,
+  journeys,
+  journeysNone,
   landscapeNotFound,
   invalidVersion,
   paperInvalidId,
@@ -87,6 +91,12 @@ const paperFiles = import.meta.glob<Recorded>("../../fixtures/api/papers/*.json"
   import: "default",
 });
 
+/** The beginner's courses: `journey-<slug>` and `journey-<slug>-<lesson id>`. */
+const journeyFiles = import.meta.glob<Recorded>("../../fixtures/api/journeys/*.json", {
+  eager: true,
+  import: "default",
+});
+
 function byName(files: Record<string, Recorded>): Map<string, Recorded> {
   return new Map(Object.values(files).map((r) => [r.name, r]));
 }
@@ -94,6 +104,7 @@ function byName(files: Record<string, Recorded>): Map<string, Recorded> {
 export const reading = {
   landscapes: byName(landscapeFiles),
   papers: byName(paperFiles),
+  journeys: byName(journeyFiles),
 };
 
 function named(map: Map<string, Recorded>, name: string): Recorded {
@@ -105,6 +116,11 @@ function named(map: Map<string, Recorded>, name: string): Recorded {
 /** `landscape-<slug>`, `graph-<slug>` or `course-<slug>`. */
 export function landscapeRecording(kind: "landscape" | "graph" | "course", slug: string): Recorded {
   return named(reading.landscapes, `${kind}-${slug}`);
+}
+
+/** A beginner's course's recorded contents, or one of its lessons. */
+export function journeyRecording(slug: string, lessonId?: string): Recorded {
+  return named(reading.journeys, `journey-${slug}${lessonId === undefined ? "" : `-${lessonId}`}`);
 }
 
 /** The recorded `GET /api/papers/<id>`. */
@@ -155,6 +171,7 @@ export const allRecorded: Recorded[] = [
   ...Object.values(build),
   ...reading.landscapes.values(),
   ...reading.papers.values(),
+  ...reading.journeys.values(),
 ];
 
 /**

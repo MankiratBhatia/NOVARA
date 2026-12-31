@@ -261,7 +261,7 @@ describe("Atlas: storage refused", () => {
       });
     try {
       const user = userEvent.setup();
-      const first = renderRoute("/l/transformers");
+      const first = renderRoute("/l/transformers?lesson=word-order");
       await screen.findByRole("article");
       await user.click(screen.getByRole("button", { name: "Lesson done" }));
       first.unmount();

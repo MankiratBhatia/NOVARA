@@ -37,5 +37,8 @@ def test_every_api_path_is_in_the_schema() -> None:
         "/api/courses/{slug}",
         "/api/courses/{slug}/lessons/{scope}/{lesson_id}",
         "/api/concepts/{slug}",
+        "/api/journeys",
+        "/api/journeys/{slug}",
+        "/api/journeys/{slug}/lessons/{lesson_id}",
         "/api/papers/{arxiv_id}/passages/{passage_id}",
     } <= paths

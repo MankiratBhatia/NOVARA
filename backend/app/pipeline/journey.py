@@ -3,26 +3,41 @@
 A journey lives in files, `<root>/<topic>/plan.yaml` and `<root>/<topic>/lessons/<id>.yaml`,
 whether a development session or a model wrote it, so it needs no table and no migration. The
 same checks run on both. Stored passages give each lesson its quotes; founding papers come first.
+
+`JourneyShelf` is what the API reads: a journey is checked against the stored papers before any of
+it is served, and a lesson with a serious fault is held back.
 """
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import structlog
 import yaml
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.learn.journey.author import Author, Outcome, split_lesson
 from app.learn.journey.brief import choose_passages, lesson_brief, ref
 from app.learn.journey.checks import Fault, lesson_faults, plan_faults
-from app.learn.journey.models import JourneyLesson, JourneyPlan
+from app.learn.journey.models import ID, JourneyLesson, JourneyPlan
+from app.learn.journey.view import (
+    JourneyDTO,
+    JourneyLessonDTO,
+    SourcePaper,
+    journey_view,
+    lesson_view,
+)
 from app.learn.verify import Detector, PassageFacts, VerifyScope, build_name_lists
 from app.pipeline.course_inputs import StoredPaper, load_papers
 from app.storage.models import Passage, Source
+
+log = structlog.get_logger(__name__)
 
 
 def _read(path: Path) -> Any:
@@ -55,6 +70,18 @@ class JourneyWorld:
 
     def titles(self) -> dict[str, str]:
         return {pid: p.facts.title for pid, p in self.papers.items()}
+
+    def sources(self) -> dict[str, SourcePaper]:
+        """The paper of every passage, by the name a research block uses for the passage."""
+        return {
+            ref(passage): SourcePaper(
+                pid,
+                paper.facts.title,
+                None if (day := paper.metadata.published_on) is None else day.year,
+            )
+            for pid, paper in self.papers.items()
+            for passage in paper.passages
+        }
 
     def passages(self, plan: JourneyPlan, lesson_id: str) -> list[PassageFacts]:
         return choose_passages(plan, lesson_id, {k: p.passages for k, p in self.papers.items()})
@@ -134,3 +161,88 @@ async def write_journey(
         if done is not None:
             done(lesson_id, outcome)
     return run
+
+
+# ------------------------------------------------------------------------------ serving
+@dataclass(frozen=True)
+class ServedJourney:
+    outline: JourneyDTO
+    lessons: Mapping[str, JourneyLessonDTO]
+
+
+def serve_journey(session: Session, root: Path, topic: str) -> ServedJourney:
+    """The journey's lessons that pass every check against the stored papers. Raises when the
+    plan or a file cannot be read, or when its papers are not stored: nothing is served then."""
+    plan = load_plan(root, topic)
+    faults = plan_faults(plan)
+    if plan.topic != topic or faults:
+        raise ValueError(f"the plan of {topic} has faults")
+    world = open_world(session, plan, [])
+    ready: dict[str, JourneyLesson] = {}
+    for lesson_id, lesson in load_lessons(root, plan).items():
+        serious = [f.rule for f in world.check(plan, lesson) if f.severity == "serious"]
+        if serious:
+            log.warning("journey_lesson_held_back", topic=topic, lesson=lesson_id, rules=serious)
+        else:
+            ready[lesson_id] = lesson
+    if not ready:
+        raise ValueError(f"no lesson of {topic} is ready")
+    outline = journey_view(plan, ready)
+    sources = world.sources()
+    return ServedJourney(
+        outline, {x.id: lesson_view(plan, ready[x.id], x, sources) for x in outline.lessons}
+    )
+
+
+class JourneyShelf:
+    """The journeys of one folder, each checked on first use and kept until its files change.
+
+    The check takes seconds and stored passages do not change, so it is not repeated per request.
+    A journey that could not be served is not remembered: its papers may be stored later.
+    """
+
+    def __init__(self, root: Path) -> None:
+        self._root = root
+        self._kept: dict[str, tuple[object, ServedJourney]] = {}
+        self._lock = threading.Lock()
+
+    def topics(self) -> list[str]:
+        if not self._root.is_dir():
+            return []
+        return sorted(
+            p.parent.name for p in self._root.glob("*/plan.yaml") if ID.match(p.parent.name)
+        )
+
+    def get(self, session: Session, topic: str) -> ServedJourney | None:
+        # Only a folder that was found is read, so a requested name never becomes a path.
+        if topic not in self.topics():
+            return None
+        with self._lock:
+            files = sorted((self._root / topic).rglob("*.yaml"))
+            state = tuple((str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in files)
+            kept = self._kept.get(topic)
+            if kept is not None and kept[0] == state:
+                return kept[1]
+            try:
+                served = serve_journey(session, self._root, topic)
+            except (ValueError, KeyError, yaml.YAMLError, OSError) as exc:
+                # `ValueError` covers Pydantic's errors and the calculator's.
+                log.warning("journey_unavailable", topic=topic, error_type=type(exc).__name__)
+                return None
+            self._kept[topic] = (state, served)
+            return served
+
+    def warm(self, sessions: Callable[[], Session]) -> threading.Thread:
+        """Check every journey on a thread of its own, so that no reader waits for it."""
+
+        def run() -> None:
+            try:
+                with sessions() as session:
+                    for topic in self.topics():
+                        self.get(session, topic)
+            except SQLAlchemyError as exc:  # no database yet: the first request tries again
+                log.warning("journeys_not_warmed", error_type=type(exc).__name__)
+
+        thread = threading.Thread(target=run, name="journeys", daemon=True)
+        thread.start()
+        return thread

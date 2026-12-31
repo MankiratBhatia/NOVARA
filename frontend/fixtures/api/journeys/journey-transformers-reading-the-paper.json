@@ -1,0 +1,275 @@
+{
+  "name": "journey-transformers-reading-the-paper",
+  "recorded_at": "2026-12-31T07:58:03.620Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/journeys/transformers/lessons/reading-the-paper"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "transformers",
+    "lesson": {
+      "id": "reading-the-paper",
+      "number": 9,
+      "level": 3,
+      "title": "Reading the paper that introduced it",
+      "outcome": "Read the paper's results and its variations table and judge what they support."
+    },
+    "blocks": [
+      {
+        "id": "question",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "You know how a Transformer works. Now put yourself in the place of a researcher who sees it for the first time. Why should you believe that it is any good?",
+          "This lesson reads two short pieces of evidence from the paper and asks what they really show."
+        ]
+      },
+      {
+        "id": "answer",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "A result has to answer two questions. Is the whole model better than what we had? And which of its parts deserve the credit?",
+          "A shared test answers the first. Changing one part at a time answers the second."
+        ]
+      },
+      {
+        "id": "unfair",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Is the whole model better?",
+        "sentences": [
+          "Suppose I translate ten sentences with my model and show you that they are good. You should not be impressed. I may have chosen easy sentences. I may have judged them kindly. And you do not know how another model would have done on them."
+        ]
+      },
+      {
+        "id": "test",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "A fair comparison needs the same sentences and the same way of scoring for everybody. Such a fixed test is called a benchmark.",
+          "For translation, the usual score is called BLEU. People translate the test sentences first. The score then measures how many short runs of words in the machine's translation also appear in theirs. A higher score means a closer match.",
+          "Think about what this rewards. A good translation that uses different words from the human one loses points. So the score is a useful stand-in for quality, and not quality itself."
+        ]
+      },
+      {
+        "id": "paper-result",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "1706.03762",
+        "title": "Attention Is All You Need",
+        "year": 2017,
+        "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than $2.0$ BLEU, establishing a new state-of-the-art BLEU score of $28.4$.",
+        "shown_quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+        "says": [
+          "On the WMT 2014 English-to-German task, the big model outperforms the best previously reported models by more than 2.0 BLEU.",
+          "It reaches a BLEU score of 28.4."
+        ],
+        "plain": [
+          "The name before \"English-to-German\" is the name of the benchmark. \"State-of-the-art\" means the best reported so far.",
+          "An \"ensemble\" is several models that answer together. It usually does better than one alone, so beating ensembles with a single model is the harder thing to do."
+        ],
+        "matters": "It is evidence for the first question. On this test the whole model beat what had been reported before.",
+        "connects": "It puts a measurement behind the bold step of lesson 2: attention can do the job without a running memory.",
+        "limits": "The passage is about the big version of the model on one pair of languages."
+      },
+      {
+        "id": "not-shown",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": null,
+        "sentences": [
+          "Now ask what this result does not show.",
+          "It does not show why the model is better. The new model differs from the old ones in many ways at once: attention only, several heads, position signals, its size, the way it was trained.",
+          "It is about translation between two languages. Whether it carries over to other tasks needs other tests."
+        ]
+      },
+      {
+        "id": "try-new-test",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "scenario",
+        "question": "A company announces that its model beats all others on a benchmark. Later it turns out that the test sentences had been part of the training text. Why does this spoil the comparison, even though the score was measured correctly?",
+        "hint": "What is the test meant to tell you about sentences the model has never seen?",
+        "answer": "The model may simply have remembered the answers. The score then says little about new sentences, and the comparison with models that had not seen them is unfair.",
+        "why": "A benchmark stands for all the texts you have not tested. It can only do so if the model has not met the test before."
+      },
+      {
+        "id": "vary",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Which part deserves the credit?",
+        "sentences": [
+          "Now the second question: which parts deserve the credit?",
+          "Imagine a soup that everyone likes, made with ten ingredients. To learn whether the thyme matters, you cook it again without thyme and change nothing else.",
+          "Researchers do the same. They change or remove one part, train the model again, and measure on the same test. This is called an ablation.",
+          "The rule that makes it work: one change at a time. If you leave out the thyme and also cook it longer, the taste tells you nothing about thyme."
+        ]
+      },
+      {
+        "id": "paper-heads",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "1706.03762",
+        "title": "Attention Is All You Need",
+        "year": 2017,
+        "quote": "While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.",
+        "shown_quote": "While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.",
+        "says": [
+          "A single head is 0.9 BLEU worse than the best setting.",
+          "Quality also drops off with too many heads."
+        ],
+        "plain": [
+          "Everything was kept the same except how the work was divided among heads.",
+          "One head was too few. Beyond some number, more heads made it worse again."
+        ],
+        "matters": "It turns an argument into evidence. The last lesson gave a reason why several heads should help. Here somebody checked, and found the limit as well.",
+        "connects": "It answers the misunderstanding from the last lesson, that more heads are always better.",
+        "limits": "The authors kept the amount of computation constant while they varied the number of heads."
+      },
+      {
+        "id": "paper-position",
+        "layer": "core",
+        "kind": "paper",
+        "paper_id": "1706.03762",
+        "title": "Attention Is All You Need",
+        "year": 2017,
+        "quote": "In row (E) we replace our sinusoidal positional encoding with learned positional embeddings [9], and observe nearly identical results to the base model.",
+        "shown_quote": "In row (E) we replace our sinusoidal positional encoding with learned positional embeddings [9], and observe nearly identical results to the base model.",
+        "says": [
+          "The fixed position signals were replaced with learned ones.",
+          "The results were nearly identical to those of the base model."
+        ],
+        "plain": [
+          "The \"base model\" is the version everything else is compared with.",
+          "You have met this result in lesson 4. This time, look at the method and not at the answer: one part was swapped, the rest stayed."
+        ],
+        "matters": "A result of \"no difference\" is worth reporting. It tells others that they may choose freely here.",
+        "connects": "It is the experiment behind \"fixed or learned?\" in lesson 4.",
+        "limits": "The passage compares two kinds of signal, so it does not say what happens with no signal at all."
+      },
+      {
+        "id": "evidence",
+        "layer": "core",
+        "kind": "comparison",
+        "header": [
+          "Question",
+          "Kind of evidence",
+          "What it cannot tell you"
+        ],
+        "rows": [
+          [
+            "Is the whole model better?",
+            "A benchmark, the same for all models",
+            "Which part made the difference"
+          ],
+          [
+            "Does this part matter?",
+            "An ablation, one change at a time",
+            "Whether the part would matter in a different model"
+          ],
+          [
+            "Does it work elsewhere?",
+            "Tests on other tasks",
+            "Whether it works on a task nobody has tried"
+          ]
+        ]
+      },
+      {
+        "id": "method",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "A way to read results",
+        "sentences": [
+          "When you read a results section, you can go through it in this order."
+        ]
+      },
+      {
+        "id": "reading",
+        "layer": "core",
+        "kind": "steps",
+        "sentences": [
+          "Find the claim. Write it in one sentence, with its condition.",
+          "Find the comparison. What is it compared with, and was that given a fair chance?",
+          "Find the test. What does the score reward, and what does it miss?",
+          "Find what changed. If more than one thing changed, the result cannot say which one mattered.",
+          "Ask how big the difference is, and whether it might vanish if the same model were trained again from another random start.",
+          "Write down what you would still want to know."
+        ]
+      },
+      {
+        "id": "small-diff",
+        "layer": "core",
+        "kind": "misconception",
+        "belief": "A higher number in the table means a better model.",
+        "tempting": "Tables are sorted that way, and the best number is printed in bold.",
+        "truth": "It means a higher score on this test, in this run. A small difference can come from chance, because training starts from random numbers. A large one can come from a bigger model or more training and not from the new idea."
+      },
+      {
+        "id": "try-two-changes",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "spot_the_error",
+        "question": "A paper removes the small network from every layer. To keep the model the same size, it also adds more layers. The score hardly changes, and the authors conclude that the small network is useless. What is wrong with this conclusion?",
+        "hint": "How many things were changed?",
+        "answer": "Two things changed at once. The missing network may have cost quality, and the extra layers may have made up for it.",
+        "why": "To judge the small network alone they would also have to test the other combinations, such as more layers with the network kept."
+      },
+      {
+        "id": "try-design",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "apply",
+        "question": "You want to know whether the residual connections of lesson 5 matter. Describe an experiment: what do you change, what do you keep, what do you measure, and which result would show that they do matter?",
+        "hint": "Think of the soup. One change, everything else the same.",
+        "answer": "Train the same model twice on the same text for the same time, once with the connections and once without. Measure both on the same benchmark. A clearly lower score without them, ideally again when you repeat it from other random starts, would show that they matter in this model.",
+        "why": "Only one thing differs, so a difference in the score can be put down to it. Repeating it guards against chance."
+      },
+      {
+        "id": "try-read",
+        "layer": "core",
+        "kind": "exercise",
+        "type": "read_the_paper",
+        "question": "Read the quote about heads again. Which of these does it support? First: several heads are better than one in this model. Second: eight heads are the best choice for every Transformer.",
+        "hint": "What was varied, and in which model?",
+        "answer": "It supports the first. It does not support the second, because it was measured for one model on one task, and the sentence speaks only of \"the best setting\" there.",
+        "why": "A result belongs to the conditions under which it was measured. To claim more you need more tests."
+      },
+      {
+        "id": "close",
+        "layer": "core",
+        "kind": "prose",
+        "role": "explanation",
+        "heading": "Where you are now",
+        "sentences": [
+          "You can now read a results table and say what it supports and what it leaves open.",
+          "Two questions to carry into any paper. Which single change explains this difference? And what would have convinced the authors that they were wrong?",
+          "The last lesson looks at questions that nobody has settled yet."
+        ]
+      }
+    ],
+    "terms": [
+      {
+        "label": "benchmark",
+        "meaning": "A fixed test with a fixed way of scoring, so that different models can be compared. BLEU is the usual score for translation."
+      },
+      {
+        "label": "ablation",
+        "meaning": "Changing or removing one part of a model and measuring again, to see what that part contributed."
+      }
+    ]
+  }
+}
