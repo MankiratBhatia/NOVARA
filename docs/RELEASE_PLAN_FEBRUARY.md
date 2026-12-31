@@ -102,8 +102,8 @@ on 8 January. **No new feature starts after 23 January.**
 | N3 One live build of a new topic, with one retry | about $0.20 | $0.40 |
 | N3-sonnet Two lessons by Sonnet (approved 31 December; takes N5's share) | $0.43 spent | $1.20 |
 | N5 Ready-made courses, written in development sessions | $0 | $0 |
-| N6 One live build through the own-key route (raised by $0.10 on 31 December) | $0.28 spent | $0.50 |
-| Reserve, used only with a new yes | | $0.93 |
+| N6 One live build through the own-key route (raised by $0.15 on 31 December) | $0.35 spent | $0.55 |
+| Reserve, used only with a new yes | | $0.88 |
 | **Total** | **about $1.75** | **$3.93** |
 
 - **Measured:** reading a topic's papers for the map has cost $0.03 to $0.05 (`llm_calls`, November).
@@ -183,7 +183,15 @@ the database). **The route works; no course was published.**
   were not written. The writer gets one correction for each lesson: here it removed the five old faults and made four
   new ones. The correction it wrote in the first run would pass today.
 - **Since then the writer may correct a lesson a second time** when it still breaks a check (the owner's decision, 31
-  December). Tested without a model; whether it is enough for a real course is **not known** until the next build.
+  December).
+- **The third run, 31 December** (at most $0.25): 5 minutes, **$0.07**, and **still no course**. Six of the eight lessons now
+  pass. The second correction left one of the third lesson's four faults, so the eighth lesson was not written. Two
+  defects of ours were found; **neither is fixed yet**:
+  - *The message, not the lesson plan:* the plan gives "raw score" as another name of "logit". The writer had removed
+    "logit" and kept "raw score", and was told only "uses logit before it is explained". With those two words
+    replaced, the lesson passes every check.
+  - *Paid twice:* a lesson whose first reply could not be read, and was repaired, is asked for again when a build is
+    continued ($0.04 of this run). The page tells visitors that what was written is not paid for twice.
 - This is one build on one topic. It says nothing about how good the lessons are.
 
 Known limits:
