@@ -22,6 +22,7 @@ export type Landscape = Schemas["LandscapeDTO"];
 export type LandscapePaper = Schemas["LandscapePaperDTO"];
 export type Theme = Schemas["ThemeDTO"];
 export type TimelineBucket = Schemas["TimelineBucketDTO"];
+export type OpenProblem = Schemas["OpenProblemDTO"];
 export type Graph = Schemas["GraphDTO"];
 export type GraphEvidence = Schemas["GraphEvidenceDTO"];
 export type LinkEvidence = Schemas["LinkEvidenceDTO"];

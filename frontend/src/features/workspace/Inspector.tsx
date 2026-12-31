@@ -70,12 +70,21 @@ function describe(
   }
 }
 
+/** What the open problems quote from this paper, as stored. */
+function problemQuotes(model: LandscapeModel | undefined, arxivId: string): string[] {
+  return (model?.doc.open_problems ?? [])
+    .flatMap((p) => p.members)
+    .filter((m) => m.paper_id === arxivId)
+    .map((m) => m.quote);
+}
+
 function Body({
   slug,
   version,
   selection,
   model,
   graph,
+  markProblems,
   select,
   onClose,
   closeRef,
@@ -85,6 +94,7 @@ function Body({
   selection: Selection;
   model: LandscapeModel | undefined;
   graph: GraphModel | undefined;
+  markProblems: boolean;
   select: (selection: Selection) => void;
   onClose: () => void;
   closeRef?: React.Ref<HTMLButtonElement>;
@@ -113,6 +123,7 @@ function Body({
           version={version}
           arxivId={selection.arxivId}
           span={selection.span ?? null}
+          problems={markProblems ? problemQuotes(model, selection.arxivId) : []}
           graph={graph}
           select={select}
         />
@@ -146,6 +157,7 @@ export function Inspector({
   select,
   model,
   graph,
+  markProblems = false,
   variant = "pane",
 }: {
   slug: string;
@@ -157,6 +169,8 @@ export function Inspector({
   select: (selection: Selection) => void;
   model?: LandscapeModel;
   graph?: GraphModel;
+  /** Highlights the words listed under Open problems in a paper's abstract. */
+  markProblems?: boolean;
   variant?: "pane" | "sheet";
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -215,6 +229,7 @@ export function Inspector({
             selection={selection}
             model={model}
             graph={graph}
+            markProblems={markProblems}
             select={select}
             onClose={onClose}
             closeRef={closeRef}
@@ -235,6 +250,7 @@ export function Inspector({
         selection={selection}
         model={model}
         graph={graph}
+        markProblems={markProblems}
         select={select}
         onClose={onClose}
         closeRef={closeRef}

@@ -6,7 +6,7 @@ import { a11yViolations, expect, recordedBody, test } from "./fixtures.ts";
 type Landscape = components["schemas"]["LandscapeDTO"];
 type Topic = components["schemas"]["TopicSummary"];
 
-/** Overview, Papers and Map on recorded responses, in the built app under its CSP. */
+/** The analysis screens on recorded responses, in the built app under its CSP. */
 const SLUGS = recordedBody<Topic[]>("GET /api/topics").map((t) => t.slug);
 const doc = (slug: string) => recordedBody<Landscape>(`GET /api/landscapes/${slug}`);
 
@@ -19,11 +19,15 @@ async function sidewaysOverflow(page: Page): Promise<number> {
 const LENSES = [
   ["overview", (p: Page) => p.getByRole("region", { name: "Summary" })],
   ["papers", (p: Page) => p.getByRole("table")],
+  ["themes", (p: Page) => p.getByRole("heading", { level: 4, name: "Papers" }).first()],
+  ["timeline", (p: Page) => p.getByRole("figure", { name: "Papers by year" })],
+  ["problems", (p: Page) => p.locator("blockquote").first()],
+  ["coverage", (p: Page) => p.getByRole("region", { name: "What this map leaves out" })],
   ["map?view=list", (p: Page) => p.getByRole("region", { name: "Concepts and their papers" })],
   ["map?view=drawing", (p: Page) => p.getByRole("img", { name: /^Drawing of/ })],
 ] as const;
 
-test.describe("Overview, Papers and Map", () => {
+test.describe("The analysis screens", () => {
   for (const slug of SLUGS) {
     test(`${slug}: every screen renders, accessible in both themes, no sideways scroll`, async ({
       page,
@@ -82,6 +86,24 @@ test.describe("Overview, Papers and Map", () => {
     const theme = doc("rag").themes.find((t) => t.rank === 1);
     expect(paper?.theme_id).toBe(theme?.id);
     await expect(page.getByRole("heading", { level: 2, name: paper?.title })).toBeVisible();
+    expect(guard.errors).toEqual([]);
+  });
+
+  test("an open problem leads to its words in the paper's abstract", async ({ page, guard }) => {
+    const problem = doc("rag").open_problems[0];
+    if (problem === undefined) throw new Error("rag has no open problem");
+    const { quote, paper_id } = problem.representative;
+    const title = doc("rag").papers.find((p) => p.paper_id === paper_id)?.title ?? "";
+    await page.goto("/l/rag/problems");
+    await page.getByRole("button", { name: title }).click();
+    const mark = page.locator("mark");
+    await expect(mark).toHaveText(quote);
+    await expect(mark).toBeInViewport();
+    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      expect(await a11yViolations(page), colorScheme).toEqual([]);
+    }
     expect(guard.errors).toEqual([]);
   });
 

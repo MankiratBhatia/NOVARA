@@ -54,6 +54,12 @@ redesign is the **last step**: it starts when the application and its courses wo
 (N7). Until then screens are built to work, in plain styling. The guide reader of N4 is done for the RAG and
 Transformers journeys; Overview, Papers and the Map (drawing and list) were built the same day, on stored data, and
 each link between a paper and a concept shows the paper's sentence it was read from.
+Themes, Timeline, Open problems and Coverage followed the same evening. Tour and Matrix are not built and are in no step
+of this plan.
+
+**Found while building them: the stored Transformers map has papers that do not belong.** `0908.2901` is about electrical
+power transformers and `2408.04040` about abstract transformers in program analysis, and "Attention Is All You Need" is
+missing. The course is not affected. To be corrected before the launch; the change to the stored map needs the owner's yes.
 
 ## 3. Work by date
 

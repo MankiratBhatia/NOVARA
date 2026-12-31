@@ -12,10 +12,14 @@ import { rememberOpened } from "../../lib/recent";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { SignatureStrip } from "../../visuals/charts";
 import { LearnLens } from "../learn/LearnLens";
+import { CoverageLens } from "../lenses/CoverageLens";
 import type { LensProps } from "../lenses/lensProps";
 import { MapLens } from "../lenses/MapLens";
 import { OverviewLens } from "../lenses/OverviewLens";
 import { PapersLens } from "../lenses/PapersLens";
+import { ProblemsLens } from "../lenses/ProblemsLens";
+import { ThemesLens } from "../lenses/ThemesLens";
+import { TimelineLens } from "../lenses/TimelineLens";
 import { Inspector } from "./Inspector";
 import { LENS_INFO, STAGE_NAMES } from "./lenses";
 import { LensRail } from "./LensRail";
@@ -27,7 +31,11 @@ import type { Lens } from "./workspaceUrl";
 const DOCUMENT_LENSES: Partial<Record<Lens, ComponentType<LensProps>>> = {
   overview: OverviewLens,
   map: MapLens,
+  themes: ThemesLens,
+  timeline: TimelineLens,
   papers: PapersLens,
+  problems: ProblemsLens,
+  coverage: CoverageLens,
 };
 
 /**
@@ -209,6 +217,7 @@ export function WorkspaceLayout({
             select={view.select}
             model={model}
             graph={graph}
+            markProblems={lens === "problems"}
             variant={wide ? "pane" : "sheet"}
           />
         )}

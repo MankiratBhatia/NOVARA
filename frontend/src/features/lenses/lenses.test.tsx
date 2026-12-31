@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import type { GraphEvidence, Landscape, PaperDetail } from "../../api/types";
+import { timelineRows } from "../../data/timeline";
 import { landscapeRecording, paperRecording, recorded } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
 import { replay, server } from "../../test/server";
@@ -12,6 +13,13 @@ const docOf = (slug: string) => landscapeRecording("landscape", slug).body as La
 const rag = docOf("rag");
 const byRank = [...rag.papers].sort((a, b) => a.rank - b.rank);
 const lens = async (name: string) => await screen.findByRole("region", { name });
+
+/** The canvas itself: on Themes, the rail's list of themes is a region of the same name. */
+const canvasOf = async (name: string) => {
+  const [region] = (await screen.findAllByRole("region", { name })).filter((r) => r.id === "lens");
+  if (region === undefined) throw new Error(`no ${name} screen`);
+  return region;
+};
 
 const WIDTH = window.innerWidth;
 afterEach(() => {
@@ -180,6 +188,205 @@ describe("Map", () => {
     const kinds = screen.getByRole("group", { name: "Concepts shown" });
     await user.click(within(kinds).getByRole("button", { name: "Methods" }));
     expect(screen.getByText("40 papers and 10 concepts")).toBeVisible();
+  });
+});
+
+describe("Themes", () => {
+  it.each(SLUGS)("%s: lists every theme with all its papers", async (slug) => {
+    const doc = docOf(slug);
+    renderRoute(`/l/${slug}/themes`);
+    const canvas = await canvasOf("Themes");
+    for (const theme of doc.themes) {
+      const group = await within(canvas).findByRole("region", { name: theme.title });
+      for (const id of theme.paper_ids) {
+        const title = doc.papers.find((p) => p.paper_id === id)?.title ?? "";
+        expect(within(group).getByRole("button", { name: title })).toBeInTheDocument();
+      }
+      for (const label of theme.concept_labels) expect(group).toHaveTextContent(label);
+    }
+    // Every recorded name is made by rule, and the screen says so.
+    expect(canvas).toHaveTextContent("No model wrote the names.");
+  });
+
+  it("keeps one year's papers, and says when a theme has none", async () => {
+    renderRoute("/l/rag/themes?year=2022");
+    const canvas = await canvasOf("Themes");
+    await within(canvas).findAllByRole("heading", { name: "Papers from 2022" });
+    const only = rag.papers.filter((p) => p.year === 2022);
+    const shown = rag.papers.filter(
+      (p) => within(canvas).queryByRole("button", { name: p.title }) !== null,
+    );
+    expect(shown.map((p) => p.paper_id)).toEqual(only.map((p) => p.paper_id));
+    expect(within(canvas).getAllByText("None of its papers is from 2022.")).toHaveLength(
+      rag.themes.length - new Set(only.map((p) => p.theme_id)).size,
+    );
+  });
+
+  it("shows a model's own description, and says a model wrote it", async () => {
+    const recording = landscapeRecording("landscape", "rag");
+    const themes = rag.themes.map((t) => ({
+      ...t,
+      label_source: t.rank === 1 ? ("fallback" as const) : ("llm" as const),
+      fallback_basis: t.rank === 1 ? ("concepts" as const) : null,
+      description: `Description ${String(t.rank)}`,
+    }));
+    server.use(
+      http.get("*/api/landscapes/rag", () =>
+        replay({ ...recording, body: { ...rag, themes } satisfies Landscape }),
+      ),
+    );
+    renderRoute("/l/rag/themes");
+    expect(await screen.findByText("Description 2")).toBeVisible();
+    expect(screen.queryByText("Description 1")).not.toBeInTheDocument();
+    expect(screen.getByText(/A model wrote .*, except 1 name made by rule\./)).toBeVisible();
+  });
+});
+
+describe("Timeline", () => {
+  it.each(SLUGS)("%s: shows every year with papers, and what is new in it", async (slug) => {
+    const doc = docOf(slug);
+    renderRoute(`/l/${slug}/timeline`);
+    const canvas = await lens("Timeline");
+    for (const bucket of doc.timeline.filter((b) => b.count > 0)) {
+      const year = await within(canvas).findByRole("region", { name: String(bucket.year) });
+      const papers = `${String(bucket.count)} ${bucket.count === 1 ? "paper" : "papers"}`;
+      expect(
+        within(year).getByRole("link", { name: `${papers} from ${String(bucket.year)}` }),
+      ).toHaveAttribute("href", `/l/${slug}/papers?year=${String(bucket.year)}`);
+      for (const id of bucket.top_paper_ids) {
+        expect(year).toHaveTextContent(doc.papers.find((p) => p.paper_id === id)?.title ?? "?");
+      }
+      for (const { label } of bucket.new_concepts) {
+        expect(within(year).getByRole("button", { name: label })).toBeInTheDocument();
+      }
+    }
+    expect(canvas).toHaveTextContent("not everything published");
+    expect(canvas).toHaveTextContent("It may be much older than that.");
+  });
+
+  it("closes a run of years without a paper into one line, and never hides it", async () => {
+    renderRoute("/l/transformers/timeline");
+    expect(await screen.findByText("2010–2018: none of these papers")).toBeVisible();
+    expect(
+      timelineRows([2010, 2011, 2013].map((year) => ({ ...rag.timeline[0]!, year, count: 0 }))),
+    ).toHaveLength(1);
+  });
+
+  it("keeps the year in the address, and says when it has no paper", async () => {
+    const view = renderRoute("/l/rag/timeline?year=2024");
+    const canvas = await lens("Timeline");
+    expect(await within(canvas).findAllByRole("region")).toHaveLength(1);
+    view.unmount();
+    renderRoute("/l/rag/timeline?year=2023");
+    expect(await screen.findByText("None of these papers is from 2023.")).toBeVisible();
+  });
+});
+
+describe("Open problems", () => {
+  it.each(SLUGS)("%s: quotes each problem, and marks it in its paper's abstract", async (slug) => {
+    const user = userEvent.setup();
+    const doc = docOf(slug);
+    renderRoute(`/l/${slug}/problems`);
+    const canvas = await lens("Open problems");
+    for (const { text, representative } of doc.open_problems) {
+      expect(await within(canvas).findByText(`“${representative.quote}”`)).toBeVisible();
+      expect(canvas).toHaveTextContent(`The model’s wording: ${text}`);
+      const title = doc.papers.find((p) => p.paper_id === representative.paper_id)?.title ?? "";
+      await user.click(within(canvas).getByRole("button", { name: title }));
+      const inspector = await screen.findByRole("complementary", { name: "Inspector" });
+      const { paper } = paperRecording(representative.paper_id).body as PaperDetail;
+      await waitFor(() => {
+        expect(inspector.querySelector("mark")?.textContent).toBe(representative.quote);
+      });
+      expect(inspector).toHaveTextContent("the ones listed under Open problems");
+      expect(paper.abstract).toContain(representative.quote);
+      expect(inspector).toHaveTextContent(paper.abstract.replace(/\s+/g, " ").trim());
+    }
+  });
+
+  it("marks nothing in the same paper on another screen", async () => {
+    const id = rag.open_problems[0]?.representative.paper_id ?? "";
+    renderRoute(`/l/rag/papers?paper=${id}`);
+    const inspector = await screen.findByRole("complementary", { name: "Inspector" });
+    await within(inspector).findByText("Evidence: the abstract");
+    expect(inspector.querySelector("mark")).toBeNull();
+  });
+
+  it("shows every paper that names the same problem", async () => {
+    const recording = landscapeRecording("landscape", "rag");
+    const [first, second] = rag.open_problems;
+    if (first === undefined || second === undefined) throw new Error("rag needs two problems");
+    const both = { ...first, frequency: 2, members: [...first.members, ...second.members] };
+    server.use(
+      http.get("*/api/landscapes/rag", () =>
+        replay({ ...recording, body: { ...rag, open_problems: [both] } satisfies Landscape }),
+      ),
+    );
+    renderRoute("/l/rag/problems");
+    expect(await screen.findByText("Similar words, from 2 papers in all")).toBeVisible();
+    expect(screen.getByText(`“${second.representative.quote}”`)).toBeVisible();
+    expect(screen.getByText(/Problems that more papers name come first/)).toBeVisible();
+  });
+
+  it("says when there is none, for the map or for the year", async () => {
+    const view = renderRoute("/l/rag/problems?year=2022");
+    expect(
+      await screen.findByText("None of these problems comes from a paper of 2022."),
+    ).toBeVisible();
+    view.unmount();
+    const recording = landscapeRecording("landscape", "rag");
+    server.use(
+      http.get("*/api/landscapes/rag", () =>
+        replay({ ...recording, body: { ...rag, open_problems: [] } satisfies Landscape }),
+      ),
+    );
+    renderRoute("/l/rag/problems");
+    expect(await screen.findByText(/found no limitation stated/)).toBeVisible();
+  });
+});
+
+describe("Coverage", () => {
+  it.each(SLUGS)("%s: gives the document's own figures and what is left out", async (slug) => {
+    const doc = docOf(slug);
+    const numbers = doc.coverage?.numbers as Record<string, number>;
+    renderRoute(`/l/${slug}/coverage`);
+    const found = await screen.findByRole("region", { name: "From search to map" });
+    const figures = within(found)
+      .getAllByRole("listitem")
+      .map((li) => Number(li.firstElementChild?.textContent));
+    expect(figures).toEqual([
+      numbers.queries,
+      numbers.papers_found,
+      numbers.papers_ranked,
+      doc.papers.length,
+      doc.papers.filter((p) => p.usable).length,
+    ]);
+    const missing = screen.getByRole("region", { name: "What this map leaves out" });
+    expect(missing).toHaveTextContent("How often a paper is cited was not known.");
+    expect(screen.getByText(String(doc.coverage?.statement))).toBeVisible();
+
+    const unread = doc.papers.filter((p) => !p.usable);
+    const list = screen.queryByRole("region", { name: "On the map, but without facts" });
+    expect(list === null ? 0 : within(list).getAllByRole("button").length).toBe(unread.length);
+    for (const p of unread) expect(list).toHaveTextContent(p.title);
+  });
+
+  it("leaves out a figure the document does not give, and never shows rejected replies", async () => {
+    const recording = landscapeRecording("landscape", "rag");
+    const coverage = {
+      numbers: { queries: "four", papers_found: -1 },
+      labels: { themes: [{ raw: { title: "REJECTED" } }] },
+    };
+    server.use(
+      http.get("*/api/landscapes/rag", () =>
+        replay({ ...recording, body: { ...rag, coverage } satisfies Landscape }),
+      ),
+    );
+    renderRoute("/l/rag/coverage");
+    const found = await screen.findByRole("region", { name: "From search to map" });
+    expect(within(found).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByRole("region", { name: "The full record" })).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("REJECTED");
   });
 });
 

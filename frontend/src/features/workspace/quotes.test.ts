@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Course } from "../../api/types";
 import { slicePoints } from "../../lib/points";
-import { quotedInCourse } from "./quotes";
+import { markQuotes, quotedInCourse } from "./quotes";
 
 /** Abstract text with a math letter (outside the BMP: two UTF-16 units, one code point). */
 const ABSTRACT = "We study 𝒪(n) attention. It scales linearly.";
@@ -48,5 +48,25 @@ describe("quoted sentences", () => {
     expect(quotedInCourse(course, "2401.00001", span, "A different abstract altogether.")).toBe(
       false,
     );
+  });
+});
+
+describe("markQuotes", () => {
+  const cut = (text: string, quotes: string[]) =>
+    markQuotes(text, quotes).map((p) => (p.marked ? `[${p.text}]` : p.text));
+
+  it("marks exact words only, in order, and keeps the whole text", () => {
+    expect(cut("one two three four", ["four", "two"])).toEqual([
+      "one ",
+      "[two]",
+      " three ",
+      "[four]",
+    ]);
+    expect(cut("one two", ["Two", ""])).toEqual(["one two"]);
+    expect(cut("", ["a"])).toEqual([]);
+  });
+
+  it("marks words quoted twice, or inside another quote, once", () => {
+    expect(cut("a b c d", ["b c", "b", "c d", "b c"])).toEqual(["a ", "[b c]", " d"]);
   });
 });
