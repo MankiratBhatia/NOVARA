@@ -216,6 +216,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landscapes/{slug}/graph/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The sentence of the paper behind each link of the graph */
+        get: operations["get_graph_evidence_api_landscapes__slug__graph_evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landscapes/{slug}/papers": {
         parameters: {
             query?: never;
@@ -763,6 +780,11 @@ export interface components {
             target: string;
             /** Weight */
             weight: number;
+        };
+        /** GraphEvidenceDTO */
+        GraphEvidenceDTO: {
+            /** Links */
+            links: components["schemas"]["LinkEvidenceDTO"][];
         };
         /** GraphNodeDTO */
         GraphNodeDTO: {
@@ -1585,6 +1607,50 @@ export interface components {
              * @enum {string}
              */
             level: "beginner" | "intermediate" | "technical";
+        };
+        /**
+         * LinkEvidenceDTO
+         * @description One stored edge of the graph and what it was read from.
+         */
+        LinkEvidenceDTO: {
+            /**
+             * Read As
+             * @description The words extracted from the paper for this link.
+             */
+            read_as: string[];
+            /** Relation */
+            relation: string;
+            /**
+             * Sentences
+             * @description Empty when the link can no longer be matched to its sentence.
+             */
+            sentences: components["schemas"]["LinkSentenceDTO"][];
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+        };
+        /**
+         * LinkSentenceDTO
+         * @description A whole sentence of the paper's stored text, word for word. Offsets count characters
+         *     of the abstract (or title); `quote_*` is the part the link was read from.
+         */
+        LinkSentenceDTO: {
+            /** Char End */
+            char_end: number;
+            /** Char Start */
+            char_start: number;
+            /** Quote End */
+            quote_end: number;
+            /** Quote Start */
+            quote_start: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "abstract" | "title";
+            /** Text */
+            text: string;
         };
         /** MathDTO */
         MathDTO: {
@@ -3045,6 +3111,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_graph_evidence_api_landscapes__slug__graph_evidence_get: {
+        parameters: {
+            query?: {
+                /** @description A past version; default: current. */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphEvidenceDTO"];
                 };
             };
             /** @description Not Found */

@@ -56,7 +56,8 @@ export function WorkspaceLayout({
   const current = view.params.version === null || view.params.version === topic.version;
 
   // The current version is asked for without `?version`, so it shares one cache entry.
-  const doc = useQuery(landscapeQuery(slug, current ? null : view.params.version));
+  const version = current ? null : view.params.version;
+  const doc = useQuery(landscapeQuery(slug, version));
   const model = useMemo(
     () => (doc.data === undefined ? undefined : buildLandscapeModel(doc.data)),
     [doc.data],
@@ -202,6 +203,7 @@ export function WorkspaceLayout({
         {view.selection !== null && (
           <Inspector
             slug={slug}
+            version={version}
             selection={view.selection}
             onClose={view.closeInspector}
             select={view.select}

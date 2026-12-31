@@ -1,0 +1,177 @@
+{
+  "name": "evidence-text-to-motion-diffusion-model",
+  "recorded_at": "2026-12-31T08:46:57.915Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/text-to-motion-diffusion-model/graph/evidence"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "links": [
+      {
+        "source": "paper:2312.07133",
+        "target": "concept:307",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "LatentMan"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We strive to bridge this gap, and we introduce LatentMan, which leverages existing text-based motion diffusion models to generate diverse continuous motions to guide the T2I model.",
+            "char_start": 393,
+            "char_end": 573,
+            "quote_start": 440,
+            "quote_end": 449
+          }
+        ]
+      },
+      {
+        "source": "paper:2404.10685",
+        "target": "concept:303",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "TeSMo"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "We present TeSMo, a method for text-controlled scene-aware motion generation based on denoising diffusion models.",
+            "char_start": 0,
+            "char_end": 113,
+            "quote_start": 11,
+            "quote_end": 16
+          }
+        ]
+      },
+      {
+        "source": "paper:2509.25304",
+        "target": "concept:290",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "LUMA"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address this issue, we propose \\textbf{LUMA} (\\textit{\\textbf{L}ow-dimension \\textbf{U}nified \\textbf{M}otion \\textbf{A}lignment}), a text-to-motion diffusion model that incorporates dual-path anchoring to enhance semantic alignment.",
+            "char_start": 386,
+            "char_end": 622,
+            "quote_start": 428,
+            "quote_end": 432
+          }
+        ]
+      },
+      {
+        "source": "paper:2509.25304",
+        "target": "concept:294",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "text-to-motion generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "While current diffusion-based models, typically built on U-Net architectures, have shown promising results on the text-to-motion generation task, they still suffer from semantic misalignment and kinematic artifacts.",
+            "char_start": 0,
+            "char_end": 215,
+            "quote_start": 107,
+            "quote_end": 144
+          }
+        ]
+      },
+      {
+        "source": "paper:2509.25304",
+        "target": "concept:295",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "HumanML3D"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Experimental results on HumanML3D and KIT-ML demonstrate that LUMA achieves state-of-the-art performance, with FID scores of 0.035 and 0.123, respectively.",
+            "char_start": 1185,
+            "char_end": 1340,
+            "quote_start": 1185,
+            "quote_end": 1241
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.16135",
+        "target": "concept:294",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "text-to-motion generation"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address these issues, we propose the Motion-Adapter, a plug-and-play module that guides text-to-motion diffusion models in generating compound actions by computing decoupled cross-attention maps, which serve as structural masks during the denoising process.",
+            "char_start": 1045,
+            "char_end": 1305,
+            "quote_start": 1045,
+            "quote_end": 1167
+          }
+        ]
+      },
+      {
+        "source": "paper:2604.16135",
+        "target": "concept:301",
+        "relation": "INTRODUCES",
+        "read_as": [
+          "Motion-Adapter"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "To address these issues, we propose the Motion-Adapter, a plug-and-play module that guides text-to-motion diffusion models in generating compound actions by computing decoupled cross-attention maps, which serve as structural masks during the denoising process.",
+            "char_start": 1045,
+            "char_end": 1305,
+            "quote_start": 1085,
+            "quote_end": 1099
+          }
+        ]
+      },
+      {
+        "source": "paper:2605.13333",
+        "target": "concept:294",
+        "relation": "ADDRESSES",
+        "read_as": [
+          "text-to-motion generation"
+        ],
+        "sentences": [
+          {
+            "source": "title",
+            "text": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+            "char_start": 0,
+            "char_end": 78,
+            "quote_start": 0,
+            "quote_end": 78
+          }
+        ]
+      },
+      {
+        "source": "paper:2605.13333",
+        "target": "concept:295",
+        "relation": "EVALUATES_ON",
+        "read_as": [
+          "HumanML3D"
+        ],
+        "sentences": [
+          {
+            "source": "abstract",
+            "text": "Experiments on the HumanML3D and 100STYLE datasets show state-of-the-art stylization results, while achieving improved stylization for unseen styles.",
+            "char_start": 1128,
+            "char_end": 1277,
+            "quote_start": 1128,
+            "quote_end": 1220
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,4 +1,11 @@
-import { byRelation, relationWords, type Concept, type GraphModel } from "../../data/graphModel";
+import type { ReactNode } from "react";
+import {
+  byRelation,
+  relationWords,
+  type Concept,
+  type GraphModel,
+  type PaperLink,
+} from "../../data/graphModel";
 import type { LandscapeModel } from "../../data/landscapeModel";
 import type { Selection } from "../workspace/workspaceUrl";
 import { PaperList } from "./PaperList";
@@ -11,12 +18,15 @@ export function ConceptPapers({
   graph,
   selection,
   select,
+  under,
 }: {
   concept: Concept;
   model: LandscapeModel;
   graph: GraphModel;
   selection: Selection | null;
   select: (selection: Selection) => void;
+  /** Shown under a linked paper's title. */
+  under?: (link: PaperLink) => ReactNode;
 }) {
   return (
     <dl className="grid gap-2 text-sm">
@@ -29,6 +39,7 @@ export function ConceptPapers({
               model={model}
               selection={selection}
               select={select}
+              under={under && ((paperId) => under({ paperId, relation }))}
             />
           </dd>
         </div>

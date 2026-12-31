@@ -108,7 +108,7 @@ export function coursePaperIds(course: unknown): string[] {
 
 /**
  * The reading set of every stored landscape: `/api/topics` names them; for each, the document,
- * its graph and its course (fixtures/api/landscapes/), then every paper on the map or quoted by
+ * its graph, the sentences behind the graph's links and its course (fixtures/api/landscapes/), then every paper on the map or quoted by
  * the course (fixtures/api/papers/). GET only, like everything else here.
  */
 export function landscapeRecordings(slug: string): Record<string, string> {
@@ -116,6 +116,7 @@ export function landscapeRecordings(slug: string): Record<string, string> {
   return {
     [`landscape-${slug}`]: at,
     [`graph-${slug}`]: `${at}/graph`,
+    [`evidence-${slug}`]: `${at}/graph/evidence`,
     [`course-${slug}`]: `${at}/course`,
   };
 }

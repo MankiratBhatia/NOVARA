@@ -1,14 +1,6 @@
 import type { Course } from "../../api/types";
+import { slicePoints } from "../../lib/points";
 import type { Span } from "./workspaceUrl";
-
-/**
- * `text[start:end]` counted the way B0 counts its offsets: Python string indexes, which are code
- * points. JavaScript's `slice` counts UTF-16 units, so a character outside the Basic Multilingual
- * Plane (a math letter, an emoji) before the sentence would shift every offset by one.
- */
-export function slicePoints(text: string, start: number, end?: number): string {
-  return Array.from(text).slice(start, end).join("");
-}
 
 /**
  * Whether the course quotes exactly this sentence of this paper: the offsets match an evidence

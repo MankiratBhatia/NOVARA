@@ -75,6 +75,34 @@ class GraphDTO(_Frozen):
     meta: dict[str, Any] = Field(default_factory=dict)
 
 
+class LinkSentenceDTO(_Frozen):
+    """A whole sentence of the paper's stored text, word for word. Offsets count characters
+    of the abstract (or title); `quote_*` is the part the link was read from."""
+
+    source: Literal["abstract", "title"]
+    text: str
+    char_start: int
+    char_end: int
+    quote_start: int
+    quote_end: int
+
+
+class LinkEvidenceDTO(_Frozen):
+    """One stored edge of the graph and what it was read from."""
+
+    source: str
+    target: str
+    relation: str
+    read_as: list[str] = Field(description="The words extracted from the paper for this link.")
+    sentences: list[LinkSentenceDTO] = Field(
+        description="Empty when the link can no longer be matched to its sentence."
+    )
+
+
+class GraphEvidenceDTO(_Frozen):
+    links: list[LinkEvidenceDTO]
+
+
 def to_json(graph: GraphDTO) -> str:
     """Stable JSON text: sorted keys, two-space indent, trailing newline."""
     return json.dumps(graph.model_dump(mode="json"), sort_keys=True, indent=2) + "\n"

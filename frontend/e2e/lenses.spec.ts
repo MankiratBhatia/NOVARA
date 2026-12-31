@@ -85,6 +85,32 @@ test.describe("Overview, Papers and Map", () => {
     expect(guard.errors).toEqual([]);
   });
 
+  test("a concept leads to the paper's exact sentence", async ({ page, guard }) => {
+    const { links } = recordedBody<components["schemas"]["GraphEvidenceDTO"]>(
+      "GET /api/landscapes/rag/graph/evidence",
+    );
+    const link = links.find((l) => l.source === "paper:2601.16503" && l.target === "concept:54");
+    const text = link?.sentences[0]?.text ?? "";
+    expect(text).not.toBe("");
+    await page.goto("/l/rag/map?view=list&concept=54");
+    await expect(page.locator("blockquote", { hasText: text })).toBeVisible();
+    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      expect(await a11yViolations(page), `concept ${colorScheme}`).toEqual([]);
+    }
+    const title = doc("rag").papers.find((p) => p.paper_id === "2601.16503")?.title ?? "";
+    await page.getByRole("button", { name: `Read it in its abstract: ${title}` }).click();
+    const mark = page.locator("mark");
+    await expect(mark).toHaveText(text);
+    await expect(mark).toBeInViewport();
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      expect(await a11yViolations(page), `paper ${colorScheme}`).toEqual([]);
+    }
+    expect(guard.errors).toEqual([]);
+  });
+
   test("the drawing is the same on every visit, and zooms by its buttons", async ({
     page,
     guard,

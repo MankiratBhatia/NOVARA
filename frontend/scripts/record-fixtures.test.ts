@@ -13,7 +13,7 @@ import {
 } from "./record-fixtures.ts";
 
 const READ_ONLY =
-  /^\/api\/(health|topics|landscapes\/[^/?]+(\/(graph|course))?|papers\/[^/?]+|journeys(\/[^/?]+(\/lessons\/[^/?]+)?)?)(\?|$)/;
+  /^\/api\/(health|topics|landscapes\/[^/?]+(\/(graph(\/evidence)?|course))?|papers\/[^/?]+|journeys(\/[^/?]+(\/lessons\/[^/?]+)?)?)(\?|$)/;
 
 describe("fixture recorder safety", () => {
   it("records from loopback addresses only", () => {
@@ -45,10 +45,11 @@ describe("beginner's courses", () => {
 });
 
 describe("landscape reading set", () => {
-  it("names the document, graph and course of a landscape", () => {
+  it("names the document, graph, link sentences and course of a landscape", () => {
     expect(landscapeRecordings("text-to-motion")).toEqual({
       "landscape-text-to-motion": "/api/landscapes/text-to-motion",
       "graph-text-to-motion": "/api/landscapes/text-to-motion/graph",
+      "evidence-text-to-motion": "/api/landscapes/text-to-motion/graph/evidence",
       "course-text-to-motion": "/api/landscapes/text-to-motion/course",
     });
   });

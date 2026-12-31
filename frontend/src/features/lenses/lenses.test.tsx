@@ -1,11 +1,11 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Landscape } from "../../api/types";
-import { landscapeRecording, recorded } from "../../test/fixtures";
+import type { GraphEvidence, Landscape, PaperDetail } from "../../api/types";
+import { landscapeRecording, paperRecording, recorded } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
-import { server } from "../../test/server";
+import { replay, server } from "../../test/server";
 
 const SLUGS = recorded.topics.body.map((t) => t.slug);
 const docOf = (slug: string) => landscapeRecording("landscape", slug).body as Landscape;
@@ -200,6 +200,110 @@ describe("the Inspector's concept and theme", () => {
     expect(router.state.location.search).toMatch(/^\?paper=/);
     await waitFor(() => {
       expect(within(inspector).getByRole("button", { name: "Close inspector" })).toHaveFocus();
+    });
+  });
+
+  it.each(SLUGS)("%s: every concept shows the sentence of each of its papers", async (slug) => {
+    const doc = docOf(slug);
+    const { links } = landscapeRecording("evidence", slug).body as GraphEvidence;
+    const concepts = doc.graph.nodes.filter((n) => n.type === "concept");
+    const at = (id: string) => `/l/${slug}/overview?${id.replace(":", "=")}`;
+    // One page, walked through every concept: reloading it for each would take seconds.
+    const { router } = renderRoute(at(concepts[0]?.id ?? ""));
+    const inspector = await screen.findByRole("complementary", { name: "Inspector" });
+    for (const node of concepts) {
+      await act(() => router.navigate(at(node.id)));
+      const expected = links
+        .filter((l) => l.target === node.id)
+        .flatMap((l) => l.sentences.map((s) => s.text));
+      await waitFor(() => {
+        const shown = [...inspector.querySelectorAll("blockquote")].map((q) => q.textContent);
+        expect(shown.sort()).toEqual(expected.sort());
+      });
+    }
+  });
+
+  it("goes from a concept to its sentence, highlighted in the paper's abstract", async () => {
+    const user = userEvent.setup();
+    const { links } = landscapeRecording("evidence", "rag").body as GraphEvidence;
+    // "question answering", which this paper only calls "QA".
+    const link = links.find((l) => l.source === "paper:2601.16503" && l.target === "concept:54");
+    const sentence = link?.sentences[0];
+    if (sentence === undefined) throw new Error("no recorded sentence");
+    const { paper } = paperRecording("2601.16503").body as PaperDetail;
+
+    const { router } = renderRoute("/l/rag/map?view=list&concept=54");
+    const inspector = await screen.findByRole("complementary", { name: "Inspector" });
+    expect(await within(inspector).findByText("Recorded as “QA”")).toBeVisible();
+    await user.click(
+      within(inspector).getByRole("button", { name: `Read it in its abstract: ${paper.title}` }),
+    );
+    expect(router.state.location.search).toContain(
+      `paper=2601.16503&span=${String(sentence.char_start)}-${String(sentence.char_end)}`,
+    );
+    await waitFor(() => {
+      expect(inspector.querySelector("mark")?.textContent).toBe(sentence.text);
+    });
+    expect(inspector).toHaveTextContent(
+      /The highlighted sentence links this paper to: .*question answering/,
+    );
+  });
+
+  it("lists what a paper is linked to, and shows the sentence for each", async () => {
+    const user = userEvent.setup();
+    const { links } = landscapeRecording("evidence", "rag").body as GraphEvidence;
+    const own = links.filter((l) => l.source === "paper:2601.16503");
+    renderRoute("/l/rag/map?view=list&paper=2601.16503");
+    const inspector = await screen.findByRole("complementary", { name: "Inspector" });
+    const section = await within(inspector).findByRole("region", { name: "On the map" });
+    const show = await within(section).findAllByRole("button", { name: /^Show the sentence for/ });
+    expect(show).toHaveLength(own.length);
+    for (const button of show) {
+      await user.click(button);
+      expect(button).toHaveAttribute("aria-pressed", "true");
+      const marked = await waitFor(() => {
+        const text = inspector.querySelector("mark")?.textContent;
+        if (text === undefined) throw new Error("nothing is highlighted");
+        return text;
+      });
+      expect(own.some((l) => l.sentences.some((s) => s.text === marked))).toBe(true);
+    }
+  });
+
+  it("says when a link has no stored sentence", async () => {
+    const recording = landscapeRecording("evidence", "rag");
+    const { links } = recording.body as GraphEvidence;
+    server.use(
+      http.get("*/api/landscapes/rag/graph/evidence", () =>
+        replay({
+          ...recording,
+          body: { links: links.map((l) => ({ ...l, read_as: [], sentences: [] })) },
+        }),
+      ),
+    );
+    renderRoute("/l/rag/map?view=list&concept=54");
+    const inspector = await screen.findByRole("complementary", { name: "Inspector" });
+    const none = await within(inspector).findAllByText("No sentence is stored for this link.");
+    expect(none).toHaveLength(links.filter((l) => l.target === "concept:54").length);
+    expect(inspector.querySelector("blockquote")).toBeNull();
+  });
+
+  it("keeps the links when the sentences cannot be loaded, and retries", async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    server.use(
+      http.get("*/api/landscapes/rag/graph/evidence", () => {
+        calls += 1;
+        return calls === 1 ? replay(recorded.landscapeNotFound) : undefined;
+      }),
+    );
+    renderRoute("/l/rag/map?view=list&concept=54");
+    const inspector = await screen.findByRole("complementary", { name: "Inspector" });
+    const alert = await within(inspector).findByRole("alert");
+    expect(within(inspector).getByText("Addressed by")).toBeVisible();
+    await user.click(within(alert).getByRole("button", { name: /again|retry/i }));
+    await waitFor(() => {
+      expect(inspector.querySelectorAll("blockquote").length).toBeGreaterThan(0);
     });
   });
 

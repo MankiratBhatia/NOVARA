@@ -113,8 +113,11 @@ function named(map: Map<string, Recorded>, name: string): Recorded {
   return r;
 }
 
-/** `landscape-<slug>`, `graph-<slug>` or `course-<slug>`. */
-export function landscapeRecording(kind: "landscape" | "graph" | "course", slug: string): Recorded {
+/** `landscape-<slug>`, `graph-<slug>`, `evidence-<slug>` or `course-<slug>`. */
+export function landscapeRecording(
+  kind: "landscape" | "graph" | "evidence" | "course",
+  slug: string,
+): Recorded {
   return named(reading.landscapes, `${kind}-${slug}`);
 }
 

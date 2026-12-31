@@ -1,9 +1,14 @@
+import { useQuery } from "@tanstack/react-query";
+import { graphEvidenceQuery } from "../../api/queries";
+import { Failure } from "../../components/ui/Failure";
 import type { GraphModel } from "../../data/graphModel";
 import { kindName } from "../../data/graphModel";
 import type { LandscapeModel } from "../../data/landscapeModel";
+import { linkEvidence } from "../../data/linkEvidence";
 import { ConceptPapers } from "../lenses/ConceptPapers";
 import { PaperList } from "../lenses/PaperList";
 import { PickButton } from "../lenses/PickButton";
+import { LinkSentences } from "./LinkSentences";
 import type { Selection } from "./workspaceUrl";
 
 interface Props {
@@ -18,8 +23,19 @@ const LOADING = (
   </p>
 );
 
-/** The Inspector's concept: what kind it is and which papers it is linked to. */
-export function ConceptDetail({ id, model, graph, select }: Props & { id: number }) {
+/**
+ * The Inspector's concept: what kind it is, which papers it is linked to, and under each paper
+ * the sentence the link was read from.
+ */
+export function ConceptDetail({
+  id,
+  slug,
+  version,
+  model,
+  graph,
+  select,
+}: Props & { id: number; slug: string; version: number | null }) {
+  const sentences = useQuery(graphEvidenceQuery(slug, version));
   if (model === undefined || graph === undefined) return LOADING;
   const concept = graph.conceptById.get(id);
   if (concept === undefined) {
@@ -32,12 +48,32 @@ export function ConceptDetail({ id, model, graph, select }: Props & { id: number
   return (
     <div className="grid gap-3">
       <p className="text-sm text-muted">{kindName(concept.kind)}</p>
+      {sentences.data === undefined &&
+        (sentences.error !== null && !sentences.isPending ? (
+          <Failure error={sentences.error} onRetry={() => void sentences.refetch()} />
+        ) : (
+          <p role="status" className="text-sm text-muted">
+            Loading the sentences…
+          </p>
+        ))}
       <ConceptPapers
         concept={concept}
         model={model}
         graph={graph}
         selection={{ kind: "concept", id }}
         select={select}
+        under={
+          sentences.data &&
+          (({ paperId, relation }) => (
+            <LinkSentences
+              evidence={linkEvidence(sentences.data, paperId, id, relation)}
+              label={concept.label}
+              paperId={paperId}
+              title={model.paperById.get(paperId)?.title ?? `arXiv:${paperId}`}
+              select={select}
+            />
+          ))
+        }
       />
     </div>
   );

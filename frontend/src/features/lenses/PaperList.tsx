@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LandscapeModel } from "../../data/landscapeModel";
 import type { Selection } from "../workspace/workspaceUrl";
 import { PickButton } from "./PickButton";
@@ -8,11 +9,14 @@ export function PaperList({
   model,
   selection = null,
   select,
+  under,
 }: {
   ids: readonly string[];
   model: LandscapeModel;
   selection?: Selection | null;
   select: (selection: Selection) => void;
+  /** Shown under a paper's title. */
+  under?: (id: string) => ReactNode;
 }) {
   return (
     <ul className="grid gap-1.5">
@@ -32,6 +36,7 @@ export function PaperList({
               >
                 {paper?.title ?? `arXiv:${id}`}
               </PickButton>
+              {under?.(id)}
             </div>
           </li>
         );

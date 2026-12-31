@@ -1504,6 +1504,11 @@ class ConceptRepository:
         """Every concept, in id (creation) order."""
         return list(self._s.scalars(select(Concept).order_by(Concept.id)))
 
+    def ids_by_label_norm(self) -> dict[str, int]:
+        """Every concept's id by its `label_norm`, without loading the vectors."""
+        stmt = select(Concept.label_norm, Concept.id).order_by(Concept.id)
+        return {row[0]: row[1] for row in self._s.execute(stmt)}
+
     def all_aliases(self) -> list[StoredAlias]:
         stmt = (
             select(ConceptAlias.alias_norm, Concept.label_norm, ConceptAlias.source)

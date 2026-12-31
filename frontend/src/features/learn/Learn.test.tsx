@@ -300,13 +300,13 @@ describe("quote cards and the Inspector", () => {
     expect(mark.textContent).toBe(evidence.text);
   });
 
-  it("highlights nothing for a sentence the course does not quote", async () => {
+  it("highlights nothing for a sentence neither the course nor the map uses", async () => {
     if (evidence === undefined) throw new Error("no quote");
     renderRoute(`/l/rag?paper=${evidence.paper_id}&span=0-5`);
     const inspector = await screen.findByRole("complementary", { name: "Inspector" });
     expect(
       await within(inspector).findByText(
-        "The address names a sentence the course does not quote, so nothing is highlighted.",
+        "The address names a sentence that neither the course nor the map uses, so nothing is highlighted.",
       ),
     ).toBeVisible();
     expect(inspector.querySelector("mark")).toBeNull();

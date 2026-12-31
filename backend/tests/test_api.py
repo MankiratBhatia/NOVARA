@@ -55,6 +55,7 @@ from tests.test_orchestrator import KEYS_STAGES, Stub
 from tests.test_orchestrator import deps as stub_deps
 
 PROBLEM = "application/problem+json"
+NOT_FOUND = "LANDSCAPE_NOT_FOUND"
 
 
 @pytest.fixture(autouse=True)
@@ -451,6 +452,19 @@ async def test_the_landscape_and_its_views(
     assert {n["kind"] for n in kinds["nodes"] if n["type"] == "concept"} <= {"dataset"}
     assert_problem(api.get("/api/landscapes/rag/graph?kinds=bogus"), 422, "INVALID_REQUEST")
 
+    # /graph/evidence: one entry per stored link, in the graph's order, quoted from the paper.
+    links = api.get("/api/landscapes/rag/graph/evidence").json()["links"]
+    ends = [(e["source"], e["target"], e["relation"]) for e in links]
+    whole = doc["graph"]["edges"]
+    assert ends == [(e["source"], e["target"], e["relation"]) for e in whole if not e["derived"]]
+    assert ends and all(e["read_as"] and e["sentences"] for e in links)
+    for link in links:
+        paper = api.get(f"/api/papers/{link['source'].removeprefix('paper:')}").json()["paper"]
+        for s in link["sentences"]:
+            assert paper[s["source"]][s["char_start"] : s["char_end"]] == s["text"]
+    assert_problem(api.get("/api/landscapes/rag/graph/evidence?version=9"), 404, NOT_FOUND)
+    assert_problem(api.get("/api/landscapes/none/graph/evidence"), 404, NOT_FOUND)
+
     # /papers: paging and filters.
     page = api.get("/api/landscapes/rag/papers?limit=3&offset=2").json()
     assert page["total"] == len(doc["papers"]) and page["items"] == doc["papers"][2:5]
@@ -567,6 +581,7 @@ def test_the_openapi_schema_describes_every_endpoint_without_warnings(
         "/api/landscapes",
         "/api/landscapes/{slug}",
         "/api/landscapes/{slug}/graph",
+        "/api/landscapes/{slug}/graph/evidence",
         "/api/landscapes/{slug}/papers",
         "/api/jobs/{job_id}",
         "/api/papers/{arxiv_id}",
@@ -751,6 +766,7 @@ def test_two_requests_creating_one_new_topic_do_not_fail(
         "/api/landscapes/rag/papers?offset=99999999999999999999",
         "/api/landscapes/rag/papers?theme_id=99999999999999999999",
         "/api/landscapes/rag/graph?max_nodes=99999999999999999999",
+        "/api/landscapes/rag/graph/evidence?version=99999999999999999999",
         "/api/papers/2401.00001?insight_id=99999999999999999999",
     ],
 )

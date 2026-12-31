@@ -294,7 +294,7 @@ def _ordered_insights(
     return sorted(found, key=lambda r: (position.get(r.paper_id, len(position)), ids.index(r.id)))
 
 
-def _view(row: Insight, title: str) -> InsightView:
+def insight_view(row: Insight, title: str) -> InsightView:
     quotes: dict[int, list[str]] = {}
     for span in row.spans:
         name, _, rest = span.field.partition("[")
@@ -371,7 +371,7 @@ def _run(
     session.commit()
 
     build = build_graph(
-        [_view(r, titles[r.paper_id]) for r in usable],
+        [insight_view(r, titles[r.paper_id]) for r in usable],
         table=table,
         embedder=embedder,
         concepts=seeds,

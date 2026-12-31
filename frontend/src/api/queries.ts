@@ -11,6 +11,8 @@ export const queryKeys = {
   job: (jobId: string) => ["job", jobId] as const,
   landscape: (slug: string, version: number | null) => ["landscape", slug, version] as const,
   graph: (slug: string, version: number | null) => ["graph", slug, version] as const,
+  graphEvidence: (slug: string, version: number | null) =>
+    ["graph-evidence", slug, version] as const,
   course: (slug: string) => ["course", slug] as const,
   journeys: ["journeys"] as const,
   journey: (slug: string) => ["journey", slug] as const,
@@ -45,6 +47,21 @@ export function graphQuery(slug: string, version: number | null, client: ApiClie
     queryFn: ({ signal }) =>
       unwrap(() =>
         client.GET("/api/landscapes/{slug}/graph", {
+          params: { path: { slug }, query: version === null ? {} : { version } },
+          signal,
+        }),
+      ),
+    ...STORED,
+  });
+}
+
+/** The sentence of the paper behind each link of the landscape's graph. */
+export function graphEvidenceQuery(slug: string, version: number | null, client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.graphEvidence(slug, version),
+    queryFn: ({ signal }) =>
+      unwrap(() =>
+        client.GET("/api/landscapes/{slug}/graph/evidence", {
           params: { path: { slug }, query: version === null ? {} : { version } },
           signal,
         }),

@@ -72,6 +72,7 @@ function describe(
 
 function Body({
   slug,
+  version,
   selection,
   model,
   graph,
@@ -80,6 +81,7 @@ function Body({
   closeRef,
 }: {
   slug: string;
+  version: number | null;
   selection: Selection;
   model: LandscapeModel | undefined;
   graph: GraphModel | undefined;
@@ -106,9 +108,23 @@ function Body({
         </IconButton>
       </div>
       {selection.kind === "paper" ? (
-        <PaperEvidence slug={slug} arxivId={selection.arxivId} span={selection.span ?? null} />
+        <PaperEvidence
+          slug={slug}
+          version={version}
+          arxivId={selection.arxivId}
+          span={selection.span ?? null}
+          graph={graph}
+          select={select}
+        />
       ) : selection.kind === "concept" ? (
-        <ConceptDetail id={selection.id} model={model} graph={graph} select={select} />
+        <ConceptDetail
+          id={selection.id}
+          slug={slug}
+          version={version}
+          model={model}
+          graph={graph}
+          select={select}
+        />
       ) : (
         <ThemeDetail rank={selection.rank} model={model} graph={graph} select={select} />
       )}
@@ -124,6 +140,7 @@ function Body({
  */
 export function Inspector({
   slug,
+  version = null,
   selection,
   onClose,
   select,
@@ -132,6 +149,8 @@ export function Inspector({
   variant = "pane",
 }: {
   slug: string;
+  /** The landscape version shown; null for the current one. */
+  version?: number | null;
   selection: Selection;
   onClose: () => void;
   /** Shows another paper, concept or theme in place of this one. */
@@ -192,6 +211,7 @@ export function Inspector({
           <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-line" />
           <Body
             slug={slug}
+            version={version}
             selection={selection}
             model={model}
             graph={graph}
@@ -211,6 +231,7 @@ export function Inspector({
     >
       <Body
         slug={slug}
+        version={version}
         selection={selection}
         model={model}
         graph={graph}

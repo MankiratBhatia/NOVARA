@@ -1151,6 +1151,23 @@
         "title": "GraphEdgeDTO",
         "type": "object"
       },
+      "GraphEvidenceDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkEvidenceDTO"
+            },
+            "title": "Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "title": "GraphEvidenceDTO",
+        "type": "object"
+      },
       "GraphNodeDTO": {
         "additionalProperties": false,
         "properties": {
@@ -3373,6 +3390,93 @@
           "gap"
         ],
         "title": "LevelDTO",
+        "type": "object"
+      },
+      "LinkEvidenceDTO": {
+        "additionalProperties": false,
+        "description": "One stored edge of the graph and what it was read from.",
+        "properties": {
+          "read_as": {
+            "description": "The words extracted from the paper for this link.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Read As",
+            "type": "array"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "sentences": {
+            "description": "Empty when the link can no longer be matched to its sentence.",
+            "items": {
+              "$ref": "#/components/schemas/LinkSentenceDTO"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "read_as",
+          "sentences"
+        ],
+        "title": "LinkEvidenceDTO",
+        "type": "object"
+      },
+      "LinkSentenceDTO": {
+        "additionalProperties": false,
+        "description": "A whole sentence of the paper's stored text, word for word. Offsets count characters\nof the abstract (or title); `quote_*` is the part the link was read from.",
+        "properties": {
+          "char_end": {
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "quote_end": {
+            "title": "Quote End",
+            "type": "integer"
+          },
+          "quote_start": {
+            "title": "Quote Start",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "abstract",
+              "title"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "text",
+          "char_start",
+          "char_end",
+          "quote_start",
+          "quote_end"
+        ],
+        "title": "LinkSentenceDTO",
         "type": "object"
       },
       "MathDTO": {
@@ -6506,6 +6610,91 @@
           }
         },
         "summary": "The landscape's graph only (lazy load)",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/landscapes/{slug}/graph/evidence": {
+      "get": {
+        "operationId": "get_graph_evidence_api_landscapes__slug__graph_evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A past version; default: current.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A past version; default: current.",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphEvidenceDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "The sentence of the paper behind each link of the graph",
         "tags": [
           "landscapes"
         ]
