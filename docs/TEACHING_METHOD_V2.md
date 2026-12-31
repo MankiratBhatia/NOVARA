@@ -258,6 +258,17 @@ was right: the correction removed a quote and kept an exercise about it (`journe
 the review still scored it below the pass mark. **Measured: about $0.024 a lesson with one correction,** so
 about $0.25 for ten.
 
+**Third run, the same day ($0.1358 counted in all).** The plan had 9 lessons. Its first lesson was held back too,
+so the build stopped and no more was spent. What is known from two lessons by Haiku:
+
+- Both failed the review twice, with scores of 2 out of 4 for several criteria. The reviewer has never been
+  tried on a lesson known to be good, so **it is not known whether the lessons are weak or the review too strict.**
+- The second lesson did its arithmetic in sentences (right, but recalculated by hand only), although the plan gave
+  that lesson no mathematics. The program refuses this on purpose: it cannot check such a number.
+- Both first drafts named a paper's title where the passage's reference belongs.
+
+The rules were not loosened to get a pass. The owner reads the lesson first.
+
 Not done yet: a course written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
 well a model follows the prompts is **not known**.
 
