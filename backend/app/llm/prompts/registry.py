@@ -62,6 +62,7 @@ JOURNEY_LESSON_V2 = "journey_lesson_v2"
 JOURNEY_REVISE_V2 = "journey_revise_v2"
 JOURNEY_PLAN_V2 = "journey_plan_v2"  # 8 to 10 lessons, as the method says
 JOURNEY_REVISE_V3 = "journey_revise_v3"  # what depends on a removed block goes too
+JOURNEY_PLAN_V3 = "journey_plan_v3"  # the running example is told in words
 JOURNEY_LESSON_V3 = "journey_lesson_v3"  # no sums in sentences; a source is a reference
 
 # Version -> sha256 of the file's text (newlines normalised to "\n").
@@ -84,6 +85,7 @@ PINNED_DIGESTS: dict[str, str] = {
     JOURNEY_REVISE_V2: "fdff7821146382a342b003c064959aca0664206553729fe096282c53563f259f",
     JOURNEY_PLAN_V2: "2c4d39b79ca15a8bd63b72bb6d6e895b07b0be64c4567e6a7f6334aa83bc0d0c",
     JOURNEY_REVISE_V3: "d0a9dfb3bb61a594bd53a1789e1642a09cd2e07e610358e542061196df7cb3cf",
+    JOURNEY_PLAN_V3: "4c9b6b6d9c36ab29df8f288a383a25acd5a71f92f7df9be1677f7891ca657a44",
     JOURNEY_LESSON_V3: "0e87924d4ac794f699f63e25a2e6cfad0ea8bc2428ceb1d38e648be907defcf9",
 }
 

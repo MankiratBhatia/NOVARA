@@ -57,7 +57,7 @@ from app.llm.ledger import BudgetPolicy
 from app.llm.pricing import worst_case_usd
 from app.llm.prompts.registry import (
     JOURNEY_LESSON_V3,
-    JOURNEY_PLAN_V2,
+    JOURNEY_PLAN_V3,
     JOURNEY_REVIEW_V1,
     JOURNEY_REVISE_V3,
     load_prompt,
@@ -324,7 +324,7 @@ class _Swap:
 
 # ------------------------------------------------------------------------------ building
 def _inputs(ready: _Ready, author: Author, settings: Settings) -> str:
-    prompts = (JOURNEY_PLAN_V2, JOURNEY_LESSON_V3, JOURNEY_REVIEW_V1, JOURNEY_REVISE_V3)
+    prompts = (JOURNEY_PLAN_V3, JOURNEY_LESSON_V3, JOURNEY_REVIEW_V1, JOURNEY_REVISE_V3)
     identity = [
         JOURNEY_VERSION,
         planning_message(ready.sheet),

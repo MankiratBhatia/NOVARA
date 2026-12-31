@@ -299,6 +299,17 @@ def test_a_plan_with_too_many_lessons_is_refused() -> None:
     assert {f.rule for f in sheet_faults(long, basics, named)} == {"too_many_lessons"}
 
 
+@pytest.mark.parametrize("field", ["situation", "input", "result"])
+def test_a_plan_whose_running_example_is_a_calculation_is_refused(field: str) -> None:
+    """Such an example contradicts itself in Level 1 (the Sonnet test of 2026-12-31)."""
+    plan = load_plan(WRITTEN, "transformers")
+    basics = [c for c in plan.concepts if c.basics is not None]
+    named = {name for lesson in plan.lessons for name in lesson.passages}
+    example = plan.running_example.model_copy(update={field: "The noisy image is 1.4, -0.6."})
+    numeric = plan.model_copy(update={"running_example": example})
+    assert {f.rule for f in sheet_faults(numeric, basics, named)} == {"numeric_example"}
+
+
 @pytest.mark.parametrize("topic", ["rag", "transformers"])
 def test_the_shared_basics_agree_with_the_hand_written_courses(topic: str) -> None:
     settings = Settings(_env_file=None, data_dir=REPO_ROOT / "data")  # type: ignore[call-arg]

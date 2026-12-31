@@ -218,6 +218,12 @@ def sheet_faults(
     if len(plan.lessons) > MAX_LESSONS:
         message = f"{len(plan.lessons)} lessons; plan 8 to 10, and leave out what is not essential"
         out.append(Fault(plan.topic, "too_many_lessons", message))
+    example = plan.running_example
+    if _DECIMAL.search(f"{example.situation} {example.input} {example.result}"):
+        # Level 1 follows the example and may calculate nothing: it could neither show the
+        # result, which no program computed, nor leave it out without puzzling the reader.
+        message = "tell the running example in words, without decimals; lessons bring small numbers"
+        out.append(Fault("running_example", "numeric_example", message))
     return out
 
 

@@ -47,7 +47,7 @@ from app.learn.journey.wire import WireBlock, typed
 from app.llm.client import Completion
 from app.llm.prompts.registry import (
     JOURNEY_LESSON_V3,
-    JOURNEY_PLAN_V2,
+    JOURNEY_PLAN_V3,
     JOURNEY_REVIEW_V1,
     JOURNEY_REVISE_V3,
     load_prompt,
@@ -411,13 +411,34 @@ class Author:
         try:
             return await self._ask(
                 "journey_plan",
-                JOURNEY_PLAN_V2,
+                JOURNEY_PLAN_V3,
                 sheet,
                 f"journey:{topic}",
                 PlanReply,
                 build,
                 events,
             )
+        except _Stopped:
+            return None
+
+    async def _review(
+        self, brief: str, lesson: JourneyLesson, key: str, events: list[Event]
+    ) -> Review:
+        return await self._ask(
+            "journey_review",
+            JOURNEY_REVIEW_V1,
+            review_message(brief, lesson),
+            key,
+            Review,
+            lambda r: r,
+            events,
+        )
+
+    async def review(self, brief: str, lesson: JourneyLesson, key: str) -> Review | None:
+        """The review a new lesson gets, of one that exists already (`scripts/reviewer_check.py`).
+        None when no usable reply came."""
+        try:
+            return await self._review(brief, lesson, key, [])
         except _Stopped:
             return None
 
@@ -438,15 +459,7 @@ class Author:
             return _lesson(lesson_id, self.identity, reply.title, blocks, reply.terms)
 
         async def examine(of: JourneyLesson, turn: int) -> tuple[Review, list[Fault]]:
-            review = await self._ask(
-                "journey_review",
-                JOURNEY_REVIEW_V1,
-                review_message(brief, of),
-                f"review{turn}:{key}",
-                Review,
-                lambda r: r,
-                events,
-            )
+            review = await self._review(brief, of, f"review{turn}:{key}", events)
             return review, [*check(of), *review_faults(plan, of, review)]
 
         try:

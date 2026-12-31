@@ -213,7 +213,7 @@ through the quality gate to meet the date.
 | Calculations, always computed by the program | `calc.py` |
 | Plan and lesson checks | `checks.py` |
 | Briefs, founding papers first | `brief.py` |
-| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v2`, `journey_lesson_v3`, `journey_review_v1`, `journey_revise_v3` |
+| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v3`, `journey_lesson_v3`, `journey_review_v1`, `journey_revise_v3` |
 | Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
 | The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
 | Both journeys on the website (2026-12-31): the API `/api/journeys` and the Learn pages, in plain styling | `app/api/routers/journeys.py`, `view.py`, `frontend/src/features/learn/journey/` |
@@ -278,7 +278,7 @@ compared under identical instructions. Haiku reviewed. Both lessons were held ba
 - *What a generative model does and what noise is*: no program fault. One score of 2 of 4 (examples): the noisy
   values 1.4 and -0.6 are not shown. **The rules contradict each other here:** the program refuses those numbers in a
   lesson without a calculation, `journey_lesson_v3` therefore tells the writer to leave them out, and the review
-  asks for them. No writer can satisfy both. To be settled before the next paid run.
+  asks for them. No writer can satisfy both. Settled below.
 - *Generating an image from noise*: one program fault (the word sampling, one block before it is explained) and
   four scores of 2. Some points are fair: an exercise leans on a seed the lesson never taught, and two sentences
   disagree on whether the removal follows a fixed rule.
@@ -286,6 +286,17 @@ compared under identical instructions. Haiku reviewed. Both lessons were held ba
   output tokens a second. Ten lessons one after another: about 29 minutes and $2.15, plus the plan and the map.
 
 Two lessons on one topic do not show that other topics work, and the scores are not evidence of quality.
+
+**The owner read them and judged Sonnet's writing good enough for beginners (31 December).** Sonnet is the course
+writer to offer; the setting still names Haiku until the own-key step (N6) brings the choice and its cost limit.
+
+**The contradiction is settled in the plan, not in the review.** Its cause was a running example made of numbers,
+which Level 1 must follow without calculating. The two hand-written courses tell theirs in words. `journey_plan_v3`
+asks for that, and a plan with decimals in its running example is refused (`numeric_example`). The reviewer's
+prompt and pass mark are unchanged. No plan has been written by a model with the new prompt yet.
+
+**Next, needs the owner's yes:** `scripts/reviewer_check.py` has the reviewer read the approved transformers
+lesson 3 three times (about $0.02, limit $0.05), to see whether it is too strict.
 
 Not done yet: a course written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
 well a model follows the prompts is **not known**.

@@ -78,7 +78,8 @@ stopped after the map and the plan ($0.0485): the API refused the lesson format,
 Two further runs wrote one lesson each, and both were held back ($0.1358 counted in all;
 `docs/TEACHING_METHOD_V2.md` section 11). N3 is not done: no generated course exists.
 The owner judged Haiku's lesson too weak, so users will choose a stronger model. Sonnet wrote two lessons in a test
-($0.4304); both were held back, one of them because two of our own rules contradict each other. The owner reads them next.
+($0.4304); both were held back, one of them because two of our own rules contradict each other. The owner judged
+them good enough: Sonnet is the course writer to offer. The contradiction is fixed in the planning step.
 **A generated course costs about $0.25, more than the $0.15 to $0.20 per topic assumed in the budget.** Starting a build from the website
 comes with N6.
 
