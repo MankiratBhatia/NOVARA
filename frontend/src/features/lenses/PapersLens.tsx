@@ -241,13 +241,13 @@ export function PapersLens({ model, graph, params, selection, select, setParams 
               const names = introduced(p.paper_id, graph);
               const active = selection?.kind === "paper" && selection.arxivId === p.paper_id;
               const themeName = t === undefined ? null : (model.shortTitle.get(t.id) ?? t.title);
-              const cell = `py-2.5 pr-3 align-baseline ${WIDE_ONLY}`;
+              const cell = `py-2.5 pr-3 align-top ${WIDE_ONLY}`;
               return (
                 <tr
                   key={p.paper_id}
                   className={`border-b border-line ${active ? "bg-nova-soft" : ""}`}
                 >
-                  <th scope="row" className="py-2.5 pr-3 text-left align-baseline font-normal">
+                  <th scope="row" className="py-2.5 pr-3 text-left align-top font-normal">
                     <PickButton
                       pressed={active}
                       onClick={() => {

@@ -19,7 +19,7 @@ export function PaperList({
       {ids.map((id) => {
         const paper = model.paperById.get(id);
         return (
-          <li key={id} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-2">
+          <li key={id} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-2">
             <span className="text-[13px] text-muted tabular-nums">
               {paper?.year ?? <span className="sr-only">Year not stated</span>}
             </span>
