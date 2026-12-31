@@ -40,7 +40,7 @@ from scripts.lesson_test import cap_path, copy_database, main_folder  # noqa: E4
 
 STEP = "N6"
 MODEL = "claude-haiku-5-5"
-MOST_USD = 0.40  # what the owner approved on 2026-12-31
+MOST_USD = 0.30  # what the owner approved on 2026-12-31 for the second run; $0.40 for the first
 BASE = "/api/course-builds"
 WRONG_KEY = "sk-ant-example-not-a-real-key"
 

@@ -102,8 +102,8 @@ on 8 January. **No new feature starts after 23 January.**
 | N3 One live build of a new topic, with one retry | about $0.20 | $0.40 |
 | N3-sonnet Two lessons by Sonnet (approved 31 December; takes N5's share) | $0.43 spent | $1.20 |
 | N5 Ready-made courses, written in development sessions | $0 | $0 |
-| N6 One live build through the own-key route | $0.19 spent | $0.40 |
-| Reserve, used only with a new yes | | $1.03 |
+| N6 One live build through the own-key route (raised by $0.10 on 31 December) | $0.28 spent | $0.50 |
+| Reserve, used only with a new yes | | $0.93 |
 | **Total** | **about $1.75** | **$3.93** |
 
 - **Measured:** reading a topic's papers for the map has cost $0.03 to $0.05 (`llm_calls`, November).
@@ -176,7 +176,12 @@ the database). **The route works; no course was published.**
 - **Both false alarms were corrected the same day** (owner's yes; `docs/TEACHING_METHOD_V2.md`, section 5). Checked again
   for free, the first of the two lessons passes. The second is still held back by a fault that `exp` had hidden: its
   formula uses `z_k`, and the list explains only `z_i`. That rule is unchanged; the writer is now told of it when it
-  corrects the lesson. No new build has been made.
+  corrects the lesson.
+- **The same build continued, 31 December** (at most $0.30, with the owner's yes; the map, the plan and the first two
+  lessons were reused): 6 minutes, **$0.09**, and again **no course**. Of eight planned lessons, five now pass every check of
+  the program, the temperature lesson among them. The third lesson was held back and the last two, which rely on it,
+  were not written. The writer gets one correction for each lesson: here it removed the five old faults and made four
+  new ones. The correction it wrote in the first run would pass today.
 - This is one build on one topic. It says nothing about how good the lessons are.
 
 Known limits:
