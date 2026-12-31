@@ -1,0 +1,142 @@
+import { readFile } from "node:fs/promises";
+import type { Page } from "@playwright/test";
+import type { components } from "../src/api/schema.gen.ts";
+import { a11yViolations, expect, recordedBody, test } from "./fixtures.ts";
+
+type Landscape = components["schemas"]["LandscapeDTO"];
+type Topic = components["schemas"]["TopicSummary"];
+
+/** Overview, Papers and Map on recorded responses, in the built app under its CSP. */
+const SLUGS = recordedBody<Topic[]>("GET /api/topics").map((t) => t.slug);
+const doc = (slug: string) => recordedBody<Landscape>(`GET /api/landscapes/${slug}`);
+
+async function sidewaysOverflow(page: Page): Promise<number> {
+  return await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+}
+
+const LENSES = [
+  ["overview", (p: Page) => p.getByRole("region", { name: "Summary" })],
+  ["papers", (p: Page) => p.getByRole("table")],
+  ["map?view=list", (p: Page) => p.getByRole("region", { name: "Concepts and their papers" })],
+  ["map?view=drawing", (p: Page) => p.getByRole("img", { name: /^Drawing of/ })],
+] as const;
+
+test.describe("Overview, Papers and Map", () => {
+  for (const slug of SLUGS) {
+    test(`${slug}: every screen renders, accessible in both themes, no sideways scroll`, async ({
+      page,
+      guard,
+    }) => {
+      test.setTimeout(90_000);
+      for (const [path, content] of LENSES) {
+        await page.goto(`/l/${slug}/${path}`);
+        await expect(content(page)).toBeVisible();
+        await expect(page.getByText("Drawing the map…")).toBeHidden();
+        expect(await sidewaysOverflow(page), path).toBeLessThanOrEqual(0);
+        for (const colorScheme of ["light", "dark"] as const) {
+          await page.emulateMedia({ colorScheme });
+          expect(await a11yViolations(page), `${path} ${colorScheme}`).toEqual([]);
+        }
+      }
+      expect(guard.errors).toEqual([]);
+    });
+  }
+
+  test("a paper on the drawing opens when it is clicked", async ({ page, guard }) => {
+    await page.goto("/l/rag/map?view=drawing");
+    const drawing = page.getByRole("img", { name: /^Drawing of 40 papers and 31 concepts/ });
+    await expect(page.getByText("Drawing the map…")).toBeHidden();
+    await drawing.scrollIntoViewIfNeeded();
+    // Finds a dot by its colour: the middle of a run of pixels in theme 1's colour.
+    const find = () =>
+      drawing.evaluate((box) => {
+        const colour = getComputedStyle(box).getPropertyValue("--t1").trim();
+        const rgb = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+        for (const canvas of Array.from(box.querySelectorAll("canvas"))) {
+          const { width, height } = canvas;
+          const data = canvas.getContext("2d")?.getImageData(0, 0, width, height).data;
+          if (data === undefined) continue;
+          const is = (x: number, y: number) =>
+            rgb.every((v, i) => Math.abs((data[(y * width + x) * 4 + i] ?? 0) - v) < 3) &&
+            data[(y * width + x) * 4 + 3] === 255;
+          for (let y = 3; y < height - 3; y++) {
+            for (let x = 3; x < width - 3; x++) {
+              if (is(x, y) && is(x + 2, y) && is(x, y + 2) && is(x + 2, y + 2)) {
+                const scale = canvas.getBoundingClientRect().width / width;
+                return { x: (x + 1) * scale, y: (y + 1) * scale };
+              }
+            }
+          }
+        }
+        return null;
+      });
+    await expect.poll(find).not.toBeNull();
+    const at = await find();
+    if (at === null) throw new Error("no paper was drawn");
+    await drawing.click({ position: at });
+    await expect(page).toHaveURL(/paper=/);
+    const id = new URL(page.url()).searchParams.get("paper");
+    const paper = doc("rag").papers.find((p) => p.paper_id === id);
+    const theme = doc("rag").themes.find((t) => t.rank === 1);
+    expect(paper?.theme_id).toBe(theme?.id);
+    await expect(page.getByRole("heading", { level: 2, name: paper?.title })).toBeVisible();
+    expect(guard.errors).toEqual([]);
+  });
+
+  test("the drawing is the same on every visit, and zooms by its buttons", async ({
+    page,
+    guard,
+  }) => {
+    const drawing = page.getByRole("img", { name: /^Drawing of/ });
+    // The canvases' own pixels, so the buttons lying over the drawing are not part of it.
+    const pixels = () =>
+      drawing.evaluate((box) =>
+        Array.from(box.querySelectorAll("canvas"), (c) => c.toDataURL()).join("\n"),
+      );
+    const picture = async () => {
+      await page.goto("/l/transformers/map?view=drawing");
+      await expect(page.getByText("Drawing the map…")).toBeHidden();
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      return await pixels();
+    };
+    const first = await picture();
+    expect((await picture()) === first).toBe(true);
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await expect.poll(async () => (await pixels()) === first).toBe(false);
+    await page.getByRole("button", { name: "Show the whole map" }).click();
+    await expect.poll(async () => (await pixels()) === first).toBe(true);
+    expect(guard.errors).toEqual([]);
+  });
+
+  test("the papers shown download as a CSV file", async ({ page, guard }) => {
+    await page.goto("/l/rag/papers?year=2024");
+    const started = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Download these as CSV" }).click();
+    const download = await started;
+    expect(download.suggestedFilename()).toBe("novara-papers.csv");
+    const text = await readFile(await download.path(), "utf8");
+    const papers = doc("rag").papers.filter((p) => p.year === 2024);
+    expect(text.trim().split("\r\n")).toHaveLength(papers.length + 1);
+    for (const p of papers) expect(text).toContain(p.title);
+    expect(guard.errors).toEqual([]);
+  });
+
+  test("concept to paper by keyboard, in the list", async ({ page, guard }) => {
+    await page.goto("/l/rag/map?view=list");
+    const concept = page.getByRole("button", { name: "GraphRAG", exact: true });
+    await concept.focus();
+    await page.keyboard.press("Enter");
+    const close = page.getByRole("button", { name: "Close inspector" });
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/paper=/);
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(close).toBeHidden();
+    expect(guard.errors).toEqual([]);
+  });
+});

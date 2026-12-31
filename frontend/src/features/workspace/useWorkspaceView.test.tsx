@@ -41,7 +41,12 @@ function Harness() {
         filter year
       </button>
       {view.selection !== null && (
-        <Inspector slug="rag" selection={view.selection} onClose={view.closeInspector} />
+        <Inspector
+          slug="rag"
+          selection={view.selection}
+          onClose={view.closeInspector}
+          select={view.select}
+        />
       )}
     </div>
   );

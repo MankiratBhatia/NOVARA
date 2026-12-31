@@ -52,7 +52,8 @@ launch first and Level 3 follows.
 **Changed on 31 December 2026:** the owner does not like the look of the pages after the landing page. Their
 redesign is the **last step**: it starts when the application and its courses work, and before the launch
 (N7). Until then screens are built to work, in plain styling. The guide reader of N4 is done for the RAG and
-Transformers journeys; Overview, Papers and the Map's list are still placeholders.
+Transformers journeys; Overview, Papers and the Map (drawing and list) were built the same day, on stored data. Still to do
+in N4: the sentence behind each link between a paper and a concept.
 
 ## 3. Work by date
 

@@ -1,7 +1,7 @@
 /**
  * The workspace URL is the whole view state: `/l/:slug/:lens?` plus the search parameters
- * `v`, `paper`, `span`, `concept`, `theme`, `year`, `course`, `lesson`, `level` and `step`. Everything here is
- * pure. A parameter that does not validate is dropped (never echoed anywhere), so a hostile or
+ * `v`, `paper`, `span`, `concept`, `theme`, `year`, `course`, `lesson`, `level`, `step` and
+ * `view`. Everything here is pure. A parameter that does not validate is dropped (never echoed anywhere), so a hostile or
  * stale link degrades to the default view instead of reaching the page.
  *
  * Lenses follow the learning order of R3.2 (R4): Learn (the course) first, then the Tour, then
@@ -61,6 +61,8 @@ const LESSON_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export const LEVEL_VALUES = ["beginner", "intermediate", "technical"] as const;
 export type LevelParam = (typeof LEVEL_VALUES)[number];
+export const MAP_VIEWS = ["drawing", "list"] as const;
+export type MapView = (typeof MAP_VIEWS)[number];
 /** A tour has well under a hundred steps; anything larger is not a step. */
 const STEP = /^[1-9]\d?$/;
 /** Character offsets `start-end` into an abstract; abstracts are far shorter than 100,000. */
@@ -105,6 +107,8 @@ export interface WorkspaceParams {
   level: LevelParam | null;
   /** Tour: the step, from 1. */
   step: number | null;
+  /** Map: the drawing or the list; absent means the one that suits the screen's width. */
+  view: MapView | null;
 }
 
 export const EMPTY_PARAMS: WorkspaceParams = {
@@ -118,6 +122,7 @@ export const EMPTY_PARAMS: WorkspaceParams = {
   lesson: null,
   level: null,
   step: null,
+  view: null,
 };
 
 function positive(value: string | null): number | null {
@@ -131,6 +136,7 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
   const lesson = q.get("lesson");
   const level = q.get("level");
   const step = q.get("step");
+  const view = q.get("view");
   // One selection only (paper, then concept, then theme), so two URLs never show the same view.
   const selection = withSelection(
     EMPTY_PARAMS,
@@ -152,6 +158,7 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
       ? (level as LevelParam)
       : null,
     step: step !== null && STEP.test(step) ? Number(step) : null,
+    view: (MAP_VIEWS as readonly (string | null)[]).includes(view) ? (view as MapView) : null,
   };
 }
 
@@ -169,6 +176,7 @@ export function buildSearch(params: WorkspaceParams): string {
   if (params.lesson !== null) q.set("lesson", params.lesson);
   if (params.level !== null) q.set("level", params.level);
   if (params.step !== null) q.set("step", String(params.step));
+  if (params.view !== null) q.set("view", params.view);
   const text = q.toString();
   return text === "" ? "" : `?${text}`;
 }

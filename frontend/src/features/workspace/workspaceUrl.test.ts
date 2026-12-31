@@ -25,6 +25,7 @@ const FULL: WorkspaceParams = {
   lesson: null,
   level: null,
   step: null,
+  view: null,
 };
 
 describe("lens", () => {
@@ -68,6 +69,16 @@ describe("parseParams", () => {
     const params = { ...EMPTY_PARAMS, step: 3, level: "intermediate" as const, lesson: "what" };
     expect(buildSearch(params)).toBe("?lesson=what&level=intermediate&step=3");
     expect(parseParams(buildSearch(params))).toEqual(params);
+  });
+
+  it("reads the Map's view and drops anything else", () => {
+    expect(parseParams("view=list")).toEqual({ ...EMPTY_PARAMS, view: "list" });
+    expect(buildSearch({ ...EMPTY_PARAMS, view: "drawing", year: 2024 })).toBe(
+      "?year=2024&view=drawing",
+    );
+    for (const bad of ["view=List", "view=", "view=<b>"]) {
+      expect(parseParams(bad)).toEqual(EMPTY_PARAMS);
+    }
   });
 
   it("returns empty params for an empty query", () => {
