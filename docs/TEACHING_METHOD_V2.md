@@ -213,7 +213,7 @@ through the quality gate to meet the date.
 | Calculations, always computed by the program | `calc.py` |
 | Plan and lesson checks | `checks.py` |
 | Briefs, founding papers first | `brief.py` |
-| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v2`, `journey_lesson_v2`, `journey_review_v1`, `journey_revise_v3` |
+| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v2`, `journey_lesson_v3`, `journey_review_v1`, `journey_revise_v3` |
 | Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
 | The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
 | Both journeys on the website (2026-12-31): the API `/api/journeys` and the Learn pages, in plain styling | `app/api/routers/journeys.py`, `view.py`, `frontend/src/features/learn/journey/` |

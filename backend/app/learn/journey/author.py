@@ -46,7 +46,7 @@ from app.learn.journey.models import (
 from app.learn.journey.wire import WireBlock, typed
 from app.llm.client import Completion
 from app.llm.prompts.registry import (
-    JOURNEY_LESSON_V2,
+    JOURNEY_LESSON_V3,
     JOURNEY_PLAN_V2,
     JOURNEY_REVIEW_V1,
     JOURNEY_REVISE_V3,
@@ -347,7 +347,7 @@ class Author:
     ) -> T:
         system = load_prompt(version).text
         if version == JOURNEY_REVISE_V3:
-            system = f"{system}\n\n{load_prompt(JOURNEY_LESSON_V2).text}"
+            system = f"{system}\n\n{load_prompt(JOURNEY_LESSON_V3).text}"
         message = user
         for call in (1, 2):
             request = LLMRequest(
@@ -452,7 +452,7 @@ class Author:
         try:
             lesson = await self._ask(
                 "journey_lesson",
-                JOURNEY_LESSON_V2,
+                JOURNEY_LESSON_V3,
                 writer_message(brief),
                 f"lesson:{key}",
                 LessonReply,

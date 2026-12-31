@@ -32,6 +32,7 @@ from app.learn.verify import Detector, PaperFacts, PassageFacts, VerifyScope, bu
 from app.learn.writer import LessonReply as GuideLessonReply
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy, InMemoryLedger
+from app.llm.prompts.registry import JOURNEY_LESSON_V3, load_prompt
 from app.llm.schema import provider_schema
 from app.pipeline.journey import (
     JourneyWorld,
@@ -548,3 +549,10 @@ def test_the_page_shows_every_lesson_and_escapes_its_text(plan):
 
 def test_a_quote_loses_only_its_typesetting_codes():
     assert _script().readable("values of $d_{k}$, by $2.0$ BLEU .") == "values of d_k, by 2.0 BLEU."
+
+
+def test_the_lesson_prompt_forbids_what_the_program_refuses():
+    """Both lessons of the first live runs named a paper as a source or did sums in sentences."""
+    text = load_prompt(JOURNEY_LESSON_V3).text
+    assert "no arithmetic written out in sentences" in text
+    assert "It is never the title of the paper." in text

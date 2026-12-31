@@ -33,9 +33,17 @@ from app.llm.types import BudgetExhausted, LLMConfigError, LLMRequest, ProviderE
 if TYPE_CHECKING:
     from app.llm.providers import Provider
 
-# Set by the owner on 2026-12-30: all the credits there are, and each step's share.
+# Set by the owner on 2026-12-30: all the credits there are, and each step's share. On 2026-12-31
+# the owner approved $1.20 for a test of Sonnet as a course writer. It takes N5's share: the
+# ready-made courses are written in development sessions, at no API cost.
 TOTAL_USD = 3.93
-STEP_CAPS_USD: Mapping[str, float] = {"N2": 0.90, "N3": 0.40, "N5": 1.20, "N6": 0.40}
+STEP_CAPS_USD: Mapping[str, float] = {
+    "N2": 0.90,
+    "N3": 0.40,
+    "N3-sonnet": 1.20,
+    "N5": 0.0,
+    "N6": 0.40,
+}
 
 
 class SpendCap:
