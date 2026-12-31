@@ -213,7 +213,7 @@ through the quality gate to meet the date.
 | Calculations, always computed by the program | `calc.py` |
 | Plan and lesson checks | `checks.py` |
 | Briefs, founding papers first | `brief.py` |
-| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v1`, `journey_review_v1`, `journey_revise_v1` |
+| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v2`, `journey_review_v1`, `journey_revise_v2` |
 | Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
 | The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
 | Both journeys on the website (2026-12-31): the API `/api/journeys` and the Learn pages, in plain styling | `app/api/routers/journeys.py`, `view.py`, `frontend/src/features/learn/journey/` |
@@ -238,13 +238,19 @@ step: map, founding papers, full text of at most 15 papers, the planner's sheet,
 review and one correction, and the website's own checks before the course is shown. `REHEARSE=1` runs all of it
 on recorded data for free; `YES=1` spends money and needs the owner's approval.
 
-- **Founding papers** are the works the topic's papers cite most whose title names the topic, oldest first, at
-  most five. If fewer than two name it, the closest half by meaning is used instead.
+- **Founding papers** are the works the topic's papers cite most whose title or abstract names the
+  topic (up to two words may stand in between: "diffusion probabilistic models"), oldest first, at most five. If fewer than two name it, the closest half by meaning is used instead.
 - A lesson that fails its checks or its review is left out, and so are the lessons that build on it. If too
   little is left, no course is shown and an earlier one stays.
 - Every accepted reply is kept on disk, so a stopped build pays only for the rest.
 
-Not done yet: any run with a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
+**First paid build (2026-12-31, "diffusion models", $0.0485 of the $0.40 cap).** The map and an 18-lesson plan
+were written. The API then refused the first lesson: the format, ten kinds of block spelled out in full, was too
+large for it to compile. No rehearsal could show this. Models now write a compact form that the program turns
+back into the same blocks and checks as before. A first lesson that fails now ends the build at once, and a
+lesson that relies on a held-back one is not paid for.
+
+Not done yet: a lesson written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
 well a model follows the prompts is **not known**.
 
 The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or

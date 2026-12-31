@@ -38,6 +38,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.config import Settings  # noqa: E402
 from app.core.topic import TopicError, expand_topic  # noqa: E402
+from app.learn.journey.wire import compact  # noqa: E402
 from app.llm.pricing import FIXTURE_PREFIX, UnknownModelPrice  # noqa: E402
 from app.llm.providers import Provider, make_provider  # noqa: E402
 from app.llm.spend_cap import STEP_CAPS_USD, CappedProvider, SpendCap  # noqa: E402
@@ -195,7 +196,8 @@ class StandIn:
             for i, kind in enumerate(kinds)
         ]
         term = {"concept": idea.replace(" ", "-"), "meaning": opening[0], "block": "opening"}
-        return {"title": f"Rehearsal lesson on the {idea}", "blocks": blocks, "terms": [term]}
+        written = [compact(b) for b in blocks]
+        return {"title": f"Rehearsal lesson on the {idea}", "blocks": written, "terms": [term]}
 
     def _idea(self, brief: str) -> str:
         now = brief.split("TEACH NOW", 1)[1].split("NOT YET", 1)[0]
@@ -233,10 +235,9 @@ class StandIn:
         term = {"concept": idea.replace(" ", "-"), "meaning": text[0], "block": "opening"}
         return {
             "title": f"Rehearsal lesson on the {idea}",
-            "changes": [{"after": None, "block": self._prose("opening", text)}],
+            "blocks": [compact(self._prose("opening", text))],
             "terms": [term],
             "removed": [],
-            "declined": [],
         }
 
 

@@ -17,6 +17,7 @@ from app.learn import spans
 from app.learn.compute import bm25
 from app.learn.journey.checks import MAX_NEW, Fault
 from app.learn.journey.models import Concept, JourneyLesson, JourneyPlan
+from app.learn.journey.wire import compact
 from app.learn.verify import PassageFacts
 
 MAX_FOUNDING = 8  # searched for in the founding papers, beside those the plan names
@@ -115,12 +116,14 @@ def writer_message(brief: str) -> str:
     return _wrap(BRIEF, brief)
 
 
-def render_lesson(lesson: JourneyLesson) -> str:
-    """The blocks as JSON, one a line: exact, and easy to name a block in."""
+def render_lesson(lesson: JourneyLesson, *, as_written: bool = False) -> str:
+    """The blocks as JSON, one a line: exact, and easy to name a block in. `as_written`: in the
+    compact form a model writes them in (`wire.py`), for the one who corrects them."""
+    documents = [b.model_dump(mode="json") for b in lesson.blocks]
     lines = [f"title: {lesson.title}"]
     lines += [
-        json.dumps(b.model_dump(mode="json"), ensure_ascii=False, separators=(", ", ": "))
-        for b in lesson.blocks
+        json.dumps(compact(d) if as_written else d, ensure_ascii=False, separators=(", ", ": "))
+        for d in documents
     ]
     lines += [f"term {t.concept} (block {t.block}): {t.meaning}" for t in lesson.terms]
     return "\n".join(lines)
@@ -135,7 +138,8 @@ def render_faults(faults: Sequence[Fault]) -> str:
 
 
 def revision_message(brief: str, lesson: JourneyLesson, faults: Sequence[Fault]) -> str:
-    body = f"{brief}\n\nTHE LESSON\n{render_lesson(lesson)}\n\nFAULTS\n{render_faults(faults)}"
+    shown = render_lesson(lesson, as_written=True)
+    body = f"{brief}\n\nTHE LESSON\n{shown}\n\nFAULTS\n{render_faults(faults)}"
     return _wrap(REVISION, body)
 
 

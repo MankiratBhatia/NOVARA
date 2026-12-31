@@ -56,10 +56,10 @@ from app.learn.journey.sheet import Candidate, choose_founding, choose_passages
 from app.llm.ledger import BudgetPolicy
 from app.llm.pricing import worst_case_usd
 from app.llm.prompts.registry import (
-    JOURNEY_LESSON_V1,
+    JOURNEY_LESSON_V2,
     JOURNEY_PLAN_V1,
     JOURNEY_REVIEW_V1,
-    JOURNEY_REVISE_V1,
+    JOURNEY_REVISE_V2,
     load_prompt,
 )
 from app.llm.remembered import RememberedReplies, write_text
@@ -73,6 +73,7 @@ from app.pipeline.journey import (
     JourneyWorld,
     built_root,
     open_world,
+    publishable,
     serve_journey,
     write_journey,
     written_root,
@@ -249,18 +250,6 @@ def _read(session: Session, topic_text: str, settings: Settings, embedder: Embed
 
 
 # ------------------------------------------------------------------------------ choosing
-def publishable(plan: JourneyPlan, ready: Collection[str]) -> list[str]:
-    """The ready lessons whose earlier ideas are all taught by lessons that are shown."""
-    taught = {c.id for c in plan.concepts if c.basics is not None}
-    out: list[str] = []
-    for lesson in plan.lessons:
-        needs = {n for c in lesson.teaches for n in plan.concept(c).needs} - set(lesson.teaches)
-        if lesson.id in ready and (needs | set(lesson.uses)) <= taught:
-            out.append(lesson.id)
-            taught.update(lesson.teaches)
-    return out
-
-
 def _enough(plan: JourneyPlan, shown: Sequence[str]) -> str | None:
     """Why the lessons left do not make a course, or None."""
     if plan.lessons[0].id not in shown:
@@ -335,7 +324,7 @@ class _Swap:
 
 # ------------------------------------------------------------------------------ building
 def _inputs(ready: _Ready, author: Author, settings: Settings) -> str:
-    prompts = (JOURNEY_PLAN_V1, JOURNEY_LESSON_V1, JOURNEY_REVIEW_V1, JOURNEY_REVISE_V1)
+    prompts = (JOURNEY_PLAN_V1, JOURNEY_LESSON_V2, JOURNEY_REVIEW_V1, JOURNEY_REVISE_V2)
     identity = [
         JOURNEY_VERSION,
         planning_message(ready.sheet),
@@ -495,7 +484,10 @@ async def _write_and_publish(
         report.events += [f"{lesson_id}: {e.call} {e.kind} ({e.detail})" for e in outcome.events]
         total = max(len(plan.lessons), finished)
         share = 0.05 + 0.9 * finished / total
-        step(share, f"lesson {lesson_id}: {outcome.state}", lessons=finished, planned=total)
+        why = "" if outcome.shown else f" ({'; '.join(_reasons(outcome))[:400]})"
+        step(share, f"lesson {lesson_id}: {outcome.state}{why}", lessons=finished, planned=total)
+        if finished == 1 and not outcome.shown:  # no course can come of it: spend nothing more
+            raise JourneyFailed(f"the first lesson was held back{why}")
 
     step(0.05, f"plan ready: {len(plan.lessons)} lessons", lessons=0, planned=len(plan.lessons))
     run: JourneyRun = await write_journey(plan, world, author, done=done)
@@ -505,9 +497,6 @@ async def _write_and_publish(
         outcome = run.outcomes[planned.id]
         if planned.id in shown:
             report.lessons[planned.id] = "shown"
-        elif planned.id in good:
-            report.lessons[planned.id] = "needs_held_back"
-            report.reasons[planned.id] = ["relies on an idea of a lesson that was held back"]
         else:
             report.lessons[planned.id] = outcome.state
             report.reasons[planned.id] = _reasons(outcome)

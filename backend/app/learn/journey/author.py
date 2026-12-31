@@ -34,10 +34,8 @@ from app.learn.journey.brief import (
 )
 from app.learn.journey.checks import Fault, plan_faults, sheet_faults
 from app.learn.journey.models import (
-    Block,
     Component,
     Concept,
-    Id,
     JourneyLesson,
     JourneyPlan,
     PlannedLesson,
@@ -45,12 +43,13 @@ from app.learn.journey.models import (
     Term,
     Text,
 )
+from app.learn.journey.wire import WireBlock, typed
 from app.llm.client import Completion
 from app.llm.prompts.registry import (
-    JOURNEY_LESSON_V1,
+    JOURNEY_LESSON_V2,
     JOURNEY_PLAN_V1,
     JOURNEY_REVIEW_V1,
-    JOURNEY_REVISE_V1,
+    JOURNEY_REVISE_V2,
     load_prompt,
 )
 from app.llm.schema import provider_schema
@@ -92,7 +91,7 @@ class PlanReply(_Reply):
 
 class LessonReply(_Reply):
     title: Text
-    blocks: list[Block] = Field(min_length=3)
+    blocks: list[WireBlock] = Field(min_length=3)
     terms: list[Term] = Field(min_length=1)
 
 
@@ -124,22 +123,11 @@ class Review(_Reply):
     faults: list[ReviewFault]
 
 
-class Change(_Reply):
-    after: Id | None
-    block: Block
-
-
-class Declined(_Reply):
-    block: str
-    why: str
-
-
 class Revision(_Reply):
     title: Text
-    changes: list[Change]
-    removed: list[Id]
+    blocks: list[WireBlock]  # changed or added only
+    removed: list[str]
     terms: list[Term] = Field(min_length=1)
-    declined: list[Declined]
 
 
 def reply_schema(model: type[BaseModel]) -> dict[str, Any]:
@@ -190,28 +178,39 @@ def review_faults(plan: JourneyPlan, lesson: JourneyLesson, review: Review) -> l
     return out
 
 
+def _lesson(
+    lesson_id: str, writer: str, title: str, blocks: list[dict[str, Any]], terms: list[Term]
+) -> JourneyLesson:
+    """`ValueError` (Pydantic's) naming the places at fault."""
+    return JourneyLesson.model_validate(
+        {"id": lesson_id, "title": title, "writer": writer, "blocks": blocks, "terms": terms}
+    )
+
+
 def apply_revision(lesson: JourneyLesson, revision: Revision) -> JourneyLesson:
     """`ValueError` when the correction names a block that does not exist or breaks the lesson."""
-    blocks = list(lesson.blocks)
-    ids = [b.id for b in blocks]
+    blocks = [b.model_dump() for b in lesson.blocks]
+    ids = [b.id for b in lesson.blocks]
     for gone in revision.removed:
         if gone not in ids:
             raise ValueError(f"removed: no block {gone}")
-    for change in revision.changes:
-        if change.block.id in ids:
-            blocks[ids.index(change.block.id)] = change.block
+    for change in revision.blocks:
+        block = typed(change)
+        after = block.pop("after", None)
+        if change.id in ids:
+            blocks[ids.index(change.id)] = block
             continue
-        if change.after is not None and change.after not in ids:
-            raise ValueError(f"changes: no block {change.after} to put {change.block.id} after")
-        at = 0 if change.after is None else ids.index(change.after) + 1
-        blocks.insert(at, change.block)
-        ids.insert(at, change.block.id)
-    return JourneyLesson(
-        id=lesson.id,
-        title=revision.title,
-        writer=lesson.writer,
-        blocks=[b for b in blocks if b.id not in revision.removed],
-        terms=revision.terms,
+        if after != "start" and after not in ids:
+            raise ValueError(f"new block {change.id}: after must name a block, or be start")
+        at = 0 if after == "start" else ids.index(after) + 1
+        blocks.insert(at, block)
+        ids.insert(at, change.id)
+    return _lesson(
+        lesson.id,
+        lesson.writer,
+        revision.title,
+        [b for b in blocks if b["id"] not in revision.removed],
+        revision.terms,
     )
 
 
@@ -270,7 +269,7 @@ class Event:
 
 @dataclass(frozen=True)
 class Outcome:
-    state: Literal["ready", "held_back", "too_long", "failed"]
+    state: Literal["ready", "held_back", "too_long", "failed", "not_written"]
     lesson: JourneyLesson | None = None
     faults: list[Fault] = field(default_factory=list)  # what is left at the end
     review: Review | None = None
@@ -347,8 +346,8 @@ class Author:
         events: list[Event],
     ) -> T:
         system = load_prompt(version).text
-        if version == JOURNEY_REVISE_V1:
-            system = f"{system}\n\n{load_prompt(JOURNEY_LESSON_V1).text}"
+        if version == JOURNEY_REVISE_V2:
+            system = f"{system}\n\n{load_prompt(JOURNEY_LESSON_V2).text}"
         message = user
         for call in (1, 2):
             request = LLMRequest(
@@ -435,13 +434,8 @@ class Author:
         lesson: JourneyLesson | None = None
 
         def first(reply: LessonReply) -> JourneyLesson:
-            return JourneyLesson(
-                id=lesson_id,
-                title=reply.title,
-                writer=self.identity,
-                blocks=reply.blocks,
-                terms=reply.terms,
-            )
+            blocks = [typed(b) for b in reply.blocks]
+            return _lesson(lesson_id, self.identity, reply.title, blocks, reply.terms)
 
         async def examine(of: JourneyLesson, turn: int) -> tuple[Review, list[Fault]]:
             review = await self._ask(
@@ -458,7 +452,7 @@ class Author:
         try:
             lesson = await self._ask(
                 "journey_lesson",
-                JOURNEY_LESSON_V1,
+                JOURNEY_LESSON_V2,
                 writer_message(brief),
                 f"lesson:{key}",
                 LessonReply,
@@ -471,7 +465,7 @@ class Author:
             written = lesson
             lesson = await self._ask(
                 "journey_revise",
-                JOURNEY_REVISE_V1,
+                JOURNEY_REVISE_V2,
                 revision_message(brief, written, faults),
                 f"revise:{key}",
                 Revision,

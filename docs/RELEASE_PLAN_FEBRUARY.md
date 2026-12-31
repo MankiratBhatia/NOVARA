@@ -73,7 +73,9 @@ Dates include the owner's decisions and reading. The first date to protect is **
 
 **N3, 31 December:** the free part is built and rehearsed on recorded data at no cost
 (`make topic-course`, `docs/TEACHING_METHOD_V2.md` section 11). It writes a course in the new teaching method,
-not the five-lesson guide. The live build waits for the owner's yes. Starting a build from the website
+not the five-lesson guide. The live build was started the same day and
+stopped after the map and the plan ($0.0485): the API refused the lesson format, which has been made smaller.
+It can go on from there, inside the same cap. Starting a build from the website
 comes with N6.
 
 N3 and N4 run side by side: one is `backend/`, the other `frontend/`, once the API contract is fixed

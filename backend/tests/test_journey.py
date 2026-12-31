@@ -19,6 +19,7 @@ from app.learn.journey.author import (
     PlanReply,
     Review,
     Revision,
+    apply_revision,
     reply_schema,
     split_lesson,
 )
@@ -26,9 +27,12 @@ from app.learn.journey.brief import choose_passages, lesson_brief, writer_messag
 from app.learn.journey.calc import compute
 from app.learn.journey.checks import Fault, lesson_faults, plan_faults
 from app.learn.journey.models import Calculation, JourneyLesson, JourneyPlan
+from app.learn.journey.wire import WireBlock, compact, typed
 from app.learn.verify import Detector, PaperFacts, PassageFacts, VerifyScope, build_name_lists
+from app.learn.writer import LessonReply as GuideLessonReply
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy, InMemoryLedger
+from app.llm.schema import provider_schema
 from app.pipeline.journey import (
     JourneyWorld,
     load_lessons,
@@ -250,6 +254,58 @@ def test_the_provider_accepts_the_reply_schemas(model):
     assert text.count('"anyOf"') <= 16
 
 
+def _size(schema: dict[str, Any]) -> tuple[int, int]:
+    """The length of a schema without its descriptions, and its number of unions."""
+
+    def bare(node: Any) -> Any:
+        if isinstance(node, dict):
+            return {k: bare(v) for k, v in node.items() if k != "description"}
+        return [bare(n) for n in node] if isinstance(node, list) else node
+
+    text = json.dumps(bare(schema))
+    return len(text), text.count('"anyOf"')
+
+
+@pytest.mark.parametrize("model", [PlanReply, LessonReply, Review, Revision])
+def test_no_reply_schema_outgrows_one_the_api_has_compiled(model):
+    """The API states no size limit; it refused a lesson of 6,218 characters on 2026-12-31. The
+    guide lesson of the paid lesson test (2026-12-30) is the largest known to be accepted."""
+    accepted = _size(provider_schema(GuideLessonReply))
+    size = _size(reply_schema(model))
+    assert size[0] <= accepted[0] and size[1] <= accepted[1]
+
+
+@pytest.mark.parametrize("topic", ["transformers", "rag"])
+def test_every_hand_written_block_survives_the_compact_form(topic):
+    lessons = load_lessons(JOURNEYS, load_plan(JOURNEYS, topic))
+    assert len(lessons) == 10
+    for lesson in lessons.values():
+        blocks = [
+            typed(WireBlock.model_validate(compact(b.model_dump(mode="json"))))
+            for b in lesson.blocks
+        ]
+        again = JourneyLesson.model_validate(lesson.model_dump(mode="json") | {"blocks": blocks})
+        assert again == lesson
+
+
+async def test_a_block_with_a_missing_or_misplaced_text_is_named_and_asked_for_again(plan, lesson):
+    bad = json.loads(_written(lesson))
+    at = next(i for i, b in enumerate(bad["blocks"]) if b["kind"] == "exercise")
+    bad["blocks"][at]["texts"] = [t for t in bad["blocks"][at]["texts"] if t["name"] != "why"]
+    bad["blocks"][at]["texts"].append({"name": "belief", "text": "x"})
+    author, provider = _author(json.dumps(bad), _written(lesson), _review(lesson=lesson))
+    assert (await _write(plan, author, lesson)).state == "ready"
+    assert f"blocks.{at}.exercise.why" in provider.requests[1].user
+    assert f"blocks.{at}.exercise.belief" in provider.requests[1].user
+
+
+def test_a_text_given_twice_is_refused(lesson):
+    block = compact(lesson.blocks[0].model_dump(mode="json"))
+    block["lists"] *= 2
+    with pytest.raises(ValueError, match="given twice"):
+        typed(WireBlock.model_validate(block))
+
+
 def _review(score: int = 4, *, faults: list[dict[str, Any]] | None = None, lesson: Any) -> str:
     return json.dumps(
         {
@@ -272,18 +328,19 @@ def _review(score: int = 4, *, faults: list[dict[str, Any]] | None = None, lesso
 
 def _written(lesson: JourneyLesson) -> str:
     document = lesson.model_dump(mode="json")
-    return json.dumps({k: document[k] for k in ("title", "blocks", "terms")})
+    blocks = [compact(b) for b in document["blocks"]]
+    return json.dumps({"title": lesson.title, "blocks": blocks, "terms": document["terms"]})
 
 
 def _revision(lesson: JourneyLesson, *changes: dict[str, Any], **values: Any) -> str:
     document = lesson.model_dump(mode="json")
-    base = {"title": lesson.title, "terms": document["terms"], "removed": [], "declined": []}
-    return json.dumps(base | {"changes": list(changes)} | values)
+    base = {"title": lesson.title, "terms": document["terms"], "removed": []}
+    return json.dumps(base | {"blocks": list(changes)} | values)
 
 
 def _block(lesson: JourneyLesson, block_id: str, **values: Any) -> dict[str, Any]:
     document = lesson.model_dump(mode="json")
-    return next(b for b in document["blocks"] if b["id"] == block_id) | values
+    return compact(next(b for b in document["blocks"] if b["id"] == block_id) | values)
 
 
 class Scripted:
@@ -337,7 +394,7 @@ async def test_a_fault_is_corrected_in_its_block_only(plan, lesson):
     author, provider = _author(
         _written(bad),
         _review(lesson=bad),
-        _revision(bad, {"after": None, "block": _block(lesson, "question")}),
+        _revision(bad, _block(lesson, "question")),
         _review(lesson=lesson),
     )
     outcome = await _write(plan, author, lesson)
@@ -377,6 +434,19 @@ async def test_a_correction_that_names_no_block_is_asked_for_again(plan, lesson)
     )
     assert (await _write(plan, author, lesson)).state == "ready"
     assert "no block nowhere" in provider.requests[3].user
+
+
+async def test_a_correction_puts_a_new_block_where_it_says(plan, lesson):
+    new = _block(lesson, "question") | {"id": "new-one"}
+    first, second = lesson.blocks[0].id, lesson.blocks[1].id
+    revision = Revision.model_validate_json
+    at = lambda place: new | {"texts": [*new["texts"], {"name": "after", "text": place}]}  # noqa: E731
+    follows = apply_revision(lesson, revision(_revision(lesson, at(first))))
+    assert [b.id for b in follows.blocks[:3]] == [first, "new-one", second]
+    leads = apply_revision(lesson, revision(_revision(lesson, at("start"))))
+    assert leads.blocks[0].id == "new-one"
+    with pytest.raises(ValueError, match="after must name a block"):
+        apply_revision(lesson, revision(_revision(lesson, new)))
 
 
 async def test_a_review_that_never_arrives_shows_nothing(plan, lesson):

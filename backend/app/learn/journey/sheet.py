@@ -51,6 +51,12 @@ def _plain(text: str) -> str:
     return f" {' '.join(w[:-1] if len(w) > 3 and w.endswith('s') else w for w in words)} "
 
 
+def _form(name: str) -> re.Pattern[str]:
+    """The name's words in order, with at most two others between them: the first papers on
+    diffusion models call them "diffusion probabilistic models"."""
+    return re.compile(rf" {r'(?: [a-z0-9]+){0,2} '.join(_plain(name).split())} ")
+
+
 def choose_founding(
     names: Sequence[str],
     candidates: Sequence[Candidate],
@@ -58,8 +64,10 @@ def choose_founding(
 ) -> list[Candidate]:
     """At most `MAX_FOUNDING`, the oldest first (module docstring). `closeness` is called only
     when too few candidates name the topic."""
-    wanted = [n for n in (_plain(name) for name in names) if n.strip()]
-    kept = [c for c in candidates if any(n in _plain(f"{c.title} {c.abstract}") for n in wanted)]
+    wanted = [_form(name) for name in names if _plain(name).strip()]
+    kept = [
+        c for c in candidates if any(w.search(_plain(f"{c.title} {c.abstract}")) for w in wanted)
+    ]
     if len(kept) < MIN_NAMED and candidates:
         scores = closeness(candidates)
         order = sorted(zip(scores, candidates, strict=True), key=lambda x: (-x[0], x[1].rank))

@@ -41,13 +41,12 @@ from app.llm.remembered import RememberedReplies
 from app.llm.types import LLMRequest, UnusableReply
 from app.pipeline import journey_build, topic_course
 from app.pipeline.extract import client_factory
-from app.pipeline.journey import JourneyShelf, load_plan
+from app.pipeline.journey import JourneyShelf, load_plan, publishable
 from app.pipeline.journey_build import (
     JourneyFailed,
     JourneyNotReady,
     build_journey,
     load_basics,
-    publishable,
 )
 from app.storage.models import (
     Job,
@@ -243,6 +242,17 @@ def test_founding_papers_name_the_topic_and_the_oldest_comes_first() -> None:
     assert [c.paper_id for c in found] == ["c", "a"]
 
 
+def test_a_founding_paper_may_name_the_topic_with_a_word_in_between() -> None:
+    papers = [
+        _candidate("a", "Diffusion Models Beat GANs", 2021, 1),
+        _candidate("b", "Denoising Diffusion Probabilistic Models", 2020, 2),
+        _candidate("c", "Diffusion of heat in metals, and why we need better models", 1990, 3),
+        _candidate("d", "Models of diffusion", 1991, 4),
+    ]
+    found = choose_founding(["diffusion models"], papers, lambda _: pytest.fail("two name it"))
+    assert [c.paper_id for c in found] == ["b", "a"]
+
+
 def test_a_topic_no_paper_names_uses_the_closest_half() -> None:
     papers = [_candidate(str(n), f"Paper {n}", 2010 + n, n) for n in range(1, 5)]
     found = choose_founding(["long description"], papers, lambda _: [0.9, 0.1, 0.8, 0.2])
@@ -380,11 +390,24 @@ async def test_a_course_of_gaps_is_not_shown_and_the_earlier_one_stays(
     await build(world, settings, StandIn())
     before = (settings.data_dir / "journeys" / SLUG / "plan.yaml").read_bytes()
     # Lessons 2 and 3 build on lesson 1, so holding it back leaves one lesson of four.
+    model = low_scores(1)
     with pytest.raises(JourneyFailed, match="how it works"):
-        await build(world, settings, low_scores(1), fresh=True)
+        await build(world, settings, model, fresh=True)
+    # Nothing was paid for the two lessons that could not have been shown.
+    assert not any(str(r.fixture_key).endswith(("lesson-2", "lesson-3")) for r in model.sent)
     assert jobs(world)[-1].status is JobStatus.FAILED
     assert (settings.data_dir / "journeys" / SLUG / "plan.yaml").read_bytes() == before
     assert courses(settings) == [SLUG]
+
+
+async def test_a_failed_first_lesson_ends_the_spending(world: Session, settings: Settings) -> None:
+    model = low_scores(0)
+    with pytest.raises(JourneyFailed, match="first lesson was held back .*scored 1"):
+        await build(world, settings, model)
+    assert {str(r.fixture_key).split("/")[-1] for r in model.sent} == {
+        f"journey:{SLUG}",
+        "lesson-0",
+    }
 
 
 def test_a_lesson_needs_the_lessons_it_builds_on() -> None:

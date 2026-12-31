@@ -13,7 +13,7 @@ it is served, and a lesson with a serious fault is held back.
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -25,7 +25,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.learn.journey.author import Author, Outcome, split_lesson
+from app.learn.journey.author import Author, Event, Outcome, split_lesson
 from app.learn.journey.brief import choose_passages, lesson_brief, ref
 from app.learn.journey.checks import Fault, lesson_faults, plan_faults
 from app.learn.journey.models import ID, JourneyLesson, JourneyPlan
@@ -137,6 +137,18 @@ class JourneyRun:
     outcomes: dict[str, Outcome] = field(default_factory=dict)
 
 
+def publishable(plan: JourneyPlan, ready: Collection[str]) -> list[str]:
+    """The ready lessons whose earlier ideas are all taught by lessons that are shown."""
+    taught = {c.id for c in plan.concepts if c.basics is not None}
+    out: list[str] = []
+    for lesson in plan.lessons:
+        needs = {n for c in lesson.teaches for n in plan.concept(c).needs} - set(lesson.teaches)
+        if lesson.id in ready and (needs | set(lesson.uses)) <= taught:
+            out.append(lesson.id)
+            taught.update(lesson.teaches)
+    return out
+
+
 async def write_journey(
     plan: JourneyPlan,
     world: JourneyWorld,
@@ -146,7 +158,9 @@ async def write_journey(
     done: Callable[[str, Outcome], None] | None = None,
 ) -> JourneyRun:
     """Write the plan's lessons in order (`only`: some of them). A lesson cut off at the length
-    limit is split and both halves are written. Sends requests: the caller holds the budget."""
+    limit is split and both halves are written. In a whole journey a lesson that relies on one
+    that was held back is not written: it could not be shown. Sends requests: the caller holds
+    the budget."""
     faults = plan_faults(plan)
     if faults:
         raise ValueError("; ".join(f"{f.where}: {f.message}" for f in faults))
@@ -159,6 +173,13 @@ async def write_journey(
         def check(lesson: JourneyLesson, plan: JourneyPlan = now) -> list[Fault]:
             return world.check(plan, lesson)
 
+        ready = {k for k, o in run.outcomes.items() if o.shown}
+        if only is None and lesson_id not in publishable(now, ready | {lesson_id}):
+            missing = Event("lesson", "skipped", "relies on a lesson that was held back")
+            run.outcomes[lesson_id] = Outcome("not_written", events=[missing])
+            if done is not None:
+                done(lesson_id, run.outcomes[lesson_id])
+            continue
         brief = lesson_brief(now, lesson_id, world.passages(now, lesson_id), world.titles())
         outcome = await author.write(now, lesson_id, brief, check)
         if outcome.state == "too_long":
