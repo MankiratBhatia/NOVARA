@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { Link } from "react-router";
 import { journeysQuery } from "../../api/queries";
 import { Failure } from "../../components/ui/Failure";
+import { OwnKeyLink } from "../own-key/OwnKeyLink";
 import { ConceptCourse } from "./ConceptCourse";
 import { JourneyCourse } from "./journey/JourneyCourse";
 
@@ -23,7 +24,16 @@ export function LearnLens(props: ComponentProps<typeof ConceptCourse>) {
       </p>
     );
   }
-  if (!journeys.data.some((j) => j.slug === slug)) return <ConceptCourse {...props} />;
+  if (!journeys.data.some((j) => j.slug === slug)) {
+    return (
+      <>
+        <OwnKeyLink topic={slug.replaceAll("-", " ")}>
+          Make a beginner&rsquo;s course on this topic with your own API key
+        </OwnKeyLink>
+        <ConceptCourse {...props} />
+      </>
+    );
+  }
   if (params.course === null) return <JourneyCourse {...props} />;
   return (
     <>

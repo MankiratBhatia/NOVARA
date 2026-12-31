@@ -34,6 +34,14 @@ before generation is opened to the public (Phase 9/10).
 anyone submits a topic. `worker: external` means this process runs no worker; one started with
 `make worker` cannot be seen from the API.
 
+## Courses with a visitor's own key
+
+`OWN_KEY_BUILDS=true` (default `false`) lets a visitor build a course at `/make` with their own Anthropic key. It is
+separate from both modes: `ANTHROPIC_API_KEY` is never used for it, so it spends nothing of the owner's. It needs
+`USD_TO_INR`, a connection over HTTPS (or your own computer), and `API_RUN_WORKER=false`. The build writes its map to
+the database and its course to `JOURNEYS_DIR`, both public. Rules and limits: `docs/RELEASE_PLAN_FEBRUARY.md`,
+section 6.
+
 ## Switching to Generation Mode
 
 1. Put `ANTHROPIC_API_KEY` and `USD_TO_INR` in `.env`, then set `LANDSCAPE_GLOBAL_LIMIT_PER_HOUR`
@@ -64,6 +72,7 @@ settings: without `USE_LLM_FIXTURES=true` they call the provider and spend money
 | `make seed-offline TOPIC=... [FORCE=1]` | Builds a stored landscape for a topic that is already extracted. An old rank checkpoint is first rebuilt from cached insights at the recorded ranking clock (`CachedOnlyProvider`: a cache miss fails the job instead of being sent; a changed selection stops before the graph). The landscape is built with `OfflineProvider`, which refuses every request, so the labels are deterministic fallbacks and the overview is the template | none (refused requests are recorded as `offline/<model>` at $0) |
 | `make import-recorded SOURCE=data/eval/runs/<run>` | Copies extracted topics from a recorded development run: topic, pooled papers with authors and embeddings, the checkpoint's insights and evidence spans, and two completed jobs with the recorded times. Read-only on the source; refuses `test-1`, `data/eval/phase6/` and the target; refuses the whole import if a topic or paper already exists; copies no ledger rows | none |
 | `make e2e-fixtures` | Starts a real server and worker in `data/e2e/<run>/` and builds one topic cold through every stage from recorded arXiv responses and recorded model replies, with the internet blocked by a refusing proxy that counts attempts. Writes a FIXTURE-ONLY report | none (fixture rows at $0) |
+| `make own-key-rehearsal [RECORD=1]` | Builds a course through the own-key route in a scratch folder: recorded papers, a made-up key, a stand-in for the model, the internet blocked. Checks that the key is in no file, row or log. `RECORD=1` renews `frontend/fixtures/api/own-key/`. FIXTURE-ONLY | none |
 | `make openapi` | Writes `docs/api/openapi.json`, the API contract the frontend's types are generated from; a test fails when it is stale | none |
 
 ## The demo data in `data/app.db`

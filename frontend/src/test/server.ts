@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { reading, recorded, type Recorded } from "./fixtures";
+import { ownKeyRecording, reading, recorded, type Recorded } from "./fixtures";
 
 /** A response exactly as recorded: status, content type, kept headers and body. */
 export function replay(r: Recorded): HttpResponse<string> {
@@ -66,6 +66,8 @@ export const handlers = [
   http.get("*/api/health", () => replay(recorded.health)),
   http.get("*/api/topics", () => replay(recorded.topics)),
   http.get("*/api/journeys", () => replay(recorded.journeys)),
+  // A site without own-key builds, the default; a test of them replays another answer.
+  http.get("*/api/course-builds/options", () => replay(ownKeyRecording("options-off"))),
   ...[...reading.landscapes.values(), ...reading.papers.values(), ...reading.journeys.values()].map(
     (r) => http.get(`*${r.request.path}`, () => replay(r)),
   ),

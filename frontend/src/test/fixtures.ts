@@ -97,6 +97,16 @@ const journeyFiles = import.meta.glob<Recorded>("../../fixtures/api/journeys/*.j
   import: "default",
 });
 
+/**
+ * Building a course with one's own key: every answer of `/api/course-builds`, recorded by
+ * scripts/own_key_rehearsal.py (recorded papers, a stand-in model, a made-up key, internet
+ * blocked, zero spend). FIXTURE-ONLY, never a live build.
+ */
+const ownKeyFiles = import.meta.glob<Recorded>("../../fixtures/api/own-key/*.json", {
+  eager: true,
+  import: "default",
+});
+
 function byName(files: Record<string, Recorded>): Map<string, Recorded> {
   return new Map(Object.values(files).map((r) => [r.name, r]));
 }
@@ -105,6 +115,7 @@ export const reading = {
   landscapes: byName(landscapeFiles),
   papers: byName(paperFiles),
   journeys: byName(journeyFiles),
+  ownKey: byName(ownKeyFiles),
 };
 
 function named(map: Map<string, Recorded>, name: string): Recorded {
@@ -124,6 +135,11 @@ export function landscapeRecording(
 /** A beginner's course's recorded contents, or one of its lessons. */
 export function journeyRecording(slug: string, lessonId?: string): Recorded {
   return named(reading.journeys, `journey-${slug}${lessonId === undefined ? "" : `-${lessonId}`}`);
+}
+
+/** A recorded answer of `/api/course-builds`, by its file's name. */
+export function ownKeyRecording(name: string): Recorded {
+  return named(reading.ownKey, `own-key-${name}`);
 }
 
 /** The recorded `GET /api/papers/<id>`. */
@@ -175,6 +191,7 @@ export const allRecorded: Recorded[] = [
   ...reading.landscapes.values(),
   ...reading.papers.values(),
   ...reading.journeys.values(),
+  ...reading.ownKey.values(),
 ];
 
 /**

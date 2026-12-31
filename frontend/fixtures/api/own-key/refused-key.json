@@ -1,0 +1,28 @@
+{
+  "name": "own-key-refused-key",
+  "recorded_at": "2026-12-31T18:32:39.873614Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "POST",
+    "path": "/api/course-builds",
+    "body": {
+      "topic": "hyperspectral image fusion",
+      "api_key": "not-a-key",
+      "model": "claude-sonnet-5-6",
+      "max_usd": 4,
+      "public_ok": true,
+      "start_over": false
+    }
+  },
+  "status": 422,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:key-not-usable",
+    "title": "This is not an Anthropic API key",
+    "status": 422,
+    "detail": "An Anthropic API key starts with sk-ant- and is not an Admin key.",
+    "instance": "/api/course-builds",
+    "code": "KEY_NOT_USABLE"
+  }
+}

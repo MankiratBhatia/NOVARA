@@ -22,6 +22,7 @@ import { BROWSER } from "../../lib/storage";
 import { doneCount } from "../learn/progress";
 import { rememberBuild } from "../build/buildSessions";
 import { isJobId } from "../build/jobStatus";
+import { OwnKeyLink } from "../own-key/OwnKeyLink";
 import { DEFAULT_LENS, EMPTY_PARAMS, isValidSlug, workspaceHref } from "../workspace/workspaceUrl";
 import { ConfirmBuildDialog } from "./ConfirmBuildDialog";
 import { FeaturedPlate } from "./FeaturedPlate";
@@ -285,6 +286,12 @@ export function Atlas() {
               </p>
             )}
           </form>
+
+          {exact === undefined && (
+            <OwnKeyLink topic={text}>
+              Topic not here yet? Make its course with your own API key
+            </OwnKeyLink>
+          )}
 
           {(all.length > 0 || paused) && (
             <p className="flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-muted">

@@ -36,8 +36,10 @@ wires the stage into the orchestrator. Never imports the model client.
 
 from __future__ import annotations
 
+import sys
 import time
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -186,14 +188,22 @@ async def build_fulltext(
     licence_client: OaiPmhClient | None = None,
     embedder: Embedder | None = None,
     now: datetime | None = None,
+    paper_ids: Sequence[str] | None = None,
 ) -> FulltextReport:
-    """Fetch, parse, embed and store the full text of the topic's papers."""
+    """Fetch, parse, embed and store the full text of the topic's papers, or of `paper_ids`, its
+    papers in the caller's order (a new course reads a few, the founding ones first)."""
     started = time.monotonic()
     settings = settings or get_settings()
     slug = expand_topic(topic_text).slug
 
     # ---- 1. read
-    targets, capped = fulltext_targets(session, slug, settings.fulltext_max_papers_per_topic)
+    cap = settings.fulltext_max_papers_per_topic
+    if paper_ids is None:
+        targets, capped = fulltext_targets(session, slug, cap)
+    else:
+        known = {t.paper_id: t for t in fulltext_targets(session, slug, sys.maxsize)[0]}
+        targets = [known[pid] for pid in dict.fromkeys(paper_ids) if pid in known][:cap]
+        capped = 0
     stamps = SourceRepository(session).stamps_for_papers([t.paper_id for t in targets])
     session.rollback()  # no transaction stays open during the network work
 

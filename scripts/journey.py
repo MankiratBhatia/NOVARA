@@ -38,7 +38,7 @@ from app.learn.journey.models import (  # noqa: E402
     Prose,
     Steps,
 )
-from app.learn.journey.view import NOTICE, readable  # noqa: E402
+from app.learn.journey.view import notice_of, readable  # noqa: E402
 from app.learn.journey.view import shown_number as number  # noqa: E402
 from app.pipeline.journey import load_lessons, load_plan, open_world  # noqa: E402
 
@@ -409,7 +409,7 @@ def page(plan: JourneyPlan, lessons: Sequence[JourneyLesson], titles: dict[str, 
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>{escape(plan.title)}</title><style>{CSS}</style></head><body><main>"
         f'<header id="top"><h1>{escape(plan.title)}: from the idea to the paper</h1>'
-        f'<p class="ui">{escape(NOTICE)}</p>{"".join(contents)}'
+        f'<p class="ui">{escape(notice_of(plan))}</p>{"".join(contents)}'
         f'<section class="box"><span class="tag">Before you start, you should know these</span>'
         f"{definitions(basics)}</section></header>"
         f"{''.join(lesson_html(plan, x, titles) for x in lessons)}</main></body></html>\n"

@@ -54,6 +54,12 @@ redesign is the **last step**: it starts when the application and its courses wo
 (N7). Until then screens are built to work, in plain styling. The guide reader of N4 is done for the RAG and
 Transformers journeys; Overview, Papers and the Map (drawing and list) were built the same day, on stored data, and
 each link between a paper and a concept shows the paper's sentence it was read from.
+Themes, Timeline, Open problems and Coverage followed the same evening. Tour and Matrix are not built and are in no step
+of this plan.
+
+**Found while building them: the stored Transformers map has papers that do not belong.** `0908.2901` is about electrical
+power transformers and `2408.04040` about abstract transformers in program analysis, and "Attention Is All You Need" is
+missing. The course is not affected. To be corrected before the launch; the change to the stored map needs the owner's yes.
 
 ## 3. Work by date
 
@@ -71,6 +77,20 @@ Dates include the owner's decisions and reading. The first date to protect is **
 | **N7** Launch | 21 – 26 Jan | Failure handling, phone and accessibility checks, container, deployment, README | The public address works on a phone | Choose the host by 12 Jan; approve the deployment |
 | **N8** Buffer | 27 – 31 Jan | Fixes only | Release tagged by 31 Jan | Final check |
 
+**N3, 31 December:** the free part is built and rehearsed on recorded data at no cost
+(`make topic-course`, `docs/TEACHING_METHOD_V2.md` section 11). It writes a course in the new teaching method,
+not the five-lesson guide. The live build was started the same day and
+stopped after the map and the plan ($0.0485): the API refused the lesson format, which has been made smaller.
+Two further runs wrote one lesson each, and both were held back ($0.1358 counted in all;
+`docs/TEACHING_METHOD_V2.md` section 11). N3 is not done: no generated course exists.
+The owner judged Haiku's lesson too weak, so users will choose a stronger model. Sonnet wrote two lessons in a test
+($0.4304); both were held back, one of them because two of our own rules contradict each other. The owner judged
+them good enough: Sonnet is the course writer to offer. The contradiction is fixed in the planning step.
+The reviewer then rejected an approved lesson three times out of three ($0.0173), so by the owner's decision its
+review only suggests corrections, and the program's checks alone hold a lesson back.
+**A generated course costs about $0.25, more than the $0.15 to $0.20 per topic assumed in the budget.** Starting a build from the website
+comes with N6.
+
 N3 and N4 run side by side: one is `backend/`, the other `frontend/`, once the API contract is fixed
 on 8 January. **No new feature starts after 23 January.**
 
@@ -80,9 +100,10 @@ on 8 January. **No new feature starts after 23 January.**
 |---|---|---|
 | N2 Lesson test: three lessons from each of two models | about $0.45 | $0.90 |
 | N3 One live build of a new topic, with one retry | about $0.20 | $0.40 |
-| N5 Guides for four to six topics (Haiku) | about $0.90 | $1.20 |
-| N6 One live build through the own-key route | about $0.20 | $0.40 |
-| Reserve, used only with a new yes | | $1.03 |
+| N3-sonnet Two lessons by Sonnet (approved 31 December; takes N5's share) | $0.43 spent | $1.20 |
+| N5 Ready-made courses, written in development sessions | $0 | $0 |
+| N6 One live build through the own-key route (raised by $0.20 on 31 December) | $0.41 spent | $0.60 |
+| Reserve, used only with a new yes | | $0.83 |
 | **Total** | **about $1.75** | **$3.93** |
 
 - **Measured:** reading a topic's papers for the map has cost $0.03 to $0.05 (`llm_calls`, November).
@@ -133,6 +154,60 @@ lessons on other topics are correct, and must not be reported that way.
 - Without a key, a new topic is refused. **The owner's key is never used for a visitor.**
 
 If this is not finished and reviewed by 23 January, it is left out and follows after the release.
+
+**Built on 31 December**, off by default (`OWN_KEY_BUILDS`), and rehearsed for free on recorded data
+(`make own-key-rehearsal`). The visitor chooses Sonnet (about $2 to $3, recommended) or Haiku, sees each lesson as soon
+as it is ready, and can close the page and come back. Up to three lessons are written at a time.
+The security check was made by the developer of the feature, not by anyone else.
+
+**One live build, 31 December** (`scripts/own_key_live.py`; "knowledge distillation", Haiku, the owner's key, a copy of
+the database). **The route works; no course was published until the fourth run (below).**
+
+- A made-up key was refused by Anthropic within a second. The real one was accepted, stayed under its maximum, and was
+  afterwards in no file of the build's folder, not in its database and not in the log.
+- It took 14 minutes and cost **$0.19** (the build's own count and the spending file agree): the map in 1.5 minutes, the
+  papers' full text by 4.5, the plan by 5.5, the first lesson by 8.
+- It ended with "The lessons were not good enough". Of nine lessons two were ready and two were held back; one more
+  passed the checks but relied on those, and four that relied on them were never written.
+- **Each of the two was held back by one last fault, and both look like the checks being too strict:** a sentence that
+  invents the scores 2, 0 and minus 1 for a hotel review was taken for a finding of a paper, and a formula was refused
+  because the list of its symbols also explained `exp`. Sonnet's lessons meet the same checks (one of two test lessons
+  was held back), so a visitor could pay for a Sonnet course and get none.
+- **Both false alarms were corrected the same day** (owner's yes; `docs/TEACHING_METHOD_V2.md`, section 5). Checked again
+  for free, the first of the two lessons passes. The second is still held back by a fault that `exp` had hidden: its
+  formula uses `z_k`, and the list explains only `z_i`. That rule is unchanged; the writer is now told of it when it
+  corrects the lesson.
+- **The same build continued, 31 December** (at most $0.30, with the owner's yes; the map, the plan and the first two
+  lessons were reused): 6 minutes, **$0.09**, and again **no course**. Of eight planned lessons, five now pass every check of
+  the program, the temperature lesson among them. The third lesson was held back and the last two, which rely on it,
+  were not written. The writer gets one correction for each lesson: here it removed the five old faults and made four
+  new ones. The correction it wrote in the first run would pass today.
+- **Since then the writer may correct a lesson a second time** when it still breaks a check (the owner's decision, 31
+  December).
+- **The third run, 31 December** (at most $0.25): 5 minutes, **$0.07**, and **still no course**. Six of the eight lessons now
+  pass. The second correction left one of the third lesson's four faults, so the eighth lesson was not written. Two
+  defects of ours were found and **both were fixed the same day**, tested without a model:
+  - *The message, not the lesson plan:* the plan gives "raw score" as another name of "logit". The writer had removed
+    "logit" and kept "raw score", and was told only "uses logit before it is explained". With those two words
+    replaced, the lesson passes every check. The message now quotes the words found. No check changed.
+  - *Paid twice:* a lesson whose first reply could not be read, and was repaired, is asked for again when a build is
+    continued ($0.04 of this run). The page tells visitors that what was written is not paid for twice.
+    A repaired reply is now kept for both requests, and a lesson that was cut off is split again without asking.
+- **The fourth run, 31 December** (at most $0.25): 6 minutes, **$0.06**, and **the course was published** on the copy, with
+  seven of its eight lessons (two of Level 1, four of Level 2, one of Level 3). The website serves each of them. The
+  third lesson passed at its second correction, with the clearer message. The eighth was cut off at the length limit; it
+  teaches a single idea, so it cannot be split, and it is left out.
+- **All four runs together cost $0.41**, for one Haiku course of seven lessons, part of it lessons paid for twice. A clean
+  build with today's code has not been measured. **Not known:** whether a new build succeeds in one go, how a whole
+  Sonnet course goes, and whether these lessons teach well: nobody has read them.
+- This is one build on one topic. It says nothing about how good the lessons are.
+
+Known limits:
+
+- If the server crashes instead of stopping cleanly, the same topic cannot be built again for up to 20 minutes.
+- Anyone with a build's address can follow it and read its early lessons. Only the tab that started it can stop it.
+- Behind a proxy all visitors share one address in the hourly limit until the proxy is trusted (N7).
+- Nobody reads a visitor's topic or course before it is public; the owner removes an unwanted one by hand.
 
 ## 7. Hosting: a decision by 12 January
 

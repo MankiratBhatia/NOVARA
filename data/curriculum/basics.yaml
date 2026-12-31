@@ -1,0 +1,21 @@
+# What the shared basics lessons teach (data/curriculum/lessons/). The planner of a new course may
+# mark one of these ideas as already taught and plan no lesson for it; it may mark no other.
+# The hand-written journeys use the same ids (a test holds them to it).
+- {id: language-model, label: language model, also: [LLM, large language model], basics: language-models,
+   meaning: "A program that has learned from a great deal of text which words tend to follow which."}
+- {id: training, label: training, basics: language-models, needs: [language-model],
+   meaning: "The stage in which a model's internal numbers are adjusted until its predictions improve; when it is used afterwards they stay fixed."}
+- {id: parameter, label: parameter, basics: language-models, needs: [training],
+   meaning: "One of the internal numbers that training adjusts and use leaves alone."}
+- {id: token, label: token, basics: tokens-and-context, needs: [language-model],
+   meaning: "A small piece of text, often a word or part of a word, that a language model handles as one unit."}
+- {id: context-window, label: context window, basics: tokens-and-context, needs: [token],
+   meaning: "The most text a model can take in at once."}
+- {id: vector, label: vector, basics: vectors-and-similarity,
+   meaning: "An ordered list of numbers."}
+- {id: dot-product, label: dot product, basics: vectors-and-similarity, needs: [vector],
+   meaning: "One number worked out from two vectors that is large when they point the same way."}
+- {id: similarity, label: cosine similarity, basics: vectors-and-similarity, needs: [vector],
+   meaning: "A number that says how far two vectors point the same way; 1 means exactly the same way."}
+- {id: embedding, label: embedding, basics: embeddings, needs: [vector, token],
+   meaning: "A vector a model makes for a text, so that texts with similar meanings get similar vectors."}

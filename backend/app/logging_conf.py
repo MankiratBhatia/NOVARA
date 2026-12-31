@@ -27,6 +27,10 @@ _LEVELS: dict[str, int] = {
 }
 
 
+# At DEBUG these log whole requests, headers included, and an API key travels in a header.
+_REQUEST_LOGGERS = ("anthropic", "httpx", "httpx2", "httpcore", "httpcore2", "hpack")
+
+
 def configure_logging(level: str = "INFO") -> None:
     """Configure structlog and the stdlib logging bridge.
 
@@ -45,6 +49,8 @@ def configure_logging(level: str = "INFO") -> None:
         level=numeric_level,
         force=True,
     )
+    for name in _REQUEST_LOGGERS:
+        logging.getLogger(name).setLevel(max(numeric_level, logging.INFO))
 
     structlog.configure(
         processors=[

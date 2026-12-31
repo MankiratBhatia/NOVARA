@@ -1,0 +1,28 @@
+{
+  "name": "own-key-accepted-again",
+  "recorded_at": "2026-12-31T18:33:32.803632Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/own_key_rehearsal.py (recorded papers, a stand-in instead of a model, an example key, internet blocked, zero spend; the costs shown are made up)",
+  "request": {
+    "method": "POST",
+    "path": "/api/course-builds",
+    "body": {
+      "topic": "hyperspectral image fusion",
+      "api_key": "sk-ant-example-not-a-real-key",
+      "model": "claude-sonnet-5-6",
+      "max_usd": 4,
+      "public_ok": true,
+      "start_over": true
+    }
+  },
+  "status": 202,
+  "content_type": "application/json",
+  "headers": {
+    "location": "/api/course-builds/b297f2ab-744b-4229-9808-a793eca712b4"
+  },
+  "body": {
+    "build_id": "b297f2ab-744b-4229-9808-a793eca712b4",
+    "slug": "hyperspectral-image-fusion",
+    "status_url": "/api/course-builds/b297f2ab-744b-4229-9808-a793eca712b4",
+    "cancel_token": "VqbLywlrQdjGQvbkn6qNNUrTR5kMfnwn"
+  }
+}

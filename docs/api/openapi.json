@@ -388,6 +388,255 @@
         "title": "ConceptRefDTO",
         "type": "object"
       },
+      "CourseBuildAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "build_id": {
+            "format": "uuid",
+            "title": "Build Id",
+            "type": "string"
+          },
+          "cancel_token": {
+            "description": "Needed to cancel the build; told only here.",
+            "title": "Cancel Token",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status_url": {
+            "title": "Status Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "build_id",
+          "slug",
+          "status_url",
+          "cancel_token"
+        ],
+        "title": "CourseBuildAccepted",
+        "type": "object"
+      },
+      "CourseBuildDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "ahead": {
+            "description": "While `waiting`: how many builds come first.",
+            "title": "Ahead",
+            "type": "integer"
+          },
+          "build_id": {
+            "format": "uuid",
+            "title": "Build Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobErrorDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/DraftLessonDTO"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "max_usd": {
+            "title": "Max Usd",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "progress": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "spent_usd": {
+            "description": "Spent so far, without the requests under way.",
+            "title": "Spent Usd",
+            "type": "number"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "checking_key",
+              "waiting",
+              "running",
+              "complete",
+              "failed",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "map",
+                  "founding",
+                  "full_text",
+                  "plan",
+                  "lessons"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The course's title, once it is planned.",
+            "title": "Title"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "unfinished": {
+            "description": "Published with lessons missing; the same topic can be built further.",
+            "title": "Unfinished",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "build_id",
+          "slug",
+          "topic",
+          "model",
+          "state",
+          "ahead",
+          "step",
+          "progress",
+          "title",
+          "lessons",
+          "spent_usd",
+          "max_usd",
+          "unfinished",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "CourseBuildDTO",
+        "type": "object"
+      },
+      "CourseBuildOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "ahead": {
+            "description": "How many builds a new one would wait for.",
+            "title": "Ahead",
+            "type": "integer"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "max_usd": {
+            "description": "The largest maximum accepted.",
+            "title": "Max Usd",
+            "type": "number"
+          },
+          "minutes_high": {
+            "title": "Minutes High",
+            "type": "integer"
+          },
+          "minutes_low": {
+            "title": "Minutes Low",
+            "type": "integer"
+          },
+          "models": {
+            "description": "Weakest first.",
+            "items": {
+              "$ref": "#/components/schemas/WriterModelDTO"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobErrorDTO"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why not, when it is not available."
+          },
+          "recommended": {
+            "title": "Recommended",
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "reason",
+          "models",
+          "recommended",
+          "max_usd",
+          "minutes_low",
+          "minutes_high",
+          "ahead"
+        ],
+        "title": "CourseBuildOptions",
+        "type": "object"
+      },
       "CourseCoverageDTO": {
         "additionalProperties": false,
         "properties": {
@@ -710,6 +959,58 @@
         "title": "Coverage",
         "type": "object"
       },
+      "CreateCourseBuildRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "description": "The visitor's own Anthropic API key: used for this build only, never stored.",
+            "format": "password",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Api Key",
+            "type": "string",
+            "writeOnly": true
+          },
+          "max_usd": {
+            "description": "The build stops at this cost.",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Usd",
+            "type": "number"
+          },
+          "model": {
+            "maxLength": 100,
+            "title": "Model",
+            "type": "string"
+          },
+          "public_ok": {
+            "const": true,
+            "description": "The visitor knows the course will be public.",
+            "title": "Public Ok",
+            "type": "boolean"
+          },
+          "start_over": {
+            "default": false,
+            "description": "Write everything again, and pay for everything again.",
+            "title": "Start Over",
+            "type": "boolean"
+          },
+          "topic": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "api_key",
+          "model",
+          "max_usd",
+          "public_ok"
+        ],
+        "title": "CreateCourseBuildRequest",
+        "type": "object"
+      },
       "CreateLandscapeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -825,6 +1126,38 @@
           "tone"
         ],
         "title": "DiagramNodeDTO",
+        "type": "object"
+      },
+      "DraftLessonDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "description": "`ready` can be read now; `written` waits for a lesson it builds on.",
+            "enum": [
+              "waiting",
+              "writing",
+              "written",
+              "ready",
+              "left_out"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "state"
+        ],
+        "title": "DraftLessonDTO",
         "type": "object"
       },
       "EvidenceDTO": {
@@ -5693,6 +6026,54 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WriterModelDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "default_usd": {
+            "description": "The maximum to suggest.",
+            "title": "Default Usd",
+            "type": "number"
+          },
+          "high_usd": {
+            "title": "High Usd",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "low_usd": {
+            "description": "The estimated cost of a new topic with ten lessons.",
+            "title": "Low Usd",
+            "type": "number"
+          },
+          "min_usd": {
+            "description": "The smallest maximum accepted.",
+            "title": "Min Usd",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "description": "What our own test of its lessons showed.",
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "note",
+          "low_usd",
+          "high_usd",
+          "default_usd",
+          "min_usd"
+        ],
+        "title": "WriterModelDTO",
+        "type": "object"
       }
     }
   },
@@ -5757,6 +6138,321 @@
         "summary": "A library concept: prerequisites, its lesson and the courses that use it",
         "tags": [
           "courses"
+        ]
+      }
+    },
+    "/api/course-builds": {
+      "post": {
+        "operationId": "create_build_api_course_builds_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseBuildRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseBuildAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Build a course with the visitor's own key, and on their account",
+        "tags": [
+          "course builds"
+        ]
+      }
+    },
+    "/api/course-builds/options": {
+      "get": {
+        "operationId": "get_options_api_course_builds_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseBuildOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "What a visitor can choose",
+        "tags": [
+          "course builds"
+        ]
+      }
+    },
+    "/api/course-builds/{build_id}": {
+      "delete": {
+        "description": "The build stops at its next pause; requests already sent are still paid for.",
+        "operationId": "cancel_build_api_course_builds__build_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "build_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Build Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Cancel-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cancel-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Stop a build (needs its cancel token)",
+        "tags": [
+          "course builds"
+        ]
+      },
+      "get": {
+        "operationId": "get_build_api_course_builds__build_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "build_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Build Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseBuildDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "How a build is going",
+        "tags": [
+          "course builds"
+        ]
+      }
+    },
+    "/api/course-builds/{build_id}/lessons/{lesson_id}": {
+      "get": {
+        "operationId": "get_draft_lesson_api_course_builds__build_id__lessons__lesson_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "build_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Build Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneyLessonDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "A lesson that is ready before the course is published",
+        "tags": [
+          "course builds"
         ]
       }
     },

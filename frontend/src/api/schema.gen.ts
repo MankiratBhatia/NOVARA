@@ -21,6 +21,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course-builds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build a course with the visitor's own key, and on their account */
+        post: operations["create_build_api_course_builds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/course-builds/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a visitor can choose */
+        get: operations["get_options_api_course_builds_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/course-builds/{build_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How a build is going */
+        get: operations["get_build_api_course_builds__build_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Stop a build (needs its cancel token)
+         * @description The build stops at its next pause; requests already sent are still paid for.
+         */
+        delete: operations["cancel_build_api_course_builds__build_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/course-builds/{build_id}/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A lesson that is ready before the course is published */
+        get: operations["get_draft_lesson_api_course_builds__build_id__lessons__lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/courses/{slug}": {
         parameters: {
             query?: never;
@@ -475,6 +547,108 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** CourseBuildAccepted */
+        CourseBuildAccepted: {
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /**
+             * Cancel Token
+             * @description Needed to cancel the build; told only here.
+             */
+            cancel_token: string;
+            /** Slug */
+            slug: string;
+            /** Status Url */
+            status_url: string;
+        };
+        /** CourseBuildDTO */
+        CourseBuildDTO: {
+            /**
+             * Ahead
+             * @description While `waiting`: how many builds come first.
+             */
+            ahead: number;
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            error: components["schemas"]["JobErrorDTO"] | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Lessons */
+            lessons: components["schemas"]["DraftLessonDTO"][];
+            /** Max Usd */
+            max_usd: number;
+            /** Model */
+            model: string;
+            /** Progress */
+            progress: number;
+            /** Slug */
+            slug: string;
+            /**
+             * Spent Usd
+             * @description Spent so far, without the requests under way.
+             */
+            spent_usd: number;
+            /** Started At */
+            started_at: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "checking_key" | "waiting" | "running" | "complete" | "failed" | "cancelled";
+            /** Step */
+            step: ("map" | "founding" | "full_text" | "plan" | "lessons") | null;
+            /**
+             * Title
+             * @description The course's title, once it is planned.
+             */
+            title: string | null;
+            /** Topic */
+            topic: string;
+            /**
+             * Unfinished
+             * @description Published with lessons missing; the same topic can be built further.
+             */
+            unfinished: boolean;
+        };
+        /** CourseBuildOptions */
+        CourseBuildOptions: {
+            /**
+             * Ahead
+             * @description How many builds a new one would wait for.
+             */
+            ahead: number;
+            /** Available */
+            available: boolean;
+            /**
+             * Max Usd
+             * @description The largest maximum accepted.
+             */
+            max_usd: number;
+            /** Minutes High */
+            minutes_high: number;
+            /** Minutes Low */
+            minutes_low: number;
+            /**
+             * Models
+             * @description Weakest first.
+             */
+            models: components["schemas"]["WriterModelDTO"][];
+            /** @description Why not, when it is not available. */
+            reason: components["schemas"]["JobErrorDTO"] | null;
+            /** Recommended */
+            recommended: string;
+        };
         /** CourseCoverageDTO */
         CourseCoverageDTO: {
             /** Concepts Considered */
@@ -607,6 +781,36 @@ export interface components {
             /** Written */
             written: number;
         };
+        /** CreateCourseBuildRequest */
+        CreateCourseBuildRequest: {
+            /**
+             * Api Key
+             * Format: password
+             * @description The visitor's own Anthropic API key: used for this build only, never stored.
+             */
+            api_key: string;
+            /**
+             * Max Usd
+             * @description The build stops at this cost.
+             */
+            max_usd: number;
+            /** Model */
+            model: string;
+            /**
+             * Public Ok
+             * @description The visitor knows the course will be public.
+             * @constant
+             */
+            public_ok: true;
+            /**
+             * Start Over
+             * @description Write everything again, and pay for everything again.
+             * @default false
+             */
+            start_over: boolean;
+            /** Topic */
+            topic: string;
+        };
         /** CreateLandscapeRequest */
         CreateLandscapeRequest: {
             /**
@@ -654,6 +858,19 @@ export interface components {
              * @enum {string}
              */
             tone: "plain" | "first" | "second" | "result";
+        };
+        /** DraftLessonDTO */
+        DraftLessonDTO: {
+            /** Id */
+            id: string;
+            /**
+             * State
+             * @description `ready` can be read now; `written` waits for a lesson it builds on.
+             * @enum {string}
+             */
+            state: "waiting" | "writing" | "written" | "ready" | "left_out";
+            /** Title */
+            title: string;
         };
         /** EvidenceDTO */
         EvidenceDTO: {
@@ -2514,6 +2731,35 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WriterModelDTO */
+        WriterModelDTO: {
+            /**
+             * Default Usd
+             * @description The maximum to suggest.
+             */
+            default_usd: number;
+            /** High Usd */
+            high_usd: number;
+            /** Id */
+            id: string;
+            /**
+             * Low Usd
+             * @description The estimated cost of a new topic with ten lessons.
+             */
+            low_usd: number;
+            /**
+             * Min Usd
+             * @description The smallest maximum accepted.
+             */
+            min_usd: number;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @description What our own test of its lessons showed.
+             */
+            note: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -2541,6 +2787,247 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    create_build_api_course_builds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCourseBuildRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseBuildAccepted"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_options_api_course_builds_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseBuildOptions"];
+                };
+            };
+        };
+    };
+    get_build_api_course_builds__build_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseBuildDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    cancel_build_api_course_builds__build_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Cancel-Token"?: string | null;
+            };
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_draft_lesson_api_course_builds__build_id__lessons__lesson_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyLessonDTO"];
                 };
             };
             /** @description Not Found */

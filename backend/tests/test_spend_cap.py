@@ -48,7 +48,7 @@ def reply() -> ProviderReply:
 
 
 def test_the_step_caps_leave_the_planned_reserve() -> None:
-    assert sum(STEP_CAPS_USD.values()) == pytest.approx(2.90)
+    assert sum(STEP_CAPS_USD.values()) == pytest.approx(3.10)
     assert pytest.approx(3.93) == TOTAL_USD
 
 
@@ -90,7 +90,7 @@ def test_a_request_that_might_not_fit_is_never_sent(tmp_path: Path, limits: dict
 
 def test_the_total_holds_across_steps_and_processes(tmp_path: Path) -> None:
     path = tmp_path / "spend.json"
-    SpendCap(path, total=1.0).reserve("N5", MODEL, "guide", 0.9)
+    SpendCap(path, total=1.0).reserve("N3-sonnet", MODEL, "guide", 0.9)
     with pytest.raises(BudgetExhausted):
         SpendCap(path, total=1.0).reserve("N2", MODEL, "lesson", 0.2)
 

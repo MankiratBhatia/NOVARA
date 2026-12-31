@@ -5,7 +5,7 @@ PYTHON ?= python
 BACKEND := backend
 FRONTEND := frontend
 
-.PHONY: help setup migrate ingest truth rank extract graph landscape course curriculum-sync course-build foundations fulltext references reference-papers worker seed-offline import-recorded openapi course-schema e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape course curriculum-sync course-build foundations fulltext references reference-papers topic-course worker seed-offline import-recorded openapi course-schema e2e-fixtures own-key-rehearsal run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -23,9 +23,11 @@ help:
 	@echo "fulltext      Fetch, parse and embed a topic's arXiv full text (network, no LLM): make fulltext TOPIC=\"rag\" [ARGS=--purge]"
 	@echo "references    Fetch the allow-listed Wikipedia articles at pinned revisions (network, no LLM; needs WIKIMEDIA_CONTACT): make references [FORCE=1] [ARGS=--purge]"
 	@echo "reference-papers  Library papers of data/curriculum/reference_papers.yaml by arXiv id: the plan; ARGS=--look asks arXiv and writes no database row; ARGS=--yes stores the reviewed ones (network, no LLM)"
+	@echo "topic-course  A new topic from its name to a course: the plan; YES=1 spends money (LLM, network); REHEARSE=1 is free: make topic-course TOPIC=\"diffusion models\""
 	@echo "openapi       Write docs/api/openapi.json (the frontend's API contract)"
 	@echo "course-schema  Write docs/contract_v2/document.schema.json (the shape of a format 3 course)"
 	@echo "e2e-fixtures  Zero-spend end-to-end run on recorded data (server + worker, no network)"
+	@echo "own-key-rehearsal  Zero-spend build of a course through the own-key route (recorded data, made-up key); RECORD=1 renews the frontend's recordings"
 	@echo "import-recorded  Copy extracted topics from a recorded dev run (no model request)"
 	@echo "seed-offline  Build a landscape for an extracted topic with NO model request (zero spend)"
 	@echo "worker        Run the pipeline worker until Ctrl-C (LLM: each job it runs spends money)"
@@ -121,6 +123,13 @@ foundations: migrate
 fulltext: migrate
 	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.fulltext $(if $(TOPIC),"$(TOPIC)",) $(ARGS)
 
+# topic-course (step N3): search, map, founding papers, full text, course plan and lessons in one
+# command. Without YES=1 it prints the plan and does nothing. YES=1 (exactly 1) CALLS THE
+# ANTHROPIC API, SPENDS MONEY under the release's cap and writes to data/app.db (backed up first).
+# REHEARSE=1 runs the same code on recorded data in a scratch folder, free, internet blocked.
+topic-course:
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.topic_course $(if $(filter 1,$(REHEARSE)),--rehearse,$(if $(TOPIC),"$(TOPIC)",) $(if $(filter 1,$(YES)),--yes,) $(if $(filter 1,$(FRESH)),--fresh,))
+
 # references: data/reference_sources.yaml (reviewed by the owner first) at pinned revisions;
 # refuses to run until WIKIMEDIA_CONTACT is set. FORCE=1 (exactly 1) re-pins changed articles;
 # ARGS=--purge deletes every stored reference article.
@@ -162,6 +171,10 @@ course-schema:
 # responses and recorded model replies in a scratch folder (data/e2e/); FIXTURE-ONLY report.
 e2e-fixtures:
 	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.e2e_fixture_check
+
+# Zero spend, no network, a made-up key and a stand-in for the model; FIXTURE-ONLY.
+own-key-rehearsal:
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.own_key_rehearsal $(if $(filter 1,$(RECORD)),frontend/fixtures/api/own-key,)
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

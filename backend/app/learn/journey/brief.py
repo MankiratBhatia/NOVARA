@@ -14,9 +14,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from app.learn import spans
-from app.learn.compute import bm25
+from app.learn.compute import ComputeError, bm25
+from app.learn.journey.calc import compute
 from app.learn.journey.checks import MAX_NEW, Fault
-from app.learn.journey.models import Concept, JourneyLesson, JourneyPlan
+from app.learn.journey.models import Calculation, Concept, JourneyLesson, JourneyPlan
+from app.learn.journey.view import shown_number
+from app.learn.journey.wire import compact
 from app.learn.verify import PassageFacts
 
 MAX_FOUNDING = 8  # searched for in the founding papers, beside those the plan names
@@ -115,13 +118,35 @@ def writer_message(brief: str) -> str:
     return _wrap(BRIEF, brief)
 
 
-def render_lesson(lesson: JourneyLesson) -> str:
-    """The blocks as JSON, one a line: exact, and easy to name a block in."""
+def results_line(block: Calculation) -> str | None:
+    """What the learner sees beside a calculation, which the block itself does not hold. None when
+    it cannot be worked out: the program's checks name that fault."""
+    try:
+        done = compute(block)
+    except ComputeError:
+        return None
+
+    def shown(values: Sequence[float]) -> str:
+        return ", ".join(shown_number(v, block.decimals) for v in values)
+
+    rows: Sequence[Sequence[float]] = done.parts or [[r] for r in done.results]
+    found = [f"{i.label} {shown(row)}" for i, row in zip(block.items, rows, strict=True)]
+    if done.total:
+        found.append(f"added up {shown(done.total)}")
+    return f"RESULTS of {block.id}, worked out by the program and shown: {'; '.join(found)}"
+
+
+def render_lesson(lesson: JourneyLesson, *, as_written: bool = False) -> str:
+    """The blocks as JSON, one a line: exact, and easy to name a block in. A calculation is
+    followed by its results. `as_written`: in the compact form a model writes blocks in
+    (`wire.py`), for the one who corrects them."""
     lines = [f"title: {lesson.title}"]
-    lines += [
-        json.dumps(b.model_dump(mode="json"), ensure_ascii=False, separators=(", ", ": "))
-        for b in lesson.blocks
-    ]
+    for block in lesson.blocks:
+        d = block.model_dump(mode="json")
+        d = compact(d) if as_written else d
+        lines.append(json.dumps(d, ensure_ascii=False, separators=(", ", ": ")))
+        if isinstance(block, Calculation) and (results := results_line(block)) is not None:
+            lines.append(results)
     lines += [f"term {t.concept} (block {t.block}): {t.meaning}" for t in lesson.terms]
     return "\n".join(lines)
 
@@ -131,12 +156,17 @@ def review_message(brief: str, lesson: JourneyLesson) -> str:
 
 
 def render_faults(faults: Sequence[Fault]) -> str:
-    return "\n".join(f"- block {f.where} ({f.rule}, {f.severity}): {f.message}" for f in faults)
+    lines = [f"- block {f.where} ({f.rule}, {f.severity}): {f.message}" for f in faults]
+    return "\n".join(lines) or "none"
 
 
-def revision_message(brief: str, lesson: JourneyLesson, faults: Sequence[Fault]) -> str:
-    body = f"{brief}\n\nTHE LESSON\n{render_lesson(lesson)}\n\nFAULTS\n{render_faults(faults)}"
-    return _wrap(REVISION, body)
+def revision_message(
+    brief: str, lesson: JourneyLesson, faults: Sequence[Fault], suggestions: Sequence[Fault]
+) -> str:
+    """`faults` are the program's and must be corrected; `suggestions` are the reviewer's."""
+    shown = render_lesson(lesson, as_written=True)
+    lists = f"FAULTS\n{render_faults(faults)}\n\nSUGGESTIONS\n{render_faults(suggestions)}"
+    return _wrap(REVISION, f"{brief}\n\nTHE LESSON\n{shown}\n\n{lists}")
 
 
 @dataclass(frozen=True)

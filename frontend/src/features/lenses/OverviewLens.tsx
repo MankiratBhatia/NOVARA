@@ -169,6 +169,11 @@ export function OverviewLens({ model, selection, select, href }: LensProps) {
             What this covers
           </h3>
           <p className="max-w-[70ch] [overflow-wrap:anywhere]">{statement}</p>
+          <p>
+            <Link to={href({}, "coverage")} className="text-accent underline underline-offset-2">
+              What this map leaves out
+            </Link>
+          </p>
         </section>
       )}
     </div>

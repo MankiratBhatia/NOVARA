@@ -9,10 +9,13 @@ import { abstractSpan, conceptsReadFrom, linkEvidence } from "../../data/linkEvi
 import { Eyebrow } from "../../design/primitives";
 import { slicePoints } from "../../lib/points";
 import { PickButton } from "../lenses/PickButton";
-import { quotedInCourse } from "./quotes";
+import { markQuotes, quotedInCourse } from "./quotes";
 import { arxivUrl, type Selection, type Span } from "./workspaceUrl";
 
 const AUTHORS_SHOWN = 3;
+const NO_QUOTES: readonly string[] = [];
+const MARK =
+  "rounded-[2px] bg-nova-soft px-0.5 text-ink underline decoration-nova decoration-2 underline-offset-2";
 
 function authors(list: readonly string[]): string {
   if (list.length === 0) return "Authors not stated";
@@ -32,6 +35,7 @@ export function PaperEvidence({
   version = null,
   arxivId,
   span,
+  problems = NO_QUOTES,
   graph,
   select,
 }: {
@@ -39,6 +43,8 @@ export function PaperEvidence({
   version?: number | null;
   arxivId: string;
   span: Span | null;
+  /** Words of this paper listed under Open problems; marked when no sentence is asked for. */
+  problems?: readonly string[];
   graph: GraphModel | undefined;
   select: (selection: Selection) => void;
 }) {
@@ -63,13 +69,15 @@ export function PaperEvidence({
           (id) => graph?.conceptById.get(id)?.label ?? [],
         );
   const confirmed = quoted || readFrom.length > 0;
+  const parts = markQuotes(abstract, span === null ? problems : NO_QUOTES);
+  const firstMark = parts.findIndex((p) => p.marked);
   const checked = !course.isPending && !links.isPending && graph !== undefined;
   const checkFailed = course.data === undefined || links.data === undefined;
 
   useEffect(() => {
     // jsdom has no scrollIntoView; browsers bring the quoted sentence into view.
     mark.current?.scrollIntoView?.({ block: "nearest" });
-  }, [confirmed, arxivId, span?.start, span?.end]);
+  }, [confirmed, firstMark, arxivId, span?.start, span?.end]);
 
   if (data === undefined) {
     return detail.error !== null && !detail.isPending ? (
@@ -96,6 +104,11 @@ export function PaperEvidence({
               : "The address names a sentence that neither the course nor the map uses, so nothing is highlighted."}
           </p>
         )}
+        {firstMark >= 0 && (
+          <p className="text-muted">
+            The highlighted words are the ones listed under Open problems.
+          </p>
+        )}
         {quoted && (
           <p className="text-muted">The highlighted sentence is the one the course quotes.</p>
         )}
@@ -108,16 +121,21 @@ export function PaperEvidence({
           {span !== null && confirmed ? (
             <>
               {slicePoints(abstract, 0, span.start)}
-              <mark
-                ref={mark}
-                className="rounded-[2px] bg-nova-soft px-0.5 text-ink underline decoration-nova decoration-2 underline-offset-2"
-              >
+              <mark ref={mark} className={MARK}>
                 {slicePoints(abstract, span.start, span.end)}
               </mark>
               {slicePoints(abstract, span.end)}
             </>
           ) : (
-            abstract
+            parts.map((part, i) =>
+              part.marked ? (
+                <mark key={i} ref={i === firstMark ? mark : undefined} className={MARK}>
+                  {part.text}
+                </mark>
+              ) : (
+                part.text
+              ),
+            )
           )}
         </p>
       </section>

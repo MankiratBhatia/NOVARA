@@ -83,7 +83,8 @@ The levels are one path. A later level uses an earlier one and does not explain 
 4. **Review as a beginner.** A separate request reads the lesson knowing only what was taught, does the
    exercises using only the lesson, and scores the rubric.
 5. **Correct** only the faulty blocks. This is cheaper than rewriting, and good parts stay unchanged.
-6. **Check and review again.** Pass: ready for your reading. Fail: held back.
+6. **Check and review again.** Pass: ready for your reading. Fail: held back. *Changed on 31 December 2026: only the
+   program checks again, and only its checks hold a lesson back. The review suggests (section 11).*
 
 **Length.** Lessons get no word target. The technical limit rises from 12,000 to 32,000. If a lesson
 is still cut off, the system splits it into two lessons instead of failing.
@@ -95,9 +96,13 @@ lesson; every part has its purpose, input, output and "without it"; training or 
 number is calculated by code; at least two thirds of exercises need the idea to be used; every quote is
 exact; no internal message can appear.
 
+Two false alarms were removed on 31 December with the owner's yes, after they held back lessons of a live build:
+"imagine that it gets the score 2" is no longer taken for a paper's finding (only the word "score", and only in a
+sentence that says it is imagined), and the symbol list of a formula may explain `exp`, `ln` or `log`.
+
 **By review, scored 1 to 4:** accessibility, intuition, progression, accuracy, examples, mathematics,
 grounding, visuals, practice, economy. **A lesson passes only if every score is at least 3 and there is
-no serious fault.** Mathematics and visuals are skipped only when the plan says the lesson needs none.
+no serious fault** (until 31 December 2026; since then the review only suggests, section 11). Mathematics and visuals are skipped only when the plan says the lesson needs none.
 
 **What this cannot promise.** The reviewer is also an AI, so it can miss mistakes, especially ones the
 writer would make too. It is a filter, not proof. Your reading stays the real test, and lessons keep the
@@ -213,7 +218,7 @@ through the quality gate to meet the date.
 | Calculations, always computed by the program | `calc.py` |
 | Plan and lesson checks | `checks.py` |
 | Briefs, founding papers first | `brief.py` |
-| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v1`, `journey_lesson_v1`, `journey_review_v1`, `journey_revise_v1` |
+| Plan, write, review, one correction, second review; a cut-off lesson is split | `author.py`, prompts `journey_plan_v3`, `journey_lesson_v3`, `journey_review_v1`, `journey_revise_v3` |
 | Reading stored papers (read-only) and running a journey | `app/pipeline/journey.py` |
 | The checks and a reading page: `python scripts/journey.py transformers` | `scripts/journey.py` |
 | Both journeys on the website (2026-12-31): the API `/api/journeys` and the Learn pages, in plain styling | `app/api/routers/journeys.py`, `view.py`, `frontend/src/features/learn/journey/` |
@@ -233,8 +238,106 @@ The RAG journey (ten lessons, `data/curriculum/journeys/rag/`) was written the s
 It needed one addition to the format: a part can work in the `preparation` phase, before the first
 question. The owner has not read it yet.
 
-Not done yet: building the planner's sheet for a new topic, and any run with a real model. The prompts have only been
-tested with scripted replies, so how well a model follows them is **not known**.
+**A new topic, from its name to a course (step N3, 2026-12-31).** `make topic-course TOPIC="..."` joins every
+step: map, founding papers, full text of at most 15 papers, the planner's sheet, the plan, the lessons, their
+review and one correction, and the website's own checks before the course is shown. `REHEARSE=1` runs all of it
+on recorded data for free; `YES=1` spends money and needs the owner's approval.
+
+- **Founding papers** are the works the topic's papers cite most whose title or abstract names the
+  topic (up to two words may stand in between: "diffusion probabilistic models"), oldest first, at most five. If fewer than two name it, the closest half by meaning is used instead.
+- A lesson that fails the program's checks is left out, and so are the lessons that build on it. If too
+  little is left, no course is shown and an earlier one stays.
+- Every accepted reply is kept on disk, so a stopped build pays only for the rest.
+
+**First paid build (2026-12-31, "diffusion models", $0.0485 of the $0.40 cap).** The map and an 18-lesson plan
+were written. The API then refused the first lesson: the format, ten kinds of block spelled out in full, was too
+large for it to compile. No rehearsal could show this. Models now write a compact form that the program turns
+back into the same blocks and checks as before. A first lesson that fails now ends the build at once, and a
+lesson that relies on a held-back one is not paid for.
+
+**Resumed the same day ($0.0987 counted in all).** The API accepts the compact form. The model planned 23 lessons,
+because the planning prompt had lost this method's "8 to 10"; `journey_plan_v2` says it again and the program
+refuses more than 12. The first lesson was written, reviewed and corrected, and then held back. Part of that was
+the program's own mistake, now fixed: it refused the running example's own numbers and the word "use". The rest
+was right: the correction removed a quote and kept an exercise about it (`journey_revise_v3` asks for both), and
+the review still scored it below the pass mark. **Measured: about $0.024 a lesson with one correction,** so
+about $0.25 for ten.
+
+**Third run, the same day ($0.1358 counted in all).** The plan had 9 lessons. Its first lesson was held back too,
+so the build stopped and no more was spent. What is known from two lessons by Haiku:
+
+- Both failed the review twice, with scores of 2 out of 4 for several criteria. The reviewer has never been
+  tried on a lesson known to be good, so **it is not known whether the lessons are weak or the review too strict.**
+- The second lesson did its arithmetic in sentences (right, but recalculated by hand only), although the plan gave
+  that lesson no mathematics. The program refuses this on purpose: it cannot check such a number.
+- Both first drafts named a paper's title where the passage's reference belongs.
+
+The rules were not loosened to get a pass. The owner reads the lesson first.
+
+The owner read that lesson on 31 December and judged it **too weak**. Users will choose a stronger model.
+
+**Sonnet 5.6, two lessons, the same day** (`scripts/writer_test.py`, step `N3-sonnet`, $0.4304 of $1.20). It had
+the plan and passages Haiku had, and a newer lesson prompt (`journey_lesson_v3`), so the two writers were not
+compared under identical instructions. Haiku reviewed. Both lessons were held back after one correction:
+
+- *What a generative model does and what noise is*: no program fault. One score of 2 of 4 (examples): the noisy
+  values 1.4 and -0.6 are not shown. **The rules contradict each other here:** the program refuses those numbers in a
+  lesson without a calculation, `journey_lesson_v3` therefore tells the writer to leave them out, and the review
+  asks for them. No writer can satisfy both. Settled below.
+- *Generating an image from noise*: one program fault (the word sampling, one block before it is explained) and
+  four scores of 2. Some points are fair: an exercise leans on a seed the lesson never taught, and two sentences
+  disagree on whether the removal follows a fixed rule.
+- Measured: $0.21 and $0.22 a lesson, 167 and 174 seconds, each with two reviews and one correction; about 154
+  output tokens a second. Ten lessons one after another: about 29 minutes and $2.15, plus the plan and the map.
+
+Two lessons on one topic do not show that other topics work, and the scores are not evidence of quality.
+
+**The owner read them and judged Sonnet's writing good enough for beginners (31 December).** Sonnet is the course
+writer to offer; the setting still names Haiku until the own-key step (N6) brings the choice and its cost limit.
+
+**The contradiction is settled in the plan, not in the review.** Its cause was a running example made of numbers,
+which Level 1 must follow without calculating. The two hand-written courses tell theirs in words. `journey_plan_v3`
+asks for that, and a plan with decimals in its running example is refused (`numeric_example`). The reviewer's
+prompt and pass mark are unchanged. No plan has been written by a model with the new prompt yet.
+
+**The reviewer rejects a lesson the owner approved (31 December).** `scripts/reviewer_check.py --yes` had Haiku
+read transformers lesson 3 three times ($0.0173 of a $0.05 limit). It was held back 3 of 3 times, with scores of 2
+in four, two and four criteria; the program's own checks find no fault in it.
+
+- One reading called a right answer wrong. In `try-shares` it claimed the share of "dropped" rises to about 0.16.
+  Recalculated, it falls from 0.09 to 0.06, as the lesson says. Following that complaint would have put a false
+  statement into a correct lesson.
+- All three marked mathematics down. Part of the cause may be ours: `render_lesson` gives the reviewer a calculation's
+  inputs, not the results a learner sees.
+- Some points are fair but small: `slippery` calls the example a later round, which sits badly with a word that
+  "starts nearly empty", and `not-an-answer` mentions side-by-side mixtures before they are taught.
+- Its scores do not separate good from weak. Criteria scored 2, per reading: approved lesson 4, 2, 4; Haiku's two
+  lessons (the owner read one: too weak) 4, 5, 5, 4; Sonnet's two, judged good enough, 4, 1, 3, 4.
+
+So as a gate this review is too strict and not reliable. This is one approved lesson and one reviewer model; it does
+not show which reviewer or rule would work.
+
+**The review now suggests and never blocks (the owner's decision, 31 December).**
+
+- The reviewer still reads every lesson, with the same prompt, and now also sees each calculation's results.
+- The writer corrects once (`journey_revise_v4`). It must correct the program's faults, and judges each suggestion: it
+  may leave a mistaken one. A suggestion is worth a correction when it is a serious fault, a score below 3 or a
+  failed exercise.
+- If the corrected lesson still breaks a check, the writer corrects it once more, with the program's faults only (the
+  owner's decision, 31 December, after a first correction removed five faults and made four new ones). No check is
+  looser for it. It adds about $0.01 on Haiku, or by the Sonnet test about $0.09, to each lesson that needs it.
+- The program checks the corrected lesson. Its checks alone decide. There is no second review. A correction that
+  breaks a sound draft is not used, and a review that never arrives stops nothing.
+- Applied to the saved result of the Sonnet test: *What a generative model does* would be shown, *Generating an
+  image from noise* would still be held back (sampling is used before it is explained).
+
+**The price of this:** nothing automatic now stops an explanation in words that is false. The review did not do that
+reliably either. A course written on request therefore says "Written by an AI and not checked by a person, so an
+explanation can be wrong" on its page and in every lesson. The two hand-written courses keep their own notice.
+No real model has used `journey_revise_v4` yet, so whether the writer judges suggestions well is **not known**.
+
+Not done yet: a course written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
+well a model follows the prompts is **not known**.
 
 The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or
-true. The review's scores only hold lessons back and are never reported as evidence.
+true. The review's scores decide nothing and are never reported as evidence.

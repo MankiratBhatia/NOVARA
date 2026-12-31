@@ -1,8 +1,15 @@
 """Plan a journey, then write, review and correct each lesson: the model's part of the method.
 
-A lesson is shown only when it is `ready`: the program finds no serious fault, every score of the
-review is at least 3 and the review finds no serious fault. One correction is allowed, and the
-corrected lesson is checked and reviewed again from the start. Otherwise it is `held_back`.
+Only the program's checks decide whether a lesson is shown: `ready` when they find no serious
+fault, else `held_back`. A reviewer reads every lesson as a beginner, and what it says is a
+suggestion: the writer corrects the lesson, with the program's faults (to be corrected) and the
+suggestions (to be judged), and the program checks the result again. If it still finds a serious
+fault, the writer corrects once more, with the program's faults only. A correction that breaks a
+sound draft is not used, and a review that never arrives stops nothing.
+
+Until 2026-12-31 the review could hold a lesson back. It rejected a lesson the owner had approved
+in three readings of three, once for a right answer it called wrong (`docs/TEACHING_METHOD_V2.md`,
+section 11), so the owner took that power away.
 
 | Reply | What happens |
 |---|---|
@@ -10,8 +17,8 @@ corrected lesson is checked and reviewed again from the start. Otherwise it is `
 | cut off at the length limit | `too_long` at once; the journey splits the lesson (`split_lesson`) |
 | refused, not delivered, no budget | `failed`, with the reason |
 
-The review's scores decide only whether a lesson is held back. They are a model's opinion of a
-model's text and are never reported as evidence of quality.
+The review's scores are a model's opinion of a model's text. They decide nothing and are never
+reported as evidence of quality.
 
 Dependency rule: `app.learn.*` and `app.llm.*`.
 """
@@ -21,17 +28,22 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any, Literal, Protocol, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.learn.journey.brief import review_message, revision_message, writer_message
-from app.learn.journey.checks import Fault, plan_faults
+from app.learn.journey.brief import (
+    SheetInputs,
+    ref,
+    review_message,
+    revision_message,
+    writer_message,
+)
+from app.learn.journey.checks import Fault, plan_faults, sheet_faults
 from app.learn.journey.models import (
-    Block,
     Component,
     Concept,
-    Id,
     JourneyLesson,
     JourneyPlan,
     PlannedLesson,
@@ -39,19 +51,21 @@ from app.learn.journey.models import (
     Term,
     Text,
 )
+from app.learn.journey.wire import WireBlock, typed
 from app.llm.client import Completion
 from app.llm.prompts.registry import (
-    JOURNEY_LESSON_V1,
-    JOURNEY_PLAN_V1,
+    JOURNEY_LESSON_V3,
+    JOURNEY_PLAN_V3,
     JOURNEY_REVIEW_V1,
-    JOURNEY_REVISE_V1,
+    JOURNEY_REVISE_V4,
     load_prompt,
 )
 from app.llm.schema import provider_schema
 from app.llm.types import BudgetExhausted, Effort, LLMRequest, TransportExhausted, UnusableReply
 
 MAX_TOKENS = 32_000
-PASS_SCORE = 3
+CORRECTIONS = 2  # the second only while the program still finds a serious fault
+GOOD_SCORE = 3  # a lower score is passed on to the writer
 _FENCE = re.compile(r"^\s*```(?:json)?\s*(?P<body>.*?)\s*```\s*$", re.DOTALL)
 T = TypeVar("T")
 R = TypeVar("R", bound=BaseModel)
@@ -86,7 +100,7 @@ class PlanReply(_Reply):
 
 class LessonReply(_Reply):
     title: Text
-    blocks: list[Block] = Field(min_length=3)
+    blocks: list[WireBlock] = Field(min_length=3)
     terms: list[Term] = Field(min_length=1)
 
 
@@ -118,22 +132,11 @@ class Review(_Reply):
     faults: list[ReviewFault]
 
 
-class Change(_Reply):
-    after: Id | None
-    block: Block
-
-
-class Declined(_Reply):
-    block: str
-    why: str
-
-
 class Revision(_Reply):
     title: Text
-    changes: list[Change]
-    removed: list[Id]
+    blocks: list[WireBlock]  # changed or added only
+    removed: list[str]
     terms: list[Term] = Field(min_length=1)
-    declined: list[Declined]
 
 
 def reply_schema(model: type[BaseModel]) -> dict[str, Any]:
@@ -155,57 +158,63 @@ def reply_schema(model: type[BaseModel]) -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------------ pure decisions
-def review_faults(plan: JourneyPlan, lesson: JourneyLesson, review: Review) -> list[Fault]:
-    """The review as faults: whatever keeps a lesson from being shown is serious."""
-    planned = plan.lesson(lesson.id)
+def _serious(faults: Sequence[Fault]) -> bool:
+    return any(f.severity == "serious" for f in faults)
+
+
+def suggestions(lesson: JourneyLesson, review: Review) -> list[Fault]:
+    """The review as the writer is told it. A serious one is worth a correction."""
     out = [
         Fault(f.block or lesson.id, f.criterion, f"{f.wrong} {f.achieve}", f.severity)
         for f in review.faults
     ]
-    skippable = set()
-    if planned.math == "none":
-        skippable.add("mathematics")
-    if planned.visual is None:
-        skippable.add("visuals")
-    given = {s.criterion: s for s in review.scores}
-    for criterion in CRITERIA:
-        score = given.get(criterion)
-        if score is None or score.score is None:
-            if criterion not in skippable:
-                out.append(Fault(lesson.id, criterion, "the review gave no score"))
-        elif score.score < PASS_SCORE:
-            out.append(Fault(lesson.id, criterion, f"scored {score.score}: {score.reason}"))
+    out += [
+        Fault(lesson.id, s.criterion, f"scored {s.score} of 4: {s.reason}")
+        for s in review.scores
+        if s.score is not None and s.score < GOOD_SCORE
+    ]
     exercises = {b.id for b in lesson.blocks if b.kind == "exercise"}
-    for block in sorted(exercises - {e.block for e in review.exercises}):
-        out.append(Fault(block, "practice", "the review did not try this exercise"))
-    for e in review.exercises:
-        if e.block in exercises and not (e.answerable and e.answer_right):
-            out.append(Fault(e.block, "practice", f"the exercise fails: {e.note}"))
+    out += [
+        Fault(e.block, "practice", f"the exercise fails: {e.note}")
+        for e in review.exercises
+        if e.block in exercises and not (e.answerable and e.answer_right)
+    ]
     return out
+
+
+def _lesson(
+    lesson_id: str, writer: str, title: str, blocks: list[dict[str, Any]], terms: list[Term]
+) -> JourneyLesson:
+    """`ValueError` (Pydantic's) naming the places at fault."""
+    return JourneyLesson.model_validate(
+        {"id": lesson_id, "title": title, "writer": writer, "blocks": blocks, "terms": terms}
+    )
 
 
 def apply_revision(lesson: JourneyLesson, revision: Revision) -> JourneyLesson:
     """`ValueError` when the correction names a block that does not exist or breaks the lesson."""
-    blocks = list(lesson.blocks)
-    ids = [b.id for b in blocks]
+    blocks = [b.model_dump() for b in lesson.blocks]
+    ids = [b.id for b in lesson.blocks]
     for gone in revision.removed:
         if gone not in ids:
             raise ValueError(f"removed: no block {gone}")
-    for change in revision.changes:
-        if change.block.id in ids:
-            blocks[ids.index(change.block.id)] = change.block
+    for change in revision.blocks:
+        block = typed(change)
+        after = block.pop("after", None)
+        if change.id in ids:
+            blocks[ids.index(change.id)] = block
             continue
-        if change.after is not None and change.after not in ids:
-            raise ValueError(f"changes: no block {change.after} to put {change.block.id} after")
-        at = 0 if change.after is None else ids.index(change.after) + 1
-        blocks.insert(at, change.block)
-        ids.insert(at, change.block.id)
-    return JourneyLesson(
-        id=lesson.id,
-        title=revision.title,
-        writer=lesson.writer,
-        blocks=[b for b in blocks if b.id not in revision.removed],
-        terms=revision.terms,
+        if after != "start" and after not in ids:
+            raise ValueError(f"new block {change.id}: after must name a block, or be start")
+        at = 0 if after == "start" else ids.index(after) + 1
+        blocks.insert(at, block)
+        ids.insert(at, change.id)
+    return _lesson(
+        lesson.id,
+        lesson.writer,
+        revision.title,
+        [b for b in blocks if b["id"] not in revision.removed],
+        revision.terms,
     )
 
 
@@ -264,9 +273,9 @@ class Event:
 
 @dataclass(frozen=True)
 class Outcome:
-    state: Literal["ready", "held_back", "too_long", "failed"]
+    state: Literal["ready", "held_back", "too_long", "failed", "not_written"]
     lesson: JourneyLesson | None = None
-    faults: list[Fault] = field(default_factory=list)  # what is left at the end
+    faults: list[Fault] = field(default_factory=list)  # the program's, left at the end
     review: Review | None = None
     corrected: bool = False
     events: list[Event] = field(default_factory=list)
@@ -309,14 +318,26 @@ def _parser(model: type[R], build: Callable[[R], T]) -> Callable[[str], T]:
 
 
 class Author:
-    def __init__(self, client: Completer, *, model: str, effort: Effort = "medium") -> None:
+    def __init__(
+        self,
+        client: Completer,
+        *,
+        model: str,
+        reviewer: str | None = None,
+        effort: Effort = "medium",
+    ) -> None:
         self._client = client
         self._model = model
+        self._reviewer = reviewer or model
         self._effort: Effort = effort
 
     @property
     def identity(self) -> str:
         return self._client.ledger_model(self._model)
+
+    @property
+    def reviewer_identity(self) -> str:
+        return self._client.ledger_model(self._reviewer)
 
     async def _ask(
         self,
@@ -329,14 +350,14 @@ class Author:
         events: list[Event],
     ) -> T:
         system = load_prompt(version).text
-        if version == JOURNEY_REVISE_V1:
-            system = f"{system}\n\n{load_prompt(JOURNEY_LESSON_V1).text}"
+        if version == JOURNEY_REVISE_V4:
+            system = f"{system}\n\n{load_prompt(JOURNEY_LESSON_V3).text}"
         message = user
         for call in (1, 2):
             request = LLMRequest(
                 purpose=purpose if call == 1 else f"{purpose}_repair",
                 prompt_version=version,
-                model=self._model,
+                model=self._reviewer if version == JOURNEY_REVIEW_V1 else self._model,
                 system=system,
                 user=message,
                 schema=reply_schema(model),
@@ -362,9 +383,16 @@ class Author:
         raise AssertionError("unreachable: the second call returns or raises")
 
     async def plan(
-        self, topic: str, sheet: str, founding: Sequence[str], events: list[Event]
+        self,
+        topic: str,
+        sheet: str,
+        founding: Sequence[str],
+        events: list[Event],
+        *,
+        given: SheetInputs | None = None,
     ) -> JourneyPlan | None:
-        """A plan without faults, or None. A plan at fault is asked for once more."""
+        """A plan without faults, or None. A plan at fault is asked for once more. `given` is what
+        the sheet was made from: the plan may name only its passages and its basics lessons."""
 
         def build(reply: PlanReply) -> JourneyPlan:
             made = JourneyPlan(
@@ -378,6 +406,8 @@ class Author:
                 lessons=reply.lessons,
             )
             faults = plan_faults(made)
+            if given is not None:
+                faults += sheet_faults(made, given.basics, {ref(p) for p in given.passages})
             if faults:
                 raise ValueError("; ".join(f"{f.where}: {f.message}" for f in faults[:30]))
             return made
@@ -385,7 +415,7 @@ class Author:
         try:
             return await self._ask(
                 "journey_plan",
-                JOURNEY_PLAN_V1,
+                JOURNEY_PLAN_V3,
                 sheet,
                 f"journey:{topic}",
                 PlanReply,
@@ -394,6 +424,28 @@ class Author:
             )
         except _Stopped:
             return None
+
+    async def _review(
+        self, brief: str, lesson: JourneyLesson, key: str, events: list[Event]
+    ) -> Review | None:
+        """None when no usable reply came; `events` says why."""
+        try:
+            return await self._ask(
+                "journey_review",
+                JOURNEY_REVIEW_V1,
+                review_message(brief, lesson),
+                key,
+                Review,
+                lambda r: r,
+                events,
+            )
+        except _Stopped:
+            return None
+
+    async def review(self, brief: str, lesson: JourneyLesson, key: str) -> Review | None:
+        """The review a new lesson gets, of one that exists already (`scripts/reviewer_check.py`).
+        None when no usable reply came."""
+        return await self._review(brief, lesson, key, [])
 
     async def write(
         self,
@@ -405,58 +457,53 @@ class Author:
         """`check` is `checks.lesson_faults` with the lesson's passages and names bound."""
         events: list[Event] = []
         key = f"{plan.topic}/{lesson_id}"
-        lesson: JourneyLesson | None = None
 
         def first(reply: LessonReply) -> JourneyLesson:
-            return JourneyLesson(
-                id=lesson_id,
-                title=reply.title,
-                writer=self.identity,
-                blocks=reply.blocks,
-                terms=reply.terms,
-            )
-
-        async def examine(of: JourneyLesson, turn: int) -> tuple[Review, list[Fault]]:
-            review = await self._ask(
-                "journey_review",
-                JOURNEY_REVIEW_V1,
-                review_message(brief, of),
-                f"review{turn}:{key}",
-                Review,
-                lambda r: r,
-                events,
-            )
-            return review, [*check(of), *review_faults(plan, of, review)]
+            blocks = [typed(b) for b in reply.blocks]
+            return _lesson(lesson_id, self.identity, reply.title, blocks, reply.terms)
 
         try:
             lesson = await self._ask(
                 "journey_lesson",
-                JOURNEY_LESSON_V1,
+                JOURNEY_LESSON_V3,
                 writer_message(brief),
                 f"lesson:{key}",
                 LessonReply,
                 first,
                 events,
             )
-            review, faults = await examine(lesson, 1)
-            if not any(f.severity == "serious" for f in faults):
-                return Outcome("ready", lesson, faults, review, False, events)
-            written = lesson
-            lesson = await self._ask(
-                "journey_revise",
-                JOURNEY_REVISE_V1,
-                revision_message(brief, written, faults),
-                f"revise:{key}",
-                Revision,
-                lambda r: apply_revision(written, r),
-                events,
-            )
-            review, faults = await examine(lesson, 2)
         except _Stopped as stop:
-            # A lesson that was written but not examined to the end is never shown. Only a first
-            # draft cut off at the limit is too long; a later cut-off holds the lesson back.
-            if lesson is None:
-                return Outcome(stop.state, events=events)
-            return Outcome("held_back", lesson, events=events)
-        serious = any(f.severity == "serious" for f in faults)
-        return Outcome("held_back" if serious else "ready", lesson, faults, review, True, events)
+            return Outcome(stop.state, events=events)
+        faults = check(lesson)
+        review = await self._review(brief, lesson, f"review:{key}", events)
+        advice = suggestions(lesson, review) if review is not None else []
+        if not _serious(faults) and not _serious(advice):
+            return Outcome("ready", lesson, faults, review, False, events)
+
+        corrected = False
+        for _ in range(CORRECTIONS):
+            draft = lesson
+            message = revision_message(brief, draft, faults, advice)
+            try:
+                revised = await self._ask(
+                    "journey_revise",
+                    JOURNEY_REVISE_V4,
+                    message,
+                    f"revise:{key}",
+                    Revision,
+                    partial(apply_revision, draft),
+                    events,
+                )
+            except _Stopped:
+                break  # recorded in `events`; the draft stands or falls by its own checks
+            left = check(revised)
+            if _serious(left) and not _serious(faults):
+                rules = ", ".join(sorted({f.rule for f in left if f.severity == "serious"}))
+                events.append(Event("journey_revise", "not_used", f"it broke a check: {rules}"))
+                break
+            lesson, faults, corrected = revised, left, True
+            if not _serious(faults):
+                break
+            advice = []  # it was about the first draft, and the writer has judged it
+        state: Literal["ready", "held_back"] = "held_back" if _serious(faults) else "ready"
+        return Outcome(state, lesson, faults, review, corrected, events)

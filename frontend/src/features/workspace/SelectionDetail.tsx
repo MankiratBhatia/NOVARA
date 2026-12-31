@@ -5,9 +5,9 @@ import type { GraphModel } from "../../data/graphModel";
 import { kindName } from "../../data/graphModel";
 import type { LandscapeModel } from "../../data/landscapeModel";
 import { linkEvidence } from "../../data/linkEvidence";
+import { ConceptNames } from "../lenses/ConceptNames";
 import { ConceptPapers } from "../lenses/ConceptPapers";
 import { PaperList } from "../lenses/PaperList";
-import { PickButton } from "../lenses/PickButton";
 import { LinkSentences } from "./LinkSentences";
 import type { Selection } from "./workspaceUrl";
 
@@ -110,26 +110,14 @@ export function ThemeDetail({ rank, model, graph, select }: Props & { rank: numb
           <h3 id="theme-concepts" className="font-medium">
             Concepts
           </h3>
-          <ul className="grid gap-1.5">
-            {theme.concept_ids.map((id, i) => {
-              const label = theme.concept_labels[i] ?? `Concept ${String(id)}`;
-              return (
-                <li key={id} className="[overflow-wrap:anywhere]">
-                  {graph.conceptById.has(id) ? (
-                    <PickButton
-                      onClick={() => {
-                        select({ kind: "concept", id });
-                      }}
-                    >
-                      {label}
-                    </PickButton>
-                  ) : (
-                    label
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <ConceptNames
+            concepts={theme.concept_ids.map((id, i) => ({
+              id,
+              label: theme.concept_labels[i] ?? `Concept ${String(id)}`,
+            }))}
+            graph={graph}
+            select={select}
+          />
         </section>
       )}
     </div>

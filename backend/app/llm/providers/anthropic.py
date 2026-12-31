@@ -14,6 +14,8 @@ Dependency rule: may import only `app.llm.*` and `app.config`.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
@@ -58,8 +60,14 @@ class AnthropicProvider:
         """Close the HTTP connection pool (a long-lived worker does this when it stops)."""
         await self._client.close()
 
+    async def check(self, model: str) -> None:
+        """Ask the provider about `model` with this key: free, no text is generated. Raises
+        `ProviderError` when the key is not accepted or may not use the model."""
+        with _provider_errors():
+            await self._client.models.retrieve(model)
+
     async def send(self, request: LLMRequest) -> ProviderReply:
-        try:
+        with _provider_errors():
             message = await self._client.messages.create(
                 model=request.model,
                 max_tokens=request.max_tokens,
@@ -70,17 +78,24 @@ class AnthropicProvider:
                     "effort": request.effort,
                 },
             )
-        except anthropic.APITimeoutError as exc:  # before APIConnectionError: a subclass
-            raise ProviderError("timeout", str(exc) or "timed out", retryable=True) from exc
-        except anthropic.APIConnectionError as exc:
-            raise ProviderError("connection_error", str(exc), retryable=True) from exc
-        except anthropic.APIStatusError as exc:
-            raise classify_status(exc.status_code, exc.response.headers, str(exc)) from exc
         return ProviderReply(
             text="".join(block.text for block in message.content if block.type == "text"),
             stop_reason=message.stop_reason,
             usage=_usage(message),
         )
+
+
+@contextmanager
+def _provider_errors() -> Iterator[None]:
+    """The SDK's errors as the client's `ProviderError`."""
+    try:
+        yield
+    except anthropic.APITimeoutError as exc:  # before APIConnectionError: a subclass
+        raise ProviderError("timeout", str(exc) or "timed out", retryable=True) from exc
+    except anthropic.APIConnectionError as exc:
+        raise ProviderError("connection_error", str(exc), retryable=True) from exc
+    except anthropic.APIStatusError as exc:
+        raise classify_status(exc.status_code, exc.response.headers, str(exc)) from exc
 
 
 def classify_status(status: int, headers: httpx2.Headers, message: str) -> ProviderError:

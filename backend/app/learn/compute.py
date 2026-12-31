@@ -131,6 +131,8 @@ def bm25(
     lengths = [len(doc) for doc in documents]
     avgdl = sum(lengths) / n_docs
     terms = list(dict.fromkeys(query))
+    # Counted once per term: counting inside the loop below is quadratic in the documents.
+    holding = {term: sum(1 for c in counts if term in c) for term in terms}
     scores: list[float] = []
     for tf, length in zip(counts, lengths, strict=True):
         total = 0.0
@@ -138,7 +140,7 @@ def bm25(
             f = tf.get(term, 0)
             if not f:
                 continue
-            n_t = sum(1 for c in counts if term in c)
+            n_t = holding[term]
             idf = math.log(1.0 + (n_docs - n_t + 0.5) / (n_t + 0.5))
             total += idf * f * (k1 + 1.0) / (f + k1 * (1.0 - b + b * length / avgdl))
         scores.append(total)

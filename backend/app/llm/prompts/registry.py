@@ -52,11 +52,19 @@ CHECK_V1 = "check_v1"
 CHECK_PROMPT_VERSION = CHECK_V1
 
 # Teaching method v2 (docs/TEACHING_METHOD_V2.md): plan a journey, write, review and correct a
-# lesson. A correction is sent `journey_revise_v1` followed by `journey_lesson_v1`.
+# lesson. A correction is sent `journey_revise_v4` followed by `journey_lesson_v3`.
+# The v2 texts describe the compact block of `app/learn/journey/wire.py`; v1 never got an answer.
 JOURNEY_PLAN_V1 = "journey_plan_v1"
 JOURNEY_LESSON_V1 = "journey_lesson_v1"
 JOURNEY_REVIEW_V1 = "journey_review_v1"
 JOURNEY_REVISE_V1 = "journey_revise_v1"
+JOURNEY_LESSON_V2 = "journey_lesson_v2"
+JOURNEY_REVISE_V2 = "journey_revise_v2"
+JOURNEY_PLAN_V2 = "journey_plan_v2"  # 8 to 10 lessons, as the method says
+JOURNEY_REVISE_V3 = "journey_revise_v3"  # what depends on a removed block goes too
+JOURNEY_PLAN_V3 = "journey_plan_v3"  # the running example is told in words
+JOURNEY_LESSON_V3 = "journey_lesson_v3"  # no sums in sentences; a source is a reference
+JOURNEY_REVISE_V4 = "journey_revise_v4"  # the review only suggests; the writer judges it
 
 # Version -> sha256 of the file's text (newlines normalised to "\n").
 PINNED_DIGESTS: dict[str, str] = {
@@ -74,6 +82,13 @@ PINNED_DIGESTS: dict[str, str] = {
     JOURNEY_LESSON_V1: "4e134cecbc368090d686497a58662a0927e26d1a564f3d2a11f6be4099e19ebd",
     JOURNEY_REVIEW_V1: "3dff2e1468efa5336d54d43d77b1dd106f17ece21abe0739dcfd93cca530784f",
     JOURNEY_REVISE_V1: "59c013d3ebf2f517b112abf90d83bbb9d9f90f620248822723f7a21d330057db",
+    JOURNEY_LESSON_V2: "ccc452ea5fd41b298acfdf82751d2c3a201adfabf5968d1a6773352ad8d3bd7f",
+    JOURNEY_REVISE_V2: "fdff7821146382a342b003c064959aca0664206553729fe096282c53563f259f",
+    JOURNEY_PLAN_V2: "2c4d39b79ca15a8bd63b72bb6d6e895b07b0be64c4567e6a7f6334aa83bc0d0c",
+    JOURNEY_REVISE_V3: "d0a9dfb3bb61a594bd53a1789e1642a09cd2e07e610358e542061196df7cb3cf",
+    JOURNEY_PLAN_V3: "4c9b6b6d9c36ab29df8f288a383a25acd5a71f92f7df9be1677f7891ca657a44",
+    JOURNEY_LESSON_V3: "0e87924d4ac794f699f63e25a2e6cfad0ea8bc2428ceb1d38e648be907defcf9",
+    JOURNEY_REVISE_V4: "e076ba553df840bca261bb31be83caab4a0533c86d70fda7e63aff99ff8e09d2",
 }
 
 

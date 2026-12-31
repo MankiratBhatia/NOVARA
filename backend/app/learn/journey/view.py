@@ -18,10 +18,17 @@ from xml.etree import ElementTree
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.learn.format3.expressions import Expression, Statement, parse_general, parse_symbol
+from app.learn.format3.expressions import (
+    Expression,
+    Statement,
+    Symbol,
+    parse_general,
+    parse_symbol,
+)
 from app.learn.format3.mathml import to_mathml
 from app.learn.journey.calc import compute
 from app.learn.journey.models import (
+    NAMED_FUNCTIONS,
     Block,
     Calculation,
     Comparison,
@@ -47,6 +54,12 @@ NOTICE = (
     "Written by an AI. Quotes are checked word for word against the papers, and calculations are "
     "done by a program. The explanations have not been checked by an independent expert."
 )
+# For a course a model wrote on request: no one has read it before the learner does.
+UNREAD_NOTICE = (
+    "Written by an AI and not checked by a person, so an explanation can be wrong. Quotes are "
+    "checked word for word against the papers, and calculations are done by a program."
+)
+HAND_WRITER = "development session"  # `writer` of the courses in `data/curriculum/journeys/`
 _NAMESPACE = "{http://www.w3.org/1998/Math/MathML}"
 
 MathTag = Literal[
@@ -299,6 +312,10 @@ def math(shown: Statement | Expression, source: str) -> MathDTO:
     return MathDTO(source=source, tree=_node(ElementTree.fromstring(to_mathml(shown, source))))
 
 
+def _declared(name: str) -> Symbol:
+    return Symbol(name) if name in NAMED_FUNCTIONS else parse_symbol(name)
+
+
 def _calculation(block: Calculation) -> JourneyCalculation:
     done = compute(block)
     d = block.decimals
@@ -359,7 +376,7 @@ def block_view(block: Block, plan: JourneyPlan, sources: Mapping[str, SourcePape
             question=block.question,
             formula=math(parse_general(block.expression), block.expression),
             symbols=[
-                JourneySymbol(symbol=math(parse_symbol(s.symbol), s.symbol), meaning=s.meaning)
+                JourneySymbol(symbol=math(_declared(s.symbol), s.symbol), meaning=s.meaning)
                 for s in block.symbols
             ],
             sentences=block.sentences,
@@ -387,6 +404,10 @@ def block_view(block: Block, plan: JourneyPlan, sources: Mapping[str, SourcePape
     return plain[type(block)].model_validate(block.model_dump())
 
 
+def notice_of(plan: JourneyPlan) -> str:
+    return NOTICE if plan.writer == HAND_WRITER else UNREAD_NOTICE
+
+
 def journey_view(plan: JourneyPlan, ready: Iterable[str]) -> JourneyDTO:
     """The contents page: the lessons in `ready`, numbered by their place in the plan."""
     shown = set(ready)
@@ -394,7 +415,7 @@ def journey_view(plan: JourneyPlan, ready: Iterable[str]) -> JourneyDTO:
     return JourneyDTO(
         slug=plan.topic,
         title=plan.title,
-        notice=NOTICE,
+        notice=notice_of(plan),
         running_example=JourneyExample(
             situation=example.situation, input=example.input, result=example.result
         ),

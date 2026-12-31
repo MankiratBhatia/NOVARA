@@ -13,7 +13,7 @@ Dependency rule: `app.learn.*` and the standard library.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Literal
@@ -30,7 +30,9 @@ from app.learn.format3.expressions import (
 )
 from app.learn.journey.calc import allowed_numbers, compute
 from app.learn.journey.models import (
+    NAMED_FUNCTIONS,
     Calculation,
+    Concept,
     Diagram,
     Exercise,
     Formula,
@@ -45,6 +47,7 @@ from app.learn.verify import Detector, PassageFacts, claim_problem, copies_wordi
 MAX_NEW = {1: 4, 2: 3, 3: 4}  # new ideas in one lesson, by level
 USE_SHARE = 2 / 3  # exercises that need the idea to be used
 MIN_EXERCISES = 3
+MAX_LESSONS = 12  # a model is asked for 8 to 10
 REPEATS = 0.75  # share of a quote's content words already in the lesson
 
 # Words of the field that a newcomer cannot be expected to know. One of them in a lesson, with
@@ -108,8 +111,11 @@ INTERNAL = re.compile(
     r"|the checker|generation mode|supporting passage|\bNOVARA\b",
     re.IGNORECASE,
 )
+_PHASE_WORDS = frozenset({"use", "training", "preparation"})
 _WORD = re.compile(r"[a-z]{4,}")
 _DECIMAL = re.compile(r"\d+\.\d+")
+_IMAGINED = re.compile(r"\b(?:suppose|imagine|pretend|made-up|invented)\b", re.IGNORECASE)
+_SCORE = re.compile(r"\bscore\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -191,6 +197,39 @@ def plan_faults(plan: JourneyPlan) -> list[Fault]:
     return out
 
 
+def sheet_faults(
+    plan: JourneyPlan, basics: Sequence[Concept], passages: Collection[str]
+) -> list[Fault]:
+    """What a plan claims about its planning sheet. An idea marked as taught by a basics lesson
+    is taught nowhere else, so a lesson that does not teach it would leave a hole."""
+    out: list[Fault] = []
+    offered: dict[str, set[str]] = {}
+    for given in basics:
+        names = offered.setdefault(given.basics or "", set())
+        names.update(n.casefold() for n in given.names)
+    for concept in plan.concepts:
+        if concept.basics is None:
+            continue
+        if not {n.casefold() for n in concept.names} & offered.get(concept.basics, set()):
+            message = f"no basics lesson {concept.basics} teaches it; plan a lesson for it"
+            out.append(Fault(concept.id, "unknown_basics", message))
+    for lesson in plan.lessons:
+        for name in lesson.passages:
+            if name not in passages:
+                message = f"{name} is not a passage of the sheet"
+                out.append(Fault(lesson.id, "unknown_passage", message))
+    if len(plan.lessons) > MAX_LESSONS:
+        message = f"{len(plan.lessons)} lessons; plan 8 to 10, and leave out what is not essential"
+        out.append(Fault(plan.topic, "too_many_lessons", message))
+    example = plan.running_example
+    if _DECIMAL.search(f"{example.situation} {example.input} {example.result}"):
+        # Level 1 follows the example and may calculate nothing: it could neither show the
+        # result, which no program computed, nor leave it out without puzzling the reader.
+        message = "tell the running example in words, without decimals; lessons bring small numbers"
+        out.append(Fault("running_example", "numeric_example", message))
+    return out
+
+
 # --------------------------------------------------------------------------------- terms
 @lru_cache(maxsize=4096)
 def _term(name: str) -> re.Pattern[str]:
@@ -217,8 +256,22 @@ def _without(text: str, names: Iterable[str]) -> str:
 
 
 def _uses(name: str, text: str, known: Iterable[str]) -> bool:
-    """The text uses the term, and not only inside a longer term the learner knows."""
+    """The text uses the term, and not only inside a longer term the learner knows. The words
+    every lesson has to say (rule 5 of the lesson prompt) are never a later lesson's term."""
+    if name.casefold() in _PHASE_WORDS:
+        return False
     return mentions(name, _without(text, [k for k in known if mentions(name, k)]))
+
+
+def _used(concept: Concept, texts: Sequence[str], known: Sequence[str]) -> str | None:
+    """The idea as the texts name it, or None. Its other names are quoted: a writer told only
+    "uses logit" looks in vain for the "raw score" that means it."""
+    found = [n for n in concept.names if any(_uses(n, t, known) for t in texts)]
+    if not found:
+        return None
+    if found == [concept.label]:
+        return concept.label
+    return f"{' and '.join(f'“{n}”' for n in found)} (the idea {concept.label})"
 
 
 def _covered(word: str, names: Iterable[str]) -> bool:
@@ -242,7 +295,7 @@ def lesson_faults(
 
     _check_terms(plan, lesson, fault)
     _check_texts(lesson, passages, detector, fault)
-    _check_numbers(lesson, fault)
+    _check_numbers(plan, lesson, fault)
 
     parts = {b.component: b for b in lesson.blocks if isinstance(b, Part)}
     phases = {c.id: c.phase for c in plan.components}
@@ -303,17 +356,17 @@ def _check_terms(plan: JourneyPlan, lesson: JourneyLesson, fault: Callable[..., 
                 f"said to teach {concept.label}, but never names it",
             )
         for index in range(taught_at):
-            if any(_uses(n, t, known) for n in concept.names for t in texts[index]):
+            if used := _used(concept, texts[index], known):
                 fault(
                     lesson.blocks[index].id,
                     "term_too_early",
-                    f"uses {concept.label} before {declared[concept_id].block} explains it",
+                    f"uses {used} before {declared[concept_id].block} explains it",
                 )
     here = known + [n for c in new.values() for n in c.names]
     for later in plan.not_yet(lesson.id):
         for index, block in enumerate(lesson.blocks):
-            if any(_uses(n, t, here) for n in later.names for t in texts[index]):
-                fault(block.id, "taught_later", f"uses {later.label}, which a later lesson teaches")
+            if used := _used(later, texts[index], here):
+                fault(block.id, "taught_later", f"uses {used}, which a later lesson teaches")
     planned_names = [n for c in plan.concepts for n in c.names]
     for word in JARGON:
         if _covered(word, planned_names):
@@ -334,6 +387,14 @@ def _computed_numbers(lesson: JourneyLesson) -> list[float]:
     return out
 
 
+def _given_numbers(plan: JourneyPlan) -> list[float]:
+    """The decimals the running example starts from: a lesson is told to use them as they are.
+    Its result is not among them: a result has to be calculated."""
+    example = plan.running_example
+    found = _DECIMAL.findall(f"{example.situation} {example.input}")
+    return [float(spans.number_key(token)) for token in found]
+
+
 def _is_computed(token: str, allowed: Sequence[float]) -> bool:
     key = spans.number_key(token)
     tolerance = 0.5 * 10.0 ** -len(key.partition(".")[2]) + 1e-9 if "." in key else 1e-9
@@ -342,8 +403,14 @@ def _is_computed(token: str, allowed: Sequence[float]) -> bool:
 
 def _research_in(text: str, detector: Detector, allowed: Sequence[float]) -> bool:
     """A finding, year or name of the papers. "a score of 3" is no finding when 3 is a number
-    of the lesson's own calculations; names are still looked for."""
+    of the lesson's own calculations; names are still looked for. Nor is "imagine the network
+    gives it the score 2": there the word "score" alone does not make a number a finding."""
     item = detector.research_item(text)
+    if item == 5 and _IMAGINED.search(text):
+        named = detector.research_item(text, code=True)
+        titled = any(p.search(text) for p in detector.papers)
+        if named is None and not titled:
+            item = detector.research_item(_SCORE.sub("value", text))
     if item in (3, 4, 5) and all(_is_computed(t, allowed) for t in spans.number_tokens(text)):
         item = detector.research_item(text, code=True)
     return item is not None
@@ -375,7 +442,7 @@ def _check_texts(
                 fault(block.id, "copied_wording", f"{shown} copies a paper's words")
 
 
-def _check_numbers(lesson: JourneyLesson, fault: Callable[..., None]) -> None:
+def _check_numbers(plan: JourneyPlan, lesson: JourneyLesson, fault: Callable[..., None]) -> None:
     for block in lesson.blocks:
         if isinstance(block, Calculation):
             try:
@@ -384,8 +451,9 @@ def _check_numbers(lesson: JourneyLesson, fault: Callable[..., None]) -> None:
                 fault(block.id, "calculation", str(exc))
         elif isinstance(block, Formula):
             _check_formula(block, fault)
-    # Whole numbers are ordinary counting; a decimal is a result and must be a computed one.
-    allowed = _computed_numbers(lesson)
+    # Whole numbers are ordinary counting, however written; another decimal is a result and must
+    # be a computed one, unless the running example starts from it.
+    allowed = [0.0, 1.0, *_given_numbers(plan), *_computed_numbers(lesson)]
     for block in lesson.blocks:
         for text in teaching_texts(block):
             for token in _DECIMAL.findall(text):
@@ -404,6 +472,7 @@ def _check_formula(block: Formula, fault: Callable[..., None]) -> None:
                     else "scalar"
                 )
                 for s in block.symbols
+                if s.symbol not in NAMED_FUNCTIONS
             }
         )
         for problem in symbol_problems(statement, symbols):

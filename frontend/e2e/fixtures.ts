@@ -15,6 +15,8 @@ const DIR = new URL("../fixtures/api/", import.meta.url);
 
 const BUILD_DIR = new URL("build/", DIR);
 
+const OWN_KEY_DIR = new URL("own-key/", DIR);
+
 const read = (dir: URL) =>
   readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
@@ -29,6 +31,8 @@ const read = (dir: URL) =>
 const all = [
   ...read(DIR),
   ...read(BUILD_DIR),
+  // Building with one's own key (FIXTURE-ONLY, scripts/own_key_rehearsal.py), by name too.
+  ...read(OWN_KEY_DIR),
   // Every stored landscape's reading set (document, graph, course, paper details), GET only.
   ...read(new URL("landscapes/", DIR)),
   ...read(new URL("papers/", DIR)),
@@ -41,7 +45,9 @@ const all = [
  * by name (`useRecording`), never by default. `journeys-none` (no topic has a beginner's course)
  * likewise.
  */
-const BUILD_DIR_NAMES = new Set(read(BUILD_DIR).map((r) => r.name));
+const BUILD_DIR_NAMES = new Set([...read(BUILD_DIR), ...read(OWN_KEY_DIR)].map((r) => r.name));
+// The one exception: by default the site does not offer own-key builds.
+BUILD_DIR_NAMES.delete("own-key-options-off");
 
 export const recorded = new Map<string, Recorded>(
   all
