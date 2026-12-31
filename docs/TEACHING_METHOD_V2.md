@@ -83,7 +83,8 @@ The levels are one path. A later level uses an earlier one and does not explain 
 4. **Review as a beginner.** A separate request reads the lesson knowing only what was taught, does the
    exercises using only the lesson, and scores the rubric.
 5. **Correct** only the faulty blocks. This is cheaper than rewriting, and good parts stay unchanged.
-6. **Check and review again.** Pass: ready for your reading. Fail: held back.
+6. **Check and review again.** Pass: ready for your reading. Fail: held back. *Changed on 31 December 2026: only the
+   program checks again, and only its checks hold a lesson back. The review suggests (section 11).*
 
 **Length.** Lessons get no word target. The technical limit rises from 12,000 to 32,000. If a lesson
 is still cut off, the system splits it into two lessons instead of failing.
@@ -97,7 +98,7 @@ exact; no internal message can appear.
 
 **By review, scored 1 to 4:** accessibility, intuition, progression, accuracy, examples, mathematics,
 grounding, visuals, practice, economy. **A lesson passes only if every score is at least 3 and there is
-no serious fault.** Mathematics and visuals are skipped only when the plan says the lesson needs none.
+no serious fault** (until 31 December 2026; since then the review only suggests, section 11). Mathematics and visuals are skipped only when the plan says the lesson needs none.
 
 **What this cannot promise.** The reviewer is also an AI, so it can miss mistakes, especially ones the
 writer would make too. It is a filter, not proof. Your reading stays the real test, and lessons keep the
@@ -240,7 +241,7 @@ on recorded data for free; `YES=1` spends money and needs the owner's approval.
 
 - **Founding papers** are the works the topic's papers cite most whose title or abstract names the
   topic (up to two words may stand in between: "diffusion probabilistic models"), oldest first, at most five. If fewer than two name it, the closest half by meaning is used instead.
-- A lesson that fails its checks or its review is left out, and so are the lessons that build on it. If too
+- A lesson that fails the program's checks is left out, and so are the lessons that build on it. If too
   little is left, no course is shown and an earlier one stays.
 - Every accepted reply is kept on disk, so a stopped build pays only for the rest.
 
@@ -310,11 +311,26 @@ in four, two and four criteria; the program's own checks find no fault in it.
   lessons (the owner read one: too weak) 4, 5, 5, 4; Sonnet's two, judged good enough, 4, 1, 3, 4.
 
 So as a gate this review is too strict and not reliable. This is one approved lesson and one reviewer model; it does
-not show which reviewer or rule would work. The prompt, pass mark and gate are unchanged: changing them is the
-owner's decision.
+not show which reviewer or rule would work.
+
+**The review now suggests and never blocks (the owner's decision, 31 December).**
+
+- The reviewer still reads every lesson, with the same prompt, and now also sees each calculation's results.
+- The writer corrects once (`journey_revise_v4`). It must correct the program's faults, and judges each suggestion: it
+  may leave a mistaken one. A suggestion is worth a correction when it is a serious fault, a score below 3 or a
+  failed exercise.
+- The program checks the corrected lesson. Its checks alone decide. There is no second review. A correction that
+  breaks a sound draft is not used, and a review that never arrives stops nothing.
+- Applied to the saved result of the Sonnet test: *What a generative model does* would be shown, *Generating an
+  image from noise* would still be held back (sampling is used before it is explained).
+
+**The price of this:** nothing automatic now stops an explanation in words that is false. The review did not do that
+reliably either. A course written on request therefore says "Written by an AI and not checked by a person, so an
+explanation can be wrong" on its page and in every lesson. The two hand-written courses keep their own notice.
+No real model has used `journey_revise_v4` yet, so whether the writer judges suggestions well is **not known**.
 
 Not done yet: a course written by a real model. The rehearsal's lessons come from a stand-in that teaches nothing, so how
 well a model follows the prompts is **not known**.
 
 The program checks see order, completeness, numbers and quotes. They do not show that a lesson is clear or
-true. The review's scores only hold lessons back and are never reported as evidence.
+true. The review's scores decide nothing and are never reported as evidence.

@@ -41,7 +41,7 @@ from app.learn.journey.author import Author, Outcome, PlanReply  # noqa: E402
 from app.learn.journey.brief import lesson_brief  # noqa: E402
 from app.learn.journey.checks import plan_faults  # noqa: E402
 from app.learn.journey.models import JourneyPlan  # noqa: E402
-from app.learn.journey.view import NOTICE  # noqa: E402
+from app.learn.journey.view import notice_of  # noqa: E402
 from app.llm.client import LLMClient  # noqa: E402
 from app.llm.ledger import BudgetPolicy, InMemoryLedger  # noqa: E402
 from app.llm.pricing import FIXTURE_PREFIX, cost_usd  # noqa: E402
@@ -203,14 +203,14 @@ async def run(provider: Provider, settings: Settings, folder: Path) -> list[dict
     for lesson in lessons:
         passed = states[lesson.id] == "ready"
         note = (
-            "It passed the program's checks and the automatic review."
+            "It passed the program's checks."
             if passed
-            else "Held back: the checks or the automatic review found a serious fault."
+            else "Held back: the program's checks found a serious fault."
         )
         mark = f'<article id="{lesson.id}">'
         page = page.replace(mark, f'{mark}<p class="ui"><strong>{note}</strong></p>')
     heading = f"A test of {author.identity} as a course writer. Nothing here is published."
-    page = page.replace(escape(NOTICE), escape(heading))
+    page = page.replace(escape(notice_of(plan)), escape(heading))
     write_text(folder / "lessons.html", page)
     return results
 

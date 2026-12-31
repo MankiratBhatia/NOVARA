@@ -34,6 +34,7 @@ from app.learn.journey.sheet import (
     choose_founding,
     choose_passages,
 )
+from app.learn.journey.wire import compact
 from app.learn.verify import PassageFacts
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy, InMemoryLedger
@@ -190,14 +191,15 @@ class Editing(StandIn):
         return type(reply)(text=json.dumps(changed), stop_reason="end_turn", usage=reply.usage)
 
 
-def low_scores(*lessons: int) -> Editing:
-    """The review never passes these lessons."""
+def faulty(*lessons: int) -> Editing:
+    """These lessons state a number nothing works out, and their correction keeps it."""
 
     def edit(request: LLMRequest, reply: dict[str, Any]) -> dict[str, Any]:
         at = str(request.fixture_key)
-        if request.purpose == "journey_review" and any(at.endswith(f"-{n}") for n in lessons):
-            for score in reply["scores"]:
-                score["score"] = 1
+        writes = request.purpose in ("journey_lesson", "journey_revise")
+        if writes and any(at.endswith(f"-{n}") for n in lessons):
+            sentence = f"{reply['terms'][0]['meaning']} The result is 1.4."
+            reply["blocks"][0] = compact(StandIn._prose("opening", [sentence]))
         return reply
 
     return Editing(edit)
@@ -378,6 +380,8 @@ async def test_a_course_is_written_checked_and_served(world: Session, settings: 
     assert served is not None and len(served.lessons) == 4
     # The oldest paper on the topic founds the course.
     assert load_plan(settings.data_dir / "journeys", SLUG).founding_papers[0] == IDS[0]
+    # No one has read a course a model wrote on request, and a learner is told so.
+    assert "not checked by a person" in served.outline.notice
 
 
 async def test_an_unchanged_topic_is_not_written_again(world: Session, settings: Settings) -> None:
@@ -392,7 +396,7 @@ async def test_an_unchanged_topic_is_not_written_again(world: Session, settings:
 async def test_a_lesson_that_fails_is_left_out_with_its_reason(
     world: Session, settings: Settings
 ) -> None:
-    report = await build(world, settings, low_scores(3))
+    report = await build(world, settings, faulty(3))
     assert report.lessons == {
         "lesson-0": "shown",
         "lesson-1": "shown",
@@ -410,7 +414,7 @@ async def test_a_course_of_gaps_is_not_shown_and_the_earlier_one_stays(
     await build(world, settings, StandIn())
     before = (settings.data_dir / "journeys" / SLUG / "plan.yaml").read_bytes()
     # Lessons 2 and 3 build on lesson 1, so holding it back leaves one lesson of four.
-    model = low_scores(1)
+    model = faulty(1)
     with pytest.raises(JourneyFailed, match="how it works"):
         await build(world, settings, model, fresh=True)
     # Nothing was paid for the two lessons that could not have been shown.
@@ -421,8 +425,8 @@ async def test_a_course_of_gaps_is_not_shown_and_the_earlier_one_stays(
 
 
 async def test_a_failed_first_lesson_ends_the_spending(world: Session, settings: Settings) -> None:
-    model = low_scores(0)
-    with pytest.raises(JourneyFailed, match="first lesson was held back .*scored 1"):
+    model = faulty(0)
+    with pytest.raises(JourneyFailed, match="first lesson was held back .*uncomputed_number"):
         await build(world, settings, model)
     assert {str(r.fixture_key).split("/")[-1] for r in model.sent} == {
         f"journey:{SLUG}",

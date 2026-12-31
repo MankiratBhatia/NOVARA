@@ -1,4 +1,4 @@
-"""Is the automatic reviewer too strict? It reads a lesson the owner has approved (step N3).
+"""Does the automatic reviewer know a good lesson when it reads one (step N3)?
 
     HF_HUB_OFFLINE=1 python -m scripts.reviewer_check              the plan; sends nothing
     HF_HUB_OFFLINE=1 python -m scripts.reviewer_check --rehearse   canned replies, free
@@ -6,9 +6,12 @@
 
 Every lesson a model wrote was held back, and the reviewer had never read one known to be good.
 Here it reads transformers lesson 3, which the owner read and approved, three times: a model's
-opinion changes from one reading to the next. The brief, prompt, model and pass mark are those
-of a real course. One lesson can show that the reviewer is too strict; it cannot show that it is
-right.
+opinion changes from one reading to the next. The brief, prompt and model are those of a real
+course.
+
+On 2026-12-31 it asked for serious corrections in every reading, so its review became a
+suggestion (`app.learn.journey.author`). It is now also shown a calculation's results, which
+those readings did not have. One lesson can show that a reviewer errs, never that it is right.
 
 `data/app.db` is opened read-only. Writes `data/release/reviewer-check/result.json`
 (`rehearsal/` below it for `--rehearse`). `--yes` needs the owner's approval.
@@ -31,7 +34,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.config import Settings  # noqa: E402
-from app.learn.journey.author import CRITERIA, Author, review_faults  # noqa: E402
+from app.learn.journey.author import CRITERIA, Author, suggestions  # noqa: E402
 from app.learn.journey.brief import lesson_brief  # noqa: E402
 from app.llm.client import LLMClient  # noqa: E402
 from app.llm.ledger import BudgetPolicy, InMemoryLedger  # noqa: E402
@@ -104,14 +107,14 @@ async def run(provider: Provider | None, settings: Settings, folder: Path) -> No
             if review is None:
                 print(f"reading {n}: no usable reply")
                 continue
-            faults = review_faults(plan, lesson, review)
+            faults = suggestions(lesson, review)
             serious = [f for f in faults if f.severity == "serious"]
             scores = {s.criterion: s.score for s in review.scores}
-            print(f"reading {n}: {'HELD BACK' if serious else 'passes'} {scores}")
+            print(f"reading {n}: {'asks for corrections' if serious else 'content'} {scores}")
             for fault in serious:
                 print(f"  {fault.where} ({fault.rule}): {fault.message[:300]}")
             readings.append(
-                {"passes": not serious, "review": review.model_dump(mode="json")},
+                {"content": not serious, "review": review.model_dump(mode="json")},
             )
             document = {
                 "reviewer": author.reviewer_identity,
@@ -124,8 +127,8 @@ async def run(provider: Provider | None, settings: Settings, folder: Path) -> No
         close = getattr(sender, "aclose", None)
         if close is not None:
             await close()
-    passed = sum(r["passes"] for r in readings)
-    print(f"program faults: {program or 'none'}; passed {passed} of {len(readings)} readings")
+    passed = sum(r["content"] for r in readings)
+    print(f"program faults: {program or 'none'}; content in {passed} of {len(readings)} readings")
     print(f"cost ${ledger.spent().committed_usd:.4f}")
 
 

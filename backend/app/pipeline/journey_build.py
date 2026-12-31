@@ -8,7 +8,7 @@ of some of its papers (`app.pipeline.topic_course` provides both for a new topic
    request: no map, too few readable papers, or a hand-written course that would hide this one.
 2. **Reuse.** A course built from the same inputs is kept: no job, no request.
 3. **Write**, under one job of kind `journey` with its own budget (`JOURNEY_MAX_*`): the plan,
-   then each lesson, reviewed and corrected once (`app.learn.journey.author`). Every accepted
+   then each lesson, reviewed once and corrected once (`app.learn.journey.author`). Every accepted
    reply is kept on disk, so a build that stops halfway pays only for the rest next time.
 4. **Choose what may be shown** (`publishable`). A lesson that failed its checks is held back, and
    so is a later one that relies on an idea only a held-back lesson teaches. Too few left:
@@ -16,8 +16,8 @@ of some of its papers (`app.pipeline.topic_course` provides both for a new topic
 5. **Publish.** The files are written beside the final place, read back and checked against the
    stored papers exactly as the website does, then moved into place as the job completes.
 
-No table holds a journey, so no migration was needed. The review's scores are in the build's
-record only to explain a held-back lesson; they are never evidence of quality.
+No table holds a journey, so no migration was needed. The review only suggests: the program's
+checks alone hold a lesson back, and no score is in the build's record.
 
 Layering: pipeline.
 """
@@ -59,7 +59,7 @@ from app.llm.prompts.registry import (
     JOURNEY_LESSON_V3,
     JOURNEY_PLAN_V3,
     JOURNEY_REVIEW_V1,
-    JOURNEY_REVISE_V3,
+    JOURNEY_REVISE_V4,
     load_prompt,
 )
 from app.llm.remembered import RememberedReplies, write_text
@@ -324,7 +324,7 @@ class _Swap:
 
 # ------------------------------------------------------------------------------ building
 def _inputs(ready: _Ready, author: Author, settings: Settings) -> str:
-    prompts = (JOURNEY_PLAN_V3, JOURNEY_LESSON_V3, JOURNEY_REVIEW_V1, JOURNEY_REVISE_V3)
+    prompts = (JOURNEY_PLAN_V3, JOURNEY_LESSON_V3, JOURNEY_REVIEW_V1, JOURNEY_REVISE_V4)
     identity = [
         JOURNEY_VERSION,
         planning_message(ready.sheet),

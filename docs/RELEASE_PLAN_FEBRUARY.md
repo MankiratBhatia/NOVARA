@@ -80,6 +80,8 @@ Two further runs wrote one lesson each, and both were held back ($0.1358 counted
 The owner judged Haiku's lesson too weak, so users will choose a stronger model. Sonnet wrote two lessons in a test
 ($0.4304); both were held back, one of them because two of our own rules contradict each other. The owner judged
 them good enough: Sonnet is the course writer to offer. The contradiction is fixed in the planning step.
+The reviewer then rejected an approved lesson three times out of three ($0.0173), so by the owner's decision its
+review only suggests corrections, and the program's checks alone hold a lesson back.
 **A generated course costs about $0.25, more than the $0.15 to $0.20 per topic assumed in the budget.** Starting a build from the website
 comes with N6.
 

@@ -23,7 +23,7 @@ from app.learn.journey.author import (
     reply_schema,
     split_lesson,
 )
-from app.learn.journey.brief import choose_passages, lesson_brief, writer_message
+from app.learn.journey.brief import choose_passages, lesson_brief, results_line, writer_message
 from app.learn.journey.calc import compute
 from app.learn.journey.checks import Fault, lesson_faults, plan_faults
 from app.learn.journey.models import Calculation, JourneyLesson, JourneyPlan
@@ -417,39 +417,98 @@ async def test_a_good_lesson_is_ready_after_one_review(plan, lesson):
     assert all(r.max_tokens == 32_000 for r in provider.requests)
 
 
+def _sent(provider: Scripted) -> list[str]:
+    return [r.purpose.removeprefix("journey_") for r in provider.requests]
+
+
 async def test_a_fault_is_corrected_in_its_block_only(plan, lesson):
     bad = changed(lesson, "question", sentences=["Then softmax is applied."])
     author, provider = _author(
-        _written(bad),
-        _review(lesson=bad),
-        _revision(bad, _block(lesson, "question")),
-        _review(lesson=lesson),
+        _written(bad), _review(lesson=bad), _revision(bad, _block(lesson, "question"))
     )
     outcome = await _write(plan, author, lesson)
     assert outcome.state == "ready" and outcome.corrected
     assert outcome.lesson.blocks == lesson.blocks
-    assert "taught_later" in provider.requests[2].user
+    faults, suggested = provider.requests[2].user.split("\nFAULTS\n")[1].split("\nSUGGESTIONS\n")
+    assert "taught_later" in faults and suggested.startswith("none")
+    assert provider.requests[2].prompt_version == "journey_revise_v4"
 
 
-async def test_a_lesson_that_still_fails_is_held_back(plan, lesson):
-    author, _ = _author(
-        _written(lesson),
-        _review(2, lesson=lesson),
-        _revision(lesson),
-        _review(2, lesson=lesson),
-    )
+async def test_a_fault_the_correction_leaves_holds_the_lesson_back(plan, lesson):
+    bad = changed(lesson, "question", sentences=["Then softmax is applied."])
+    author, _ = _author(_written(bad), _review(lesson=bad), _revision(bad))
     outcome = await _write(plan, author, lesson)
     assert outcome.state == "held_back" and not outcome.shown
+    assert "taught_later" in {f.rule for f in outcome.faults}
 
 
-async def test_a_review_that_skips_a_criterion_or_an_exercise_does_not_pass(plan, lesson):
+async def test_the_review_suggests_and_never_holds_a_lesson_back(plan, lesson):
+    """The worst review there can be of a lesson the program finds no fault with. The writer hears
+    of it once and changes nothing: the lesson is shown, and no second review is paid for."""
+    review = json.loads(_review(1, lesson=lesson))
+    review["exercises"][0]["answer_right"] = False
+    review["faults"] = [
+        {
+            "block": "question",
+            "criterion": "accuracy",
+            "severity": "serious",
+            "wrong": "It is wrong.",
+            "achieve": "Say the opposite.",
+        }
+    ]
+    author, provider = _author(_written(lesson), json.dumps(review), _revision(lesson))
+    outcome = await _write(plan, author, lesson)
+    assert outcome.shown and outcome.faults == [] and outcome.lesson.blocks == lesson.blocks
+    assert _sent(provider) == ["lesson", "review", "revise"]
+    faults, suggested = provider.requests[2].user.split("\nFAULTS\n")[1].split("\nSUGGESTIONS\n")
+    assert faults.strip() == "none"
+    assert "Say the opposite." in suggested and "scored 1 of 4" in suggested
+    assert "the exercise fails" in suggested
+
+
+async def test_a_correction_that_breaks_a_sound_draft_is_not_used(plan, lesson):
+    broken = _block(changed(lesson, "question", sentences=["Then softmax is applied."]), "question")
+    author, _ = _author(_written(lesson), _review(2, lesson=lesson), _revision(lesson, broken))
+    outcome = await _write(plan, author, lesson)
+    assert outcome.state == "ready" and not outcome.corrected
+    assert outcome.lesson.blocks == lesson.blocks
+    assert [(e.kind, e.detail) for e in outcome.events] == [
+        ("not_used", "it broke a check: taught_later")
+    ]
+
+
+async def test_a_correction_that_never_arrives_leaves_the_draft_to_the_checks(plan, lesson):
+    refused = ("{", "refusal")
+    author, _ = _author(_written(lesson), _review(2, lesson=lesson), refused)
+    assert (await _write(plan, author, lesson)).state == "ready"
+    bad = changed(lesson, "question", sentences=["Then softmax is applied."])
+    author, _ = _author(_written(bad), _review(lesson=bad), refused)
+    assert (await _write(plan, author, lesson)).state == "held_back"
+
+
+async def test_a_review_with_gaps_asks_for_no_correction(plan, lesson):
     review = json.loads(_review(lesson=lesson))
     review["scores"].pop()
     review["exercises"].pop()
-    author, _ = _author(_written(lesson), json.dumps(review), _revision(lesson), json.dumps(review))
-    outcome = await _write(plan, author, lesson)
-    assert outcome.state == "held_back"
-    assert {f.rule for f in outcome.faults} == {"economy", "practice"}
+    author, provider = _author(_written(lesson), json.dumps(review))
+    assert (await _write(plan, author, lesson)).state == "ready"
+    assert _sent(provider) == ["lesson", "review"]
+
+
+async def test_the_reviewer_and_the_corrector_see_the_results_a_learner_sees(plan, lesson):
+    author, provider = _author(_written(lesson), _review(2, lesson=lesson), _revision(lesson))
+    await _write(plan, author, lesson)
+    shares = "RESULTS of shares, worked out by the program and shown: dog 0.24; dropped 0.09; "
+    blend = "RESULTS of blend, worked out by the program and shown: "
+    for request in provider.requests[1:]:
+        assert f"{shares}ball 0.67" in request.user
+        assert blend in request.user and "added up 1.05, 3.01" in request.user
+    assert "RESULTS of" not in provider.requests[0].user
+
+
+def test_a_calculation_that_cannot_be_worked_out_has_no_results(lesson):
+    block = next(b for b in lesson.blocks if b.id == "shares")
+    assert results_line(block.model_copy(update={"columns": ["a", "b"]})) is None
 
 
 async def test_a_correction_that_names_no_block_is_asked_for_again(plan, lesson):
@@ -458,7 +517,6 @@ async def test_a_correction_that_names_no_block_is_asked_for_again(plan, lesson)
         _review(2, lesson=lesson),
         _revision(lesson, removed=["nowhere"]),
         _revision(lesson),
-        _review(lesson=lesson),
     )
     assert (await _write(plan, author, lesson)).state == "ready"
     assert "no block nowhere" in provider.requests[3].user
@@ -477,9 +535,17 @@ async def test_a_correction_puts_a_new_block_where_it_says(plan, lesson):
         apply_revision(lesson, revision(_revision(lesson, new)))
 
 
-async def test_a_review_that_never_arrives_shows_nothing(plan, lesson):
+async def test_a_review_that_never_arrives_leaves_the_lesson_to_the_checks(plan, lesson):
     author, _ = _author(_written(lesson), "not json", "not json")
-    assert (await _write(plan, author, lesson)).state == "held_back"
+    outcome = await _write(plan, author, lesson)
+    assert outcome.state == "ready" and outcome.review is None
+    assert [e.call for e in outcome.events] == ["journey_review", "journey_review_repair"]
+    bad = changed(lesson, "question", sentences=["Then softmax is applied."])
+    author, _ = _author(
+        _written(bad), "not json", "not json", _revision(bad, _block(lesson, "question"))
+    )
+    outcome = await _write(plan, author, lesson)
+    assert outcome.state == "ready" and outcome.corrected
 
 
 def test_a_split_plan_is_still_a_sound_plan(plan):

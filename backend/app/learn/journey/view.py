@@ -47,6 +47,12 @@ NOTICE = (
     "Written by an AI. Quotes are checked word for word against the papers, and calculations are "
     "done by a program. The explanations have not been checked by an independent expert."
 )
+# For a course a model wrote on request: no one has read it before the learner does.
+UNREAD_NOTICE = (
+    "Written by an AI and not checked by a person, so an explanation can be wrong. Quotes are "
+    "checked word for word against the papers, and calculations are done by a program."
+)
+HAND_WRITER = "development session"  # `writer` of the courses in `data/curriculum/journeys/`
 _NAMESPACE = "{http://www.w3.org/1998/Math/MathML}"
 
 MathTag = Literal[
@@ -387,6 +393,10 @@ def block_view(block: Block, plan: JourneyPlan, sources: Mapping[str, SourcePape
     return plain[type(block)].model_validate(block.model_dump())
 
 
+def notice_of(plan: JourneyPlan) -> str:
+    return NOTICE if plan.writer == HAND_WRITER else UNREAD_NOTICE
+
+
 def journey_view(plan: JourneyPlan, ready: Iterable[str]) -> JourneyDTO:
     """The contents page: the lessons in `ready`, numbered by their place in the plan."""
     shown = set(ready)
@@ -394,7 +404,7 @@ def journey_view(plan: JourneyPlan, ready: Iterable[str]) -> JourneyDTO:
     return JourneyDTO(
         slug=plan.topic,
         title=plan.title,
-        notice=NOTICE,
+        notice=notice_of(plan),
         running_example=JourneyExample(
             situation=example.situation, input=example.input, result=example.result
         ),
