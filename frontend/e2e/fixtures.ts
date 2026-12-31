@@ -176,12 +176,19 @@ async function guard(page: Page, baseURL: string): Promise<Guard> {
   return g;
 }
 
+/**
+ * The guard is automatic: a test that does not name it still gets the recordings. Without it the
+ * preview server forwards /api to a local API, so such a test passes only where one is running.
+ */
 export const test = base.extend<{ guard: Guard }>({
-  guard: async ({ page, baseURL }, use) => {
-    const g = await guard(page, baseURL ?? "");
-    await use(g);
-    expect(g.unexpected, "requests outside the recordings").toEqual([]);
-  },
+  guard: [
+    async ({ page, baseURL }, use) => {
+      const g = await guard(page, baseURL ?? "");
+      await use(g);
+      expect(g.unexpected, "requests outside the recordings").toEqual([]);
+    },
+    { auto: true },
+  ],
 });
 
 /**
