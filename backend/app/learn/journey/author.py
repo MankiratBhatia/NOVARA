@@ -2,9 +2,10 @@
 
 Only the program's checks decide whether a lesson is shown: `ready` when they find no serious
 fault, else `held_back`. A reviewer reads every lesson as a beginner, and what it says is a
-suggestion: the writer corrects the lesson once, with the program's faults (to be corrected) and
-the suggestions (to be judged), and the program checks the result again. A correction that breaks
-a sound draft is not used, and a review that never arrives stops nothing.
+suggestion: the writer corrects the lesson, with the program's faults (to be corrected) and the
+suggestions (to be judged), and the program checks the result again. If it still finds a serious
+fault, the writer corrects once more, with the program's faults only. A correction that breaks a
+sound draft is not used, and a review that never arrives stops nothing.
 
 Until 2026-12-31 the review could hold a lesson back. It rejected a lesson the owner had approved
 in three readings of three, once for a right answer it called wrong (`docs/TEACHING_METHOD_V2.md`,
@@ -27,6 +28,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any, Literal, Protocol, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -62,6 +64,7 @@ from app.llm.schema import provider_schema
 from app.llm.types import BudgetExhausted, Effort, LLMRequest, TransportExhausted, UnusableReply
 
 MAX_TOKENS = 32_000
+CORRECTIONS = 2  # the second only while the program still finds a serious fault
 GOOD_SCORE = 3  # a lower score is passed on to the writer
 _FENCE = re.compile(r"^\s*```(?:json)?\s*(?P<body>.*?)\s*```\s*$", re.DOTALL)
 T = TypeVar("T")
@@ -477,25 +480,30 @@ class Author:
         if not _serious(faults) and not _serious(advice):
             return Outcome("ready", lesson, faults, review, False, events)
 
-        draft, corrected = lesson, False
-        try:
-            revised = await self._ask(
-                "journey_revise",
-                JOURNEY_REVISE_V4,
-                revision_message(brief, draft, faults, advice),
-                f"revise:{key}",
-                Revision,
-                lambda r: apply_revision(draft, r),
-                events,
-            )
-        except _Stopped:
-            pass  # recorded in `events`; the draft stands or falls by its own checks
-        else:
+        corrected = False
+        for _ in range(CORRECTIONS):
+            draft = lesson
+            message = revision_message(brief, draft, faults, advice)
+            try:
+                revised = await self._ask(
+                    "journey_revise",
+                    JOURNEY_REVISE_V4,
+                    message,
+                    f"revise:{key}",
+                    Revision,
+                    partial(apply_revision, draft),
+                    events,
+                )
+            except _Stopped:
+                break  # recorded in `events`; the draft stands or falls by its own checks
             left = check(revised)
             if _serious(left) and not _serious(faults):
                 rules = ", ".join(sorted({f.rule for f in left if f.severity == "serious"}))
                 events.append(Event("journey_revise", "not_used", f"it broke a check: {rules}"))
-            else:
-                lesson, faults, corrected = revised, left, True
+                break
+            lesson, faults, corrected = revised, left, True
+            if not _serious(faults):
+                break
+            advice = []  # it was about the first draft, and the writer has judged it
         state: Literal["ready", "held_back"] = "held_back" if _serious(faults) else "ready"
         return Outcome(state, lesson, faults, review, corrected, events)

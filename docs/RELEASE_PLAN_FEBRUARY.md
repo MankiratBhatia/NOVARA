@@ -182,6 +182,8 @@ the database). **The route works; no course was published.**
   the program, the temperature lesson among them. The third lesson was held back and the last two, which rely on it,
   were not written. The writer gets one correction for each lesson: here it removed the five old faults and made four
   new ones. The correction it wrote in the first run would pass today.
+- **Since then the writer may correct a lesson a second time** when it still breaks a check (the owner's decision, 31
+  December). Tested without a model; whether it is enough for a real course is **not known** until the next build.
 - This is one build on one topic. It says nothing about how good the lessons are.
 
 Known limits:

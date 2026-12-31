@@ -8,9 +8,10 @@ of some of its papers (`app.pipeline.topic_course` provides both for a new topic
    request: no map, too few readable papers, or a hand-written course that would hide this one.
 2. **Reuse.** A course built from the same inputs is kept: no job, no request.
 3. **Write**, under one job of kind `journey` with its own budget (`JOURNEY_MAX_*`): the plan,
-   then the lessons, `JOURNEY_LESSONS_AT_ONCE` together, each reviewed once and corrected once
-   (`app.learn.journey.author`). Every accepted reply is kept on disk, so a build that stops
-   halfway pays only for the rest next time. `watch` is shown the course as it grows (`Draft`).
+   then the lessons, `JOURNEY_LESSONS_AT_ONCE` together, each reviewed once and corrected at
+   most twice (`app.learn.journey.author`). Every accepted reply is kept on disk, so a build
+   that stops halfway pays only for the rest next time. `watch` is shown the course as it grows
+   (`Draft`).
 4. **Choose what may be shown** (`publishable`). A lesson that failed its checks is held back, and
    so is a later one that relies on an idea only a held-back lesson teaches. Too few left:
    `JourneyFailed`, and an earlier course stays as it was.

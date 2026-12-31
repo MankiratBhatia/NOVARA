@@ -485,10 +485,42 @@ async def test_a_fault_is_corrected_in_its_block_only(plan, lesson):
 
 async def test_a_fault_the_correction_leaves_holds_the_lesson_back(plan, lesson):
     bad = changed(lesson, "question", sentences=["Then softmax is applied."])
-    author, _ = _author(_written(bad), _review(lesson=bad), _revision(bad))
+    author, provider = _author(
+        _written(bad), _review(lesson=bad), _revision(bad), _revision(bad), _revision(lesson)
+    )
     outcome = await _write(plan, author, lesson)
     assert outcome.state == "held_back" and not outcome.shown
     assert "taught_later" in {f.rule for f in outcome.faults}
+    assert _sent(provider) == ["lesson", "review", "revise", "revise"]  # never a third
+
+
+async def test_a_second_correction_mends_what_the_first_left_or_broke(plan, lesson):
+    bad = changed(lesson, "question", sentences=["Then softmax is applied."])
+    worse = _block(changed(lesson, "question", sentences=["The share is 0.71 here."]), "question")
+    author, provider = _author(
+        _written(bad),
+        _review(1, lesson=bad),
+        _revision(bad, worse),
+        _revision(bad, _block(lesson, "question")),
+    )
+    outcome = await _write(plan, author, lesson)
+    assert outcome.state == "ready" and outcome.corrected and outcome.faults == []
+    assert outcome.lesson.blocks == lesson.blocks
+    second = provider.requests[3].user
+    faults, suggested = second.split("\nFAULTS\n")[1].split("\nSUGGESTIONS\n")
+    assert "0.71 is in no calculation" in faults and "taught_later" not in faults
+    assert suggested.startswith("none")  # the review spoke of the first draft
+    assert "The share is 0.71 here." in second  # it corrects the corrected lesson
+
+
+async def test_a_second_correction_that_never_arrives_leaves_the_lesson_held_back(plan, lesson):
+    bad = changed(lesson, "question", sentences=["Then softmax is applied."])
+    author, _ = _author(_written(bad), _review(lesson=bad), _revision(bad), ("{", "refusal"))
+    outcome = await _write(plan, author, lesson)
+    assert outcome.state == "held_back"
+    assert [(e.call, e.kind, e.detail) for e in outcome.events] == [
+        ("journey_revise", "unusable", "refused")
+    ]
 
 
 async def test_the_review_suggests_and_never_holds_a_lesson_back(plan, lesson):

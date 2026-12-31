@@ -323,6 +323,9 @@ not show which reviewer or rule would work.
 - The writer corrects once (`journey_revise_v4`). It must correct the program's faults, and judges each suggestion: it
   may leave a mistaken one. A suggestion is worth a correction when it is a serious fault, a score below 3 or a
   failed exercise.
+- If the corrected lesson still breaks a check, the writer corrects it once more, with the program's faults only (the
+  owner's decision, 31 December, after a first correction removed five faults and made four new ones). No check is
+  looser for it. It adds about $0.01 on Haiku, or by the Sonnet test about $0.09, to each lesson that needs it.
 - The program checks the corrected lesson. Its checks alone decide. There is no second review. A correction that
   breaks a sound draft is not used, and a review that never arrives stops nothing.
 - Applied to the saved result of the Sonnet test: *What a generative model does* would be shown, *Generating an
