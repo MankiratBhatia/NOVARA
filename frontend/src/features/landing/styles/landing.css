@@ -2069,6 +2069,12 @@ body:has(.landing) {
       min-height: 44px;
     }
   }
+  /* Three set lines, whichever typeface has loaded. */
+  @media (max-width: 560px) {
+    .ink-violet {
+      display: block;
+    }
+  }
   @media (max-width: 420px) {
     .nav-open {
       padding: 0 14px;

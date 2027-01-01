@@ -3,6 +3,36 @@
  * here reaches the app. docs/LANDING_DESIGN_SYSTEM.md explains them; tokens.test.ts checks the
  * contrast of every text pair.
  */
+/*
+ * Stand-ins shown until the real typefaces arrive: fonts of the reader's own system, scaled to
+ * the same width (measured on the page's own text), so that no line moves when they are replaced.
+ */
+@font-face {
+  font-family: "Landing Serif Georgia";
+  src: local("Georgia");
+  size-adjust: 97%;
+}
+@font-face {
+  font-family: "Landing Serif Times";
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "Landing Serif DejaVu";
+  src: local("DejaVu Serif");
+  size-adjust: 83%;
+}
+@font-face {
+  font-family: "Landing Sans Arial";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: "Landing Sans DejaVu";
+  src: local("DejaVu Sans");
+  size-adjust: 90%;
+}
+
 .landing {
   /* Surfaces */
   --desk: #f5f4f1;
@@ -32,8 +62,10 @@
   --sage-wash: #e5ece8;
 
   /* Type */
-  --serif: "Newsreader Variable", Georgia, serif;
-  --sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --serif:
+    "Newsreader Variable", "Landing Serif Georgia", "Landing Serif Times", "Landing Serif DejaVu",
+    serif;
+  --sans: "Instrument Sans Variable", "Landing Sans Arial", "Landing Sans DejaVu", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --t-hero: clamp(2.6rem, 6.35vw, 5.6rem);
   --t-section: clamp(2.15rem, 4.3vw, 3.65rem);

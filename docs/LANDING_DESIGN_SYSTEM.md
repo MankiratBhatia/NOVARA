@@ -42,6 +42,10 @@ operate or read at length; IBM Plex Mono only for dates, ids, counts and lesson 
 Headlines are balanced, weight 400, tracking about -0.02em. Emphasis comes from colour, not weight
 or italics (the italic font is another 147 kB).
 
+Until a typeface arrives, a system font scaled to the same width stands in (`@font-face` with
+`size-adjust` in `tokens.css`). Without it, a slow phone showed a layout shift of 0.21; now it is
+below 0.001. Check this again when a typeface changes.
+
 ## Space, corners, shadows
 
 - Sheets at most 1312px wide, content 1200px, the demo 1000px; page edge 12 to 24px.
