@@ -226,35 +226,42 @@ export const PAPERS: readonly PaperFact[] = [
   },
 ];
 
-export interface GroupFact {
+/** The groups by number. Each name is a term stored for that group on the Transformers map. */
+export const GROUPS: Readonly<Record<number, string>> = {
+  1: "Natural language processing",
+  2: "Object detection",
+  3: "Efficient Transformers",
+  4: "Context-free recognition",
+  5: "Average hard attention",
+  6: "Clinical diagnosis",
+  7: "Formal language tasks",
+  8: "Forecasting",
+};
+
+/** A title as it is shown: arXiv keeps some letters as LaTeX. */
+export const displayTitle = (title: string) => title.replace("$μ$P", "μP");
+
+export interface PaperGroup {
+  k: number;
   name: string;
-  fill: string;
-  ink: string;
-  scale: number;
+  /** Oldest first. */
+  papers: readonly PaperFact[];
 }
 
-export const COLOURS = {
-  paper: "#fbdcd2",
-  ink: "#360a15",
-  tomato: "#ea4b2a",
-  lemon: "#f4ec9c",
-  green: "#bcd8bd",
-  glass: "#d3e6d0",
-} as const;
+/** The groups with their papers, the largest group first. */
+export const PAPER_GROUPS: readonly PaperGroup[] = Object.entries(GROUPS)
+  .map(([k, name]) => ({
+    k: Number(k),
+    name,
+    papers: PAPERS.filter((p) => p.group === Number(k)).sort((a, b) =>
+      a.date.localeCompare(b.date),
+    ),
+  }))
+  .sort((a, b) => b.papers.length - a.papers.length || a.k - b.k);
 
-const { paper, ink, tomato, lemon } = COLOURS;
-
-/** The groups by number. Each name is a term stored for that group on the Transformers map. */
-export const GROUPS: Readonly<Record<number, GroupFact>> = {
-  1: { name: "Natural language processing", fill: ink, ink: paper, scale: 1.5 },
-  2: { name: "Object detection", fill: lemon, ink, scale: 1 },
-  3: { name: "Efficient Transformers", fill: paper, ink, scale: 1 },
-  4: { name: "Context-free recognition", fill: paper, ink, scale: 1 },
-  5: { name: "Average hard attention", fill: tomato, ink, scale: 1 },
-  6: { name: "Clinical diagnosis", fill: lemon, ink, scale: 1 },
-  7: { name: "Formal language tasks", fill: paper, ink, scale: 1 },
-  8: { name: "Forecasting", fill: tomato, ink, scale: 1 },
-};
+const YEARS = PAPERS.map((p) => p.date.slice(0, 4)).sort();
+/** First and last year of the papers, for example `2019–2026`. */
+export const SPAN = `${YEARS[0] ?? ""}–${YEARS.at(-1) ?? ""}`;
 
 export interface Term {
   term: string;

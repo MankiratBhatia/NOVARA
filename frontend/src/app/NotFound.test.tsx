@@ -12,6 +12,11 @@ describe("not-found page", () => {
     expect(await screen.findByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
     await user.click(screen.getByRole("link", { name: "Go to the start page" }));
     expect(router.state.location.pathname).toBe("/");
-    expect(await screen.findByRole("heading", { level: 1, name: "NOVARA" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: /^Research\s+papers, made\s+understandable\.$/,
+      }),
+    ).toBeVisible();
   });
 });

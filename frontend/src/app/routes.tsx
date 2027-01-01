@@ -10,7 +10,7 @@ import { AppShell } from "./AppShell";
 import { RouteError } from "./RouteError";
 import { NotFound } from "./pages/NotFound";
 
-// Loaded on its own, so the app's pages never pay for the film and its styles.
+// Loaded on its own, so the app's pages never pay for the landing page and its styles.
 const Landing = lazy(() =>
   import("../features/landing/Landing").then((m) => ({ default: m.Landing })),
 );
