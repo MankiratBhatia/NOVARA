@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   CONCEPT_KINDS,
@@ -7,11 +8,9 @@ import {
   visibleMap,
   type VisibleMap,
 } from "../../data/graphModel";
-import { Chip } from "../../design/primitives";
-import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
+import { Desk } from "../map/Desk";
 import { ConceptPapers } from "./ConceptPapers";
 import type { LensProps } from "./lensProps";
-import { MapDrawing } from "./MapDrawing";
 import { PaperList } from "./PaperList";
 import { PickButton } from "./PickButton";
 
@@ -19,88 +18,107 @@ const HEADING = "text-lg font-semibold";
 const count = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`;
 
 /**
- * The Map: papers and the concepts they introduce, use, address or evaluate on, drawn or as a
- * list. Both show the same `visibleMap`, so the list never says less than the drawing.
+ * The Map: papers and the concepts they introduce, use, address or evaluate on, on a desk
+ * (features/map) or as a list. Both show the same `visibleMap`, so the list never says less.
  */
 export function MapLens(props: LensProps) {
   const { model, graph, params, selection, select, setParams } = props;
-  const wide = useMediaQuery(WIDE);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
-  const [undrawable, setUndrawable] = useState(false);
   const map = useMemo(
     () => visibleMap(graph, model, { hiddenKinds: hidden, year: params.year }),
     [graph, model, hidden, params.year],
   );
-  const view = params.view ?? (wide ? "drawing" : "list");
-  const drawn = view === "drawing" && !undrawable;
+  const view = params.view ?? "drawing";
   const kinds = CONCEPT_KINDS.filter((kind) => graph.concepts.some((c) => c.kind === kind));
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div role="group" aria-label="View" className="flex gap-1.5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <div className="desk-bar">
+        <div role="group" aria-label="View" className="desk-pills desk-view">
           {(["drawing", "list"] as const).map((v) => (
-            <Chip
+            <button
               key={v}
-              pressed={view === v}
+              type="button"
+              aria-pressed={view === v}
               onClick={() => {
                 setParams({ view: v });
               }}
             >
-              {v === "drawing" ? "Drawing" : "List"}
-            </Chip>
+              {v === "drawing" ? "Map" : "List"}
+            </button>
           ))}
         </div>
-        <div role="group" aria-label="Concepts shown" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Concepts shown" className="desk-pills">
           {kinds.map((kind) => (
-            <Chip
+            <button
               key={kind}
-              pressed={!hidden.has(kind)}
+              type="button"
+              aria-pressed={!hidden.has(kind)}
               onClick={() => {
                 const next = new Set(hidden);
                 if (!next.delete(kind)) next.add(kind);
                 setHidden(next);
               }}
             >
+              {!hidden.has(kind) && <Check size={14} aria-hidden="true" />}
               {KIND_NAMES[kind].many}
-            </Chip>
+            </button>
           ))}
         </div>
+        {params.year !== null && (
+          <div className="desk-pills">
+            <button
+              type="button"
+              aria-label={`Year ${String(params.year)}, clear filter`}
+              onClick={() => {
+                setParams({ year: null });
+              }}
+            >
+              Year {params.year}
+              <X size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        <p role="status" className="desk-found">
+          {count(map.paperIds.length, "paper", "papers")}
+          {params.year !== null && ` from ${String(params.year)}`} and{" "}
+          {count(map.concepts.length, "concept", "concepts")}
+        </p>
       </div>
-      <p role="status" className="text-sm text-muted">
-        {count(map.paperIds.length, "paper", "papers")}
-        {params.year !== null && ` from ${String(params.year)}`} and{" "}
-        {count(map.concepts.length, "concept", "concepts")}
-      </p>
 
-      {view === "drawing" && undrawable && (
-        <p>This browser could not show the drawing, so here is the same map as a list.</p>
-      )}
-      {drawn ? (
-        <>
-          <MapDrawing
-            map={map}
-            model={model}
-            selection={selection}
-            select={select}
-            onUnavailable={() => {
-              setUndrawable(true);
-            }}
-          />
-          <p className="max-w-[70ch] text-sm text-muted">
-            Dots are papers, in their theme&rsquo;s colour. Diamonds are concepts, larger when more
-            papers are linked to them. A line means the paper introduces, uses, addresses, surveys
-            or is evaluated on the concept; a dashed line joins two concepts that often appear
-            together. Dots with no line are papers linked to none of the concepts shown. Select
-            anything to see what it is linked to. Exact distances carry no meaning.
-          </p>
-        </>
+      {view === "drawing" ? (
+        <div>
+          <Desk map={map} model={model} selection={selection} select={select} />
+          <ul className="desk-key">
+            <li>
+              <svg viewBox="0 0 26 24" aria-hidden="true">
+                <rect x="6" y="2" width="14" height="19" rx="1.5" />
+                <path d="M9.500 7h5M9.500 11h7M9.500 15h7" />
+              </svg>
+              A paper, the oldest on the left
+            </li>
+            <li>
+              <svg viewBox="0 0 26 24" aria-hidden="true">
+                <path d="M9 3h8v18l-4-4.500-4 4.500z" />
+              </svg>
+              It has a concept no other paper here shares
+            </li>
+            <li>
+              <svg viewBox="0 0 26 24" aria-hidden="true">
+                <path d="M2 19C12 19 13 5 24 5" />
+              </svg>
+              Joins a concept to its papers, thicker for more
+            </li>
+          </ul>
+        </div>
       ) : (
-        <MapList {...props} map={map} />
+        <div className="desk-list">
+          <MapList {...props} map={map} />
+        </div>
       )}
-      <p className="max-w-[70ch] text-sm text-muted">
-        A model read the links from the papers&rsquo; abstracts. Most concepts that only one paper
-        mentions are left out.
+      <p className="desk-small">
+        A program sorted the papers into groups, and a model read the links from their abstracts.
+        Most concepts that only one paper mentions are left out. Distances carry no meaning.
       </p>
     </div>
   );

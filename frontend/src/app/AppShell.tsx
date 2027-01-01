@@ -8,6 +8,7 @@ import { GenerationBadge } from "../features/status/GenerationBadge";
 import { isValidSlug } from "../features/workspace/workspaceUrl";
 import { CommandPalette } from "./CommandPalette";
 import { ThemeSwitch } from "./ThemeSwitch";
+import "../features/map/map.css";
 
 /** The landscape named in the app bar, when the address is a workspace. */
 function WorkspaceCrumb() {
@@ -29,6 +30,8 @@ function WorkspaceCrumb() {
 /** The frame around every page: skip link, app bar, the page, the command palette. */
 export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // The Map is the first screen in the landing page's look (features/map/map.css).
+  const onMap = useMatch("/l/:slug/map") !== null;
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -44,7 +47,7 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={`flex min-h-dvh flex-col ${onMap ? "look-desk" : ""}`}>
       <a
         href="#main"
         className="sr-only rounded-control bg-surface px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Graph, Landscape } from "../api/types";
 import { landscapeRecording, recorded } from "../test/fixtures";
-import { startPositions } from "../features/lenses/mapLayout";
 import { buildGraphModel, byRelation, visibleMap } from "./graphModel";
 import { buildLandscapeModel } from "./landscapeModel";
 
@@ -47,15 +46,6 @@ describe.each(SLUGS)("the idea graph of %s", (slug) => {
     const linked = new Set(map.concepts.flatMap((c) => c.papers.map((l) => l.paperId)));
     for (const id of map.unlinkedPaperIds) expect(linked.has(id)).toBe(false);
     expect(linked.size + map.unlinkedPaperIds.length).toBe(doc.papers.length);
-  });
-
-  it("starts the drawing from the same distinct places every time", () => {
-    const map = visibleMap(graph, model, ALL);
-    const first = startPositions(map, model);
-    expect([...startPositions(map, model)]).toEqual([...first]);
-    expect(first.size).toBe(map.paperIds.length + map.concepts.length);
-    const places = new Set([...first.values()].map((p) => `${p.x.toFixed(3)} ${p.y.toFixed(3)}`));
-    expect(places.size).toBe(first.size);
   });
 });
 

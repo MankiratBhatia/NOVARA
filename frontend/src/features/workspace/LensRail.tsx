@@ -11,10 +11,35 @@ import type { Lens, WorkspaceParams } from "./workspaceUrl";
 export function LensRail({
   current,
   hrefFor,
+  menu = false,
 }: {
   current: Lens;
+  /** The Map's form: the landing page's dark menu, at every width. */
+  menu?: boolean;
   hrefFor: (patch: Partial<WorkspaceParams>, lens: Lens) => string;
 }) {
+  if (menu) {
+    return (
+      <nav aria-label="Lenses" className="desk-menu">
+        {STAGES.map((stage) => (
+          <div key={stage}>
+            <h2 id={`stage-${stage}`} className="sr-only">
+              {STAGE_NAMES[stage]}
+            </h2>
+            <ul aria-labelledby={`stage-${stage}`}>
+              {LENS_INFO.filter((l) => l.stage === stage).map(({ id, label }) => (
+                <li key={id}>
+                  <Link to={hrefFor({}, id)} aria-current={id === current ? "page" : undefined}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    );
+  }
   return (
     <nav
       aria-label="Lenses"

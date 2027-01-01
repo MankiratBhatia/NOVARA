@@ -1,0 +1,692 @@
+/*
+ * The Map's look: the landing page's desk, sheets, pen colours and type, for one screen of the
+ * app. `.look-desk` gives the app's own token names new values, so everything inside it (the app
+ * bar, the Inspector, the list) follows; no other screen changes. The landing page is light only;
+ * the evening desk was made for the app. The two dark blocks must stay identical (map.test.tsx).
+ */
+.look-desk {
+  --bg: #f5f4f1;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --surface-2: #efede8;
+  --sunk: #faf9f7;
+  --ink: #1c1b1a;
+  --muted: #65635f;
+  --faint: #65635f;
+  --line: #e0ddd6;
+  --line-2: #ebe9e4;
+  --line-strong: #c2bdb2;
+  --accent: #1c1b1a;
+  --accent-ink: #ffffff;
+  --accent-soft: #efede8;
+  --nova: #d9682b;
+  --nova-ink: #a8480f;
+  --nova-soft: #fbe7da;
+  --t1: #d9682b;
+  --t2: #6b58d3;
+  --t3: #527567;
+  --t4: #a3760f;
+  --t5: #b84a6b;
+  --t6: #3e6fa3;
+  --t7: #8c5a3a;
+  --t8: #6a762a;
+  --night: #1c1b1a;
+  --on-night: #f5f4f1;
+  --on-night-soft: #b9b5ac;
+  --sheet-edge: #b5b0a6;
+  --print: #dedad2;
+  --lift: 0 1px 2px rgb(28 27 26 / 5%), 0 10px 24px -14px rgb(28 27 26 / 24%);
+  --float: 0 1px 2px rgb(28 27 26 / 6%), 0 28px 60px -32px rgb(28 27 26 / 30%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .look-desk {
+    --bg: #181715;
+    --surface: #23211e;
+    --raised: #23211e;
+    --surface-2: #2e2c28;
+    --sunk: #1e1c1a;
+    --ink: #f1eee8;
+    --muted: #aaa59b;
+    --faint: #aaa59b;
+    --line: #3a3732;
+    --line-2: #2e2c28;
+    --line-strong: #5d5951;
+    --accent: #f1eee8;
+    --accent-ink: #181715;
+    --accent-soft: #2e2c28;
+    --nova: #f08a4f;
+    --nova-ink: #f2a172;
+    --nova-soft: #472a1a;
+    --t1: #f08a4f;
+    --t2: #a091f2;
+    --t3: #86b09d;
+    --t4: #d9a93a;
+    --t5: #e58aa5;
+    --t6: #7fadde;
+    --t7: #cf9b78;
+    --t8: #aab763;
+    --night: #2e2c28;
+    --on-night: #f1eee8;
+    --on-night-soft: #b9b5ac;
+    --sheet-edge: #6b665d;
+    --print: #47433c;
+    --lift: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 24px -14px rgb(0 0 0 / 70%);
+    --float: 0 1px 2px rgb(0 0 0 / 30%), 0 28px 60px -32px rgb(0 0 0 / 80%);
+  }
+}
+:root[data-theme="dark"] .look-desk {
+  --bg: #181715;
+  --surface: #23211e;
+  --raised: #23211e;
+  --surface-2: #2e2c28;
+  --sunk: #1e1c1a;
+  --ink: #f1eee8;
+  --muted: #aaa59b;
+  --faint: #aaa59b;
+  --line: #3a3732;
+  --line-2: #2e2c28;
+  --line-strong: #5d5951;
+  --accent: #f1eee8;
+  --accent-ink: #181715;
+  --accent-soft: #2e2c28;
+  --nova: #f08a4f;
+  --nova-ink: #f2a172;
+  --nova-soft: #472a1a;
+  --t1: #f08a4f;
+  --t2: #a091f2;
+  --t3: #86b09d;
+  --t4: #d9a93a;
+  --t5: #e58aa5;
+  --t6: #7fadde;
+  --t7: #cf9b78;
+  --t8: #aab763;
+  --night: #2e2c28;
+  --on-night: #f1eee8;
+  --on-night-soft: #b9b5ac;
+  --sheet-edge: #6b665d;
+  --print: #47433c;
+  --lift: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 24px -14px rgb(0 0 0 / 70%);
+  --float: 0 1px 2px rgb(0 0 0 / 30%), 0 28px 60px -32px rgb(0 0 0 / 80%);
+}
+
+.look-desk {
+  background: var(--bg);
+  color: var(--ink);
+
+  > header {
+    background: var(--bg);
+  }
+
+  /* ---- The top of the page ---- */
+  .desk-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 1.6vw, 1.35rem);
+    padding: clamp(0.9rem, 1.6vw, 1.25rem) clamp(1rem, 3.2vw, 2.75rem) 0;
+  }
+  .desk-menu {
+    justify-self: center;
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.35rem;
+    border-radius: 999px;
+    background: var(--night);
+    box-shadow: var(--float);
+  }
+  .desk-menu ul {
+    display: flex;
+  }
+  .desk-menu a {
+    display: block;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    color: var(--on-night-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color 180ms,
+      background-color 180ms;
+  }
+  .desk-menu a:hover {
+    color: var(--on-night);
+  }
+  .desk-menu a[aria-current] {
+    background: #fff;
+    color: #1c1b1a;
+  }
+  .desk-menu a:focus-visible {
+    outline-color: var(--nova);
+    outline-offset: -3px;
+    border-radius: 999px;
+  }
+  .desk-head h1 {
+    font-size: clamp(2.3rem, 4.6vw, 3.9rem);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+  }
+  .desk-lede {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.5;
+  }
+
+  /* ---- Controls ---- */
+  .desk-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.5rem;
+  }
+  .desk-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .desk-pills button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.95rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color 180ms,
+      background-color 180ms,
+      border-color 180ms;
+  }
+  .desk-pills button:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .desk-pills button[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .desk-view button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .desk-found {
+    margin-left: auto;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+
+  /* ---- The desk ---- */
+  .desk {
+    position: relative;
+    isolation: isolate;
+    container: desk / inline-size;
+    display: grid;
+    grid-template-rows: auto auto auto;
+    margin-top: 0.5rem;
+  }
+  .desk-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 1.25rem;
+  }
+  .desk-row[data-side="top"] {
+    grid-row: 1;
+  }
+  .desk-row[data-side="bottom"] {
+    grid-row: 3;
+  }
+  .desk-tags {
+    grid-row: 2;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 1.35rem;
+    padding-block: 4.25rem;
+  }
+  .desk-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem 1.75rem;
+  }
+  .desk-none {
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .desk-threads {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .desk-slack path {
+    stroke: var(--line-strong);
+  }
+  .desk-slack {
+    opacity: 0.75;
+    transition: opacity 240ms;
+    animation: desk-appear 500ms 520ms backwards;
+  }
+  .desk[data-busy] .desk-slack {
+    opacity: 0.22;
+  }
+  .desk-tight {
+    stroke: var(--nova);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    animation: desk-draw 460ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .desk-related {
+    stroke: var(--nova);
+    stroke-width: 1.75;
+    stroke-dasharray: 2 6;
+  }
+
+  /* A concept: a paper tag with the hole its threads are tied to. */
+  .desk-tag {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    max-width: min(34rem, 100%);
+    padding: 0.4em 0.8rem 0.42em 1.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.95em 0.3rem 0.3rem 0.95em;
+    background: var(--surface);
+    box-shadow: var(--lift);
+    font-family: var(--display);
+    font-size: var(--size);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 180ms,
+      background-color 180ms,
+      transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .desk-tag::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.66rem;
+    width: 0.56rem;
+    height: 0.56rem;
+    margin-top: -0.28rem;
+    border: 1.5px solid var(--sheet-edge);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .desk-tag:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+  .desk-tag[data-lit] {
+    border-color: var(--nova);
+  }
+  .desk-tag[data-lit]::before {
+    border-color: var(--nova);
+    background: var(--nova);
+  }
+  .desk-tag[aria-pressed="true"] {
+    background: var(--nova-soft);
+  }
+  .desk-count {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+  }
+  .desk-tag[aria-pressed="true"] .desk-count {
+    color: var(--ink);
+  }
+
+  /* One theme: its name, and its papers fanned open. */
+  .hand {
+    --c: var(--t1);
+
+    flex: var(--most) 1 max(11rem, 100px + (var(--most) - 1) * 25px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1.6rem;
+  }
+  .hand-t2 {
+    --c: var(--t2);
+  }
+  .hand-t3 {
+    --c: var(--t3);
+  }
+  .hand-t4 {
+    --c: var(--t4);
+  }
+  .hand-t5 {
+    --c: var(--t5);
+  }
+  .hand-t6 {
+    --c: var(--t6);
+  }
+  .hand-t7 {
+    --c: var(--t7);
+  }
+  .hand-t8 {
+    --c: var(--t8);
+  }
+  .hand[data-side="top"] {
+    justify-content: flex-end;
+  }
+  .hand[data-side="bottom"] {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .hand h3 {
+    display: flex;
+    justify-content: center;
+    font-weight: 400;
+    text-align: center;
+  }
+  .hand h3 button {
+    max-width: 19rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.4rem;
+    font-size: 1.1875rem;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    cursor: pointer;
+  }
+  .hand h3 button > span:first-child {
+    display: inline;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.24em;
+    transition: text-decoration-color 180ms;
+  }
+  .hand h3 button:hover > span:first-child,
+  .hand h3 button[aria-pressed="true"] > span:first-child {
+    text-decoration-color: var(--c);
+  }
+  .hand h3 .desk-count {
+    margin-left: 0.5rem;
+  }
+  .hand-rows {
+    display: grid;
+    gap: 2.25rem;
+  }
+  .sheets {
+    --step: min(31px, (100cqw - 100px) / max(var(--n) - 1, 1));
+
+    container-type: inline-size;
+    position: relative;
+    height: 94px;
+  }
+
+  .sheet {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 36px + (var(--i) - (var(--n) - 1) / 2) * var(--step));
+    width: 72px;
+    height: 94px;
+    cursor: pointer;
+    pointer-events: none;
+  }
+  .sheet:focus-visible {
+    outline: none;
+  }
+  .sheet-face {
+    position: absolute;
+    inset: 0;
+    border: 1.25px solid var(--sheet-edge);
+    border-radius: 4px;
+    background: var(--surface);
+    pointer-events: auto;
+    transform: translateY(var(--sag)) rotate(var(--turn));
+    transform-origin: 50% 100%;
+    transition:
+      transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 180ms,
+      border-color 180ms;
+    animation: desk-fan 760ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .hand[data-side="top"] .sheet-face {
+    transform-origin: 50% 0;
+  }
+  /* A title in the theme's colour and lines of print. */
+  .sheet-print {
+    position: absolute;
+    inset: 11px 10px auto;
+    height: 46px;
+    background:
+      linear-gradient(var(--c), var(--c)) 0 0 / 62% 3.5px no-repeat,
+      repeating-linear-gradient(var(--print) 0 2px, transparent 2px 8px) 0 12px / 100% 34px
+        no-repeat;
+  }
+  .sheet-year {
+    position: absolute;
+    bottom: 6px;
+    left: 5px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  /* Where the sheets lie too close to read a year, only the last one shows it. */
+  .sheet:not(:last-child) .sheet-year {
+    max-width: max(0px, (var(--step) - 21px) * 999);
+    overflow: hidden;
+  }
+  .sheet-flag {
+    position: absolute;
+    top: -8px;
+    left: 9px;
+    width: 9px;
+    height: 20px;
+    background: var(--c);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  }
+  .sheet:hover .sheet-face,
+  .sheet:focus-visible .sheet-face {
+    border-color: var(--c);
+    transform: translateY(var(--sag)) rotate(var(--turn)) translateY(calc(var(--pull) * 0.45));
+  }
+  .hand[data-lit] .sheet-face,
+  .sheet[data-pulled] .sheet-face {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 13%, var(--surface));
+  }
+  .sheet[data-pulled] .sheet-face {
+    transform: translateY(var(--sag)) rotate(var(--turn)) translateY(var(--pull));
+  }
+  .hand[data-lit] .sheet-year,
+  .sheet[data-pulled] .sheet-year {
+    color: var(--ink);
+  }
+  .sheet[aria-pressed="true"] .sheet-face {
+    border-width: 2px;
+  }
+  .sheet:focus-visible .sheet-face {
+    outline: 3px solid var(--nova);
+    outline-offset: 2px;
+  }
+
+  /* The title of the sheet under the pointer: the landing page's ink-ringed note. */
+  .desk-note {
+    --wide: min(20rem, 100cqw);
+
+    position: absolute;
+    left: clamp(0px, var(--x) - var(--wide) / 2, 100cqw - var(--wide));
+    z-index: 5;
+    width: var(--wide);
+    padding: 0.8rem 1rem 0.85rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    box-shadow: var(--float);
+    font-family: var(--display);
+    font-size: 1.125rem;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    animation: desk-appear 140ms;
+  }
+  .desk-note[data-side="top"] {
+    transform: translateY(-100%);
+  }
+  .desk-note-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.7rem;
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-family: var(--body);
+    font-size: 0.875rem;
+  }
+
+  /* ---- How to read it ---- */
+  .desk-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 2.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+  }
+  .desk-key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .desk-key svg {
+    flex: none;
+    width: 1.6rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: var(--sheet-edge);
+    stroke-width: 1.5;
+  }
+  .desk-small {
+    max-width: 75ch;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  /* ---- The same map as a list, on a sheet ---- */
+  .desk-list {
+    max-width: 66rem;
+    padding: clamp(1.25rem, 3.5vw, 2.75rem);
+    border: 1px solid var(--line);
+    border-radius: clamp(20px, 2.2vw, 30px);
+    background: var(--surface);
+    box-shadow: var(--lift);
+  }
+  .desk-list h3 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+  .desk-list h4 {
+    font-size: 1.1875rem;
+    font-weight: 400;
+  }
+
+  /* ---- The Inspector, as a sheet beside the desk ---- */
+  .inspector-body h2 {
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.18;
+  }
+  @media (min-width: 1100px) {
+    .inspector {
+      position: sticky;
+      top: 4.5rem;
+      align-self: start;
+      max-height: calc(100dvh - 5.5rem);
+      margin: 0.5rem clamp(1rem, 2vw, 1.75rem) 1.5rem 0;
+      padding: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--float);
+    }
+  }
+
+  /* ---- A narrow desk: the tags first, then one hand under another ---- */
+  @container desk (max-width: 640px) {
+    .desk-tags {
+      grid-row: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding-block: 0.5rem 2.25rem;
+    }
+    .desk-tag-row {
+      display: contents;
+    }
+    .desk-tag {
+      --size: 1.0625rem !important;
+    }
+    .desk-threads {
+      display: none;
+    }
+    .desk-row {
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+    .desk-row[data-side="top"] {
+      grid-row: 2;
+    }
+    .hand {
+      flex: none;
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Once, when the map opens: every hand starts as a pile and fans open. */
+@keyframes desk-fan {
+  from {
+    transform: translateX(calc(((var(--n) - 1) / 2 - var(--i)) * var(--step)));
+  }
+}
+@keyframes desk-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes desk-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -21,6 +21,12 @@ const canvasOf = async (name: string) => {
   return region;
 };
 
+/** The Map's screen, once its desk is there. */
+const deskOf = async () => {
+  await screen.findByRole("group", { name: "Concepts that several papers share" });
+  return await canvasOf("Map");
+};
+
 const WIDTH = window.innerWidth;
 afterEach(() => {
   window.innerWidth = WIDTH;
@@ -158,24 +164,100 @@ describe("Map", () => {
     }
   });
 
-  it("falls back to the list, and says so, where nothing can be drawn", async () => {
-    // jsdom has no canvas, like a browser with canvas switched off.
-    renderRoute("/l/rag/map");
-    expect(await screen.findByText(/could not show the drawing/)).toBeVisible();
-    expect(screen.getByRole("region", { name: "Concepts and their papers" })).toBeVisible();
+  it.each(SLUGS)("%s: the desk holds every paper, theme and concept", async (slug) => {
+    const doc = docOf(slug);
+    renderRoute(`/l/${slug}/map`);
+    const canvas = await deskOf();
+    const tags = within(canvas).getByRole("group", {
+      name: "Concepts that several papers share",
+    });
+    for (const theme of doc.themes) {
+      const heading = within(canvas).getByTitle(theme.title);
+      const hand = heading.closest("section");
+      if (hand === null) throw new Error("no hand");
+      const sheets = [...hand.querySelectorAll(".sheet")].map(
+        (e) => e.querySelector(".sr-only")?.textContent,
+      );
+      const papers = doc.papers.filter((p) => p.theme_id === theme.id);
+      expect(sheets.sort()).toEqual(papers.map((p) => `${p.title}, ${String(p.year)}`).sort());
+      // One stop for Tab in each hand; the arrow keys do the rest.
+      expect(hand.querySelectorAll('.sheet[tabindex="0"]')).toHaveLength(1);
+    }
+    // A concept of several papers is a tag; one of a single paper is a flag on its sheet.
+    const linked = doc.graph.nodes
+      .filter((n) => n.type === "concept")
+      .map((n) => ({
+        label: n.label,
+        papers: new Set(
+          doc.graph.edges
+            .filter((e) => e.target === n.id && e.source.startsWith("paper:"))
+            .map((e) => e.source),
+        ),
+      }));
+    const shared = linked.filter((c) => c.papers.size > 1);
+    expect(
+      within(tags)
+        .getAllByRole("button")
+        .map((b) => b.textContent)
+        .sort(),
+    ).toEqual(shared.map((c) => `${c.label}, ${String(c.papers.size)} papers`).sort());
+    const flagged = new Set(
+      linked.filter((c) => c.papers.size === 1).flatMap((c) => [...c.papers]),
+    );
+    expect(canvas.querySelectorAll(".sheet-flag")).toHaveLength(flagged.size);
   });
 
-  it("opens on the list on a phone, and the choice is in the address", async () => {
+  it("pulls out a concept's papers, and a theme's", async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute("/l/rag/map");
+    const canvas = await deskOf();
+    await user.click(within(canvas).getByRole("button", { name: /^question answering\W+5/ }));
+    expect(router.state.location.search).toMatch(/^\?concept=\d+$/);
+    const concept = rag.graph.nodes.find((n) => n.label === "question answering");
+    const ids = rag.graph.edges
+      .filter((e) => e.target === concept?.id && e.source.startsWith("paper:"))
+      .map((e) => e.source);
+    const pulled = [...canvas.querySelectorAll<HTMLElement>("[data-pulled]")];
+    expect(pulled.map((e) => e.dataset.spot).sort()).toEqual([...new Set(ids)].sort());
+
+    const theme = rag.themes[1];
+    if (theme === undefined) throw new Error("rag has one theme");
+    await user.click(within(canvas).getByTitle(theme.title));
+    expect(router.state.location.search).toBe(`?theme=${String(theme.rank)}`);
+    expect(canvas.querySelectorAll("[data-pulled]")).toHaveLength(0);
+    expect(canvas.querySelectorAll("section[data-lit]")).toHaveLength(1);
+  });
+
+  it("walks a hand with the arrow keys and opens a sheet", async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute("/l/rag/map");
+    const canvas = await deskOf();
+    const sheets = [
+      ...(canvas.querySelector("section.hand")?.querySelectorAll("button.sheet") ?? []),
+    ];
+    act(() => {
+      (sheets[0] as HTMLElement).focus();
+    });
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}");
+    expect(sheets[1]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(sheets.at(-1)).toHaveFocus();
+    await user.keyboard("{Enter}");
+    const id = (sheets.at(-1) as HTMLElement).dataset.spot?.replace("paper:", "") ?? "";
+    expect(router.state.location.search).toBe(`?paper=${id}`);
+  });
+
+  it("opens as the map on a phone too, and the choice is in the address", async () => {
     window.innerWidth = 390;
     const user = userEvent.setup();
     const { router } = renderRoute("/l/rag/map");
     const view = await screen.findByRole("group", { name: "View" });
-    expect(within(view).getByRole("button", { name: "List" })).toHaveAttribute(
+    expect(within(view).getByRole("button", { name: "Map" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await user.click(within(view).getByRole("button", { name: "Drawing" }));
-    expect(router.state.location.search).toBe("?view=drawing");
+    await user.click(within(view).getByRole("button", { name: "List" }));
+    expect(router.state.location.search).toBe("?view=list");
   });
 
   it("hides a kind of concept, and keeps one year", async () => {

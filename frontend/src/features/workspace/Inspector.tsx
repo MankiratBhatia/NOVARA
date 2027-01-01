@@ -104,7 +104,7 @@ function Body({
   const paper = useQuery({ ...paperQuery(paperId ?? ""), enabled: paperId !== null });
   const { eyebrow, title, swatch } = describe(selection, model, graph, paper.data?.paper.title);
   return (
-    <div className="grid content-start gap-3">
+    <div className="inspector-body grid content-start gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="grid min-w-0 gap-1">
           <Eyebrow>{eyebrow}</Eyebrow>
@@ -242,7 +242,7 @@ export function Inspector({
   return (
     <aside
       aria-label="Inspector"
-      className="fixed inset-y-0 right-0 z-40 w-[360px] overflow-y-auto border-l border-line bg-raised p-4 shadow-raised min-[1100px]:static min-[1100px]:z-auto min-[1100px]:w-auto min-[1100px]:shadow-none"
+      className="inspector fixed inset-y-0 right-0 z-40 w-[360px] overflow-y-auto border-l border-line bg-raised p-4 shadow-raised min-[1100px]:static min-[1100px]:z-auto min-[1100px]:w-auto min-[1100px]:shadow-none"
     >
       <Body
         slug={slug}

@@ -20,6 +20,7 @@ import { PapersLens } from "../lenses/PapersLens";
 import { ProblemsLens } from "../lenses/ProblemsLens";
 import { ThemesLens } from "../lenses/ThemesLens";
 import { TimelineLens } from "../lenses/TimelineLens";
+import { topicTitle } from "../map/hands";
 import { Inspector } from "./Inspector";
 import { LENS_INFO, STAGE_NAMES } from "./lenses";
 import { LensRail } from "./LensRail";
@@ -75,6 +76,8 @@ export function WorkspaceLayout({
     [model],
   );
   const DocumentLens = DOCUMENT_LENSES[lens];
+  // The Map has the landing page's look: a menu on top in place of the rail, and its own key.
+  const onMap = lens === "map";
 
   const key = (
     <ThemeKey
@@ -101,42 +104,69 @@ export function WorkspaceLayout({
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="grid grid-cols-[minmax(0,1fr)] gap-1 border-b border-line bg-surface px-4 pt-4 min-[720px]:px-(--pad) min-[720px]:pb-4">
-        <Eyebrow>Landscape</Eyebrow>
-        <h1 className="text-2xl leading-tight font-bold min-[720px]:text-[28px]">{topic.topic}</h1>
-        <p className="text-[13.5px] text-muted">
-          {current ? (
-            <>
-              Version {topic.version} · {topic.paper_count} papers
+      {onMap ? (
+        <header className="desk-head">
+          <LensRail current={lens} hrefFor={view.href} menu />
+          <div>
+            <h1>{topicTitle(topic.topic)}</h1>
+            <p className="desk-lede">
+              {current ? topic.paper_count : "The"} papers
               {model !== undefined && (
                 <>
-                  {" "}
-                  · {model.themes.length} themes{span !== null && <> · {span}</>}
+                  {span !== null && <> from {span.replace("–", " to ")}</>}, sorted into{" "}
+                  {model.themes.length} groups
                 </>
               )}
-            </>
-          ) : (
-            <>Version {view.params.version} requested</>
+              . Pick a concept to pull out every paper that is linked to it.
+            </p>
+          </div>
+        </header>
+      ) : (
+        <header className="grid grid-cols-[minmax(0,1fr)] gap-1 border-b border-line bg-surface px-4 pt-4 min-[720px]:px-(--pad) min-[720px]:pb-4">
+          <Eyebrow>Landscape</Eyebrow>
+          <h1 className="text-2xl leading-tight font-bold min-[720px]:text-[28px]">
+            {topic.topic}
+          </h1>
+          <p className="text-[13.5px] text-muted">
+            {current ? (
+              <>
+                Version {topic.version} · {topic.paper_count} papers
+                {model !== undefined && (
+                  <>
+                    {" "}
+                    · {model.themes.length} themes{span !== null && <> · {span}</>}
+                  </>
+                )}
+              </>
+            ) : (
+              <>Version {view.params.version} requested</>
+            )}
+          </p>
+          {model !== undefined && (
+            <div className="mt-1 max-w-xl">
+              <SignatureStrip model={model} label="Papers by theme" />
+            </div>
           )}
-        </p>
-        {model !== undefined && (
-          <div className="mt-1 max-w-xl">
-            <SignatureStrip model={model} label="Papers by theme" />
-          </div>
-        )}
-        {!wide && (
-          <div className="mt-1">
-            <LensRail current={lens} hrefFor={view.href} />
-          </div>
-        )}
-      </header>
+          {!wide && (
+            <div className="mt-1">
+              <LensRail current={lens} hrefFor={view.href} />
+            </div>
+          )}
+        </header>
+      )}
 
       <div
-        className={`grid flex-1 min-[720px]:grid-cols-[15rem_minmax(0,1fr)] ${
-          view.selection === null ? "" : "min-[1100px]:grid-cols-[15rem_minmax(0,1fr)_23rem]"
+        className={`grid flex-1 ${
+          onMap
+            ? view.selection === null
+              ? ""
+              : "min-[1100px]:grid-cols-[minmax(0,1fr)_25rem]"
+            : `min-[720px]:grid-cols-[15rem_minmax(0,1fr)] ${
+                view.selection === null ? "" : "min-[1100px]:grid-cols-[15rem_minmax(0,1fr)_23rem]"
+              }`
         }`}
       >
-        {wide && (
+        {wide && !onMap && (
           <aside
             aria-label="Workspace rail"
             className="grid content-start gap-6 border-r border-line bg-surface p-3"
@@ -149,16 +179,18 @@ export function WorkspaceLayout({
         <section
           id="lens"
           aria-labelledby="lens-title"
-          className="grid min-w-0 content-start gap-3 p-4 min-[720px]:p-6"
+          className={`grid min-w-0 content-start gap-3 ${
+            onMap ? "px-4 pt-3 pb-12 min-[720px]:px-8 min-[1100px]:px-11" : "p-4 min-[720px]:p-6"
+          }`}
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className={onMap ? "sr-only" : "flex items-center justify-between gap-3"}>
             <div className="grid gap-0.5">
               {info !== undefined && <Eyebrow>{STAGE_NAMES[info.stage]}</Eyebrow>}
               <h2 id="lens-title" className="text-xl font-semibold">
                 {info?.label}
               </h2>
             </div>
-            {!wide && (
+            {!wide && !onMap && (
               <Button
                 size="sm"
                 onClick={() => {

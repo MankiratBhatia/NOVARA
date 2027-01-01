@@ -95,7 +95,11 @@ shapes; every action by keyboard with a visible ring; touch targets of 44px on p
 scrolling from 320px up. Invented teaching numbers are labelled as invented, and quotes, names and
 counts are checked against recorded data (`data/*.test.ts`).
 
-## Extending it to the app (not built)
+## Extending it to the app (the Map only, so far)
+
+The Map uses this look since 2027-01-01 (`frontend/src/features/map/`): the same desk, sheets,
+pen colours, dark menu and type, with five more pen colours for topics of up to eight groups and
+a dark version, which the landing page does not have. The rest of this section is not built.
 
 1. Move the tokens to `src/styles/tokens.css` and design the dark theme, which this page does not
    have. That is the first decision to make.

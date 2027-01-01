@@ -77,7 +77,7 @@ describe("workspace shell", () => {
 
   it("lists the themes in the rail, shortened, with counts, and opens one", async () => {
     const user = userEvent.setup();
-    const { router } = renderRoute("/l/rag/map?year=2024");
+    const { router } = renderRoute("/l/rag/overview?year=2024");
     const themes = await screen.findByRole("region", { name: "Themes" });
     const buttons = await within(themes).findAllByRole("button");
     expect(buttons).toHaveLength(ragThemes.length);

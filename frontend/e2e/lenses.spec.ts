@@ -24,7 +24,10 @@ const LENSES = [
   ["problems", (p: Page) => p.locator("blockquote").first()],
   ["coverage", (p: Page) => p.getByRole("region", { name: "What this map leaves out" })],
   ["map?view=list", (p: Page) => p.getByRole("region", { name: "Concepts and their papers" })],
-  ["map?view=drawing", (p: Page) => p.getByRole("img", { name: /^Drawing of/ })],
+  [
+    "map?view=drawing",
+    (p: Page) => p.getByRole("group", { name: "Concepts that several papers share" }),
+  ],
 ] as const;
 
 test.describe("The analysis screens", () => {
@@ -37,7 +40,6 @@ test.describe("The analysis screens", () => {
       for (const [path, content] of LENSES) {
         await page.goto(`/l/${slug}/${path}`);
         await expect(content(page)).toBeVisible();
-        await expect(page.getByText("Drawing the map…")).toBeHidden();
         expect(await sidewaysOverflow(page), path).toBeLessThanOrEqual(0);
         for (const colorScheme of ["light", "dark"] as const) {
           await page.emulateMedia({ colorScheme });
@@ -48,44 +50,33 @@ test.describe("The analysis screens", () => {
     });
   }
 
-  test("a paper on the drawing opens when it is clicked", async ({ page, guard }) => {
-    await page.goto("/l/rag/map?view=drawing");
-    const drawing = page.getByRole("img", { name: /^Drawing of 40 papers and 31 concepts/ });
-    await expect(page.getByText("Drawing the map…")).toBeHidden();
-    await drawing.scrollIntoViewIfNeeded();
-    // Finds a dot by its colour: the middle of a run of pixels in theme 1's colour.
-    const find = () =>
-      drawing.evaluate((box) => {
-        const colour = getComputedStyle(box).getPropertyValue("--t1").trim();
-        const rgb = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
-        for (const canvas of Array.from(box.querySelectorAll("canvas"))) {
-          const { width, height } = canvas;
-          const data = canvas.getContext("2d")?.getImageData(0, 0, width, height).data;
-          if (data === undefined) continue;
-          const is = (x: number, y: number) =>
-            rgb.every((v, i) => Math.abs((data[(y * width + x) * 4 + i] ?? 0) - v) < 3) &&
-            data[(y * width + x) * 4 + 3] === 255;
-          for (let y = 3; y < height - 3; y++) {
-            for (let x = 3; x < width - 3; x++) {
-              if (is(x, y) && is(x + 2, y) && is(x, y + 2) && is(x + 2, y + 2)) {
-                const scale = canvas.getBoundingClientRect().width / width;
-                return { x: (x + 1) * scale, y: (y + 1) * scale };
-              }
-            }
-          }
-        }
-        return null;
-      });
-    await expect.poll(find).not.toBeNull();
-    const at = await find();
-    if (at === null) throw new Error("no paper was drawn");
-    await drawing.click({ position: at });
-    await expect(page).toHaveURL(/paper=/);
-    const id = new URL(page.url()).searchParams.get("paper");
-    const paper = doc("rag").papers.find((p) => p.paper_id === id);
-    const theme = doc("rag").themes.find((t) => t.rank === 1);
-    expect(paper?.theme_id).toBe(theme?.id);
-    await expect(page.getByRole("heading", { level: 2, name: paper?.title })).toBeVisible();
+  test("a concept pulls out its papers, and one of them opens", async ({ page, guard }, info) => {
+    const { graph, papers } = doc("rag");
+    const concept = graph.nodes.find((n) => n.label === "question answering");
+    const ids = new Set(
+      graph.edges
+        .filter((e) => e.target === concept?.id && e.source.startsWith("paper:"))
+        .map((e) => e.source),
+    );
+    await page.goto("/l/rag/map");
+    await page.getByRole("button", { name: /^question answering\W+5/ }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`concept=${concept?.id.replace("concept:", "") ?? ""}$`),
+    );
+    await expect(page.locator(".sheet[data-pulled]")).toHaveCount(ids.size);
+    // What slides under a pointer that has not moved does not take over.
+    await expect(page.locator(".desk-tag[aria-pressed=true]")).toHaveAttribute("data-lit", "true");
+    const threads = page.locator(".desk-tight");
+    if (info.project.name === "phone") {
+      await expect(threads.first()).toBeHidden();
+      await page.getByRole("button", { name: "Close inspector" }).click();
+    } else await expect(threads).toHaveCount(ids.size);
+
+    const id = [...ids][0]?.replace("paper:", "") ?? "";
+    await page.locator(`[data-spot="paper:${id}"]`).click({ position: { x: 8, y: 50 } });
+    await expect(page).toHaveURL(new RegExp(`paper=${id}$`));
+    const title = papers.find((p) => p.paper_id === id)?.title;
+    await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
     expect(guard.errors).toEqual([]);
   });
 
@@ -133,29 +124,33 @@ test.describe("The analysis screens", () => {
     expect(guard.errors).toEqual([]);
   });
 
-  test("the drawing is the same on every visit, and zooms by its buttons", async ({
+  test("the map is the same on every visit, and no paper hides another", async ({
     page,
     guard,
   }) => {
-    const drawing = page.getByRole("img", { name: /^Drawing of/ });
-    // The canvases' own pixels, so the buttons lying over the drawing are not part of it.
-    const pixels = () =>
-      drawing.evaluate((box) =>
-        Array.from(box.querySelectorAll("canvas"), (c) => c.toDataURL()).join("\n"),
-      );
-    const picture = async () => {
-      await page.goto("/l/transformers/map?view=drawing");
-      await expect(page.getByText("Drawing the map…")).toBeHidden();
+    const places = async (slug: string) => {
+      await page.goto(`/l/${slug}/map`);
+      await expect(page.locator(".sheet").first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(300);
-      return await pixels();
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+      return await page
+        .locator(".sheets")
+        .evaluateAll((hands) =>
+          hands.map((hand) =>
+            Array.from(hand.querySelectorAll<HTMLElement>(".sheet"), (s) => s.offsetLeft),
+          ),
+        );
     };
-    const first = await picture();
-    expect((await picture()) === first).toBe(true);
-    await page.getByRole("button", { name: "Zoom in" }).click();
-    await expect.poll(async () => (await pixels()) === first).toBe(false);
-    await page.getByRole("button", { name: "Show the whole map" }).click();
-    await expect.poll(async () => (await pixels()) === first).toBe(true);
+    for (const slug of SLUGS) {
+      const hands = await places(slug);
+      expect(hands.flat()).toHaveLength(doc(slug).papers.length);
+      for (const lefts of hands) {
+        lefts.slice(1).forEach((left, i) => {
+          expect(left - (lefts[i] ?? 0), slug).toBeGreaterThanOrEqual(11);
+        });
+      }
+    }
+    expect(await places("rag")).toEqual(await places("rag"));
     expect(guard.errors).toEqual([]);
   });
 
