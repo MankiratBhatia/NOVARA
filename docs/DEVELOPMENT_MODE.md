@@ -102,6 +102,7 @@ Backups taken before the database was changed (gitignored, this machine only):
 | `data/app.db.backup-2026-12-13-pre-a5-v4` (before the A5 courses were rebuilt under `verify_v4`) | `de4a89b46a47998e318aff123aa252f019d60a17493890627f80b57e3c18e0f4` |
 | `data/app.db.backup-2026-12-29-pre-0009` (before the job-link repair and migration `0009`, learning step V2-4a) | `7c56991a61f11b5e75f6da0ab5b2d2c4464d31f0377f9b13fdd9855cc8b5d9f9` |
 | `data/app.db.backup-2026-12-29-pre-v2-4b` (before the nine library reference papers were stored, learning step V2-4b) | `23a45aadab6722c9e3ddd253c0a51ac09449db67cce99e1919195a234df46dbe` |
+| `data/app.db.backup-2027-01-01-112839-pre-map-transformers` (before the Transformers map was corrected, version 2) | `9cff2b86c1117d54d226f566583897f01005161fbd20104c81cfb15b6d40e6bb` |
 
 Courses (2026-12-04, migration `0006`, zero spend): `make course` built version 1 for `rag`
 (with `dense-retrieval`), `transformers`, `hyperspectral-image-fusion` and

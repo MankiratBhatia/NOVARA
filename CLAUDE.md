@@ -206,6 +206,8 @@ api → pipeline → {ingestion, sources, ml, ranking, extraction, graph, landsc
 
 ## Phase 1 behaviour worth knowing
 
+`data/topic_papers.yaml` (`app/core/topic_papers.py`) lists papers ruled in or out of one topic by hand, for topic names that are also words elsewhere ("transformers"). `rank_topic` applies it; included papers come first as `seminal`. Every entry needs a reason; it is a correction, never evidence about the ranker. After a change, `HF_HUB_OFFLINE=1 python -m scripts.correct_map "<topic>"` shows what would change, `--rehearse` tries it on a copy, and `--yes` spends money and writes to `data/app.db` (owner's approval).
+
 Unknown single-token acronyms (not in `topic_aliases.yaml`) are expanded at search time: `app/ingestion/acronyms.py` mines `Long Form (ACR)` definitions from the first-pass abstracts (Schwartz-Hearst), keeps long forms defined in ≥3 papers, and runs one extra scoped query (`SearchResult.learned_expansions`). Semantic Scholar enrichment (§7.5) is not built, so `papers.citation_count` stays NULL.
 
 ## Known Risks and Future Requirements
