@@ -1,0 +1,39 @@
+{
+  "name": "paper-2302.05543",
+  "recorded_at": "2027-01-02T13:51:43.808Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2302.05543"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2302.05543",
+      "title": "Adding Conditional Control to Text-to-Image Diffusion Models",
+      "abstract": "We present ControlNet, a neural network architecture to add spatial conditioning controls to large, pretrained text-to-image diffusion models. ControlNet locks the production-ready large diffusion models, and reuses their deep and robust encoding layers pretrained with billions of images as a strong backbone to learn a diverse set of conditional controls. The neural architecture is connected with \"zero convolutions\" (zero-initialized convolution layers) that progressively grow the parameters from zero and ensure that no harmful noise could affect the finetuning. We test various conditioning controls, eg, edges, depth, segmentation, human pose, etc, with Stable Diffusion, using single or multiple conditions, with or without prompts. We show that the training of ControlNets is robust with small (<50k) and large (>1m) datasets. Extensive results show that ControlNet may facilitate wider applications to control image diffusion models.",
+      "authors": [
+        "Lvmin Zhang",
+        "Anyi Rao",
+        "Maneesh Agrawala"
+      ],
+      "published_at": "2023-02-10T23:12:37Z",
+      "year": 2023,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.GR",
+        "cs.HC",
+        "cs.MM"
+      ],
+      "abs_url": "https://arxiv.org/abs/2302.05543v3",
+      "pdf_url": "https://arxiv.org/pdf/2302.05543v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

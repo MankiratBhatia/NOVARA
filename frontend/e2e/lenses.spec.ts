@@ -4,6 +4,7 @@ import type { components } from "../src/api/schema.gen.ts";
 import { a11yViolations, expect, recordedBody, test } from "./fixtures.ts";
 
 type Landscape = components["schemas"]["LandscapeDTO"];
+type History = components["schemas"]["HistoryDTO"];
 type Topic = components["schemas"]["TopicSummary"];
 
 /** The analysis screens on recorded responses, in the built app under its CSP. */
@@ -20,7 +21,7 @@ const LENSES = [
   ["overview", (p: Page) => p.getByRole("region", { name: "Summary" })],
   ["papers", (p: Page) => p.getByRole("table")],
   ["themes", (p: Page) => p.getByRole("heading", { level: 4, name: "Papers" }).first()],
-  ["timeline", (p: Page) => p.getByRole("figure", { name: "Papers by year" })],
+  ["timeline", (p: Page) => p.getByText(/^What it says/).first()],
   ["problems", (p: Page) => p.locator("blockquote").first()],
   ["coverage", (p: Page) => p.getByRole("region", { name: "What this map leaves out" })],
   ["map?view=list", (p: Page) => p.getByRole("region", { name: "Shared concepts" })],
@@ -77,6 +78,50 @@ test.describe("The analysis screens", () => {
     await expect(page).toHaveURL(new RegExp(`paper=${id}$`));
     const title = papers.find((p) => p.paper_id === id)?.title;
     await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+    expect(guard.errors).toEqual([]);
+  });
+
+  test("the timeline leads from a year to a paper's own words", async ({ page, guard }, info) => {
+    const history = recordedBody<History>("GET /api/landscapes/rag/history");
+    const first = doc("rag")
+      .papers.filter((p) => p.year === 2024)
+      .sort((a, b) => (a.published_at ?? "").localeCompare(b.published_at ?? ""))[0];
+    const claim = history.claims.find((c) => c.paper_id === first?.paper_id)?.new;
+    await page.goto("/l/rag/timeline");
+    const year = page.getByRole("region", { name: "2024" });
+    await expect(year.getByText(claim?.text ?? "?")).toBeVisible();
+    const line = page.locator(".line-grid");
+    if (info.project.name === "phone") await expect(line).toBeHidden();
+    else {
+      // Every sheet of the line has one size, and none lies over another.
+      const sheets = await line.locator(".line-sheet").evaluateAll((all) =>
+        all.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height };
+        }),
+      );
+      expect(sheets).toHaveLength(doc("rag").papers.length + history.cited_works.length);
+      const widths = sheets.map((s) => s.w);
+      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+      for (const [i, a] of sheets.entries())
+        for (const b of sheets.slice(i + 1))
+          expect(
+            a.x + a.w <= b.x + 0.5 ||
+              b.x + b.w <= a.x + 0.5 ||
+              a.y + a.h <= b.y + 0.5 ||
+              b.y + b.h <= a.y + 0.5,
+          ).toBe(true);
+      await page.getByRole("button", { name: "Go to 2024" }).click();
+      await expect(page.getByRole("heading", { name: "2024", exact: true })).toBeInViewport();
+      await expect(page.getByRole("heading", { name: "2024", exact: true })).toBeFocused();
+    }
+    await year.locator("summary").first().click();
+    await year
+      .getByRole("button", { name: /^Read it in its abstract/ })
+      .last()
+      .click();
+    await expect(page.locator("mark")).toHaveText(claim?.sentences[0]?.text ?? "?");
+    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
     expect(guard.errors).toEqual([]);
   });
 

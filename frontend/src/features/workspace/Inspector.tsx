@@ -13,6 +13,7 @@ import { MapConceptDetail, MapGroupDetail, MapPaperDetail } from "../map/MapDeta
 import { Notice } from "../map/Notice";
 import { presentPlace, returnTo } from "../map/place";
 import type { DetailState, MapPatch, MapView } from "../map/useMapView";
+import { FollowButton, TimelinePaperDetail, type TimelineView } from "../timeline/TimelineDetail";
 import { PaperEvidence } from "./PaperEvidence";
 import { ConceptDetail, ThemeDetail } from "./SelectionDetail";
 import type { Selection } from "./workspaceUrl";
@@ -78,13 +79,13 @@ function describe(
   }
 }
 
-/** On the Map a group has the short name its hand carries, and a comparison names both. */
-function describeOnMap(
+/** On the Map and the Timeline a group has its short name, and a comparison names both. */
+function describeOnDesk(
   selection: Selection,
   model: LandscapeModel,
-  view: MapView,
+  view: MapView | null,
 ): Described | null {
-  if (view.comparing && view.comparison !== null) {
+  if (view?.comparing === true && view.comparison !== null) {
     const { a, b } = view.comparison;
     return { eyebrow: "Comparison", title: `${a.label} and ${b.label}`, swatch: null };
   }
@@ -116,6 +117,7 @@ function Body({
   markProblems,
   waiting,
   mapView,
+  timeline,
   select,
   onClose,
   closeRef,
@@ -129,6 +131,7 @@ function Body({
   /** Beside the Map, before its view state is there. */
   waiting: boolean;
   mapView: MapView | null;
+  timeline: TimelineView | null;
   select: (selection: Selection) => void;
   onClose: () => void;
   closeRef?: React.Ref<HTMLButtonElement>;
@@ -137,8 +140,9 @@ function Body({
   // Shares the cache entry PaperEvidence reads; asks nothing for a concept or a theme.
   const paper = useQuery({ ...paperQuery(paperId ?? ""), enabled: paperId !== null });
   const { eyebrow, title, full, swatch } =
-    (mapView !== null && model !== undefined ? describeOnMap(selection, model, mapView) : null) ??
-    describe(selection, model, graph, paper.data?.paper.title);
+    (model !== undefined && (mapView !== null || timeline !== null)
+      ? describeOnDesk(selection, model, mapView)
+      : null) ?? describe(selection, model, graph, paper.data?.paper.title);
   const onMap =
     mapView !== null && model !== undefined && graph !== undefined
       ? {
@@ -150,6 +154,10 @@ function Body({
           },
         }
       : null;
+  const canFollow =
+    selection.kind === "theme"
+      ? model?.themeByRank.has(selection.rank) === true
+      : selection.kind === "concept" && graph?.conceptById.has(selection.id) === true;
   return (
     <div className="min-w-0">
       {/* It stays in sight however far down the abstract the reader is. */}
@@ -187,6 +195,16 @@ function Body({
             The address asks for a comparison of concepts that are not both on this map.
           </Notice>
         )}
+        {timeline !== null && canFollow && selection.kind !== "paper" && (
+          <FollowButton
+            view={timeline}
+            what={
+              selection.kind === "theme"
+                ? { kind: "theme", rank: selection.rank }
+                : { kind: "concept", id: selection.id }
+            }
+          />
+        )}
         {onMap !== null ? (
           onMap.view.comparing && onMap.view.comparison !== null ? (
             <ComparisonDetail
@@ -208,6 +226,15 @@ function Body({
           <p role="status" className="text-sm text-muted">
             Loading the landscape…
           </p>
+        ) : timeline !== null && selection.kind === "paper" ? (
+          <TimelinePaperDetail
+            selection={selection}
+            slug={slug}
+            version={version}
+            model={model}
+            graph={graph}
+            select={select}
+          />
         ) : selection.kind === "paper" ? (
           <PaperEvidence
             slug={slug}
@@ -252,6 +279,7 @@ export function Inspector({
   markProblems = false,
   onMap = false,
   mapView = null,
+  timeline = null,
   variant = "pane",
 }: {
   slug: string;
@@ -269,6 +297,8 @@ export function Inspector({
   onMap?: boolean;
   /** The Map's view state; every other lens shows the whole topic. */
   mapView?: MapView | null;
+  /** Beside the Timeline: what it follows. */
+  timeline?: TimelineView | null;
   variant?: "pane" | "sheet";
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -346,6 +376,7 @@ export function Inspector({
             markProblems={markProblems}
             waiting={onMap && mapView === null}
             mapView={mapView}
+            timeline={timeline}
             select={select}
             onClose={onClose}
             closeRef={closeRef}
@@ -371,6 +402,7 @@ export function Inspector({
         markProblems={markProblems}
         waiting={onMap && mapView === null}
         mapView={mapView}
+        timeline={timeline}
         select={select}
         onClose={onClose}
         closeRef={closeRef}

@@ -56,6 +56,9 @@ Transformers journeys; Overview, Papers and the Map (drawing and list) were buil
 each link between a paper and a concept shows the paper's sentence it was read from.
 Themes, Timeline, Open problems and Coverage followed the same evening. Tour and Matrix are not built and are in no step
 of this plan.
+**2 January 2027:** at the owner's request the Timeline got its new functions and the Map's look: every paper in date
+order with what it says is new and the sentence behind it, the works the papers cite most, and following one group or
+idea. Part two (a walk through the years, and which papers cite each other) waits for the owner.
 
 **Found while building them: the stored Transformers map has papers that do not belong.** `0908.2901` is about electrical
 power transformers and `2408.04040` about abstract transformers in program analysis, and "Attention Is All You Need" is

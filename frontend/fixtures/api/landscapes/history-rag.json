@@ -1,0 +1,1588 @@
+{
+  "name": "history-rag",
+  "recorded_at": "2027-01-02T13:51:37.986Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/rag/history"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "version": 2,
+    "papers_with_references": [
+      "2602.18734",
+      "2607.01852",
+      "2410.11321",
+      "2412.15404",
+      "2601.11863",
+      "2509.21336",
+      "2604.19899",
+      "2412.14457",
+      "2405.13002",
+      "2605.18769",
+      "2603.05698",
+      "2507.05714",
+      "2403.15450",
+      "2510.01600",
+      "2601.17212",
+      "2504.19754",
+      "2508.14066",
+      "2508.15253",
+      "2504.08748",
+      "2604.12138",
+      "2601.13744",
+      "2505.14381",
+      "2501.17397",
+      "2207.03030",
+      "2605.24366",
+      "2502.11371",
+      "2406.13249",
+      "2604.18509",
+      "2406.04369",
+      "2411.08891",
+      "2601.11722",
+      "2609.31660",
+      "2601.16503",
+      "2601.05264",
+      "2602.07525",
+      "2609.00513",
+      "2502.13847"
+    ],
+    "cited_works": [
+      {
+        "id": "W3027879771",
+        "arxiv_id": "2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "published_at": "2020-05-22T21:34:34Z",
+        "year": 2020,
+        "cited_by": [
+          "2602.18734",
+          "2607.01852",
+          "2410.11321",
+          "2412.15404",
+          "2601.11863",
+          "2604.19899",
+          "2412.14457",
+          "2405.13002",
+          "2603.05698",
+          "2507.05714",
+          "2403.15450",
+          "2510.01600",
+          "2601.17212",
+          "2508.14066",
+          "2508.15253",
+          "2604.12138",
+          "2601.13744",
+          "2505.14381",
+          "2501.17397",
+          "2207.03030",
+          "2605.24366",
+          "2406.13249",
+          "2604.18509",
+          "2406.04369",
+          "2411.08891",
+          "2601.11722",
+          "2601.16503",
+          "2601.05264",
+          "2602.07525",
+          "2609.00513",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W4389984066",
+        "arxiv_id": "2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "published_at": "2023-12-18T07:47:33Z",
+        "year": 2023,
+        "cited_by": [
+          "2602.18734",
+          "2607.01852",
+          "2601.11863",
+          "2412.14457",
+          "2605.18769",
+          "2603.05698",
+          "2507.05714",
+          "2504.19754",
+          "2508.14066",
+          "2508.15253",
+          "2604.12138",
+          "2505.14381",
+          "2502.11371",
+          "2406.13249",
+          "2604.18509",
+          "2406.04369",
+          "2601.16503",
+          "2601.05264",
+          "2602.07525",
+          "2609.00513",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W2952862139",
+        "arxiv_id": "1809.09600",
+        "title": "HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering",
+        "published_at": "2018-09-25T17:28:20Z",
+        "year": 2018,
+        "cited_by": [
+          "2604.19899",
+          "2405.13002",
+          "2603.05698",
+          "2507.05714",
+          "2510.01600",
+          "2601.17212",
+          "2604.12138",
+          "2207.03030",
+          "2502.11371",
+          "2406.13249",
+          "2411.08891",
+          "2602.07525",
+          "2609.00513"
+        ]
+      },
+      {
+        "id": "W4387800173",
+        "arxiv_id": "2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "published_at": "2023-10-17T18:18:32Z",
+        "year": 2023,
+        "cited_by": [
+          "2602.18734",
+          "2410.11321",
+          "2601.11863",
+          "2604.19899",
+          "2605.18769",
+          "2507.05714",
+          "2601.17212",
+          "2508.15253",
+          "2406.13249",
+          "2604.18509",
+          "2411.08891",
+          "2602.07525",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W3015883388",
+        "arxiv_id": "2004.04906",
+        "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+        "published_at": "2020-04-10T04:53:17Z",
+        "year": 2020,
+        "cited_by": [
+          "2410.11321",
+          "2604.19899",
+          "2504.19754",
+          "2504.08748",
+          "2207.03030",
+          "2605.24366",
+          "2502.11371",
+          "2406.04369",
+          "2411.08891",
+          "2601.05264",
+          "2609.00513"
+        ]
+      },
+      {
+        "id": "W4327810158",
+        "arxiv_id": "2303.08774",
+        "title": "GPT-4 Technical Report",
+        "published_at": "2023-03-15T17:15:04Z",
+        "year": 2023,
+        "cited_by": [
+          "2410.11321",
+          "2601.11863",
+          "2405.13002",
+          "2507.05714",
+          "2504.08748",
+          "2501.17397",
+          "2604.18509",
+          "2411.08891",
+          "2601.16503",
+          "2602.07525",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W7133224126",
+        "arxiv_id": "2201.11903",
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+        "published_at": "2022-01-28T02:33:07Z",
+        "year": 2022,
+        "cited_by": [
+          "2410.11321",
+          "2604.19899",
+          "2405.13002",
+          "2507.05714",
+          "2601.17212",
+          "2508.14066",
+          "2406.13249",
+          "2601.16503",
+          "2609.00513"
+        ]
+      },
+      {
+        "id": "W2612431505",
+        "arxiv_id": "1705.03551",
+        "title": "TriviaQA: A Large Scale Distantly Supervised Challenge Dataset for Reading Comprehension",
+        "published_at": "2017-05-09T21:35:07Z",
+        "year": 2017,
+        "cited_by": [
+          "2602.18734",
+          "2604.19899",
+          "2508.15253",
+          "2604.12138",
+          "2207.03030",
+          "2604.18509",
+          "2411.08891",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W2912924812",
+        "arxiv_id": null,
+        "title": "Natural Questions: A Benchmark for Question Answering Research",
+        "published_at": null,
+        "year": 2019,
+        "cited_by": [
+          "2602.18734",
+          "2412.14457",
+          "2508.15253",
+          "2604.12138",
+          "2207.03030",
+          "2502.11371",
+          "2406.13249",
+          "2411.08891"
+        ]
+      },
+      {
+        "id": "W4389519118",
+        "arxiv_id": "2305.06983",
+        "title": "Active Retrieval Augmented Generation",
+        "published_at": "2023-05-11T17:13:40Z",
+        "year": 2023,
+        "cited_by": [
+          "2602.18734",
+          "2604.19899",
+          "2501.17397",
+          "2502.11371",
+          "2601.16503",
+          "2601.05264",
+          "2609.00513",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W4252076394",
+        "arxiv_id": null,
+        "title": "The Probabilistic Relevance Framework: BM25 and Beyond",
+        "published_at": null,
+        "year": 2009,
+        "cited_by": [
+          "2604.19899",
+          "2504.19754",
+          "2504.08748",
+          "2601.11722",
+          "2601.16503",
+          "2609.00513",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W4384918448",
+        "arxiv_id": "2307.09288",
+        "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+        "published_at": "2023-07-18T14:31:57Z",
+        "year": 2023,
+        "cited_by": [
+          "2410.11321",
+          "2405.13002",
+          "2406.13249",
+          "2604.18509",
+          "2411.08891",
+          "2601.16503",
+          "2502.13847"
+        ]
+      },
+      {
+        "id": "W4387156782",
+        "arxiv_id": "2309.15217",
+        "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+        "published_at": "2023-09-26T19:23:54Z",
+        "year": 2023,
+        "cited_by": [
+          "2607.01852",
+          "2412.15404",
+          "2508.14066",
+          "2504.08748",
+          "2502.11371",
+          "2609.31660",
+          "2601.05264"
+        ]
+      },
+      {
+        "id": "W4401306886",
+        "arxiv_id": "2407.21783",
+        "title": "The Llama 3 Herd of Models",
+        "published_at": "2024-07-31T17:54:27Z",
+        "year": 2024,
+        "cited_by": [
+          "2602.18734",
+          "2507.05714",
+          "2601.17212",
+          "2508.15253",
+          "2502.11371",
+          "2604.18509",
+          "2411.08891"
+        ]
+      },
+      {
+        "id": "W3039017601",
+        "arxiv_id": "2007.01282",
+        "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+        "published_at": "2020-07-02T17:44:57Z",
+        "year": 2020,
+        "cited_by": [
+          "2412.15404",
+          "2604.19899",
+          "2207.03030",
+          "2406.04369",
+          "2601.11722",
+          "2601.05264"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "paper_id": "2602.18734",
+        "problem": {
+          "field": "problem",
+          "text": "Many RAG systems depend asymmetrically on reranking results, limiting generation quality.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Despite its success, many existing RAG systems are built based on a ranking-centric, asymmetric dependency paradigm, where the generation quality of the generator is highly dependent on reranking results of the reranker.",
+              "char_start": 159,
+              "char_end": 379,
+              "quote_start": 180,
+              "quote_end": 274
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Frames reranker and generator as peers rather than an asymmetric dependency pipeline.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To overcome this limitation, we propose Cooperative Retrieval-Augmented Generation (CoRAG), a framework that treats the reranker and the generator as peer decision-makers rather than being connected through an asymmetric dependency pipeline.",
+              "char_start": 380,
+              "char_end": 621,
+              "quote_start": 551,
+              "quote_end": 620
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2607.01852",
+        "problem": {
+          "field": "problem",
+          "text": "Whether cluster-based semantic chunking improves retrieval and answer quality for RAG on academic theses.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We evaluate if cluster-based semantic chunking improves retrieval and answer quality compared to fixed-size and recursive chunking evaluating on long, structured academic theses using the Retrieval Augmented Generation Assessment (RAGAs) framework.",
+              "char_start": 165,
+              "char_end": 413,
+              "quote_start": 165,
+              "quote_end": 295
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Empirical comparison of chunking strategies for RAG on long academic theses.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We evaluate if cluster-based semantic chunking improves retrieval and answer quality compared to fixed-size and recursive chunking evaluating on long, structured academic theses using the Retrieval Augmented Generation Assessment (RAGAs) framework.",
+              "char_start": 165,
+              "char_end": 413,
+              "quote_start": 296,
+              "quote_end": 412
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2410.11321",
+        "problem": {
+          "field": "problem",
+          "text": "Fixed number of retrieved documents yields incomplete or noisy information undermining task performance.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Traditional Retrieval-Augmented Generation (RAG) methods are limited by their reliance on a fixed number of retrieved documents, often resulting in incomplete or noisy information that undermines task performance.",
+              "char_start": 0,
+              "char_end": 213,
+              "quote_start": 0,
+              "quote_end": 127
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Tailors adaptive RAG specifically to multimodal contexts, which prior adaptive approaches left limited.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Although recent adaptive approaches alleviated these problems, their application in intricate and real-world multimodal tasks remains limited.",
+              "char_start": 214,
+              "char_end": 356,
+              "quote_start": 214,
+              "quote_end": 355
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2412.15404",
+        "problem": {
+          "field": "problem",
+          "text": "Navigating the large body of academic literature in data science is difficult and time-consuming.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In the rapidly evolving field of data science, efficiently navigating the expansive body of academic literature is crucial for informed decision-making and innovation.",
+              "char_start": 0,
+              "char_end": 167,
+              "quote_start": 47,
+              "quote_end": 166
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Enhances RAG with GROBID, semantic chunking, and abstract-first retrieval for literature navigation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents an enhanced Retrieval-Augmented Generation (RAG) application, an artificial intelligence (AI)-based system designed to assist data scientists in accessing precise and contextually relevant academic resources.",
+              "char_start": 168,
+              "char_end": 396,
+              "quote_start": 168,
+              "quote_end": 248
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.11863",
+        "problem": {
+          "field": "problem",
+          "text": "Chunk similarity alone often fails to distinguish documents with overlapping language in structured corpora.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In structured and repetitive corpora such as regulatory filings, chunk similarity alone often fails to distinguish between documents with overlapping language.",
+              "char_start": 164,
+              "char_end": 323,
+              "quote_start": 164,
+              "quote_end": 322
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Systematic study comparing metadata-aware retrieval strategies with plain-text baselines.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We present a systematic study of metadata-aware retrieval strategies, comparing plain-text baselines with approaches that embed metadata directly.",
+              "char_start": 466,
+              "char_end": 612,
+              "quote_start": 466,
+              "quote_end": 611
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2509.21336",
+        "problem": {
+          "field": "problem",
+          "text": "Monolithic RAG systems suffer trade-offs when relying on a single storage backend.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Traditional retrieval-augmented generation (RAG) systems are text-only and often rely on a single storage backend, most commonly a vector database.",
+              "char_start": 387,
+              "char_end": 534,
+              "quote_start": 387,
+              "quote_end": 533
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Fuses vector, graph, full-text and relational stores into one hybrid retrieval plane.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this work we introduce HetaRAG, a hybrid, deep-retrieval augmented generation framework that orchestrates cross-modal evidence from heterogeneous data stores.",
+              "char_start": 1118,
+              "char_end": 1279,
+              "quote_start": 1131,
+              "quote_end": 1278
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2604.19899",
+        "problem": {
+          "field": "problem",
+          "text": "Multi-retrieval RAG systems struggle to decide when to stop searching once enough information is gathered.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, these systems struggle to decide when to stop searching once enough information has been gathered.",
+              "char_start": 157,
+              "char_end": 264,
+              "quote_start": 166,
+              "quote_end": 263
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Reproduces MetaRAG following its original experimental setup, finding partial reproduction.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this reproducibility paper, we reproduce MetaRAG following its original experimental setup and extend it in two directions: (i) by evaluating the effect of PointWise and ListWise rerankers, and (ii) by comparing with SIM-RAG, which employs a lightweight critic model to stop retrieval.",
+              "char_start": 492,
+              "char_end": 780,
+              "quote_start": 523,
+              "quote_end": 585
+            },
+            {
+              "source": "abstract",
+              "text": "We show that MetaRAG is partially reproduced, gains substantially from reranking, and is more robust than SIM-RAG when extended with additional retrieval features.",
+              "char_start": 1045,
+              "char_end": 1208,
+              "quote_start": 1045,
+              "quote_end": 1089
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2412.14457",
+        "problem": {
+          "field": "problem",
+          "text": "Existing RAG approaches link generated content only to document-level references, making evidence hard to locate.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, existing approaches in RAG primarily link generated content to document-level references, making it challenging for users to locate evidence among multiple content-rich retrieved documents.",
+              "char_start": 129,
+              "char_end": 327,
+              "quote_start": 138,
+              "quote_end": 226
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel approach combining answer generation with visual source attribution in RAG.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address this challenge, we propose Retrieval-Augmented Generation with Visual Source Attribution (VISA), a novel approach that combines answer generation with visual source attribution.",
+              "char_start": 328,
+              "char_end": 516,
+              "quote_start": 436,
+              "quote_end": 515
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2405.13002",
+        "problem": null,
+        "new": null
+      },
+      {
+        "paper_id": "2605.18769",
+        "problem": {
+          "field": "problem",
+          "text": "Existing personalized RAG approaches suffer from high retrieval costs and overlook collaborative signals.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In practice, existing RAG approaches often suffer from high retrieval costs and overlook that collaborative signals from similar users can enhance personalized generation for the current user.",
+              "char_start": 106,
+              "char_end": 298,
+              "quote_start": 119,
+              "quote_end": 276
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Adds collaborative signals from similar users to personalized RAG via clustering.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In practice, existing RAG approaches often suffer from high retrieval costs and overlook that collaborative signals from similar users can enhance personalized generation for the current user.",
+              "char_start": 106,
+              "char_end": 298,
+              "quote_start": 186,
+              "quote_end": 297
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2603.05698",
+        "problem": {
+          "field": "problem",
+          "text": "Inconsistent retrieved information can negatively affect LLM responses in RAG systems.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, inconsistent retrieved information can negatively affect LLM responses.",
+              "char_start": 337,
+              "char_end": 417,
+              "quote_start": 337,
+              "quote_end": 416
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Evaluates LLMs on RGB corpus across four robustness scenarios.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this work, we use the RGB corpus to evaluate LLMs in four scenarios: noise robustness, information integration, negative rejection, and counterfactual robustness.",
+              "char_start": 549,
+              "char_end": 714,
+              "quote_start": 549,
+              "quote_end": 713
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2507.05714",
+        "problem": {
+          "field": "problem",
+          "text": "Inconsistent document quality and retrieval system imperfections challenge RAG generation models.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Still, in-depth research on the specific capabilities needed by the RAG generation model is lacking, leading to challenges with inconsistent document quality and retrieval system imperfections.",
+              "char_start": 317,
+              "char_end": 510,
+              "quote_start": 418,
+              "quote_end": 509
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes a hierarchical-thought instruction-tuning approach specifically targeting RAG capabilities.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Even the limited studies that fine-tune RAG generative models often \\textit{lack a granular focus on RAG task} or \\textit{a deeper utilization of chain-of-thought processes}.",
+              "char_start": 511,
+              "char_end": 685,
+              "quote_start": 511,
+              "quote_end": 620
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2403.15450",
+        "problem": {
+          "field": "problem",
+          "text": "Enhancing quality of retrieval-augmented text generation",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents Loops On Retrieval Augmented Generation (LoRAG), a new framework designed to enhance the quality of retrieval-augmented text generation through the incorporation of an iterative loop mechanism.",
+              "char_start": 0,
+              "char_end": 213,
+              "quote_start": 97,
+              "quote_end": 212
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "A new framework adding iterative loops to retrieval-augmented text generation",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents Loops On Retrieval Augmented Generation (LoRAG), a new framework designed to enhance the quality of retrieval-augmented text generation through the incorporation of an iterative loop mechanism.",
+              "char_start": 0,
+              "char_end": 213,
+              "quote_start": 0,
+              "quote_end": 84
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2510.01600",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Comparison of independent, joint, and two-phase RAG fine-tuning strategies.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we evaluate and compare several RAG fine-tuning strategies, including independent, joint, and two-phase fine-tuning.",
+              "char_start": 718,
+              "char_end": 849,
+              "quote_start": 733,
+              "quote_end": 848
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.17212",
+        "problem": {
+          "field": "problem",
+          "text": "Cosine similarity retrieval maximizes relevance but introduces redundant content, reducing information recall in RAG.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, RAG is often challenged by reasoning-intensive question-answering (QA), since common retrieval methods like cosine similarity maximize relevance at the cost of introducing redundant content, which can reduce information recall.",
+              "char_start": 128,
+              "char_end": 364,
+              "quote_start": 215,
+              "quote_end": 363
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Incorporates diversity into the retrieval step to improve reasoning-intensive QA performance.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address this, we introduce Diversity-Focused Retrieval-Augmented Generation (DF-RAG), which systematically incorporates diversity into the retrieval step to improve performance on complex, reasoning-intensive QA benchmarks.",
+              "char_start": 365,
+              "char_end": 591,
+              "quote_start": 460,
+              "quote_end": 590
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2504.19754",
+        "problem": {
+          "field": "problem",
+          "text": "Fixed-size chunking fragments context, causing incomplete retrieval and diminished generation coherence in RAG.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "While this approach alleviates input limitations, it often fragments context, resulting in incomplete retrieval and diminished coherence in generation.",
+              "char_start": 413,
+              "char_end": 564,
+              "quote_start": 463,
+              "quote_end": 563
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Rigorous comparative evaluation of late chunking and contextual retrieval in RAG systems.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This study presents a rigorous analysis of late chunking and contextual retrieval, evaluating their effectiveness and efficiency in optimizing RAG systems.",
+              "char_start": 809,
+              "char_end": 964,
+              "quote_start": 809,
+              "quote_end": 963
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2508.14066",
+        "problem": {
+          "field": "problem",
+          "text": "Significant lack of research on practical application of RAG in industrial contexts.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "While industry adoption of RAG is now beginning, there is a significant lack of research on its practical application in industrial contexts.",
+              "char_start": 226,
+              "char_end": 367,
+              "quote_start": 275,
+              "quote_end": 366
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Overview of industry use cases for RAG systems.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Our study investigates how companies apply RAG in practice, providing (1) an overview of industry use cases, (2) a consolidated list of system requirements, (3) key challenges and lessons learned from practical experiences, and (4) an analysis of current industry evaluation methods.",
+              "char_start": 535,
+              "char_end": 818,
+              "quote_start": 595,
+              "quote_end": 642
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2508.15253",
+        "problem": {
+          "field": "problem",
+          "text": "Retrieved context contradicting LLM parametric knowledge causes context-memory conflict that RAG fails to resolve.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, when the retrieved context contradicts the LLM's parametric knowledge, it often fails to resolve the conflict between incorrect external context and correct parametric knowledge, known as context-memory conflict.",
+              "char_start": 157,
+              "char_end": 378,
+              "quote_start": 166,
+              "quote_end": 343
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "CARE mitigates context-memory conflicts via a guidance signal from a context assessor.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Extensive experiments show that CARE effectively mitigates context-memory conflicts, leading to an average performance gain of 5.0\\% on QA and fact-checking benchmarks, establishing a promising direction for trustworthy and adaptive RAG systems.",
+              "char_start": 808,
+              "char_end": 1053,
+              "quote_start": 808,
+              "quote_end": 891
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2510.24402",
+        "problem": {
+          "field": "problem",
+          "text": "RAG struggles on long, structured financial filings where relevant evidence is sparse and cross-referenced.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Retrieval-Augmented Generation (RAG) struggles on long, structured financial filings where relevant evidence is sparse and cross-referenced.",
+              "char_start": 0,
+              "char_end": 140,
+              "quote_start": 0,
+              "quote_end": 139
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel multi-stage RAG architecture leveraging LLM-generated metadata for financial documents.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents a systematic investigation of advanced metadata-driven Retrieval-Augmented Generation (RAG) techniques, proposing and evaluating a novel, multi-stage RAG architecture that leverages LLM-generated metadata.",
+              "char_start": 141,
+              "char_end": 366,
+              "quote_start": 265,
+              "quote_end": 365
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2504.08748",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Reviews MRAG's essential components, datasets, evaluation methods, and limitations",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This survey reviews MRAG's essential components, datasets, evaluation methods, and limitations, providing insights into its construction and improvement.",
+              "char_start": 738,
+              "char_end": 891,
+              "quote_start": 738,
+              "quote_end": 832
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2604.12138",
+        "problem": {
+          "field": "problem",
+          "text": "RAG systems assume queries have correct answers, ignoring aleatoric uncertainty in opinion-rich content.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Retrieval-Augmented Generation (RAG) systems are built on an unexamined assumption - that queries have correct answers and retrieval should converge toward them.",
+              "char_start": 0,
+              "char_end": 161,
+              "quote_start": 0,
+              "quote_end": 160
+            },
+            {
+              "source": "abstract",
+              "text": "This position paper argues that this creates a factual bias where RAG systems optimize for reducing epistemic uncertainty while ignoring the aleatoric uncertainty, inherent in opinion-rich content.",
+              "char_start": 162,
+              "char_end": 359,
+              "quote_start": 299,
+              "quote_end": 358
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Formalizes opinion-aware retrieval via uncertainty quantification and a Wasserstein-distance objective.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address this, we formalize opinion-aware retrieval through uncertainty quantification and derive a unified objective using the Wasserstein distance.",
+              "char_start": 482,
+              "char_end": 633,
+              "quote_start": 499,
+              "quote_end": 632
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2505.13129",
+        "problem": {
+          "field": "problem",
+          "text": "Manually writing OCL rules is complex and time-consuming.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, manually writing OCL rules is complex and time-consuming.",
+              "char_start": 130,
+              "char_end": 196,
+              "quote_start": 130,
+              "quote_end": 195
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Benchmarks retrieval-augmented generation against PathOCL, a graph-based method.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To further assess our approach, we compare and benchmark our retrieval-optimized generation results against PathOCL, a state-of-the-art graph-based method.",
+              "char_start": 623,
+              "char_end": 778,
+              "quote_start": 655,
+              "quote_end": 777
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.13744",
+        "problem": {
+          "field": "problem",
+          "text": "Language models must balance internal predictions with retrieved evidence in RAG",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We propose a statistical proxy framework for retrieval-augmented generation (RAG) that formalizes how language models balance internal predictions with retrieved evidence.",
+              "char_start": 0,
+              "char_end": 171,
+              "quote_start": 87,
+              "quote_end": 170
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Derives an optimal query-level gate for RAG",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We derive an optimal query-level gate, analyze hallucination via retrieval discordance, model query-memory mismatch, and validate the framework numerically on synthetic and real data.",
+              "char_start": 172,
+              "char_end": 355,
+              "quote_start": 172,
+              "quote_end": 258
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2505.14381",
+        "problem": {
+          "field": "problem",
+          "text": "Processing visually rich documents for RAG is challenging since a single page contains large amounts of information.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Recent research indicates that using VLMs yields better RAG performance, but processing rich documents remains a challenge since a single page contains large amounts of information.",
+              "char_start": 241,
+              "char_end": 422,
+              "quote_start": 318,
+              "quote_end": 421
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel coarse-grained semantic layout analysis approach for textual and visual RAG.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we present SCAN (SemantiC Document Layout ANalysis), a novel approach that enhances both textual and visual Retrieval-Augmented Generation (RAG) systems that work with visually rich documents.",
+              "char_start": 423,
+              "char_end": 630,
+              "quote_start": 438,
+              "quote_end": 590
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2501.17397",
+        "problem": {
+          "field": "problem",
+          "text": "Question generation in education is time-consuming; current methods often produce out-of-context questions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Question generation in education is a time-consuming and cognitively demanding task, as it requires creating questions that are both contextually relevant and pedagogically sound.",
+              "char_start": 0,
+              "char_end": 179,
+              "quote_start": 0,
+              "quote_end": 83
+            },
+            {
+              "source": "abstract",
+              "text": "Current automated question generation methods often generate questions that are out of context.",
+              "char_start": 180,
+              "char_end": 275,
+              "quote_start": 180,
+              "quote_end": 274
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "A novel Hybrid Model merging retrieval-augmented generation and in-context learning.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this work, we explore advanced techniques for automated question generation in educational contexts, focusing on In-Context Learning (ICL), Retrieval-Augmented Generation (RAG), and a novel Hybrid Model that merges both methods.",
+              "char_start": 276,
+              "char_end": 507,
+              "quote_start": 461,
+              "quote_end": 506
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2207.03030",
+        "problem": {
+          "field": "problem",
+          "text": "Multi-task training of retrieval-augmented generation models for knowledge-intensive tasks is studied.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper studies multi-task training of retrieval-augmented generation models for knowledge-intensive tasks.",
+              "char_start": 0,
+              "char_end": 110,
+              "quote_start": 0,
+              "quote_end": 109
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Simple yet effective approach using knowledge base connection to clean multi-task training sets.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We propose to clean the training set by utilizing a distinct property of knowledge-intensive generation: The connection of query-answer pairs to items in the knowledge base.",
+              "char_start": 111,
+              "char_end": 284,
+              "quote_start": 111,
+              "quote_end": 214
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2605.24366",
+        "problem": {
+          "field": "problem",
+          "text": "Existing text-based and graph-based RAG methods struggle with noisy or irrelevant contexts.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Retrieval-Augmented Generation (RAG) addresses this limitation by incorporating external knowledge during generation, but existing text-based and graph-based RAG methods often struggle with noisy or irrelevant contexts.",
+              "char_start": 230,
+              "char_end": 449,
+              "quote_start": 352,
+              "quote_end": 448
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Uses tables as an intermediate structured representation for RAG over noisy data.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this work, we propose Structure-aware Retrieval Augmented Generation (SA-RAG), which uses tables as an intermediate structured representation to provide a compact and controllable interface that reduces noise while preserving essential information.",
+              "char_start": 450,
+              "char_end": 701,
+              "quote_start": 532,
+              "quote_end": 642
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2502.11371",
+        "problem": {
+          "field": "problem",
+          "text": "Heterogeneous evaluation protocols make GraphRAG and RAG relative strengths and trade-offs unclear on text benchmarks.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Despite these advances, existing GraphRAG systems for text data are often tailored to specific tasks, datasets, and system designs, resulting in heterogeneous evaluation protocols.",
+              "char_start": 510,
+              "char_end": 690,
+              "quote_start": 534,
+              "quote_end": 689
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Unified protocol enables fair, reproducible RAG versus GraphRAG comparison on text benchmarks.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We introduce a unified evaluation protocol that standardizes data preprocessing, retrieval configurations, and generation settings, enabling fair and reproducible comparisons.",
+              "char_start": 1038,
+              "char_end": 1213,
+              "quote_start": 1170,
+              "quote_end": 1212
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2406.13249",
+        "problem": {
+          "field": "problem",
+          "text": "Semantic gap between LLMs and retrievers forces LLMs to passively accept retrieved documents.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, a semantic gap exists between LLMs and retrievers due to differences in their training objectives and architectures.",
+              "char_start": 160,
+              "char_end": 285,
+              "quote_start": 169,
+              "quote_end": 284
+            },
+            {
+              "source": "abstract",
+              "text": "This misalignment forces LLMs to passively accept the documents provided by the retrievers, leading to incomprehension in the generation process, where the LLMs are burdened with the task of distinguishing these documents using their inherent knowledge.",
+              "char_start": 286,
+              "char_end": 539,
+              "quote_start": 286,
+              "quote_end": 376
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel RAG framework incorporating retrieval information into generation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper proposes R$^2$AG, a novel enhanced RAG framework to fill this gap by incorporating Retrieval information into Retrieval Augmented Generation.",
+              "char_start": 540,
+              "char_end": 692,
+              "quote_start": 569,
+              "quote_end": 691
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2604.18509",
+        "problem": {
+          "field": "problem",
+          "text": "Single generation process struggles to reconcile noisy, incomplete, or heterogeneous retrieved evidence.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, when retrieved contexts are noisy, incomplete, or heterogeneous, a single generation process often struggles to reconcile evidence effectively.",
+              "char_start": 138,
+              "char_end": 290,
+              "quote_start": 147,
+              "quote_end": 289
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Exposes multiple intermediate evidence views for comparison and integration before answer generation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This design exposes multiple intermediate evidence views, allowing the model to compare and integrate complementary information before answer generation.",
+              "char_start": 677,
+              "char_end": 830,
+              "quote_start": 677,
+              "quote_end": 829
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2406.04369",
+        "problem": {
+          "field": "problem",
+          "text": "Implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration.",
+              "char_start": 143,
+              "char_end": 262,
+              "quote_start": 152,
+              "quote_end": 261
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Proposes an evaluation framework for validating enterprise RAG solutions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "It proposes an evaluation framework to validate enterprise RAG solutions, including quantitative testing, qualitative analysis, ablation studies, and industry case studies.",
+              "char_start": 465,
+              "char_end": 637,
+              "quote_start": 465,
+              "quote_end": 636
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2411.08891",
+        "problem": {
+          "field": "problem",
+          "text": "LLMs confidently providing incorrect information can lead humans to suboptimal decisions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, when LLMs confidently provide incorrect information, it can lead humans to make suboptimal decisions.",
+              "char_start": 156,
+              "char_end": 266,
+              "quote_start": 165,
+              "quote_end": 265
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel retrieval method that ensures RAG-informed decisions are well-calibrated.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address this limitation, we propose a novel retrieval method called Calibrated Retrieval-Augmented Generation (CalibRAG), which ensures that decisions informed by RAG are well-calibrated.",
+              "char_start": 717,
+              "char_end": 907,
+              "quote_start": 745,
+              "quote_end": 839
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.11722",
+        "problem": {
+          "field": "problem",
+          "text": "Clarification questions often lack grounding in the underlying corpus, so they may be unanswerable.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "While prior work has focused on fluency and alignment with user intent, especially through facet extraction, much less attention has been paid to grounding clarifications in the underlying corpus.",
+              "char_start": 109,
+              "char_end": 305,
+              "quote_start": 218,
+              "quote_end": 304
+            },
+            {
+              "source": "abstract",
+              "text": "Without such grounding, systems risk asking questions that cannot be answered from the available documents.",
+              "char_start": 306,
+              "char_end": 413,
+              "quote_start": 306,
+              "quote_end": 412
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Introduces RAC with novel NLI and data-to-text faithfulness metrics for clarifications.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In addition to LLM-as-Judge assessments, we introduce novel metrics derived from NLI and data-to-text to assess how well questions are anchored in the context, and we demonstrate that our approach consistently enhances faithfulness.",
+              "char_start": 949,
+              "char_end": 1181,
+              "quote_start": 990,
+              "quote_end": 1107
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2609.31660",
+        "problem": {
+          "field": "problem",
+          "text": "RAG components are rarely evaluated jointly, and joint evaluations use a single document or corpus.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Retrieval-augmented generation (RAG) pipelines are typically assembled from independently-chosen components -- a document parser, a chunking strategy, and an embedding model -- yet these choices are rarely evaluated jointly, and evaluations that do combine them are usually run on a single document or corpus.",
+              "char_start": 0,
+              "char_end": 309,
+              "quote_start": 177,
+              "quote_end": 308
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Joint factorial evaluation of parsers, chunkers and embeddings across multiple documents.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Retrieval-augmented generation (RAG) pipelines are typically assembled from independently-chosen components -- a document parser, a chunking strategy, and an embedding model -- yet these choices are rarely evaluated jointly, and evaluations that do combine them are usually run on a single document or corpus.",
+              "char_start": 0,
+              "char_end": 309,
+              "quote_start": 229,
+              "quote_end": 308
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.16503",
+        "problem": {
+          "field": "problem",
+          "text": "Lack of a comprehensive evaluation benchmark for RAG in the medical domain",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "While Retrieval-Augmented Generation (RAG) has been swiftly adopted in scientific and clinical QA systems, a comprehensive evaluation benchmark in the medical domain is lacking.",
+              "char_start": 0,
+              "char_end": 177,
+              "quote_start": 107,
+              "quote_end": 176
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Medical RAG benchmark covering English and Chinese tasks",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address this gap, we introduce the Medical Retrieval-Augmented Generation (MRAG) benchmark, covering various tasks in English and Chinese languages, and building a corpus with Wikipedia and Pubmed.",
+              "char_start": 178,
+              "char_end": 378,
+              "quote_start": 273,
+              "quote_end": 328
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.05264",
+        "problem": {
+          "field": "problem",
+          "text": "Research and engineering practices for RAG have been fragmented by diverse methodologies.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Research and engineering practices have been fragmented as a result of the increasing diversity of RAG methodologies, which encompasses a variety of fusion mechanisms, retrieval strategies, and orchestration approaches.",
+              "char_start": 404,
+              "char_end": 623,
+              "quote_start": 404,
+              "quote_end": 520
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Comprehensive systematic literature review of RAG studies, industry applications, and deployments from 2018 to 2025.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This article provides a comprehensive systematic literature review of academic studies, industrial applications, and real-world deployments from 2018 to 2025, providing a practical guide and detailed overview of modern Retrieval-Augmented Generation (RAG) architectures.",
+              "char_start": 0,
+              "char_end": 270,
+              "quote_start": 0,
+              "quote_end": 157
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2602.07525",
+        "problem": {
+          "field": "problem",
+          "text": "Graph and hypergraph RAG methods have misaligned memory organization, requiring costly, disjointed retrieval.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, their misaligned memory organization necessitates costly, disjointed retrieval.",
+              "char_start": 271,
+              "char_end": 359,
+              "quote_start": 280,
+              "quote_end": 358
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes a cost-effective RAG paradigm improving both efficiency and effectiveness.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This work presents a cost-effective RAG paradigm that improves both efficiency and effectiveness.",
+              "char_start": 1262,
+              "char_end": 1359,
+              "quote_start": 1262,
+              "quote_end": 1358
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2609.00513",
+        "problem": {
+          "field": "problem",
+          "text": "Dense retrieval struggles with complex reasoning paths in multi-hop question answering.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Retrieval-Augmented Generation (RAG) mitigates large language models (LLMs) hallucinations, yet conventional dense retrieval struggles with the complex reasoning paths of multi-hop question answering (QA).",
+              "char_start": 0,
+              "char_end": 205,
+              "quote_start": 96,
+              "quote_end": 203
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Restricts retrieval to a localized subgraph by pruning spurious edges.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "By projecting the underlying knowledge graph into a hyperbolic Poincare ball to precompute node-wise isoperimetric profiles, ISO-RAG prunes spurious edges during retrieval, restricting the search space to a strictly localized subgraph.",
+              "char_start": 462,
+              "char_end": 697,
+              "quote_start": 635,
+              "quote_end": 696
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2502.13847",
+        "problem": {
+          "field": "problem",
+          "text": "Traditional RAG methods overlook dynamic historical information in ongoing conversations.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, traditional RAG methods, while leveraging static knowledge bases, often overlook the potential of dynamic historical information in ongoing conversations.",
+              "char_start": 172,
+              "char_end": 335,
+              "quote_start": 181,
+              "quote_end": 334
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Uses dynamic historical information, which traditional static-knowledge RAG methods overlook.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, traditional RAG methods, while leveraging static knowledge bases, often overlook the potential of dynamic historical information in ongoing conversations.",
+              "char_start": 172,
+              "char_end": 335,
+              "quote_start": 181,
+              "quote_end": 334
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2606.28358",
+        "problem": {
+          "field": "problem",
+          "text": "Whether an LLM genuinely uses a source when attaching inline citations in RAG is unverified.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, the faithfulness of these citations -- whether the model genuinely uses a source to generate an answer -- remains a critical, unverified assumption.",
+              "char_start": 203,
+              "char_end": 360,
+              "quote_start": 212,
+              "quote_end": 359
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "First mechanistic account of how an LLM decides to attach inline citations.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper offers the first mechanistic account of how a large language model decides whether to attach an inline citation while answering a factoid question.",
+              "char_start": 361,
+              "char_end": 519,
+              "quote_start": 361,
+              "quote_end": 518
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

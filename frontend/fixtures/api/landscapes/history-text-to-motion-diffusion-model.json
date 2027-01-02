@@ -1,0 +1,289 @@
+{
+  "name": "history-text-to-motion-diffusion-model",
+  "recorded_at": "2027-01-02T13:51:40.697Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/text-to-motion-diffusion-model/history"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "text-to-motion-diffusion-model",
+    "version": 1,
+    "papers_with_references": [
+      "2605.13333",
+      "2604.16135",
+      "2404.10685",
+      "2312.07133",
+      "2312.11538"
+    ],
+    "cited_works": [
+      {
+        "id": "W4298186886",
+        "arxiv_id": "2209.14916",
+        "title": "Human Motion Diffusion Model",
+        "published_at": "2022-09-29T16:27:53Z",
+        "year": 2022,
+        "cited_by": [
+          "2605.13333",
+          "2604.16135",
+          "2404.10685",
+          "2312.07133",
+          "2312.11538"
+        ]
+      },
+      {
+        "id": "W4312635677",
+        "arxiv_id": null,
+        "title": "Generating Diverse and Natural 3D Human Motions from Text",
+        "published_at": null,
+        "year": 2022,
+        "cited_by": [
+          "2605.13333",
+          "2604.16135",
+          "2404.10685",
+          "2312.07133",
+          "2312.11538"
+        ]
+      },
+      {
+        "id": "W4391305822",
+        "arxiv_id": "2208.15001",
+        "title": "MotionDiffuse: Text-Driven Human Motion Generation with Diffusion Model",
+        "published_at": "2022-08-31T17:58:54Z",
+        "year": 2022,
+        "cited_by": [
+          "2605.13333",
+          "2604.16135",
+          "2404.10685",
+          "2312.11538"
+        ]
+      },
+      {
+        "id": "W4390873054",
+        "arxiv_id": "2302.05543",
+        "title": "Adding Conditional Control to Text-to-Image Diffusion Models",
+        "published_at": "2023-02-10T23:12:37Z",
+        "year": 2023,
+        "cited_by": [
+          "2605.13333",
+          "2404.10685",
+          "2312.07133"
+        ]
+      },
+      {
+        "id": "W4390874263",
+        "arxiv_id": "2305.12577",
+        "title": "Guided Motion Diffusion for Controllable Human Motion Synthesis",
+        "published_at": "2023-05-21T21:54:31Z",
+        "year": 2023,
+        "cited_by": [
+          "2605.13333",
+          "2404.10685",
+          "2312.07133"
+        ]
+      },
+      {
+        "id": "W4402716444",
+        "arxiv_id": "2312.11994",
+        "title": "Optimizing Diffusion Noise Can Serve As Universal Motion Priors",
+        "published_at": "2023-12-19T09:37:25Z",
+        "year": 2023,
+        "cited_by": [
+          "2605.13333",
+          "2604.16135",
+          "2312.11538"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "paper_id": "2509.25304",
+        "problem": {
+          "field": "problem",
+          "text": "Diffusion text-to-motion models suffer from semantic misalignment and kinematic artifacts.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "While current diffusion-based models, typically built on U-Net architectures, have shown promising results on the text-to-motion generation task, they still suffer from semantic misalignment and kinematic artifacts.",
+              "char_start": 0,
+              "char_end": 215,
+              "quote_start": 146,
+              "quote_end": 214
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Dual-path anchoring fuses temporal and frequency alignment signals for text-to-motion diffusion.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address this issue, we propose \\textbf{LUMA} (\\textit{\\textbf{L}ow-dimension \\textbf{U}nified \\textbf{M}otion \\textbf{A}lignment}), a text-to-motion diffusion model that incorporates dual-path anchoring to enhance semantic alignment.",
+              "char_start": 386,
+              "char_end": 622,
+              "quote_start": 559,
+              "quote_end": 621
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2605.13333",
+        "problem": {
+          "field": "problem",
+          "text": "Text alone often struggles to express fine-level nuances of motion, commonly referred to as style.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Text-driven motion diffusion models are capable of generating realistic human motions, but text alone often struggles to express fine-level nuances of motion, commonly referred to as style.",
+              "char_start": 0,
+              "char_end": 189,
+              "quote_start": 91,
+              "quote_end": 188
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Improves stylization for unseen styles without requiring predefined style categories.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "By structuring the style latent space with a supervised contrastive loss, our framework reliably captures diverse stylistic attributes, improves generalization to unseen styles, and supports optimization-based guidance without requiring predefined style categories.",
+              "char_start": 862,
+              "char_end": 1127,
+              "quote_start": 1044,
+              "quote_end": 1126
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2604.16135",
+        "problem": {
+          "field": "problem",
+          "text": "Text-to-motion diffusion models overwrite earlier actions and collapse attention when generating compound actions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We identify two key limitations in current text-to-motion diffusion models: (i) catastrophic neglect, where earlier actions are overwritten by later ones due to improper handling of temporal information, and (ii) attention collapse, which arises from excessive feature fusion in cross-attention mechanisms.",
+              "char_start": 290,
+              "char_end": 596,
+              "quote_start": 370,
+              "quote_end": 492
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Decoupled cross-attention masks address compound action generation without detailed body-part specifications or LLMs.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "As a result, existing approaches often depend on overly detailed textual descriptions (e.g., raising right hand), explicit body-part specifications (e.g., editing the upper body), or the use of large language models (LLMs) for body-part interpretation.",
+              "char_start": 597,
+              "char_end": 849,
+              "quote_start": 610,
+              "quote_end": 774
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2404.10685",
+        "problem": {
+          "field": "problem",
+          "text": "Previous text-to-motion methods focus on characters in isolation without considering scenes.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Previous text-to-motion methods focus on characters in isolation without considering scenes due to the limited availability of datasets that include motion, text descriptions, and interactive scenes.",
+              "char_start": 114,
+              "char_end": 313,
+              "quote_start": 114,
+              "quote_end": 249
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Extends text-to-motion generation to scene-aware human-object interaction motions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Previous text-to-motion methods focus on characters in isolation without considering scenes due to the limited availability of datasets that include motion, text descriptions, and interactive scenes.",
+              "char_start": 114,
+              "char_end": 313,
+              "quote_start": 114,
+              "quote_end": 205
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2312.07133",
+        "problem": {
+          "field": "problem",
+          "text": "Zero-shot text-to-video methods fail to produce temporally consistent videos with continuous motion.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "At the same time, their zero-shot alternatives fail to produce temporally consistent videos with continuous motion.",
+              "char_start": 277,
+              "char_end": 392,
+              "quote_start": 295,
+              "quote_end": 391
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Zero-shot approach producing temporally consistent animated character videos from T2I models.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We propose a zero-shot approach for generating consistent videos of animated characters based on Text-to-Image (T2I) diffusion models.",
+              "char_start": 0,
+              "char_end": 134,
+              "quote_start": 0,
+              "quote_end": 133
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2312.11538",
+        "problem": {
+          "field": "problem",
+          "text": "Text-to-motion diffusion models do not support fine-grained motion editing controls.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Text-to-motion diffusion models can generate realistic animations from text prompts, but do not support fine-grained motion editing controls.",
+              "char_start": 0,
+              "char_end": 141,
+              "quote_start": 0,
+              "quote_end": 140
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Uses language models to translate natural language motion edits into programs of editing operators.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We provide an algorithm that leverages pre-existing language models to translate textual descriptions of motion edits into source code for programs that define and execute sequences of MEOs on a source animation.",
+              "char_start": 518,
+              "char_end": 730,
+              "quote_start": 518,
+              "quote_end": 652
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

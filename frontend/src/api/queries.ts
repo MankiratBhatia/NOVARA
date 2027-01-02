@@ -20,6 +20,7 @@ export const queryKeys = {
   graph: (slug: string, version: number | null) => ["graph", slug, version] as const,
   graphEvidence: (slug: string, version: number | null) =>
     ["graph-evidence", slug, version] as const,
+  history: (slug: string, version: number | null) => ["history", slug, version] as const,
   course: (slug: string) => ["course", slug] as const,
   journeys: ["journeys"] as const,
   journey: (slug: string) => ["journey", slug] as const,
@@ -73,6 +74,21 @@ export function graphEvidenceQuery(slug: string, version: number | null, client:
     queryFn: ({ signal }) =>
       unwrap(() =>
         client.GET("/api/landscapes/{slug}/graph/evidence", {
+          params: { path: { slug }, query: version === null ? {} : { version } },
+          signal,
+        }),
+      ),
+    ...STORED,
+  });
+}
+
+/** The works the landscape's papers cite most, and what each paper says is new. */
+export function historyQuery(slug: string, version: number | null, client: ApiClient = api) {
+  return queryOptions({
+    queryKey: queryKeys.history(slug, version),
+    queryFn: ({ signal }) =>
+      unwrap(() =>
+        client.GET("/api/landscapes/{slug}/history", {
           params: { path: { slug }, query: version === null ? {} : { version } },
           signal,
         }),

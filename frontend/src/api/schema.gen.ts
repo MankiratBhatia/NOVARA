@@ -305,6 +305,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landscapes/{slug}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The works the papers cite most, and what each paper says is new */
+        get: operations["get_history_api_landscapes__slug__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landscapes/{slug}/papers": {
         parameters: {
             query?: never;
@@ -431,6 +448,54 @@ export interface components {
             question: string;
             /** Why */
             why: string;
+        };
+        /**
+         * CitedWorkDTO
+         * @description A work outside the map that several of its papers cite.
+         */
+        CitedWorkDTO: {
+            /**
+             * Arxiv Id
+             * @description Set when NOVARA holds the work's abstract.
+             */
+            arxiv_id: string | null;
+            /**
+             * Cited By
+             * @description Papers of this map whose known list has it, by rank.
+             */
+            cited_by: string[];
+            /**
+             * Id
+             * @description OpenAlex work id.
+             */
+            id: string;
+            /**
+             * Published At
+             * @description arXiv's date; null when not on arXiv.
+             */
+            published_at: string | null;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+        };
+        /** ClaimDTO */
+        ClaimDTO: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "problem" | "novelty_claim" | "contribution";
+            /**
+             * Sentences
+             * @description The paper's own sentences it was read from.
+             */
+            sentences: components["schemas"]["LinkSentenceDTO"][];
+            /**
+             * Text
+             * @description The statement as extracted, in the model's words.
+             */
+            text: string;
         };
         /**
          * ClusteringDTO
@@ -1082,6 +1147,28 @@ export interface components {
              * @enum {string}
              */
             worker: "external" | "running" | "stopped";
+        };
+        /** HistoryDTO */
+        HistoryDTO: {
+            /**
+             * Cited Works
+             * @description Most cited by these papers first.
+             */
+            cited_works: components["schemas"]["CitedWorkDTO"][];
+            /**
+             * Claims
+             * @description One entry per paper of the map, by rank.
+             */
+            claims: components["schemas"]["PaperClaimsDTO"][];
+            /**
+             * Papers With References
+             * @description Papers of this map whose reference list is known, by rank.
+             */
+            papers_with_references: string[];
+            /** Slug */
+            slug: string;
+            /** Version */
+            version: number;
         };
         /** InsightDTO */
         InsightDTO: {
@@ -1931,6 +2018,13 @@ export interface components {
             part: string;
             /** Title */
             title: string;
+        };
+        /** PaperClaimsDTO */
+        PaperClaimsDTO: {
+            new: components["schemas"]["ClaimDTO"] | null;
+            /** Paper Id */
+            paper_id: string;
+            problem: components["schemas"]["ClaimDTO"] | null;
         };
         /** PaperDTO */
         PaperDTO: {
@@ -3653,6 +3747,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphEvidenceDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_history_api_landscapes__slug__history_get: {
+        parameters: {
+            query?: {
+                /** @description A past version; default: current. */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryDTO"];
                 };
             };
             /** @description Not Found */

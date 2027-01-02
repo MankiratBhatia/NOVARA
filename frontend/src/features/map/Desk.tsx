@@ -389,7 +389,7 @@ export function Desk({
 const ROLES_SHOWN = 2;
 
 /** The title of the sheet under the pointer or the keyboard's focus, placed once it is measured. */
-function Note({
+export function Note({
   title,
   year,
   roles,

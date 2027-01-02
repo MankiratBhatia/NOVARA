@@ -1,11 +1,12 @@
 /**
  * Records API responses from a locally running backend into fixtures/api/ for tests.
  *
- *   node scripts/record-fixtures.ts [--base http://127.0.0.1:8000] [--landscapes | --journeys | --name <n>…]
+ *   node scripts/record-fixtures.ts [--base http://127.0.0.1:8000] [--landscapes | --history | --journeys | --name <n>…]
  *
  * With no flag it records the named recordings below and then every stored landscape's reading
- * set and beginner's course; `--landscapes` records only the reading set, `--journeys` only the
- * courses (and the papers they quote that have no recording yet) and `--name` only the named
+ * set and beginner's course; `--landscapes` records only the reading set, `--history` only the
+ * Timeline's part of it (and the cited works' papers that have no recording yet), `--journeys` only
+ * the courses (and the papers they quote that have no recording yet) and `--name` only the named
  * recordings, so the others stay as they are.
  *
  * GET requests only, to a loopback address only, so a recording can never create a job or
@@ -108,8 +109,9 @@ export function coursePaperIds(course: unknown): string[] {
 
 /**
  * The reading set of every stored landscape: `/api/topics` names them; for each, the document,
- * its graph, the sentences behind the graph's links and its course (fixtures/api/landscapes/), then every paper on the map or quoted by
- * the course (fixtures/api/papers/). GET only, like everything else here.
+ * its graph, the sentences behind the graph's links, its history and its course
+ * (fixtures/api/landscapes/), then every paper on the map, cited by it or quoted by the course
+ * (fixtures/api/papers/). GET only, like everything else here.
  */
 export function landscapeRecordings(slug: string): Record<string, string> {
   const at = `/api/landscapes/${encodeURIComponent(slug)}`;
@@ -117,8 +119,15 @@ export function landscapeRecordings(slug: string): Record<string, string> {
     [`landscape-${slug}`]: at,
     [`graph-${slug}`]: `${at}/graph`,
     [`evidence-${slug}`]: `${at}/graph/evidence`,
+    [`history-${slug}`]: `${at}/history`,
     [`course-${slug}`]: `${at}/course`,
   };
+}
+
+/** The arXiv ids of the works a map's papers cite most, where NOVARA holds the abstract. */
+export function citedPaperIds(history: unknown): string[] {
+  const works = (history as { cited_works?: { arxiv_id?: unknown }[] }).cited_works ?? [];
+  return works.map((w) => w.arxiv_id).filter((id): id is string => typeof id === "string");
 }
 
 async function save(dir: URL, recorded: RecordedResponse, label: string): Promise<void> {
@@ -128,7 +137,7 @@ async function save(dir: URL, recorded: RecordedResponse, label: string): Promis
   console.log(`${String(recorded.status)}  ${recorded.request.path}  →  ${label}${file}`);
 }
 
-async function recordLandscapes(base: URL, root: URL): Promise<void> {
+async function recordLandscapes(base: URL, root: URL, historyOnly = false): Promise<void> {
   const topics = await record(base, "topics", "/api/topics");
   if (topics.status !== 200 || !Array.isArray(topics.body)) {
     throw new Error(`/api/topics answered ${String(topics.status)}; nothing recorded`);
@@ -136,16 +145,21 @@ async function recordLandscapes(base: URL, root: URL): Promise<void> {
   const papers = new Set<string>();
   for (const topic of topics.body as { slug: string }[]) {
     for (const [name, path] of Object.entries(landscapeRecordings(topic.slug))) {
+      if (historyOnly && !name.startsWith("history-")) continue;
       const recorded = await record(base, name, path);
       await save(new URL("landscapes/", root), recorded, "fixtures/api/landscapes/");
       if (name.startsWith("landscape-")) for (const id of paperIds(recorded.body)) papers.add(id);
+      if (name.startsWith("history-"))
+        for (const id of citedPaperIds(recorded.body)) papers.add(id);
       if (name.startsWith("course-") && recorded.status === 200)
         for (const id of coursePaperIds(recorded.body)) papers.add(id);
     }
   }
+  const dir = new URL("papers/", root);
   for (const id of [...papers].sort()) {
+    if (historyOnly && existsSync(new URL(fileName(`paper-${id}`), dir))) continue;
     const recorded = await record(base, `paper-${id}`, `/api/papers/${encodeURIComponent(id)}`);
-    await save(new URL("papers/", root), recorded, "fixtures/api/papers/");
+    await save(dir, recorded, "fixtures/api/papers/");
   }
 }
 
@@ -200,15 +214,19 @@ async function main(): Promise<void> {
   const outDir = new URL("../fixtures/api/", import.meta.url);
   await mkdir(outDir, { recursive: true });
   const only = (flag: string) => process.argv.includes(flag);
-  if (!only("--landscapes") && !only("--journeys")) {
+  if (!only("--landscapes") && !only("--history") && !only("--journeys")) {
     const wanted = names.length > 0 ? { ...RECORDINGS, ...ON_REQUEST } : RECORDINGS;
     for (const [name, path] of Object.entries(wanted)) {
       if (names.length > 0 && !names.includes(name)) continue;
       await save(outDir, await record(base, name, path), "fixtures/api/");
     }
   }
-  if (names.length === 0 && !only("--journeys")) await recordLandscapes(base, outDir);
-  if (names.length === 0 && !only("--landscapes")) await recordJourneys(base, outDir);
+  if (names.length === 0 && !only("--journeys")) {
+    await recordLandscapes(base, outDir, only("--history"));
+  }
+  if (names.length === 0 && !only("--landscapes") && !only("--history")) {
+    await recordJourneys(base, outDir);
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1] ?? ""}`) {

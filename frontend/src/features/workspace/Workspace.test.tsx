@@ -37,8 +37,23 @@ describe("workspace shell", () => {
     ]);
   });
 
+  it("keeps the keyboard's place when a screen has another frame", async () => {
+    const user = userEvent.setup();
+    renderRoute("/l/rag/papers");
+    for (const name of ["Timeline", "Map", "Papers"]) {
+      const nav = await screen.findByRole("navigation", { name: "Lenses" });
+      within(nav).getByRole("link", { name }).focus();
+      await user.keyboard("{Enter}");
+      await waitFor(() => {
+        const link = screen.getByRole("link", { name });
+        expect(link).toHaveAttribute("aria-current", "page");
+        expect(link).toHaveFocus();
+      });
+    }
+  });
+
   it("has a real link for every lens, grouped by stage, and marks the current one", async () => {
-    renderRoute("/l/rag/timeline?year=2024");
+    renderRoute("/l/rag/papers?year=2024");
     const nav = await screen.findByRole("navigation", { name: "Lenses" });
     const links = within(nav).getAllByRole("link");
     expect(links.map((l) => l.textContent)).toEqual(LENS_INFO.map((l) => l.label));
@@ -47,7 +62,7 @@ describe("workspace shell", () => {
         .getAllByRole("heading")
         .map((h) => h.textContent),
     ).toEqual(["Understand", "Connect", "Explore"]);
-    expect(within(nav).getByRole("link", { name: "Timeline" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Papers" })).toHaveAttribute(
       "aria-current",
       "page",
     );

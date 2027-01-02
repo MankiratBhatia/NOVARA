@@ -28,6 +28,7 @@ const FULL: WorkspaceParams = {
   view: null,
   hide: [],
   compare: null,
+  follow: null,
 };
 
 describe("lens", () => {
@@ -124,6 +125,24 @@ describe("parseParams", () => {
     expect(withSelection(params, { kind: "paper", arxivId: "2507.05714" }).compare).toEqual([
       12, 40,
     ]);
+  });
+
+  it("reads what the Timeline follows, and carries it in the Timeline's address only", () => {
+    for (const [text, follow] of [
+      ["theme.2", { kind: "theme", rank: 2 }],
+      ["concept.12", { kind: "concept", id: 12 }],
+    ] as const) {
+      const params = parseParams(`follow=${text}`);
+      expect(params).toEqual({ ...EMPTY_PARAMS, follow });
+      for (const lens of LENSES)
+        expect(workspaceHref("rag", lens, params).endsWith(`?follow=${text}`)).toBe(
+          lens === "timeline",
+        );
+      // It is a filter: opening or closing a paper keeps it.
+      expect(withSelection(params, null).follow).toEqual(follow);
+    }
+    for (const bad of ["theme", "theme.0", "theme.2.3", "paper.2", ".2", "concept.x", "2"])
+      expect(parseParams(`follow=${bad}`)).toEqual(EMPTY_PARAMS);
   });
 
   it("returns empty params for an empty query", () => {

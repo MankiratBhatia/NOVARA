@@ -1,98 +1,231 @@
+import { useQuery } from "@tanstack/react-query";
+import { X } from "lucide-react";
+import { useMemo } from "react";
 import { Link } from "react-router";
-import { timelineRows } from "../../data/timeline";
+import { historyQuery } from "../../api/queries";
+import { Failure } from "../../components/ui/Failure";
+import { yearOptions } from "../../data/landscapeModel";
+import {
+  buildTimeline,
+  claimsByPaper,
+  followed,
+  ideasToFollow,
+  type Follow,
+} from "../../data/timelineModel";
 import { count } from "../../lib/count";
-import { YearColumns } from "../../visuals/charts";
-import { ConceptNames } from "./ConceptNames";
+import { capital } from "../map/hands";
+import { Notice } from "../map/Notice";
+import { yearId } from "../timeline/names";
+import { YearLine } from "../timeline/YearLine";
+import { YearStory } from "../timeline/YearStory";
 import type { LensProps } from "./lensProps";
-import { PaperList } from "./PaperList";
+import "../timeline/timeline.css";
+
+const valueOf = (f: Follow | null) =>
+  f === null ? "" : `${f.kind}.${String(f.kind === "theme" ? f.rank : f.id)}`;
+
+function followOf(value: string): Follow | null {
+  const [kind, id] = value.split(".");
+  if (kind === "theme") return { kind, rank: Number(id) };
+  return kind === "concept" ? { kind, id: Number(id) } : null;
+}
+
+function goTo(year: number) {
+  const heading = document.getElementById(yearId(year));
+  heading?.focus({ preventScroll: true });
+  // jsdom has no scrollIntoView.
+  heading?.scrollIntoView?.({ block: "start" });
+}
 
 /**
- * The Timeline: the papers by year, and the ideas each year's papers are the first here to
- * mention. It says what it is not: the field's output, or the year an idea was invented.
+ * The Timeline: every paper of the map in date order with what it says is new, on one line of
+ * years with the works these papers cite most. One group or idea can be followed across it. It
+ * says what it is not: the field's output, a ranking of the cited works, or the year an idea was
+ * invented.
  */
-export function TimelineLens({ model, graph, params, selection, select, href }: LensProps) {
+export function TimelineLens({
+  model,
+  graph,
+  version,
+  params,
+  selection,
+  select,
+  setParams,
+  href,
+}: LensProps) {
   const { doc } = model;
-  const { year } = params;
-  const rows = timelineRows(
-    year === null ? doc.timeline : doc.timeline.filter((b) => b.year === year && b.count > 0),
+  const { year, follow } = params;
+  const history = useQuery(historyQuery(doc.slug, version));
+  const only = useMemo(() => followed(follow, model, graph), [follow, model, graph]);
+  const whole = useMemo(() => buildTimeline(model, history.data), [model, history.data]);
+  const narrowed = only !== null || year !== null;
+  const shown = useMemo(
+    () => (narrowed ? buildTimeline(model, history.data, only?.paperIds ?? null, year) : whole),
+    [narrowed, model, history.data, only, year, whole],
   );
+  const claims = useMemo(
+    () => (history.data === undefined ? undefined : claimsByPaper(history.data)),
+    [history.data],
+  );
+  const inStory = shown.stops.flatMap((s) => (s.kind === "year" ? [s] : []));
+  const papers = [...inStory.flatMap((s) => s.papers), ...shown.undated.papers];
+  const works = [...inStory.flatMap((s) => s.works), ...shown.undated.works];
+  const ideas = ideasToFollow(graph, follow);
+
   return (
-    <div className="grid max-w-4xl grid-cols-[minmax(0,1fr)] gap-6">
-      <div className="max-w-xl">
-        <YearColumns model={model} label="Papers by year" />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <div className="desk-bar">
+        <div className="desk-pills desk-year desk-follow">
+          <select
+            aria-label="Follow one group or idea"
+            value={only === null ? "" : valueOf(follow)}
+            onChange={(e) => {
+              setParams({ follow: followOf(e.target.value) });
+            }}
+          >
+            <option value="">Follow a group or an idea</option>
+            <optgroup label="Groups">
+              {model.themes.map((t) => (
+                <option key={t.rank} value={valueOf({ kind: "theme", rank: t.rank })}>
+                  {capital(model.shortTitle.get(t.id) ?? t.title)}
+                </option>
+              ))}
+            </optgroup>
+            {ideas.length > 0 && (
+              <optgroup label="Ideas">
+                {ideas.map((c) => (
+                  <option key={c.id} value={valueOf({ kind: "concept", id: c.id })}>
+                    {c.label}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          {only !== null && (
+            <button
+              type="button"
+              aria-label={`Following ${only.name}, show every paper`}
+              onClick={() => {
+                setParams({ follow: null });
+              }}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="desk-pills desk-year">
+          <select
+            aria-label="Year"
+            value={year ?? ""}
+            onChange={(e) => {
+              setParams({ year: e.target.value === "" ? null : Number(e.target.value) });
+            }}
+          >
+            <option value="">All years</option>
+            {yearOptions(model, year).map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+          {year !== null && (
+            <button
+              type="button"
+              aria-label={`Year ${String(year)}, clear filter`}
+              onClick={() => {
+                setParams({ year: null });
+              }}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <p role="status" className="desk-found">
+          {only === null
+            ? count(papers.length, "paper")
+            : `${capital(only.name)}: ${String(papers.length)} of ${count(doc.papers.length, "paper")}`}
+          {works.length > 0 && `, and ${count(works.length, "work")} they cite`}
+        </p>
       </div>
-      <p className="max-w-[70ch] text-sm text-muted">
-        This counts the {count(doc.papers.length, "paper")} chosen for this map, not everything
-        published. NOVARA prefers recent papers, so later years look fuller than they were.
-        {doc.undated_papers > 0 &&
-          ` ${count(doc.undated_papers, "paper")} with no stated year ${doc.undated_papers === 1 ? "is" : "are"} not shown here.`}
-      </p>
-      <p className="max-w-[70ch] text-sm text-muted">
-        An idea is listed in the year of the first of these papers that mentions it. It may be much
-        older than that.
-      </p>
-      {rows.length === 0 ? (
+
+      {follow !== null && only === null && (
+        <Notice
+          action="Show every paper"
+          onAction={() => {
+            setParams({ follow: null });
+          }}
+        >
+          The address asks to follow a group or an idea that is not on this map.
+        </Notice>
+      )}
+
+      <YearLine
+        timeline={whole}
+        lit={
+          narrowed
+            ? {
+                papers: new Set(papers.map((p) => p.paper_id)),
+                works: new Set(works.map((w) => w.id)),
+                years: new Set(inStory.map((s) => s.year)),
+              }
+            : null
+        }
+        model={model}
+        selection={selection}
+        select={select}
+        goTo={goTo}
+      />
+
+      {history.data === undefined ? (
+        history.error !== null && !history.isPending ? (
+          <div className="grid gap-2">
+            <p>The papers are all here, without what they say is new and the works they cite.</p>
+            <Failure error={history.error} onRetry={() => void history.refetch()} />
+          </div>
+        ) : (
+          <p role="status" className="desk-small">
+            Loading what each paper says is new, and the works they cite…
+          </p>
+        )
+      ) : (
+        <p className="desk-small">
+          Works the papers cite: NOVARA has the reference lists of {shown.listed} of{" "}
+          {only === null ? "the" : "these"}{" "}
+          {count(only?.paperIds.size ?? doc.papers.length, "paper")}, and the lists (from OpenAlex)
+          have gaps, so every count is the least it can be. It is not a ranking: some of these works
+          are general tools, not where the topic began.
+        </p>
+      )}
+
+      {papers.length === 0 && (
         <p>
           {year === null
             ? "None of these papers has a stated year."
             : `None of these papers is from ${String(year)}.`}
         </p>
-      ) : (
-        <ol className="grid gap-6">
-          {rows.map((row) => {
-            if (row.kind === "empty") {
-              return (
-                <li key={row.from} className="border-t border-line pt-3 text-sm text-muted">
-                  {row.from === row.to ? row.from : `${String(row.from)}–${String(row.to)}`}: none
-                  of these papers
-                </li>
-              );
-            }
-            const { bucket } = row;
-            const title = `year-${String(bucket.year)}`;
-            const some = bucket.count > bucket.top_paper_ids.length;
-            return (
-              <li key={bucket.year} className="border-t border-line pt-3">
-                <section aria-labelledby={title} className="grid gap-3">
-                  <div className="flex flex-wrap items-baseline gap-x-3">
-                    <h3 id={title} className="text-lg font-semibold tabular-nums">
-                      {bucket.year}
-                    </h3>
-                    <Link
-                      to={href({ year: bucket.year }, "papers")}
-                      aria-label={`${count(bucket.count, "paper")} from ${String(bucket.year)}`}
-                      className="text-sm text-accent underline underline-offset-2"
-                    >
-                      {count(bucket.count, "paper")}
-                    </Link>
-                  </div>
-                  <div className="grid gap-1.5">
-                    <h4 className="font-medium">{some ? "Closest to the topic" : "Papers"}</h4>
-                    <PaperList
-                      ids={bucket.top_paper_ids}
-                      model={model}
-                      selection={selection}
-                      select={select}
-                    />
-                  </div>
-                  {bucket.new_concepts.length > 0 && (
-                    <div className="grid gap-1.5">
-                      <h4 className="font-medium">Ideas first mentioned here</h4>
-                      <ConceptNames
-                        concepts={bucket.new_concepts}
-                        graph={graph}
-                        selection={selection}
-                        select={select}
-                        className="flex flex-wrap gap-x-4 gap-y-1 text-sm"
-                      />
-                    </div>
-                  )}
-                </section>
-              </li>
-            );
-          })}
-        </ol>
       )}
+      <YearStory
+        timeline={shown}
+        claims={claims}
+        graph={graph}
+        model={model}
+        selection={selection}
+        select={select}
+        papersHref={only === null ? (y) => href({ year: y }, "papers") : null}
+      />
+
+      <div className="grid gap-2 border-t border-line pt-4">
+        <p className="desk-small">
+          What is new is the paper’s own claim, put shortly by a model from the sentence under it.
+          NOVARA has not judged whether it is right.
+        </p>
+        <p className="desk-small">
+          These are the {count(doc.papers.length, "paper")} chosen for this map, not everything
+          published. NOVARA prefers recent papers, so later years look fuller than they were. An
+          idea is listed in the year of the first of these papers that mentions it. It may be much
+          older than that. <Link to={href({}, "coverage")}>How these papers were chosen</Link>
+        </p>
+      </div>
     </div>
   );
 }

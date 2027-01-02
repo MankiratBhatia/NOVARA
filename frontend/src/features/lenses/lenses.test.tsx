@@ -6,7 +6,6 @@ import type { GraphEvidence, Landscape, PaperDetail } from "../../api/types";
 import { buildGraphModel, KIND_NAMES, type ConceptKind } from "../../data/graphModel";
 import { buildLandscapeModel } from "../../data/landscapeModel";
 import { mapModel } from "../../data/mapModel";
-import { timelineRows } from "../../data/timeline";
 import { landscapeRecording, paperRecording, recorded } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
 import { replay, server } from "../../test/server";
@@ -352,46 +351,6 @@ describe("Themes", () => {
     expect(await screen.findByText("Description 2")).toBeVisible();
     expect(screen.queryByText("Description 1")).not.toBeInTheDocument();
     expect(screen.getByText(/A model wrote .*, except 1 name made by rule\./)).toBeVisible();
-  });
-});
-
-describe("Timeline", () => {
-  it.each(SLUGS)("%s: shows every year with papers, and what is new in it", async (slug) => {
-    const doc = docOf(slug);
-    renderRoute(`/l/${slug}/timeline`);
-    const canvas = await lens("Timeline");
-    for (const bucket of doc.timeline.filter((b) => b.count > 0)) {
-      const year = await within(canvas).findByRole("region", { name: String(bucket.year) });
-      const papers = `${String(bucket.count)} ${bucket.count === 1 ? "paper" : "papers"}`;
-      expect(
-        within(year).getByRole("link", { name: `${papers} from ${String(bucket.year)}` }),
-      ).toHaveAttribute("href", `/l/${slug}/papers?year=${String(bucket.year)}`);
-      for (const id of bucket.top_paper_ids) {
-        expect(year).toHaveTextContent(doc.papers.find((p) => p.paper_id === id)?.title ?? "?");
-      }
-      for (const { label } of bucket.new_concepts) {
-        expect(within(year).getByRole("button", { name: label })).toBeInTheDocument();
-      }
-    }
-    expect(canvas).toHaveTextContent("not everything published");
-    expect(canvas).toHaveTextContent("It may be much older than that.");
-  });
-
-  it("closes a run of years without a paper into one line, and never hides it", async () => {
-    renderRoute("/l/transformers/timeline");
-    expect(await screen.findByText("2010–2018: none of these papers")).toBeVisible();
-    expect(
-      timelineRows([2010, 2011, 2013].map((year) => ({ ...rag.timeline[0]!, year, count: 0 }))),
-    ).toHaveLength(1);
-  });
-
-  it("keeps the year in the address, and says when it has no paper", async () => {
-    const view = renderRoute("/l/rag/timeline?year=2024");
-    const canvas = await lens("Timeline");
-    expect(await within(canvas).findAllByRole("region")).toHaveLength(1);
-    view.unmount();
-    renderRoute("/l/rag/timeline?year=2023");
-    expect(await screen.findByText("None of these papers is from 2023.")).toBeVisible();
   });
 });
 

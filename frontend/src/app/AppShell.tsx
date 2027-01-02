@@ -30,8 +30,9 @@ function WorkspaceCrumb() {
 /** The frame around every page: skip link, app bar, the page, the command palette. */
 export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
-  // The Map is the first screen in the landing page's look (features/map/map.css).
-  const onMap = useMatch("/l/:slug/map") !== null;
+  // The Map and the Timeline have the landing page's look (features/map/map.css).
+  const lens = useMatch("/l/:slug/:lens")?.params.lens;
+  const desk = lens === "map" || lens === "timeline";
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -47,7 +48,7 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className={`flex min-h-dvh flex-col ${onMap ? "look-desk" : ""}`}>
+    <div className={`flex min-h-dvh flex-col ${desk ? "look-desk" : ""}`}>
       <a
         href="#main"
         className="sr-only rounded-control bg-surface px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"

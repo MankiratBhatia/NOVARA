@@ -1,0 +1,1581 @@
+{
+  "name": "history-hyperspectral-image-fusion",
+  "recorded_at": "2027-01-02T13:51:43.632Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/hyperspectral-image-fusion/history"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "hyperspectral-image-fusion",
+    "version": 1,
+    "papers_with_references": [
+      "2602.01681",
+      "2208.11376",
+      "2603.11530",
+      "2604.05742",
+      "1808.10072",
+      "1706.05249",
+      "2604.10584",
+      "1409.5729",
+      "2505.11800",
+      "2505.03431",
+      "2405.17818",
+      "2508.00453",
+      "2409.09670",
+      "2407.02387",
+      "2307.03423",
+      "1901.03281",
+      "2106.07066",
+      "2509.02477",
+      "1310.5965",
+      "1912.11868",
+      "2402.02411",
+      "2003.06944",
+      "2607.25338",
+      "2201.11318",
+      "2008.03426",
+      "2405.01095",
+      "2507.06606",
+      "2503.14892",
+      "2103.16806",
+      "2307.07288",
+      "2607.23136",
+      "2103.00940",
+      "2501.04665",
+      "2304.09373",
+      "2307.03413",
+      "2102.11228",
+      "2310.10044",
+      "2406.19666",
+      "2404.15174",
+      "2304.00495"
+    ],
+    "cited_works": [
+      {
+        "id": "W1990231296",
+        "arxiv_id": null,
+        "title": "Coupled Nonnegative Matrix Factorization Unmixing for Hyperspectral and Multispectral Data Fusion",
+        "published_at": null,
+        "year": 2011,
+        "cited_by": [
+          "2208.11376",
+          "2603.11530",
+          "1808.10072",
+          "1409.5729",
+          "2505.11800",
+          "2505.03431",
+          "2405.17818",
+          "2409.09670",
+          "2407.02387",
+          "2307.03423",
+          "2106.07066",
+          "2509.02477",
+          "1310.5965",
+          "1912.11868",
+          "2201.11318",
+          "2008.03426",
+          "2503.14892",
+          "2607.23136",
+          "2103.00940",
+          "2307.03413"
+        ]
+      },
+      {
+        "id": "W2021046129",
+        "arxiv_id": "1411.4005",
+        "title": "A convex formulation for hyperspectral image superresolution via subspace-based regularization",
+        "published_at": "2014-11-14T18:36:31Z",
+        "year": 2014,
+        "cited_by": [
+          "2208.11376",
+          "2603.11530",
+          "1808.10072",
+          "2505.11800",
+          "2405.17818",
+          "2409.09670",
+          "2407.02387",
+          "2307.03423",
+          "2106.07066",
+          "2509.02477",
+          "1912.11868",
+          "2003.06944",
+          "2201.11318",
+          "2008.03426",
+          "2503.14892",
+          "2103.16806",
+          "2307.03413",
+          "2102.11228",
+          "2310.10044"
+        ]
+      },
+      {
+        "id": "W2133665775",
+        "arxiv_id": null,
+        "title": "Image quality assessment: from error visibility to structural similarity",
+        "published_at": null,
+        "year": 2004,
+        "cited_by": [
+          "2604.05742",
+          "1706.05249",
+          "2508.00453",
+          "2409.09670",
+          "2307.03423",
+          "1901.03281",
+          "2106.07066",
+          "1912.11868",
+          "2201.11318",
+          "2008.03426",
+          "2103.16806",
+          "2307.07288",
+          "2304.09373",
+          "2307.03413",
+          "2310.10044",
+          "2404.15174"
+        ]
+      },
+      {
+        "id": "W2804744787",
+        "arxiv_id": null,
+        "title": "Fusing Hyperspectral and Multispectral Images via Coupled Sparse Tensor Factorization",
+        "published_at": null,
+        "year": 2018,
+        "cited_by": [
+          "2208.11376",
+          "2603.11530",
+          "1808.10072",
+          "2409.09670",
+          "2407.02387",
+          "2307.03423",
+          "2003.06944",
+          "2008.03426",
+          "2503.14892",
+          "2103.16806",
+          "2307.07288",
+          "2307.03413",
+          "2310.10044",
+          "2406.19666",
+          "2404.15174"
+        ]
+      },
+      {
+        "id": "W2165509083",
+        "arxiv_id": "1504.04531",
+        "title": "Hyperspectral pansharpening: a review",
+        "published_at": "2015-04-17T15:07:11Z",
+        "year": 2015,
+        "cited_by": [
+          "2208.11376",
+          "2604.05742",
+          "1808.10072",
+          "2505.11800",
+          "2405.17818",
+          "2409.09670",
+          "2307.03423",
+          "1901.03281",
+          "1912.11868",
+          "2201.11318",
+          "2008.03426",
+          "2307.03413"
+        ]
+      },
+      {
+        "id": "W2625894731",
+        "arxiv_id": null,
+        "title": "Hyperspectral and Multispectral Data Fusion: A comparative review of the recent literature",
+        "published_at": null,
+        "year": 2017,
+        "cited_by": [
+          "2208.11376",
+          "2603.11530",
+          "1808.10072",
+          "2409.09670",
+          "2307.03423",
+          "1901.03281",
+          "1912.11868",
+          "2008.03426",
+          "2503.14892",
+          "2103.00940",
+          "2307.03413",
+          "2102.11228"
+        ]
+      },
+      {
+        "id": "W1940108662",
+        "arxiv_id": "1502.03121",
+        "title": "Fast Fusion of Multi-Band Images Based on Solving a Sylvester Equation",
+        "published_at": "2015-02-10T21:18:54Z",
+        "year": 2015,
+        "cited_by": [
+          "2208.11376",
+          "2603.11530",
+          "1808.10072",
+          "1901.03281",
+          "2509.02477",
+          "1912.11868",
+          "2008.03426",
+          "2103.00940",
+          "2307.03413",
+          "2102.11228",
+          "2310.10044"
+        ]
+      },
+      {
+        "id": "W2100109944",
+        "arxiv_id": null,
+        "title": "Generalized Assorted Pixel Camera: Postcapture Control of Resolution, Dynamic Range, and Spectrum",
+        "published_at": null,
+        "year": 2010,
+        "cited_by": [
+          "2604.05742",
+          "2405.17818",
+          "2307.03423",
+          "1901.03281",
+          "2106.07066",
+          "2503.14892",
+          "2103.16806",
+          "2103.00940",
+          "2304.09373",
+          "2307.03413",
+          "2310.10044"
+        ]
+      },
+      {
+        "id": "W2171108951",
+        "arxiv_id": null,
+        "title": "Improving Component Substitution Pansharpening Through Multivariate Regression of MS $+$Pan Data",
+        "published_at": null,
+        "year": 2007,
+        "cited_by": [
+          "2604.05742",
+          "1808.10072",
+          "2405.17818",
+          "2508.00453",
+          "2307.03423",
+          "1901.03281",
+          "2509.02477",
+          "2201.11318",
+          "2008.03426",
+          "2307.03413",
+          "2406.19666"
+        ]
+      },
+      {
+        "id": "W1522301498",
+        "arxiv_id": "1412.6980",
+        "title": "Adam: A Method for Stochastic Optimization",
+        "published_at": "2014-12-22T13:54:29Z",
+        "year": 2014,
+        "cited_by": [
+          "2208.11376",
+          "1706.05249",
+          "2505.11800",
+          "2508.00453",
+          "2307.03423",
+          "2307.07288",
+          "2501.04665",
+          "2307.03413",
+          "2406.19666",
+          "2404.15174"
+        ]
+      },
+      {
+        "id": "W2124743705",
+        "arxiv_id": null,
+        "title": "MTF-tailored Multiscale Fusion of High-resolution MS and Pan Imagery",
+        "published_at": null,
+        "year": 2006,
+        "cited_by": [
+          "2208.11376",
+          "2604.05742",
+          "1808.10072",
+          "2405.17818",
+          "2508.00453",
+          "2509.02477",
+          "2201.11318",
+          "2008.03426",
+          "2307.07288",
+          "2307.03413"
+        ]
+      },
+      {
+        "id": "W2092116045",
+        "arxiv_id": null,
+        "title": "High-resolution hyperspectral imaging via matrix factorization",
+        "published_at": null,
+        "year": 2011,
+        "cited_by": [
+          "2602.01681",
+          "2208.11376",
+          "2603.11530",
+          "1808.10072",
+          "1901.03281",
+          "2106.07066",
+          "2402.02411",
+          "2008.03426",
+          "2103.16806"
+        ]
+      },
+      {
+        "id": "W2221899823",
+        "arxiv_id": null,
+        "title": "Hyperspectral Super-Resolution by Coupled Spectral Unmixing",
+        "published_at": null,
+        "year": 2015,
+        "cited_by": [
+          "2208.11376",
+          "2603.11530",
+          "2604.05742",
+          "1808.10072",
+          "1901.03281",
+          "1912.11868",
+          "2402.02411",
+          "2008.03426",
+          "2103.16806"
+        ]
+      },
+      {
+        "id": "W2327302159",
+        "arxiv_id": null,
+        "title": "Hyperspectral Image Super-Resolution via Non-Negative Structured Sparse Representation",
+        "published_at": null,
+        "year": 2016,
+        "cited_by": [
+          "2603.11530",
+          "2405.17818",
+          "2409.09670",
+          "2307.03423",
+          "2008.03426",
+          "2503.14892",
+          "2103.16806",
+          "2307.03413",
+          "2406.19666"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "paper_id": "2602.01681",
+        "problem": {
+          "field": "problem",
+          "text": "Fixed spectral bands and spatial scales limit transferability of MS/HS fusion models across sensors.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Current deep learning models for Multispectral and Hyperspectral Image Fusion (MS/HS fusion) are typically designed for fixed spectral bands and spatial scales, which limits their transferability across diverse sensors.",
+              "char_start": 0,
+              "char_end": 219,
+              "quote_start": 0,
+              "quote_end": 159
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Single model generalizes to unseen sensors and spatial scales for MS/HS fusion.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Together, these two forms of agnosticism enable a single MS/HS fusion model that generalizes effectively to unseen sensors and spatial scales.",
+              "char_start": 677,
+              "char_end": 819,
+              "quote_start": 706,
+              "quote_end": 818
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2208.11376",
+        "problem": {
+          "field": "problem",
+          "text": "Existing fusion algorithms usually fail to consider realistic image acquisition conditions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Nevertheless, existing algorithms usually fail to consider realistic image acquisition conditions.",
+              "char_start": 169,
+              "char_end": 267,
+              "quote_start": 183,
+              "quote_end": 266
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes a general imaging model considering inter-image variability for image fusion.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents a general imaging model that considers inter-image variability of data from heterogeneous sources and flexible image priors.",
+              "char_start": 268,
+              "char_end": 412,
+              "quote_start": 268,
+              "quote_end": 411
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2603.11530",
+        "problem": {
+          "field": "problem",
+          "text": "Blind fusion of HSI and MSI lacks known spatial blurring and spectral response operators.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "It is generally assumed that spatial blurring operator and spectral response operator are prior-known.",
+              "char_start": 224,
+              "char_end": 326,
+              "quote_start": 224,
+              "quote_end": 325
+            },
+            {
+              "source": "abstract",
+              "text": "However, such an assumption is extremely restrictive in practice.",
+              "char_start": 327,
+              "char_end": 392,
+              "quote_start": 327,
+              "quote_end": 391
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel perspective casting blind fusion as a coupled inverse problem with a unified tensor framework.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "From this novel perspective, we propose a unified tensor fusion framework capable of flexible self-adjustment and real-time fusion without pre-training.",
+              "char_start": 585,
+              "char_end": 737,
+              "quote_start": 585,
+              "quote_end": 736
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2604.05742",
+        "problem": {
+          "field": "problem",
+          "text": "Existing hyperspectral fusion methods blur anisotropic spatial structures and distort spectra.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Despite recent progress, existing methods still face two critical challenges: (1) inadequate reconstruction of anisotropic spatial structures, resulting in blurred details and compromised spatial quality; and (2) spectral distortion during fusion, which hinders fine-grained spectral representation.",
+              "char_start": 168,
+              "char_end": 467,
+              "quote_start": 250,
+              "quote_end": 371
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes ASSR-Net with directional spatial enhancement and prior-guided spectral recalibration.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address these issues, we propose \\textbf{ASSR-Net}: an Anisotropic Structure-Aware and Spectrally Recalibrated Network for Hyperspectral Image Fusion.",
+              "char_start": 468,
+              "char_end": 621,
+              "quote_start": 493,
+              "quote_end": 620
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "1808.10072",
+        "problem": {
+          "field": "problem",
+          "text": "Existing HS-MS fusion algorithms neglect spectral variability between images acquired at different times.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Existing HS-MS fusion algorithms, however, neglect the spectral variability often existing between images acquired at different time instants.",
+              "char_start": 361,
+              "char_end": 503,
+              "quote_start": 361,
+              "quote_end": 502
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel HS-MS fusion strategy explicitly modeling seasonal spectral variability between acquisitions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper introduces a novel HS-MS image fusion strategy that combines an unmixing-based formulation with an explicit parametric model for typical spectral variability between the two images.",
+              "char_start": 660,
+              "char_end": 852,
+              "quote_start": 660,
+              "quote_end": 761
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "1706.05249",
+        "problem": {
+          "field": "problem",
+          "text": "Fusing multispectral and hyperspectral images to obtain a high resolution hyperspectral image.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we propose a method using a three dimensional convolutional neural network (3-D-CNN) to fuse together multispectral (MS) and hyperspectral (HS) images to obtain a high resolution hyperspectral image.",
+              "char_start": 0,
+              "char_end": 214,
+              "quote_start": 103,
+              "quote_end": 213
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Proposes a 3-D-CNN method for fusing MS and HS images.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we propose a method using a three dimensional convolutional neural network (3-D-CNN) to fuse together multispectral (MS) and hyperspectral (HS) images to obtain a high resolution hyperspectral image.",
+              "char_start": 0,
+              "char_end": 214,
+              "quote_start": 15,
+              "quote_end": 165
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2604.10584",
+        "problem": {
+          "field": "problem",
+          "text": "Existing MHIF methods struggle with cross-scale interactions and spatial-spectral collaboration.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, existing methods face limitations in modeling cross-scale interactions and spatial-spectral collaboration, making it difficult to achieve an optimal trade-off between spatial detail enhancement and spectral fidelity.",
+              "char_start": 204,
+              "char_end": 429,
+              "quote_start": 204,
+              "quote_end": 318
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Unified spatial-spectral collaborative fusion framework explicitly modeling cross-scale and cross-modal dependencies.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address this challenge, we propose CoFusion: a unified spatial-spectral collaborative fusion framework that explicitly models cross-scale and cross-modal dependencies.",
+              "char_start": 430,
+              "char_end": 600,
+              "quote_start": 457,
+              "quote_end": 599
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "1409.5729",
+        "problem": {
+          "field": "problem",
+          "text": "Fusing hyperspectral and multispectral images into a high-quality target image.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents a variational based approach to fusing hyperspectral and multispectral images.",
+              "char_start": 0,
+              "char_end": 98,
+              "quote_start": 0,
+              "quote_end": 97
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Variational approach formulating hyperspectral and multispectral fusion as an inverse problem.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "The fusion process is formulated as an inverse problem whose solution is the target image assumed to live in a much lower dimensional subspace.",
+              "char_start": 99,
+              "char_end": 242,
+              "quote_start": 99,
+              "quote_end": 241
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2505.11800",
+        "problem": null,
+        "new": {
+          "field": "novelty_claim",
+          "text": "Self-learning subspace diffusion model for HSI-MSI fusion without extra training data.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we propose a self-learning Adaptive Residual Guided Subspace Diffusion Model (ARGS-Diff), which only utilizes the observed images without any extra training data.",
+              "char_start": 402,
+              "char_end": 579,
+              "quote_start": 417,
+              "quote_end": 578
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2505.03431",
+        "problem": {
+          "field": "problem",
+          "text": "Fusing HSIs with conventional images relies on precise image alignment, often challenging in practice",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, this fusion process relies on the availability of precise alignment between image pairs, which is often challenging in real-world scenarios.",
+              "char_start": 220,
+              "char_end": 369,
+              "quote_start": 229,
+              "quote_end": 316
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Spectral-spatial fusion module integrates spectral and spatial information at an early stage",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Specifically, we first employ a spectral-spatial fusion module to effectively integrate spectral and spatial information at an early stage.",
+              "char_start": 499,
+              "char_end": 638,
+              "quote_start": 513,
+              "quote_end": 637
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2405.17818",
+        "problem": null,
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel continuous low-rank factorization enabling arbitrary-resolution fusion without retraining.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To overcome this limitation, we propose a novel continuous low-rank factorization (CLoRF) by integrating two neural representations into the matrix factorization, capturing spatial and spectral information, respectively.",
+              "char_start": 780,
+              "char_end": 1000,
+              "quote_start": 809,
+              "quote_end": 868
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2508.00453",
+        "problem": {
+          "field": "problem",
+          "text": "Previous studies have not effectively addressed the ill-posed nature caused by data misalignment.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Previous studies have not effectively addressed the ill-posed nature caused by data misalignment.",
+              "char_start": 343,
+              "char_end": 440,
+              "quote_start": 343,
+              "quote_end": 439
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Introduces a novel fusion module called Fusion-Aware Low-Rank Adaptation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Furthermore, we introduce a novel fusion module called the Fusion-Aware Low-Rank Adaptation module, which dynamically calibrates spectral and spatial features while keeping the model lightweight.",
+              "char_start": 892,
+              "char_end": 1087,
+              "quote_start": 905,
+              "quote_end": 990
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2409.09670",
+        "problem": {
+          "field": "problem",
+          "text": "Existing fusion methods face unknown degradation parameters and incomplete exploitation of structure correlations.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, existing fusion methods encounter challenges such as unknown degradation parameters, incomplete exploitation of the correlation between high-dimensional structures and deep image features.",
+              "char_start": 235,
+              "char_end": 432,
+              "quote_start": 244,
+              "quote_end": 431
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Unsupervised blind fusion combining deep Tucker decomposition with spatial-spectral manifold learning.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To overcome these issues, in this article, an unsupervised blind fusion method for hyperspectral and multispectral images based on Tucker decomposition and spatial spectral manifold learning (DTDNML) is proposed.",
+              "char_start": 433,
+              "char_end": 645,
+              "quote_start": 476,
+              "quote_end": 644
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2407.02387",
+        "problem": {
+          "field": "problem",
+          "text": "Simulated HSI fusion datasets use inaccurate spectral response and downsampling functions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, most of the spectral response functions and spatial downsampling functions used to create the simulated datasets are not entirely accurate, resulting in deviations in spatial and spectral features between the generated images for fusion and the real images for fusion.",
+              "char_start": 136,
+              "char_end": 413,
+              "quote_start": 145,
+              "quote_end": 283
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Provides a real registered HSI/MSI/PAN dataset instead of simulated data.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Nowadays, most of the hyperspectral image (HSI) fusion experiments are based on simulated datasets to compare different fusion methods.",
+              "char_start": 0,
+              "char_end": 135,
+              "quote_start": 10,
+              "quote_end": 134
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2307.03423",
+        "problem": {
+          "field": "problem",
+          "text": "Many HSI and MSI fusion algorithms rely on known imaging degradation models, often unavailable in practice.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Many existing HSI and MSI fusion algorithms rely on known imaging degradation models, which are often not available in practice.",
+              "char_start": 493,
+              "char_end": 621,
+              "quote_start": 493,
+              "quote_end": 620
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Deep fusion method based on conditional diffusion model without known degradation models.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we propose a deep fusion method based on the conditional denoising diffusion probabilistic model, called DDPM-Fus.",
+              "char_start": 622,
+              "char_end": 751,
+              "quote_start": 637,
+              "quote_end": 750
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "1901.03281",
+        "problem": {
+          "field": "problem",
+          "text": "Hyperspectral images are hard to capture at high resolution at video rate in practice.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, only high-resolution multispectral (HrMS) and low-resolution hyperspectral (LrHS) images can generally be captured at video rate in practice.",
+              "char_start": 134,
+              "char_end": 284,
+              "quote_start": 143,
+              "quote_end": 283
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Iterative proximal gradient algorithm to solve the fusion model.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Then we design an iterative algorithm to solve the model by exploiting the proximal gradient method.",
+              "char_start": 644,
+              "char_end": 744,
+              "quote_start": 649,
+              "quote_end": 743
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2106.07066",
+        "problem": {
+          "field": "problem",
+          "text": "Low spatial resolution of hyperspectral images captured by HS cameras due to hardware limitations.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, because of hardware limitations of HS cameras, the captured images have low spatial resolution.",
+              "char_start": 154,
+              "char_end": 258,
+              "quote_start": 163,
+              "quote_end": 257
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Integrates learning and model-based methods for fusion-based HS super-resolution.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Inspired by these observations, we propose a framework that integrates learning and model based methods.",
+              "char_start": 796,
+              "char_end": 900,
+              "quote_start": 828,
+              "quote_end": 899
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2509.02477",
+        "problem": {
+          "field": "problem",
+          "text": "Strong denoisers can cause instability or divergence in denoiser-driven hyperspectral fusion.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "The technical challenge lies in designing hyperspectral denoisers that can guarantee convergence while strong denoisers can produce high-quality reconstructions, they may also cause instability or divergence.",
+              "char_start": 800,
+              "char_end": 1008,
+              "quote_start": 897,
+              "quote_end": 1007
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Establishes global linear convergence of HyDeFuse via the contraction mapping theorem.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We demonstrate how the contraction mapping theorem can be applied to establish global linear convergence of HyDeFUse.",
+              "char_start": 1161,
+              "char_end": 1278,
+              "quote_start": 1161,
+              "quote_end": 1277
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "1310.5965",
+        "problem": {
+          "field": "problem",
+          "text": "Hyperspectral sensors have limited spatial resolution while panchromatic images have better spatial resolution.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Because of technological restrictions hyperspectral sensors has a limited spatial resolution.",
+              "char_start": 137,
+              "char_end": 230,
+              "quote_start": 137,
+              "quote_end": 229
+            },
+            {
+              "source": "abstract",
+              "text": "On the other hand panchromatic image has a better spatial resolution.",
+              "char_start": 231,
+              "char_end": 300,
+              "quote_start": 231,
+              "quote_end": 299
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Proposes a fusion method using unmixing results and panchromatic segmentation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper we have used spectral unmixing results of hyperspectral images and segmentation results of panchromatic image for data fusion.",
+              "char_start": 583,
+              "char_end": 723,
+              "quote_start": 583,
+              "quote_end": 722
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "1912.11868",
+        "problem": {
+          "field": "problem",
+          "text": "Hyperspectral and multispectral images are acquired separately, lacking high spatial and spectral resolution together.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Current instrumental and observing time constraints allow direct acquisition of multispectral images, with high spatial but low spectral resolution, and hyperspectral images, with low spatial but high spectral resolution.",
+              "char_start": 110,
+              "char_end": 331,
+              "quote_start": 110,
+              "quote_end": 257
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Fusion algorithm outperforms state-of-the-art methods commonly used in remote sensing for Earth observation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We conduct experiments on a realistic synthetic dataset of simulated observation of the upcoming James Webb Space Telescope, and we show that our fusion algorithm outperforms state-of-the-art methods commonly used in remote sensing for Earth observation.",
+              "char_start": 844,
+              "char_end": 1098,
+              "quote_start": 973,
+              "quote_end": 1097
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2402.02411",
+        "problem": {
+          "field": "problem",
+          "text": "Fusion methods overlook degradation models, leading to unsatisfactory performance in practical scenarios.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, most fusion methods solely focus on the fusion algorithm itself and overlook the degradation models, which results in unsatisfactory performance in practical scenarios.",
+              "char_start": 171,
+              "char_end": 348,
+              "quote_start": 180,
+              "quote_end": 279
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Models degradation with physics-inspired lens aberration and downsampling operations for fusion.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "First, we employ spatial warping and spectral modulation operations to simulate lens aberrations, thereby introducing non-uniformity into the spatial and spectral degradation processes.",
+              "char_start": 618,
+              "char_end": 803,
+              "quote_start": 625,
+              "quote_end": 750
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2003.06944",
+        "problem": {
+          "field": "problem",
+          "text": "Acquisition times force a tradeoff between spectral and spatial resolution and signal-to-noise.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, acquisition times require balancing spectral and spatial resolution with signal-to-noise.",
+              "char_start": 119,
+              "char_end": 217,
+              "quote_start": 119,
+              "quote_end": 216
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Approach for fusing hyperspectral and multispectral images to provide high-quality hyperspectral output.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We propose an approach for fusing hyperspectral and multispectral images to provide high-quality hyperspectral output.",
+              "char_start": 350,
+              "char_end": 468,
+              "quote_start": 350,
+              "quote_end": 467
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2607.25338",
+        "problem": {
+          "field": "problem",
+          "text": "Existing hyperspectral image fusion methods struggle to effectively model geometric constraints.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, existing hyperspectral image fusion methods struggle to effectively model geometric constraints.",
+              "char_start": 134,
+              "char_end": 239,
+              "quote_start": 143,
+              "quote_end": 238
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Introduces a Topology-Aware Transformer (TPFormer) combining global attention with neighborhood propagation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Specifically, we introduce a Topology-Aware Transformer (TPFormer) that combines global attention with neighborhood propagation, jointly modeling spatial topology and pixel-level feature manifold relationships to capture intrinsic spatial-spectral structures and improve topology-aware representation learning.",
+              "char_start": 740,
+              "char_end": 1050,
+              "quote_start": 754,
+              "quote_end": 867
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2201.11318",
+        "problem": {
+          "field": "problem",
+          "text": "Restoring detail in hundreds-band HSI from one-band PAN is ill-posed, especially at large fusion ratios.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Moreover, the ill-posedness of restoring detail information in HSI with hundreds of bands from PAN image with only one band has not been solved effectively, especially under large fusion ratios.",
+              "char_start": 567,
+              "char_end": 761,
+              "quote_start": 577,
+              "quote_end": 722
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Unmixing-based PAN-guided network enabling extremely large fusion ratio of 16.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Note that the fusion process of the proposed network is under the projected low-dimensional abundance subspace with an extremely large fusion ratio of 16.",
+              "char_start": 929,
+              "char_end": 1083,
+              "quote_start": 1040,
+              "quote_end": 1082
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2008.03426",
+        "problem": {
+          "field": "problem",
+          "text": "HSI has high spectral but low spatial resolution due to sensor limitations.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Hyperspectral image (HSI) with high spectral resolution often suffers from low spatial resolution owing to the limitations of imaging sensors.",
+              "char_start": 0,
+              "char_end": 142,
+              "quote_start": 0,
+              "quote_end": 141
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Provides a full-scale review of newly proposed HSI and MSI fusion approaches.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, it lacks a full-scale review for the newly proposed HSI and MSI fusion approaches.",
+              "char_start": 431,
+              "char_end": 522,
+              "quote_start": 440,
+              "quote_end": 521
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2405.01095",
+        "problem": {
+          "field": "problem",
+          "text": "Enhancing classification performance of Hyperspectral Images (HSIs) with transformers.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Therefore, this paper introduces a novel method: an attentional fusion of these two transformers to significantly enhance the classification performance of Hyperspectral Images (HSIs).",
+              "char_start": 291,
+              "char_end": 475,
+              "quote_start": 388,
+              "quote_end": 473
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel attentional fusion of two transformers for HSI classification.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Therefore, this paper introduces a novel method: an attentional fusion of these two transformers to significantly enhance the classification performance of Hyperspectral Images (HSIs).",
+              "char_start": 291,
+              "char_end": 475,
+              "quote_start": 302,
+              "quote_end": 387
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2507.06606",
+        "problem": {
+          "field": "problem",
+          "text": "Effectively fusing spatial and spectral information from medical hyperspectral images is challenging.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Despite these advantages, effectively fusing both spatial-dimensional and spectral-dimensional information from MHSIs remains challenging due to its high dimensionality and spectral redundancy inherent characteristics.",
+              "char_start": 244,
+              "char_end": 462,
+              "quote_start": 270,
+              "quote_end": 381
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes a novel spatial-spectral omni-fusion network for hyperspectral segmentation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To solve the above challenges, we propose a novel spatial-spectral omni-fusion network for hyperspectral image segmentation, named as Omni-Fuse.",
+              "char_start": 463,
+              "char_end": 607,
+              "quote_start": 494,
+              "quote_end": 586
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2503.14892",
+        "problem": {
+          "field": "problem",
+          "text": "Supervised HSI fusion methods struggle to generalize to unknown degradations.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Existing supervised learning methods (SLMs) can yield promising results when test data degradation matches the training ones, but they face challenges in generalizing to unknown degradations.",
+              "char_start": 193,
+              "char_end": 384,
+              "quote_start": 323,
+              "quote_end": 383
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Transforms unknown degradations into known degradation types for pre-trained supervised networks.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To unleash the potential and generalization ability of SLMs, we propose a novel self-supervised unknown-to-known degradation transformation framework (U2K) for blind HSI fusion, which adaptively transforms unknown degradation into the same type of degradation as those handled by pre-trained SLMs.",
+              "char_start": 385,
+              "char_end": 682,
+              "quote_start": 569,
+              "quote_end": 681
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2103.16806",
+        "problem": {
+          "field": "problem",
+          "text": "Observation models in hyperspectral image fusion are often unknown, and deep methods need many image pairs.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Most traditional HIF methods assume that the observation model is predefined or known.",
+              "char_start": 134,
+              "char_end": 220,
+              "quote_start": 134,
+              "quote_end": 219
+            },
+            {
+              "source": "abstract",
+              "text": "Also, deep learning methods can achieve outstanding performance, but they generally require a large number of image pairs for model training, which are difficult to obtain in realistic scenarios.",
+              "char_start": 392,
+              "char_end": 587,
+              "quote_start": 398,
+              "quote_end": 532
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Self-regression learning for blind fusion without labeled image pairs.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Towards these issues, we proposed a self-regression learning method that alternatively reconstructs hyperspectral image (HSI) and estimate the observation model.",
+              "char_start": 588,
+              "char_end": 749,
+              "quote_start": 610,
+              "quote_end": 748
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2307.07288",
+        "problem": {
+          "field": "problem",
+          "text": "Fusing HR-MSI and LR-HSI to obtain high-resolution hyperspectral images",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Multispectral and Hyperspectral Image Fusion (MHIF) is a practical task that aims to fuse a high-resolution multispectral image (HR-MSI) and a low-resolution hyperspectral image (LR-HSI) of the same scene to obtain a high-resolution hyperspectral image (HR-HSI).",
+              "char_start": 0,
+              "char_end": 262,
+              "quote_start": 77,
+              "quote_end": 185
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel INR-based hyperspectral fusion function with DHFF and INR-CS components",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, inspired by previous work of MHIF task, we realize that HR-MSI could serve as a high-frequency detail auxiliary input, leading us to propose a novel INR-based hyperspectral fusion function named Implicit Neural Feature Fusion Function (INF).",
+              "char_start": 858,
+              "char_end": 1114,
+              "quote_start": 1006,
+              "quote_end": 1107
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2607.23136",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Optimized embedded implementation of hyperspectral-multispectral fusion on Raspberry Pi 5.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "The proposed optimized implementation is deployed on a Raspberry Pi 5 platform.",
+              "char_start": 907,
+              "char_end": 986,
+              "quote_start": 907,
+              "quote_end": 985
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2103.00940",
+        "problem": {
+          "field": "problem",
+          "text": "Existing CSI-based fusion methods have high running times and require choosing sparsity-inducing bases.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, these methods exhibit high running times and face the challenging task of choosing sparsity-inducing bases.",
+              "char_start": 436,
+              "char_end": 552,
+              "quote_start": 436,
+              "quote_end": 551
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes LADMM-Net, outperforming state-of-the-art compressive spectral image fusion approaches.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Extensive simulations show that the proposed method outperforms the state-of-the-art approaches that fuse spectral images from compressive measurements.",
+              "char_start": 1311,
+              "char_end": 1463,
+              "quote_start": 1311,
+              "quote_end": 1462
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2501.04665",
+        "problem": {
+          "field": "problem",
+          "text": "Reconstructing high-resolution HSIs from HR-MSIs and LR-HSIs is costly and hardware-limited.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Hyperspectral image (HSI) fusion addresses the challenge of reconstructing High-Resolution HSIs (HR-HSIs) from High-Resolution Multispectral images (HR-MSIs) and Low-Resolution HSIs (LR-HSIs), a critical task given the high costs and hardware limitations associated with acquiring high-quality HSIs.",
+              "char_start": 0,
+              "char_end": 299,
+              "quote_start": 60,
+              "quote_end": 190
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel dual-coupled network integrating enhanced receptive fields and feature map reusing.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "To address these issues, we propose HyFusion, a novel Dual-Coupled Network (DCN) framework designed to enhance cross-domain feature extraction and enable effective feature map reusing.",
+              "char_start": 632,
+              "char_end": 816,
+              "quote_start": 657,
+              "quote_end": 722
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2304.09373",
+        "problem": {
+          "field": "problem",
+          "text": "Existing HSI denoising methods have limitations in multi-scale feature interaction and spectral structure preservation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, existing methods still have limitations in feature interaction exploitation among multiple scales and rich spectral structure preservation.",
+              "char_start": 230,
+              "char_end": 378,
+              "quote_start": 230,
+              "quote_end": 377
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes MAFNet with co-attention fusion for multi-scale HSI denoising.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In view of this, we propose a novel solution to investigate the HSI denoising using a Multi-scale Adaptive Fusion Network (MAFNet), which can learn the complex nonlinear mapping between clean and noisy HSI.",
+              "char_start": 379,
+              "char_end": 585,
+              "quote_start": 396,
+              "quote_end": 508
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2307.03413",
+        "problem": {
+          "field": "problem",
+          "text": "Fusing low spatial resolution HSI with high spatial resolution MSI without paired ground truth or known degradation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Many of the conventional HSI and MSI fusion algorithms rely on known spatial degradation parameters, i.e., point spread function, spectral degradation parameters, spectral response function, or both of them.",
+              "char_start": 442,
+              "char_end": 649,
+              "quote_start": 442,
+              "quote_end": 541
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes unsupervised fusion using cycle consistency rather than paired supervision or known degradation.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we propose an unsupervised HSI and MSI fusion model based on the cycle consistency, called CycFusion.",
+              "char_start": 903,
+              "char_end": 1019,
+              "quote_start": 918,
+              "quote_end": 1018
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2102.11228",
+        "problem": {
+          "field": "problem",
+          "text": "Conventional HS and MS image fusion methods typically degrade land cover classification performance.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, conventional image fusion methods typically degrade the performance of the land cover classification.",
+              "char_start": 143,
+              "char_end": 253,
+              "quote_start": 143,
+              "quote_end": 252
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes a feature fusion method from HS and MS images for pixel-based classification.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, a feature fusion method from HS and MS images for pixel-based classification is proposed.",
+              "char_start": 254,
+              "char_end": 358,
+              "quote_start": 269,
+              "quote_end": 357
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2310.10044",
+        "problem": null,
+        "new": {
+          "field": "novelty_claim",
+          "text": "Applies mode-2 logarithmic TNN to each TR factor for hyperspectral fusion",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Here, we study the low-rankness of TR factors from the TNN perspective and consider the mode-2 logarithmic TNN (LTNN) on each TR factor.",
+              "char_start": 690,
+              "char_end": 826,
+              "quote_start": 690,
+              "quote_end": 825
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2406.19666",
+        "problem": {
+          "field": "problem",
+          "text": "Acquiring high-resolution hyperspectral images is hindered by hardware limitations of imaging systems.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Yet, the acquisition of high-resolution (HR) hyperspectral images (HSIs) often needs to be addressed due to the hardware limitations of existing imaging systems.",
+              "char_start": 141,
+              "char_end": 302,
+              "quote_start": 146,
+              "quote_end": 301
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel knowledge distillation framework with CLRA block and CSA fusion module.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI.",
+              "char_start": 694,
+              "char_end": 811,
+              "quote_start": 694,
+              "quote_end": 810
+            },
+            {
+              "source": "abstract",
+              "text": "To fully exploit the spatial and spectral feature representations of LR-HSI and HR-MSI, we propose a novel Cross Self-Attention (CSA) fusion module to adaptively fuse those features to improve the spatial and spectral quality of the reconstructed HR-HSI.",
+              "char_start": 1068,
+              "char_end": 1322,
+              "quote_start": 1156,
+              "quote_end": 1215
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2404.15174",
+        "problem": {
+          "field": "problem",
+          "text": "INR is prone to losing high-frequency information and lacks global perceptual capabilities.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, INR is prone to losing high-frequency information and is confined to the lack of global perceptual capabilities.",
+              "char_start": 203,
+              "char_end": 324,
+              "quote_start": 212,
+              "quote_end": 323
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes Spa-Fre IFF and SFID for INR-based multispectral and hyperspectral fusion.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In FeINFN, we innovatively propose a spatial and frequency implicit fusion function (Spa-Fre IFF), helping INR capture high-frequency information and expanding the receptive field.",
+              "char_start": 637,
+              "char_end": 817,
+              "quote_start": 648,
+              "quote_end": 733
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2304.00495",
+        "problem": {
+          "field": "problem",
+          "text": "Existing HSI-LiDAR fusion methods consider cross-modality relationships from limited perspectives.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, these methods consider the relationship of HSI-LiDAR signals from limited perspectives.",
+              "char_start": 245,
+              "char_end": 341,
+              "quote_start": 245,
+              "quote_end": 340
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Provides a new insight into feature fusion exploring HSI-LiDAR relationships comprehensively.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we provide a new insight into feature fusion to explore the relationships across HSI and LiDAR modalities comprehensively.",
+              "char_start": 486,
+              "char_end": 623,
+              "quote_start": 501,
+              "quote_end": 622
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

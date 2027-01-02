@@ -1,0 +1,39 @@
+{
+  "name": "paper-2208.15001",
+  "recorded_at": "2027-01-02T13:51:43.795Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2208.15001"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2208.15001",
+      "title": "MotionDiffuse: Text-Driven Human Motion Generation with Diffusion Model",
+      "abstract": "Human motion modeling is important for many modern graphics applications, which typically require professional skills. In order to remove the skill barriers for laymen, recent motion generation methods can directly generate human motions conditioned on natural languages. However, it remains challenging to achieve diverse and fine-grained motion generation with various text inputs. To address this problem, we propose MotionDiffuse, the first diffusion model-based text-driven motion generation framework, which demonstrates several desired properties over existing methods. 1) Probabilistic Mapping. Instead of a deterministic language-motion mapping, MotionDiffuse generates motions through a series of denoising steps in which variations are injected. 2) Realistic Synthesis. MotionDiffuse excels at modeling complicated data distribution and generating vivid motion sequences. 3) Multi-Level Manipulation. MotionDiffuse responds to fine-grained instructions on body parts, and arbitrary-length motion synthesis with time-varied text prompts. Our experiments show MotionDiffuse outperforms existing SoTA methods by convincing margins on text-driven motion generation and action-conditioned motion generation. A qualitative analysis further demonstrates MotionDiffuse's controllability for comprehensive motion generation. Homepage: https://mingyuan-zhang.github.io/projects/MotionDiffuse.html",
+      "authors": [
+        "Mingyuan Zhang",
+        "Zhongang Cai",
+        "Liang Pan",
+        "Fangzhou Hong",
+        "Xinying Guo",
+        "Lei Yang",
+        "Ziwei Liu"
+      ],
+      "published_at": "2022-08-31T17:58:54Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2208.15001v1",
+      "pdf_url": "https://arxiv.org/pdf/2208.15001v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

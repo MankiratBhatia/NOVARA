@@ -6,6 +6,8 @@ import type { Lens, Selection, WorkspaceParams } from "../workspace/workspaceUrl
 export interface LensProps {
   model: LandscapeModel;
   graph: GraphModel;
+  /** The version asked for; null for the current one. */
+  version: number | null;
   params: WorkspaceParams;
   selection: Selection | null;
   select: (selection: Selection) => void;
