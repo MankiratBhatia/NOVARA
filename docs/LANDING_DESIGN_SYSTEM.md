@@ -129,6 +129,8 @@ What the Map adds to the look (2027-01-02):
 3. **Workspace:** one sheet on the desk. The map uses the fans of papers with the list beside it;
    the timeline lays the same paper sheets along the years (built 2 January 2027): solid sheets
    above the line for the papers of the map, dashed ones below it for works they cite that are not
-   on it, and the same two marks beside the titles in the story under the line.
+   on it, and the same two marks beside the titles in the story under the line. Citations between
+   papers of the map are threads, solid to what the chosen sheet cites and dashed from what cites it;
+   the reading walk uses the map tour's card and ring.
 4. **Lesson reader:** the demo's three parts at full size: path, lesson, source. Terms use the lens.
 5. **Course creation:** one sheet, one question at a time, with the cost stated in mono.

@@ -1,16 +1,17 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
-import type { LandscapePaper, PaperClaims } from "../../api/types";
+import type { LandscapePaper, MapCitation, PaperClaims } from "../../api/types";
 import type { GraphModel } from "../../data/graphModel";
 import { themeToken, type LandscapeModel } from "../../data/landscapeModel";
 import { spanOf, type CitedWork, type Timeline } from "../../data/timelineModel";
 import { count } from "../../lib/count";
 import { ConceptNames } from "../lenses/ConceptNames";
+import { PaperList } from "../lenses/PaperList";
 import { PickButton } from "../lenses/PickButton";
 import { capital } from "../map/hands";
 import type { Selection } from "../workspace/workspaceUrl";
 import { ClaimSentences } from "./ClaimText";
-import { CLAIM_NAMES, yearId } from "./names";
+import { CLAIM_NAMES, storySpot, yearId } from "./names";
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 
@@ -24,6 +25,7 @@ interface Shared {
 export function YearStory({
   timeline,
   claims,
+  links,
   graph,
   papersHref,
   ...shared
@@ -31,6 +33,8 @@ export function YearStory({
   timeline: Timeline;
   /** Undefined while they are loading, and when they could not be loaded. */
   claims: ReadonlyMap<string, PaperClaims> | undefined;
+  /** Who cites whom, when it is asked for. */
+  links: readonly MapCitation[] | null;
   graph: GraphModel;
   /** The Papers screen for one year; null while only some of the papers are followed. */
   papersHref: ((year: number) => string) | null;
@@ -63,7 +67,7 @@ export function YearStory({
                   ))}
               </header>
               <div className="grid min-w-0 gap-4">
-                <Papers papers={stop.papers} claims={claims} {...shared} />
+                <Papers papers={stop.papers} claims={claims} links={links} {...shared} />
                 {stop.ideas.length > 0 && (
                   <div className="story-ideas">
                     <h4>Ideas first mentioned here</h4>
@@ -91,7 +95,7 @@ export function YearStory({
               </h3>
             </header>
             <div className="grid min-w-0 gap-4">
-              <Papers papers={undated.papers} claims={claims} {...shared} />
+              <Papers papers={undated.papers} claims={claims} links={links} {...shared} />
               <Works works={undated.works} listed={listed} {...shared} />
             </div>
           </section>
@@ -104,12 +108,14 @@ export function YearStory({
 function Papers({
   papers,
   claims,
+  links,
   model,
   selection,
   select,
 }: Shared & {
   papers: readonly LandscapePaper[];
   claims: ReadonlyMap<string, PaperClaims> | undefined;
+  links: readonly MapCitation[] | null;
 }) {
   if (papers.length === 0) return null;
   return (
@@ -121,6 +127,7 @@ function Papers({
         return (
           <li
             key={p.paper_id}
+            data-spot={storySpot(p.paper_id)}
             style={{ "--c": `var(--${themeToken(theme?.rank ?? 1)})` } as CSSProperties}
           >
             <span aria-hidden="true" className="line-sheet" />
@@ -188,11 +195,60 @@ function Papers({
                   </div>
                 </details>
               )}
+              {links !== null && (
+                <Citations
+                  paper={p}
+                  links={links}
+                  model={model}
+                  selection={selection}
+                  select={select}
+                />
+              )}
             </div>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** What the threads say, in words: the papers here that this one cites, and that cite it. */
+function Citations({
+  paper,
+  links,
+  model,
+  selection,
+  select,
+}: Shared & { paper: LandscapePaper; links: readonly MapCitation[] }) {
+  const id = paper.paper_id;
+  const cites = links.filter((l) => l.citing === id).map((l) => l.cited);
+  const citedBy = links.filter((l) => l.cited === id).map((l) => l.citing);
+  if (cites.length + citedBy.length === 0) return null;
+  const said = [
+    cites.length > 0 ? `Cites ${count(cites.length, "paper")} here` : "",
+    citedBy.length > 0 ? `Cited by at least ${count(citedBy.length, "paper")} here` : "",
+  ].filter((t) => t !== "");
+  return (
+    <details className="story-words">
+      <summary>
+        {said.join(" · ")}
+        <span className="sr-only">: {paper.title}</span>
+      </summary>
+      <div className="grid gap-3 pt-2">
+        {cites.length > 0 && (
+          <div className="grid gap-1.5">
+            <p className="text-muted">It cites:</p>
+            <PaperList ids={cites} model={model} selection={selection} select={select} />
+          </div>
+        )}
+        {citedBy.length > 0 && (
+          <div className="grid gap-1.5">
+            <p className="text-muted">It is cited by:</p>
+            <PaperList ids={citedBy} model={model} selection={selection} select={select} />
+          </div>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -210,7 +266,7 @@ function Works({
         {works.map((w) => {
           const { arxivId } = w;
           return (
-            <li key={w.id}>
+            <li key={w.id} data-spot={storySpot(arxivId ?? w.id)}>
               <span aria-hidden="true" className="line-sheet line-work" />
               <div className="min-w-0">
                 {arxivId === null ? (

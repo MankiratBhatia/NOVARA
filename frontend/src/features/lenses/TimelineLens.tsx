@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { X } from "lucide-react";
-import { useMemo } from "react";
+import { ChevronDown, X } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { historyQuery } from "../../api/queries";
 import { Failure } from "../../components/ui/Failure";
@@ -10,12 +10,16 @@ import {
   claimsByPaper,
   followed,
   ideasToFollow,
+  mapCitations,
+  showsCitations,
   type Follow,
 } from "../../data/timelineModel";
+import { buildWalk, SHORTEST_WALK } from "../../data/timelineWalk";
 import { count } from "../../lib/count";
 import { capital } from "../map/hands";
 import { Notice } from "../map/Notice";
 import { yearId } from "../timeline/names";
+import { ReadingList, WalkCard } from "../timeline/Walk";
 import { YearLine } from "../timeline/YearLine";
 import { YearStory } from "../timeline/YearStory";
 import type { LensProps } from "./lensProps";
@@ -39,7 +43,8 @@ function goTo(year: number) {
 
 /**
  * The Timeline: every paper of the map in date order with what it says is new, on one line of
- * years with the works these papers cite most. One group or idea can be followed across it. It
+ * years with the works these papers cite most. One group or idea can be followed across it, a short walk
+ * leads through it, and where enough is known it shows which of its papers cite each other. It
  * says what it is not: the field's output, a ranking of the cited works, or the year an idea was
  * invented.
  */
@@ -54,7 +59,7 @@ export function TimelineLens({
   href,
 }: LensProps) {
   const { doc } = model;
-  const { year, follow } = params;
+  const { year, follow, cites } = params;
   const history = useQuery(historyQuery(doc.slug, version));
   const only = useMemo(() => followed(follow, model, graph), [follow, model, graph]);
   const whole = useMemo(() => buildTimeline(model, history.data), [model, history.data]);
@@ -72,8 +77,39 @@ export function TimelineLens({
   const works = [...inStory.flatMap((s) => s.works), ...shown.undated.works];
   const ideas = ideasToFollow(graph, follow);
 
+  const offersCitations = showsCitations(history.data);
+  const links = useMemo(
+    () => (cites && offersCitations ? mapCitations(history.data, only?.paperIds ?? null) : null),
+    [cites, offersCitations, history.data, only],
+  );
+
+  const walk = useMemo(
+    () =>
+      history.data === undefined || year !== null
+        ? []
+        : buildWalk(model, history.data, only?.paperIds ?? null),
+    [history.data, year, model, only],
+  );
+  const offersWalk = walk.length >= SHORTEST_WALK;
+  const [listOpen, setListOpen] = useState(false);
+  const listId = useId();
+  const listButton = useRef<HTMLButtonElement>(null);
+  // The walk is the one it was started on: following something else, or one year, ends it.
+  const [walking, setWalking] = useState<{ at: number; on: typeof walk } | null>(null);
+  if (walking !== null && walking.on !== walk) setWalking(null);
+  const at = walking?.at ?? null;
+
+  /** Another stop. A paper that is open gives way to the next one, so the two never disagree. */
+  const walkTo = (next: number) => {
+    setWalking({ at: next, on: walk });
+    if (selection === null) return;
+    const arxivId = walk[next]?.arxivId ?? null;
+    if (arxivId === null) setParams({ paper: null, span: null, concept: null, theme: null });
+    else select({ kind: "paper", arxivId });
+  };
+
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+    <div className={`grid grid-cols-[minmax(0,1fr)] gap-5 ${at === null ? "" : "desk-touring"}`}>
       <div className="desk-bar">
         <div className="desk-pills desk-year desk-follow">
           <select
@@ -140,13 +176,58 @@ export function TimelineLens({
             </button>
           )}
         </div>
-        <p role="status" className="desk-found">
-          {only === null
-            ? count(papers.length, "paper")
-            : `${capital(only.name)}: ${String(papers.length)} of ${count(doc.papers.length, "paper")}`}
-          {works.length > 0 && `, and ${count(works.length, "work")} they cite`}
-        </p>
+        {offersCitations && (
+          <div className="desk-pills">
+            <button
+              type="button"
+              aria-pressed={cites}
+              onClick={() => {
+                setParams({ cites: !cites });
+              }}
+            >
+              Who cites whom
+            </button>
+          </div>
+        )}
+        <div className="desk-found">
+          <p role="status">
+            {only === null
+              ? count(papers.length, "paper")
+              : `${capital(only.name)}: ${String(papers.length)} of ${count(doc.papers.length, "paper")}`}
+            {works.length > 0 && `, and ${count(works.length, "work")} they cite`}
+          </p>
+          {offersWalk && (
+            <button
+              type="button"
+              ref={listButton}
+              className="desk-more"
+              aria-expanded={listOpen}
+              aria-controls={listOpen ? listId : undefined}
+              onClick={() => {
+                setListOpen(!listOpen);
+              }}
+            >
+              Where to start reading
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
+
+      {offersWalk && listOpen && (
+        <div id={listId} className="desk-panel">
+          <ReadingList
+            stops={walk}
+            followed={only === null ? null : capital(only.name)}
+            selection={selection}
+            select={select}
+            onWalk={() => {
+              setListOpen(false);
+              walkTo(0);
+            }}
+          />
+        </div>
+      )}
 
       {follow !== null && only === null && (
         <Notice
@@ -161,14 +242,26 @@ export function TimelineLens({
 
       <YearLine
         timeline={whole}
+        links={links}
         lit={
-          narrowed
+          at !== null
             ? {
-                papers: new Set(papers.map((p) => p.paper_id)),
-                works: new Set(works.map((w) => w.id)),
+                papers: new Set(walk.map((s) => s.id)),
+                works: new Set(
+                  whole.stops
+                    .flatMap((s) => (s.kind === "year" ? s.works : []))
+                    .filter((w) => walk.some((s) => s.id === (w.arxivId ?? w.id)))
+                    .map((w) => w.id),
+                ),
                 years: new Set(inStory.map((s) => s.year)),
               }
-            : null
+            : narrowed
+              ? {
+                  papers: new Set(papers.map((p) => p.paper_id)),
+                  works: new Set(works.map((w) => w.id)),
+                  years: new Set(inStory.map((s) => s.year)),
+                }
+              : null
         }
         model={model}
         selection={selection}
@@ -197,6 +290,14 @@ export function TimelineLens({
         </p>
       )}
 
+      {links !== null && (
+        <p className="desk-small">
+          {links.length === 0
+            ? "None of these papers is known to cite another."
+            : `${count(links.length, "citation")} between these papers ${links.length === 1 ? "is" : "are"} in the lists NOVARA has; there may be more. Each says that one paper cites the other, not that it came from it. A paper can cite a later one, because papers are revised.`}
+        </p>
+      )}
+
       {papers.length === 0 && (
         <p>
           {year === null
@@ -207,6 +308,7 @@ export function TimelineLens({
       <YearStory
         timeline={shown}
         claims={claims}
+        links={links}
         graph={graph}
         model={model}
         selection={selection}
@@ -226,6 +328,20 @@ export function TimelineLens({
           older than that. <Link to={href({}, "coverage")}>How these papers were chosen</Link>
         </p>
       </div>
+      {at !== null && (
+        <WalkCard
+          stops={walk}
+          at={at}
+          onGo={walkTo}
+          onEnd={() => {
+            setWalking(null);
+            listButton.current?.focus();
+          }}
+          onOpen={(arxivId) => {
+            select({ kind: "paper", arxivId });
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -6,7 +6,7 @@
  * Nothing is left out without a word: a run of years with nothing in it is one gap, and what has
  * no stated year is listed apart.
  */
-import type { History, Landscape, LandscapePaper, PaperClaims } from "../api/types";
+import type { History, Landscape, LandscapePaper, MapCitation, PaperClaims } from "../api/types";
 import type { Concept, GraphModel } from "./graphModel";
 import type { LandscapeModel } from "./landscapeModel";
 
@@ -147,6 +147,23 @@ export function buildTimeline(
     },
     listed: (history?.papers_with_references ?? []).filter(looked).length,
   };
+}
+
+/** Fewer links than this on a whole map would say more by what is missing than by what is there. */
+const ENOUGH_LINKS = 5;
+
+/** Whether this map has enough citations between its own papers to show them at all. */
+export const showsCitations = (history: History | undefined): boolean =>
+  (history?.map_citations.length ?? 0) >= ENOUGH_LINKS;
+
+/** The citations from one paper of the map to another, both among those looked at. */
+export function mapCitations(
+  history: History | undefined,
+  only: ReadonlySet<string> | null = null,
+): MapCitation[] {
+  return (history?.map_citations ?? []).filter(
+    (c) => only === null || (only.has(c.citing) && only.has(c.cited)),
+  );
 }
 
 /** What each paper says it is about, by arXiv id. */

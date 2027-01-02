@@ -1161,6 +1161,11 @@ export interface components {
              */
             claims: components["schemas"]["PaperClaimsDTO"][];
             /**
+             * Map Citations
+             * @description Papers of this map that cite another, by the citing paper's rank.
+             */
+            map_citations: components["schemas"]["MapCitationDTO"][];
+            /**
              * Papers With References
              * @description Papers of this map whose reference list is known, by rank.
              */
@@ -1955,6 +1960,16 @@ export interface components {
             source: "abstract" | "title";
             /** Text */
             text: string;
+        };
+        /**
+         * MapCitationDTO
+         * @description One paper of the map citing another.
+         */
+        MapCitationDTO: {
+            /** Cited */
+            cited: string;
+            /** Citing */
+            citing: string;
         };
         /** MathDTO */
         MathDTO: {

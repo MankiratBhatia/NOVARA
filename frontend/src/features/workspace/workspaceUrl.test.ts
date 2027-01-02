@@ -29,6 +29,7 @@ const FULL: WorkspaceParams = {
   hide: [],
   compare: null,
   follow: null,
+  cites: false,
 };
 
 describe("lens", () => {
@@ -143,6 +144,15 @@ describe("parseParams", () => {
     }
     for (const bad of ["theme", "theme.0", "theme.2.3", "paper.2", ".2", "concept.x", "2"])
       expect(parseParams(`follow=${bad}`)).toEqual(EMPTY_PARAMS);
+  });
+
+  it("keeps who cites whom in the Timeline's address only", () => {
+    const params = parseParams("cites=on");
+    expect(params).toEqual({ ...EMPTY_PARAMS, cites: true });
+    for (const lens of LENSES)
+      expect(workspaceHref("rag", lens, params).includes("cites")).toBe(lens === "timeline");
+    for (const bad of ["cites=", "cites=1", "cites=ON"])
+      expect(parseParams(bad)).toEqual(EMPTY_PARAMS);
   });
 
   it("returns empty params for an empty query", () => {

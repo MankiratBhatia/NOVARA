@@ -58,7 +58,8 @@ Themes, Timeline, Open problems and Coverage followed the same evening. Tour and
 of this plan.
 **2 January 2027:** at the owner's request the Timeline got its new functions and the Map's look: every paper in date
 order with what it says is new and the sentence behind it, the works the papers cite most, and following one group or
-idea. Part two (a walk through the years, and which papers cite each other) waits for the owner.
+idea. Part two followed the same day: a reading list and walk through the years, made by rules that it states, and which
+papers of the map cite each other, where enough of it is known. No model was asked and nothing was spent.
 
 **Found while building them: the stored Transformers map has papers that do not belong.** `0908.2901` is about electrical
 power transformers and `2408.04040` about abstract transformers in program analysis, and "Attention Is All You Need" is

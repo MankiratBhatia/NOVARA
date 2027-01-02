@@ -125,6 +125,62 @@ test.describe("The analysis screens", () => {
     expect(guard.errors).toEqual([]);
   });
 
+  test("the timeline walks through the years and shows who cites whom", async ({
+    page,
+    guard,
+  }, info) => {
+    await page.goto("/l/hyperspectral-image-fusion/timeline");
+    await page.getByRole("button", { name: "Who cites whom" }).click();
+    const threads = page.locator(".line-threads");
+    if (info.project.name === "phone") await expect(threads).toBeHidden();
+    else {
+      // A thread starts and ends at the top of the sheets it joins.
+      const history = recordedBody<History>(
+        "GET /api/landscapes/hyperspectral-image-fusion/history",
+      );
+      await expect(threads.locator("path")).toHaveCount(history.map_citations.length);
+      const off = await page.evaluate(() => {
+        const svg = document.querySelector(".line-threads")!.getBoundingClientRect();
+        const tops = Array.from(document.querySelectorAll('[data-spot^="line:"]')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2 - svg.left, y: r.top - svg.top };
+        });
+        return Array.from(document.querySelectorAll<SVGPathElement>(".line-threads path"))
+          .flatMap((p) => [p.getPointAtLength(0), p.getPointAtLength(p.getTotalLength())])
+          .filter((e) => !tops.some((t) => Math.hypot(t.x - e.x, t.y - e.y) < 2)).length;
+      });
+      expect(off).toBe(0);
+    }
+    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+
+    await page.getByRole("button", { name: "Where to start reading" }).click();
+    expect(await a11yViolations(page)).toEqual([]);
+    await page.getByRole("button", { name: "Walk through them" }).click();
+    const card = page.getByRole("region", { name: "Walk through the years" });
+    const stops = Number(/of (\d+)/.exec((await card.textContent()) ?? "")?.[1]);
+    for (let i = 1; i <= stops; i++) {
+      await expect(card.getByText(`Stop ${String(i)} of ${String(stops)}`)).toBeVisible();
+      // What the stop is about is in view, clear of the card.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const ring = document.querySelector("[data-tour]")?.getBoundingClientRect();
+            const at = document.querySelector(".desk-tour")?.getBoundingClientRect();
+            if (ring === undefined || at === undefined) return "missing";
+            const beside = ring.left >= at.right || ring.right <= at.left;
+            return ring.top >= 0 && (beside ? ring.bottom <= innerHeight : ring.top < at.top);
+          }),
+        )
+        .toBe(true);
+      if (i < stops) await card.getByRole("button", { name: "Next" }).click();
+    }
+    expect(await a11yViolations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    await expect(page.getByRole("button", { name: "Where to start reading" })).toBeFocused();
+    expect(guard.errors).toEqual([]);
+  });
+
   test("an open problem leads to its words in the paper's abstract", async ({ page, guard }) => {
     const problem = doc("rag").open_problems[0];
     if (problem === undefined) throw new Error("rag has no open problem");

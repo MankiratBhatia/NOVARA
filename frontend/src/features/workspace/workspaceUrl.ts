@@ -1,7 +1,7 @@
 /**
  * The workspace URL is the whole view state: `/l/:slug/:lens?` plus the search parameters
  * `v`, `paper`, `span`, `concept`, `theme`, `year`, `course`, `lesson`, `level`, `step`,
- * `view`, `hide`, `compare` and `follow`. Everything here is pure. A parameter that does not validate is
+ * `view`, `hide`, `compare`, `follow` and `cites`. Everything here is pure. A parameter that does not validate is
  * dropped (never echoed anywhere), so a hostile or stale link degrades to the default view
  * instead of reaching the page.
  *
@@ -149,6 +149,8 @@ export interface WorkspaceParams {
   compare: Pair | null;
   /** Timeline: the one group or idea whose papers are shown. No other lens's address has it. */
   follow: Follow | null;
+  /** Timeline: shows which papers of the map cite each other. No other lens's address has it. */
+  cites: boolean;
 }
 
 export const EMPTY_PARAMS: WorkspaceParams = {
@@ -166,6 +168,7 @@ export const EMPTY_PARAMS: WorkspaceParams = {
   hide: [],
   compare: null,
   follow: null,
+  cites: false,
 };
 
 function positive(value: string | null): number | null {
@@ -205,6 +208,7 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
     hide: parseKinds(q.get("hide")),
     compare: parsePair(q.get("compare")),
     follow: parseFollow(q.get("follow")),
+    cites: q.get("cites") === "on",
   };
 }
 
@@ -230,6 +234,7 @@ export function buildSearch(params: WorkspaceParams): string {
       "follow",
       `${params.follow.kind}.${String(params.follow.kind === "theme" ? params.follow.rank : params.follow.id)}`,
     );
+  if (params.cites) q.set("cites", "on");
   const text = q.toString();
   return text === "" ? "" : `?${text}`;
 }
@@ -241,6 +246,7 @@ export function workspaceHref(slug: string, lens: Lens, params: WorkspaceParams)
     ...params,
     compare: lens === "map" ? params.compare : null,
     follow: lens === "timeline" ? params.follow : null,
+    cites: lens === "timeline" && params.cites,
   };
   return `${path}${buildSearch(own)}`;
 }

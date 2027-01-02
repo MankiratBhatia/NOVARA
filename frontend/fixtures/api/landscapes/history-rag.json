@@ -1,6 +1,6 @@
 {
   "name": "history-rag",
-  "recorded_at": "2027-01-02T13:51:37.986Z",
+  "recorded_at": "2027-01-02T14:21:17.626Z",
   "request": {
     "method": "GET",
     "path": "/api/landscapes/rag/history"
@@ -352,6 +352,12 @@
           "2601.11722",
           "2601.05264"
         ]
+      }
+    ],
+    "map_citations": [
+      {
+        "citing": "2604.12138",
+        "cited": "2508.15253"
       }
     ],
     "claims": [

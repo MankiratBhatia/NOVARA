@@ -124,6 +124,52 @@
     color: var(--muted);
     overflow: hidden;
   }
+
+  /* ---- Who cites whom ---- */
+  .line[data-threads] .line-grid {
+    padding-top: 5.5rem;
+  }
+  .line-threads {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .line-slack {
+    stroke: var(--muted);
+    stroke-width: 1;
+    opacity: 0.55;
+    transition: opacity 240ms;
+  }
+  .line-threads[data-busy] .line-slack {
+    opacity: 0.12;
+  }
+  .line-cites,
+  .line-cited {
+    stroke: var(--nova);
+    stroke-width: 2;
+  }
+  .line-cited {
+    stroke: var(--ink);
+    stroke-dasharray: 6 5;
+  }
+  .line-pile .line-sheet[data-linked] {
+    border-color: var(--c);
+    outline: 1.5px solid var(--c);
+  }
+  .line-thread {
+    flex: none;
+    width: 1.6rem;
+    height: 0.75rem;
+    fill: none;
+  }
+
+  /* ---- What the sheets mean ---- */
   .line-key {
     display: flex;
     flex-wrap: wrap;
@@ -145,10 +191,59 @@
       0 0,
       auto;
   }
-  @container line (max-width: 520px) {
-    .line-grid {
+  /* Too narrow for its years, the line gives way to the story, which says the same (fit.ts). */
+  @container line (max-width: 32.5rem) {
+    .line-grid,
+    .line-threads,
+    .line-key span:has(.line-thread) {
       display: none;
     }
+  }
+  @container line (max-width: 37.5rem) {
+    .line[data-needs="37.5"] .line-grid,
+    .line[data-needs="37.5"] .line-threads,
+    .line[data-needs="37.5"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+  @container line (max-width: 42.5rem) {
+    .line[data-needs="42.5"] .line-grid,
+    .line[data-needs="42.5"] .line-threads,
+    .line[data-needs="42.5"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+  @container line (max-width: 47.2rem) {
+    .line[data-needs="47.2"] .line-grid,
+    .line[data-needs="47.2"] .line-threads,
+    .line[data-needs="47.2"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+  @container line (max-width: 54rem) {
+    .line[data-needs="54"] .line-grid,
+    .line[data-needs="54"] .line-threads,
+    .line[data-needs="54"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+
+  /* ---- Where to start reading ---- */
+  .walk-list {
+    display: grid;
+    gap: 1rem;
+    max-width: 62rem;
+  }
+  .walk-list > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .walk-year {
+    padding-top: 0.25rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
   }
 
   /* ---- The story ---- */

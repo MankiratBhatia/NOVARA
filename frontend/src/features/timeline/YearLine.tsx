@@ -1,10 +1,14 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import type { MapCitation } from "../../api/types";
 import { themeToken, type LandscapeModel } from "../../data/landscapeModel";
 import { spanOf, type CitedWork, type Timeline, type Year } from "../../data/timelineModel";
 import { count } from "../../lib/count";
 import { Note } from "../map/Desk";
 import type { Side } from "../map/hands";
 import type { Selection } from "../workspace/workspaceUrl";
+import { CitationThreads } from "./CitationThreads";
+import { NARROWEST, needs } from "./fit";
+import { lineSpot } from "./names";
 
 /** Sheets in one pile before another is started beside it. */
 const PILE = 4;
@@ -12,6 +16,7 @@ const piles = (year: Year) =>
   Math.max(1, Math.ceil(Math.max(year.papers.length, year.works.length) / PILE));
 
 interface Noted {
+  id: string;
   title: string;
   year: number | null;
   roles: string[];
@@ -39,6 +44,7 @@ export interface Lit {
 export function YearLine({
   timeline,
   lit,
+  links,
   model,
   selection,
   select,
@@ -46,6 +52,8 @@ export function YearLine({
 }: {
   timeline: Timeline;
   lit: Lit | null;
+  /** Who cites whom, when it is asked for. */
+  links: readonly MapCitation[] | null;
   model: LandscapeModel;
   selection: Selection | null;
   select: (selection: Selection) => void;
@@ -55,7 +63,7 @@ export function YearLine({
   const [noted, setNoted] = useState<Noted | null>(null);
   const chosen = selection?.kind === "paper" ? selection.arxivId : null;
 
-  const point = (about: Pick<Noted, "title" | "year" | "roles" | "side">) => ({
+  const point = (about: Pick<Noted, "id" | "title" | "year" | "roles" | "side">) => ({
     onPointerEnter: (e: PointerEvent) => {
       const at = box.current?.getBoundingClientRect();
       if (at === undefined || e.pointerType === "touch") return;
@@ -72,14 +80,33 @@ export function YearLine({
     },
   });
 
+  // The sheet under the pointer first, then the one that is open.
+  const active = links === null ? null : (noted?.id ?? chosen);
+  const linked = new Set(
+    (links ?? []).flatMap((l) =>
+      l.citing === active ? [l.cited] : l.cited === active ? [l.citing] : [],
+    ),
+  );
+
   const columns = timeline.stops
-    .map((s) => (s.kind === "gap" ? "minmax(0.9rem,0.35fr)" : `minmax(2.3rem,${piles(s)}fr)`))
+    .map((s) =>
+      s.kind === "gap"
+        ? `minmax(${NARROWEST.gap}rem,0.35fr)`
+        : `minmax(${NARROWEST.year}rem,${piles(s)}fr)`,
+    )
     .join(" ");
 
+  const gaps = timeline.stops.filter((s) => s.kind === "gap").length;
   const all = timeline.stops.reduce((n, s) => n + (s.kind === "gap" ? 0.35 : piles(s)), 0);
 
   return (
-    <div className="line" ref={box}>
+    <div
+      className="line"
+      ref={box}
+      data-needs={needs(timeline.stops.length - gaps, gaps)}
+      data-threads={links !== null || undefined}
+    >
+      {links !== null && <CitationThreads links={links} active={active} />}
       <figure aria-label="Papers by year" className="line-years">
         <div
           className="line-grid"
@@ -117,12 +144,15 @@ export function YearLine({
                         aria-label={p.title}
                         aria-pressed={chosen === p.paper_id}
                         className="line-sheet"
+                        data-spot={lineSpot(p.paper_id)}
+                        data-linked={linked.has(p.paper_id) || undefined}
                         data-faint={(lit !== null && !lit.papers.has(p.paper_id)) || undefined}
                         style={{ "--c": `var(--${themeToken(theme?.rank ?? 1)})` } as CSSProperties}
                         onClick={() => {
                           select({ kind: "paper", arxivId: p.paper_id });
                         }}
                         {...point({
+                          id: p.paper_id,
                           title: p.title,
                           year: p.year,
                           roles: [
@@ -157,6 +187,7 @@ export function YearLine({
                         else goTo(stop.year);
                       }}
                       {...point({
+                        id: w.arxivId ?? w.id,
                         title: w.title,
                         year: w.year,
                         roles: [
@@ -181,10 +212,38 @@ export function YearLine({
             <i aria-hidden="true" className="line-sheet line-work" /> A work these papers cite, not
             on this map
           </span>
+          {links !== null && (
+            <>
+              <span>
+                <Thread /> Cited by the sheet you point at or open
+              </span>
+              <span>
+                <Thread dashed /> Cites that sheet
+              </span>
+            </>
+          )}
         </figcaption>
       </figure>
-      {noted !== null && <Note {...noted} />}
+      {noted !== null && (
+        <Note
+          title={noted.title}
+          year={noted.year}
+          roles={noted.roles}
+          side={noted.side}
+          x={noted.x}
+          top={noted.top}
+          bottom={noted.bottom}
+        />
+      )}
     </div>
+  );
+}
+
+function Thread({ dashed = false }: { dashed?: boolean }) {
+  return (
+    <svg viewBox="0 0 26 12" aria-hidden="true" className="line-thread">
+      <path className={dashed ? "line-cited" : "line-cites"} d="M1 11C5 1 21 1 25 11" />
+    </svg>
   );
 }
 
@@ -209,6 +268,7 @@ function WorkSheet({
       aria-label={work.title}
       aria-pressed={work.arxivId === null ? undefined : chosen}
       className="line-sheet line-work"
+      data-spot={lineSpot(work.arxivId ?? work.id)}
       data-faint={faint || undefined}
       onClick={onPick}
       {...pointer}

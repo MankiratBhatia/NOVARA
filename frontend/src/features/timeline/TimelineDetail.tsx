@@ -2,7 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { historyQuery } from "../../api/queries";
 import type { GraphModel } from "../../data/graphModel";
 import type { LandscapeModel } from "../../data/landscapeModel";
-import { claimsByPaper, sameFollow, type Follow } from "../../data/timelineModel";
+import {
+  claimsByPaper,
+  mapCitations,
+  sameFollow,
+  showsCitations,
+  type Follow,
+} from "../../data/timelineModel";
 import { Button, Eyebrow } from "../../design/primitives";
 import { PaperList } from "../lenses/PaperList";
 import { sourceNote } from "../map/sourceNote";
@@ -58,6 +64,11 @@ export function TimelinePaperDetail({
   const said = claimsByPaper(history.data).get(arxivId);
   const claims = [said?.problem, said?.new].filter((c) => c != null);
   const work = history.data?.cited_works.find((w) => w.arxiv_id === arxivId);
+  const links = showsCitations(history.data) ? mapCitations(history.data) : [];
+  const cites = links.filter((l) => l.citing === arxivId).map((l) => l.cited);
+  const citedBy = links.filter((l) => l.cited === arxivId).map((l) => l.citing);
+  const onMap = model?.paperById.has(arxivId) === true;
+  const listKnown = history.data?.papers_with_references.includes(arxivId) === true;
   const title = model?.paperById.get(arxivId)?.title ?? `arXiv:${arxivId}`;
   return (
     <PaperEvidence
@@ -69,6 +80,37 @@ export function TimelinePaperDetail({
       note={sourceNote}
       quotes={history.isPending ? null : claims.flatMap((c) => c.sentences)}
       select={select}
+      more={
+        showsCitations(history.data) &&
+        onMap && (
+          <section aria-labelledby="map-citations" className="grid gap-2">
+            <Eyebrow id="map-citations">Citations on this map</Eyebrow>
+            {cites.length > 0 && (
+              <>
+                <p className="text-muted">It cites:</p>
+                <PaperList ids={cites} model={model} select={select} />
+              </>
+            )}
+            {!listKnown && (
+              <p className="text-muted">
+                NOVARA does not have this paper’s reference list, so what it cites is not known.
+              </p>
+            )}
+            {citedBy.length > 0 && (
+              <>
+                <p className="text-muted">Cited by at least {citedBy.length} here:</p>
+                <PaperList ids={citedBy} model={model} select={select} />
+              </>
+            )}
+            {listKnown && cites.length + citedBy.length === 0 && (
+              <p className="text-muted">
+                No citation to or from another paper here is in the lists NOVARA has. They have
+                gaps.
+              </p>
+            )}
+          </section>
+        )
+      }
       lead={
         <>
           {claims.map((claim) => (

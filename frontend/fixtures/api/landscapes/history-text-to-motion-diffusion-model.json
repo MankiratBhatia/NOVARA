@@ -1,6 +1,6 @@
 {
   "name": "history-text-to-motion-diffusion-model",
-  "recorded_at": "2027-01-02T13:51:40.697Z",
+  "recorded_at": "2027-01-02T14:21:17.926Z",
   "request": {
     "method": "GET",
     "path": "/api/landscapes/text-to-motion-diffusion-model/history"
@@ -97,6 +97,7 @@
         ]
       }
     ],
+    "map_citations": [],
     "claims": [
       {
         "paper_id": "2509.25304",

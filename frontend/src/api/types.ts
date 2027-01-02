@@ -27,6 +27,7 @@ export type Graph = Schemas["GraphDTO"];
 export type GraphEvidence = Schemas["GraphEvidenceDTO"];
 export type LinkEvidence = Schemas["LinkEvidenceDTO"];
 export type History = Schemas["HistoryDTO"];
+export type MapCitation = Schemas["MapCitationDTO"];
 export type PaperClaims = Schemas["PaperClaimsDTO"];
 export type Claim = Schemas["ClaimDTO"];
 export type PaperDetail = Schemas["PaperDetailDTO"];
