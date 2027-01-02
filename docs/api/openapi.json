@@ -1809,6 +1809,14 @@
             "title": "Claims",
             "type": "array"
           },
+          "map_citations": {
+            "description": "Papers of this map that cite another, by the citing paper's rank.",
+            "items": {
+              "$ref": "#/components/schemas/MapCitationDTO"
+            },
+            "title": "Map Citations",
+            "type": "array"
+          },
           "papers_with_references": {
             "description": "Papers of this map whose reference list is known, by rank.",
             "items": {
@@ -1831,6 +1839,7 @@
           "version",
           "papers_with_references",
           "cited_works",
+          "map_citations",
           "claims"
         ],
         "title": "HistoryDTO",
@@ -3960,6 +3969,26 @@
           "quote_end"
         ],
         "title": "LinkSentenceDTO",
+        "type": "object"
+      },
+      "MapCitationDTO": {
+        "additionalProperties": false,
+        "description": "One paper of the map citing another.",
+        "properties": {
+          "cited": {
+            "title": "Cited",
+            "type": "string"
+          },
+          "citing": {
+            "title": "Citing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citing",
+          "cited"
+        ],
+        "title": "MapCitationDTO",
         "type": "object"
       },
       "MathDTO": {

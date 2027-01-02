@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.storage.models import Insight, Job, Topic
 from app.storage.repositories import (
     FoundationRecord,
+    PaperExternalRepository,
     PaperReferenceRepository,
     PaperRepository,
     ReferenceRecord,
@@ -83,6 +84,7 @@ async def test_cited_works_are_counted_over_the_papers_of_the_version_shown(
     empty = api.get(URL).json()
     assert (empty["slug"], empty["version"]) == ("rag", 1)
     assert empty["papers_with_references"] == [] and empty["cited_works"] == []
+    assert empty["map_citations"] == []
 
     seed(db_engine, ids, papers[0]["title"])
     body = api.get(URL).json()
@@ -95,6 +97,37 @@ async def test_cited_works_are_counted_over_the_papers_of_the_version_shown(
     detail = api.get(f"/api/papers/{OUTSIDE}").json()["paper"]
     assert (first["title"], first["year"]) == ("The First Retrieval Work", detail["year"])
     assert first["published_at"] == detail["published_at"]
+
+
+async def test_papers_of_the_map_that_cite_each_other_are_found_by_the_same_match(
+    api: TestClient, db_engine: Engine, tmp_path: Path
+) -> None:
+    await build(api, db_engine, tmp_path)
+    doc = api.get("/api/landscapes/rag").json()
+    papers = sorted(doc["papers"], key=lambda p: p["rank"])
+    ids = [p["paper_id"] for p in papers]
+    title, year = papers[0]["title"], papers[0]["year"]
+    with Session(db_engine) as session:
+        lists = PaperReferenceRepository(session)
+        # Itself, and twice the same paper: by its arXiv id, and a published copy by its title.
+        lists.replace(ids[0], [ref("W1", title, year, ids[0]), ref("W2", "x", year, ids[1])])
+        lists.replace(ids[1], [ref("W1", title, year, ids[0]), ref("W3", f"{title}.", year)])
+        lists.replace(ids[2], [ref("W3", title.upper(), year + 1)])
+        # Another arXiv id beats an equal title, and so do years far apart.
+        lists.replace(ids[3], [ref("W4", title, year, "1901.00001"), ref("W5", title, year - 9)])
+        # OpenAlex's own id for the paper.
+        PaperExternalRepository(session).record_openalex(
+            ids[5],
+            openalex_id="W77",
+            cited_by_count=3,
+            fetched_at=datetime(2026, 12, 6, tzinfo=UTC),
+        )
+        lists.replace(ids[4], [ref("W77", None, None)])
+        session.commit()
+    found = api.get(URL).json()["map_citations"]
+    assert found == [
+        {"citing": ids[a], "cited": ids[b]} for a, b in ((0, 1), (1, 0), (2, 0), (4, 5))
+    ]
 
 
 async def test_every_claim_comes_with_the_papers_own_sentence(

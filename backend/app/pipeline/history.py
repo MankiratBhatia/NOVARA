@@ -1,6 +1,6 @@
 """What a landscape's Timeline adds to the document (read-only).
 
-Two things the document does not hold, for the papers of one stored version:
+Three things the document does not hold, for the papers of one stored version:
 
 - **The works these papers cite most.** Which works is decided by the topic's stored
   foundations (`app.pipeline.foundations`, rule `foundations_v2`). Who cites them is worked out
@@ -10,6 +10,9 @@ Two things the document does not hold, for the papers of one stored version:
   title key with close years. A work that is itself on the map, or that fewer than
   `MIN_CITING` of its papers cite, is left out. Reference lists are incomplete, so every count
   is a minimum; `papers_with_references` names the papers whose list is known at all.
+- **Which papers of the map cite each other.** Every pair found in the same reference lists by the
+  same match, however few. A citation says only that: not that one paper led to the other. It can
+  point to a later paper, because papers are revised.
 - **What each paper says it is about.** The problem it takes on and what it says is new, from
   the insight the landscape was built on, each with the whole sentence it was read from. A
   claim whose sentence cannot be shown is dropped, never shown without it. A paper that
@@ -23,6 +26,8 @@ Layering: pipeline.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
@@ -37,8 +42,9 @@ from app.landscape.dto import LandscapeDTO
 from app.pipeline.foundations import as_utc
 from app.pipeline.link_evidence import sentence_around
 from app.sources.citations import years_close
-from app.storage.models import Insight, InsightStatus, Job, Paper, PaperReference, TopicFoundation
+from app.storage.models import Insight, InsightStatus, Job, Paper, PaperReference
 from app.storage.repositories import (
+    PaperExternalRepository,
     PaperReferenceRepository,
     PaperRepository,
     TopicFoundationRepository,
@@ -66,6 +72,13 @@ class CitedWorkDTO(_Frozen):
     cited_by: list[str] = Field(description="Papers of this map whose known list has it, by rank.")
 
 
+class MapCitationDTO(_Frozen):
+    """One paper of the map citing another."""
+
+    citing: str
+    cited: str
+
+
 class ClaimDTO(_Frozen):
     field: ClaimField
     text: str = Field(description="The statement as extracted, in the model's words.")
@@ -87,30 +100,45 @@ class HistoryDTO(_Frozen):
         description="Papers of this map whose reference list is known, by rank."
     )
     cited_works: list[CitedWorkDTO] = Field(description="Most cited by these papers first.")
+    map_citations: list[MapCitationDTO] = Field(
+        description="Papers of this map that cite another, by the citing paper's rank."
+    )
     claims: list[PaperClaimsDTO] = Field(description="One entry per paper of the map, by rank.")
 
 
-def _cites(reference: PaperReference, work: TopicFoundation, key: str) -> bool:
-    if reference.cited_openalex_id == work.openalex_id:
+@dataclass(frozen=True)
+class _Work:
+    """What a reference is matched with."""
+
+    openalex_id: str | None
+    arxiv_id: str | None
+    title_key: str
+    year: int | None
+
+
+#: Each with the title key of what it cites.
+_References = Sequence[tuple[PaperReference, str]]
+
+
+def _cites(reference: PaperReference, key: str, work: _Work) -> bool:
+    """`key` is the reference's own title key, worked out once for all works."""
+    if work.openalex_id is not None and reference.cited_openalex_id == work.openalex_id:
         return True
     if reference.cited_arxiv_id is not None:
-        return reference.cited_arxiv_id == work.paper_id
+        return reference.cited_arxiv_id == work.arxiv_id
     return (
-        key != ""
-        and title_key(reference.cited_title or "") == key
+        work.title_key != ""
+        and key == work.title_key
         and years_close(reference.cited_year, work.year)
     )
 
 
 def _cited_works(
-    session: Session, doc: LandscapeDTO, order: list[str]
-) -> tuple[list[str], list[CitedWorkDTO]]:
+    session: Session, doc: LandscapeDTO, order: list[str], references: _References
+) -> list[CitedWorkDTO]:
     topic = TopicRepository(session).get_by_slug(doc.slug)
-    references = PaperReferenceRepository(session).for_papers(order)
-    known = {r.citing_paper_id for r in references}
-    with_lists = [p for p in order if p in known]
     if topic is None:
-        return with_lists, []
+        return []
     works = TopicFoundationRepository(session).for_topic(topic.id)
     stored = {
         p.id: p
@@ -123,7 +151,8 @@ def _cited_works(
         key = title_key(work.title)
         if work.paper_id in on_map or key in map_titles:
             continue
-        citing = {r.citing_paper_id for r in references if _cites(r, work, key)}
+        target = _Work(work.openalex_id, work.paper_id, key, work.year)
+        citing = {r.citing_paper_id for r, ref_key in references if _cites(r, ref_key, target)}
         if len(citing) < MIN_CITING:
             continue
         paper = stored.get(work.paper_id) if work.paper_id is not None else None
@@ -142,7 +171,33 @@ def _cited_works(
             )
         )
     ranked.sort(key=lambda item: (-len(item[1].cited_by), item[0]))
-    return with_lists, [work for _, work in ranked]
+    return [work for _, work in ranked]
+
+
+def _map_citations(
+    session: Session, doc: LandscapeDTO, order: list[str], references: _References
+) -> list[MapCitationDTO]:
+    known = PaperExternalRepository(session).get_many(order)
+    targets = {
+        p.paper_id: _Work(
+            known[p.paper_id].openalex_id if p.paper_id in known else None,
+            p.paper_id,
+            title_key(p.title),
+            p.year,
+        )
+        for p in doc.papers
+    }
+    place = {paper_id: at for at, paper_id in enumerate(order)}
+    pairs = {
+        (r.citing_paper_id, paper_id)
+        for r, key in references
+        for paper_id, work in targets.items()
+        if paper_id != r.citing_paper_id and _cites(r, key, work)
+    }
+    return [
+        MapCitationDTO(citing=citing, cited=cited)
+        for citing, cited in sorted(pairs, key=lambda pair: (place[pair[0]], place[pair[1]]))
+    ]
 
 
 def _claim(row: Insight, paper: Paper, field: ClaimField, name: str, text: str) -> ClaimDTO | None:
@@ -202,11 +257,16 @@ def _claims(session: Session, doc: LandscapeDTO, order: list[str]) -> list[Paper
 
 def landscape_history(session: Session, doc: LandscapeDTO) -> HistoryDTO:
     order = [p.paper_id for p in sorted(doc.papers, key=lambda p: p.rank)]
-    with_lists, works = _cited_works(session, doc, order)
+    references = [
+        (r, title_key(r.cited_title or ""))
+        for r in PaperReferenceRepository(session).for_papers(order)
+    ]
+    known = {r.citing_paper_id for r, _ in references}
     return HistoryDTO(
         slug=doc.slug,
         version=doc.version,
-        papers_with_references=with_lists,
-        cited_works=works,
+        papers_with_references=[p for p in order if p in known],
+        cited_works=_cited_works(session, doc, order, references),
+        map_citations=_map_citations(session, doc, order, references),
         claims=_claims(session, doc, order),
     )
