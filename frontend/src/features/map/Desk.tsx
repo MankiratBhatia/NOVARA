@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -9,14 +10,16 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import { relationWords, type Concept, type VisibleMap } from "../../data/graphModel";
+import { kindName, relationWords } from "../../data/graphModel";
 import { themeToken, type LandscapeModel } from "../../data/landscapeModel";
+import type { MapConcept, MapModel } from "../../data/mapModel";
+import { count as counted } from "../../lib/count";
 import type { Selection } from "../workspace/workspaceUrl";
 import {
   capital,
   CARD,
   handsOf,
-  papersOf,
+  noteTop,
   PULL,
   tagSize,
   tagsOf,
@@ -25,6 +28,7 @@ import {
   type Hand,
   type Point,
   type Sheet,
+  type Side,
 } from "./hands";
 
 interface Spot {
@@ -66,17 +70,24 @@ const key = (id: number) => `concept:${String(id)}`;
  * The map as a desk: papers are sheets in fanned hands, one hand per theme, and the concepts
  * that several papers share lie between them as tags. Choosing a tag pulls its papers out of
  * their hands, each on its thread. Every sheet, tag and hand is a button that opens the
- * Inspector; the threads repeat what the buttons and the list say.
+ * Inspector; the threads repeat what the buttons and the list say. A concept of one paper is a
+ * flag on that paper's sheet, and gets a tag only while it is chosen.
  */
 export function Desk({
   map,
   model,
   selection,
+  compared = null,
+  pull = null,
   select,
 }: {
-  map: VisibleMap;
+  map: MapModel;
   model: LandscapeModel;
   selection: Selection | null;
+  /** Two concepts compared, and the papers of the set that is open. */
+  compared?: { a: MapConcept; b: MapConcept; paperIds: readonly string[] } | null;
+  /** A concept to show as if it were pointed at: the tour's example. */
+  pull?: number | null;
   select: (selection: Selection) => void;
 }) {
   const desk = useRef<HTMLDivElement>(null);
@@ -89,6 +100,15 @@ export function Desk({
   const { rows, own } = useMemo(() => tagsOf(map, hands, width), [map, hands, width]);
   const shared = useMemo(() => rows.flat(), [rows]);
   const conceptById = useMemo(() => new Map(map.concepts.map((c) => [c.id, c])), [map]);
+  const chosen = selection?.kind === "concept" ? conceptById.get(selection.id) : undefined;
+  // A chosen concept of one paper has no lasting tag: it gets one for as long as it is chosen.
+  const temporary = useMemo(
+    () =>
+      (compared !== null ? [compared.a, compared.b] : chosen === undefined ? [] : [chosen]).filter(
+        (c) => c.paperIds.length === 1,
+      ),
+    [compared, chosen],
+  );
 
   useLayoutEffect(() => {
     const el = desk.current;
@@ -106,25 +126,37 @@ export function Desk({
     return () => {
       observer.disconnect();
     };
-  }, [hands, rows]);
+  }, [hands, rows, temporary]);
 
   // What is pulled out: a concept under the pointer first, then what is selected.
-  const picked =
-    conceptById.get(over ?? -1) ??
-    (selection?.kind === "concept" ? conceptById.get(selection.id) : undefined);
-  const paper = picked === undefined && selection?.kind === "paper" ? selection.arxivId : null;
-  const rank = picked === undefined && selection?.kind === "theme" ? selection.rank : null;
-  const pulled = new Set(
-    picked !== undefined ? papersOf(picked) : paper !== null ? [paper] : ([] as string[]),
+  const pointedAt = conceptById.get(over ?? pull ?? -1);
+  const pair = pointedAt === undefined ? compared : null;
+  const picked = pointedAt ?? (pair === null ? chosen : undefined);
+  // What a filter hides is not on the desk, so nothing is pulled out or dimmed for it.
+  const paper =
+    picked === undefined && selection?.kind === "paper" && map.paperIds.includes(selection.arxivId)
+      ? selection.arxivId
+      : null;
+  const rank =
+    picked === undefined &&
+    selection?.kind === "theme" &&
+    hands.some((h) => h.rank === selection.rank)
+      ? selection.rank
+      : null;
+  const pulled = new Set<string>(
+    pair?.paperIds ?? picked?.paperIds ?? (paper !== null ? [paper] : []),
   );
+  const related = (picked?.related ?? []).filter((r) => r.visible.length > 0);
   const litTags = new Set(
-    picked !== undefined
-      ? [picked.id, ...picked.related.map((r) => r.id)]
-      : paper !== null
-        ? shared.filter((c) => papersOf(c).includes(paper)).map((c) => c.id)
-        : [],
+    pair !== null
+      ? [pair.a.id, pair.b.id]
+      : picked !== undefined
+        ? [picked.id, ...related.map((r) => r.id)]
+        : paper !== null
+          ? shared.filter((c) => c.paperIds.includes(paper)).map((c) => c.id)
+          : [],
   );
-  const busy = picked !== undefined || paper !== null || rank !== null;
+  const busy = pair !== null || picked !== undefined || paper !== null || rank !== null;
 
   const sheetAt = useMemo(() => {
     const at = new Map<string, { hand: Hand; sheet: Sheet }>();
@@ -147,7 +179,7 @@ export function Desk({
 
   /** At rest: one thread from a concept to each hand that holds papers of it, thicker for more. */
   const resting = shared.flatMap((concept, i) => {
-    const ids = new Set(papersOf(concept));
+    const ids = new Set(concept.paperIds);
     return hands.flatMap((hand) => {
       const count = hand.sheets.filter((s) => ids.has(s.id)).length;
       const spot = spots.get(`hand:${String(hand.themeId)}`);
@@ -169,16 +201,27 @@ export function Desk({
     });
   });
 
-  /** Pulled: one thread to each paper, and a broken one to a concept it often appears with. */
-  const tight: { id: string; d: string; related?: true }[] = [];
-  const tie = (conceptId: number, paperId: string) => {
+  /**
+   * Pulled: one thread to each paper, and a broken one to a concept it often appears with. The
+   * second concept of a comparison has threads of its own kind.
+   */
+  const tight: { id: string; d: string; kind: "tight" | "second" | "related" }[] = [];
+  const tie = (conceptId: number, paperId: string, kind: "tight" | "second" = "tight") => {
     const to = sheetEnd(paperId);
     const from = to && tagEnd(conceptId, to.y);
-    if (to && from) tight.push({ id: `${String(conceptId)}>${paperId}`, d: thread(from, to) });
+    if (to && from) {
+      tight.push({ id: `${String(conceptId)}>${paperId}`, kind, d: thread(from, to) });
+    }
   };
+  if (pair !== null) {
+    for (const id of pair.paperIds) {
+      if (pair.a.paperIds.includes(id)) tie(pair.a.id, id);
+      if (pair.b.paperIds.includes(id)) tie(pair.b.id, id, "second");
+    }
+  }
   if (picked !== undefined) {
-    if (spots.has(key(picked.id))) for (const id of papersOf(picked)) tie(picked.id, id);
-    for (const { id } of picked.related) {
+    for (const id of picked.paperIds) tie(picked.id, id);
+    for (const { id } of related) {
       const a = spots.get(key(picked.id));
       const b = spots.get(key(id));
       if (a === undefined || b === undefined || a.width === 0) continue;
@@ -187,7 +230,7 @@ export function Desk({
       const sink = Math.max(from.y, to.y) + 34;
       tight.push({
         id: `related>${String(id)}`,
-        related: true,
+        kind: "related",
         d: `M${String(from.x)} ${String(from.y)}C${String(from.x)} ${String(sink)} ${String(to.x)} ${String(sink)} ${String(to.x)} ${String(to.y)}`,
       });
     }
@@ -198,7 +241,9 @@ export function Desk({
       if (link.source !== paper && link.target !== paper) continue;
       const from = sheetEnd(link.source);
       const to = sheetEnd(link.target);
-      if (from && to) tight.push({ id: `${link.source}>${link.target}`, d: thread(from, to) });
+      if (from && to) {
+        tight.push({ id: `${link.source}>${link.target}`, kind: "tight", d: thread(from, to) });
+      }
     }
   }
 
@@ -208,21 +253,40 @@ export function Desk({
     const found = sheetAt.get(id);
     const doc = model.paperById.get(id);
     if (spot === undefined || found === undefined || doc === undefined) return null;
-    const top = found.hand.side === "top";
     const out = found.sheet.sag;
+    const links = map.conceptsByPaper.get(id) ?? [];
     return {
       title: doc.title,
       year: doc.year,
-      own: own.get(id) ?? [],
+      // Its part in what is being looked at comes first.
+      roles: links
+        .map((l) => ({
+          words: `${relationWords(l.relation, "paper")} ${conceptById.get(l.conceptId)?.label ?? ""}`,
+          lit: litTags.has(l.conceptId),
+        }))
+        .sort((a, b) => Number(b.lit) - Number(a.lit))
+        .map((r) => r.words),
       side: found.hand.side,
-      style: {
-        "--x": `${String(spot.left + CARD.width / 2)}px`,
-        top: top
-          ? spot.top + Math.min(out, 0) - 12
-          : spot.top + CARD.height + Math.max(out, 0) + 12,
-      } as CSSProperties,
+      x: spot.left + CARD.width / 2,
+      top: spot.top + Math.min(out, 0) - PULL,
+      bottom: spot.top + CARD.height + Math.max(out, 0) + PULL,
     };
   }
+
+  // Escape puts the title away first, and only then closes the Inspector.
+  const noting = noted !== null;
+  useEffect(() => {
+    if (!noting) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      e.preventDefault();
+      setNoted(null);
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [noting]);
 
   // Choosing something opens the Inspector, which narrows the desk: what then slides under a
   // pointer that has not moved was not pointed at, so it must not light up.
@@ -242,6 +306,28 @@ export function Desk({
     [select],
   );
 
+  const tagOf = (c: MapConcept) => (
+    <Tag
+      key={c.id}
+      concept={c}
+      letter={compared === null ? null : compared.a === c ? "A" : compared.b === c ? "B" : null}
+      temporary={c.paperIds.length === 1}
+      pressed={chosen?.id === c.id}
+      lit={litTags.has(c.id)}
+      onPoint={(e) => {
+        pointed(e, () => {
+          setOver(c.id);
+        });
+      }}
+      onLeave={() => {
+        setOver(null);
+      }}
+      onPick={(e) => {
+        choose(e, { kind: "concept", id: c.id });
+      }}
+    />
+  );
+
   return (
     <div className="desk" ref={desk} data-busy={busy || undefined}>
       <svg className="desk-threads" aria-hidden="true" focusable="false">
@@ -253,40 +339,25 @@ export function Desk({
         {tight.map((t) => (
           <path
             key={t.id}
-            className={t.related ? "desk-related" : "desk-tight"}
+            className={`desk-${t.kind}`}
             d={t.d}
-            pathLength={t.related ? undefined : 1}
+            pathLength={t.kind === "tight" ? 1 : undefined}
           />
         ))}
       </svg>
 
       <div className="desk-tags" role="group" aria-label="Concepts that several papers share">
-        {shared.length === 0 && (
+        {shared.length === 0 && map.concepts.length > 0 && (
           <p className="desk-none">No concept is linked to more than one of these papers.</p>
         )}
         {rows.map((row, i) => (
           <div key={i} className="desk-tag-row">
-            {row.map((c) => (
-              <Tag
-                key={c.id}
-                concept={c}
-                pressed={selection?.kind === "concept" && selection.id === c.id}
-                lit={litTags.has(c.id)}
-                onPoint={(e) => {
-                  pointed(e, () => {
-                    setOver(c.id);
-                  });
-                }}
-                onLeave={() => {
-                  setOver(null);
-                }}
-                onPick={(e) => {
-                  choose(e, { kind: "concept", id: c.id });
-                }}
-              />
-            ))}
+            {row.map(tagOf)}
           </div>
         ))}
+        {temporary.length > 0 && (
+          <div className="desk-tag-row desk-temporary">{temporary.map(tagOf)}</div>
+        )}
       </div>
 
       {(["top", "bottom"] as const).map((side) => (
@@ -310,19 +381,59 @@ export function Desk({
         </div>
       ))}
 
-      {note !== null && (
-        <div className="desk-note" data-side={note.side} style={note.style} aria-hidden="true">
-          <p>{note.title}</p>
-          <p className="desk-note-more">
-            <span>{note.year ?? "Year not stated"}</span>
-            {note.own.map((c) => (
-              <span key={c.id} className="desk-note-own">
-                {relationWords(c.papers[0]?.relation ?? "", "paper")} {c.label}
-              </span>
-            ))}
-          </p>
-        </div>
-      )}
+      {note !== null && <Note {...note} />}
+    </div>
+  );
+}
+
+const ROLES_SHOWN = 2;
+
+/** The title of the sheet under the pointer or the keyboard's focus, placed once it is measured. */
+function Note({
+  title,
+  year,
+  roles,
+  side,
+  x,
+  top,
+  bottom,
+}: {
+  title: string;
+  year: number | null;
+  roles: readonly string[];
+  side: Side;
+  x: number;
+  top: number;
+  bottom: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const desk = el?.offsetParent;
+    if (el === null || desk == null) return;
+    const at = desk.getBoundingClientRect().top;
+    const place = noteTop({ top, bottom }, el.offsetHeight, side, {
+      top: -at,
+      bottom: window.innerHeight - at,
+    });
+    el.style.top = `${String(place)}px`;
+  }, [title, roles.length, side, top, bottom]);
+  const more = roles.length - ROLES_SHOWN;
+  return (
+    <div
+      ref={ref}
+      className="desk-note"
+      style={{ "--x": `${String(x)}px` } as CSSProperties}
+      aria-hidden="true"
+    >
+      <p>{title}</p>
+      <p className="desk-note-more">
+        <span>{year ?? "Year not stated"}</span>
+        {roles.slice(0, ROLES_SHOWN).map((r) => (
+          <span key={r}>{r}</span>
+        ))}
+        {more > 0 && <span>and {counted(more, "more link")}</span>}
+      </p>
     </div>
   );
 }
@@ -330,37 +441,55 @@ export function Desk({
 /** A concept on a paper tag, larger when more papers are linked to it. */
 function Tag({
   concept,
+  letter,
+  temporary,
   pressed,
   lit,
   onPoint,
   onLeave,
   onPick,
 }: {
-  concept: Concept;
+  concept: MapConcept;
+  /** Which of the two compared concepts it is. */
+  letter: "A" | "B" | null;
+  /** There only while it is chosen: a concept of one paper. */
+  temporary: boolean;
   pressed: boolean;
   lit: boolean;
   onPoint: (e: PointerEvent) => void;
   onLeave: () => void;
   onPick: (e: MouseEvent) => void;
 }) {
-  const count = papersOf(concept).length;
+  const count = concept.paperIds.length;
   return (
     <button
       type="button"
       className="desk-tag"
       data-spot={key(concept.id)}
       data-lit={lit || undefined}
+      data-temporary={temporary || undefined}
       aria-pressed={pressed}
       style={{ "--size": `${String(tagSize(count))}px` } as CSSProperties}
       onClick={onPick}
       onPointerMove={onPoint}
       onPointerLeave={onLeave}
     >
+      {letter !== null && (
+        <span className="desk-letter">
+          <span className="sr-only">Idea </span>
+          {letter}
+          <span className="sr-only">: </span>
+        </span>
+      )}
       <span>{concept.label}</span>
+      <span className="desk-kind">
+        <span className="sr-only">, </span>
+        {kindName(concept.kind)}
+      </span>
       <span className="desk-count">
         <span className="sr-only">, </span>
         {count}
-        <span className="sr-only"> papers</span>
+        <span className="sr-only">{count === 1 ? " paper" : " papers"}</span>
       </span>
     </button>
   );
@@ -380,7 +509,7 @@ function HandOfPapers({
 }: {
   hand: Hand;
   model: LandscapeModel;
-  own: ReadonlyMap<string, Concept[]>;
+  own: ReadonlyMap<string, MapConcept[]>;
   pulled: ReadonlySet<string>;
   chosen: string | null;
   lit: boolean;
@@ -429,7 +558,10 @@ function HandOfPapers({
             choose(e, { kind: "theme", rank: hand.rank });
           }}
         >
-          <span>{name}</span>
+          <span className="desk-kind">
+            Group<span className="sr-only">: </span>
+          </span>
+          <span className="desk-name">{name}</span>
           <span className="desk-count">
             <span className="sr-only">, </span>
             {ids.length}
@@ -487,6 +619,7 @@ function HandOfPapers({
                 >
                   <span className="sr-only">
                     {paper?.title ?? sheet.id}, {year ?? "year not stated"}
+                    {flags > 0 && `, ${counted(flags, "single-paper concept")}`}
                   </span>
                   <span className="sheet-face" aria-hidden="true">
                     {flags > 0 && <span className="sheet-flag" />}

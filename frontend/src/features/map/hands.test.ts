@@ -2,16 +2,17 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Landscape } from "../../api/types";
-import { buildGraphModel, visibleMap } from "../../data/graphModel";
+import { buildGraphModel } from "../../data/graphModel";
 import { buildLandscapeModel } from "../../data/landscapeModel";
+import { mapModel } from "../../data/mapModel";
 import { contrast, tokensOf } from "../../design/contrast";
 import { landscapeRecording, recorded } from "../../test/fixtures";
-import { CARD, handsOf, papersOf, tagsOf, threadEnd, topicTitle } from "./hands";
+import { CARD, handsOf, noteTop, tagsOf, threadEnd, topicTitle } from "./hands";
 
 const SLUGS = recorded.topics.body.map((t) => t.slug);
 function load(slug: string, width = 1300) {
   const model = buildLandscapeModel(landscapeRecording("landscape", slug).body as Landscape);
-  const map = visibleMap(buildGraphModel(model.doc.graph, model), model, {
+  const map = mapModel(buildGraphModel(model.doc.graph, model), model, {
     hiddenKinds: new Set(),
     year: null,
   });
@@ -33,7 +34,7 @@ describe("the map's hands and tags", () => {
       }
       const own = [...tags.own.values()].flat();
       const placed = [...tags.rows.flat(), ...own].map((c) => c.id).sort();
-      const linked = map.concepts.filter((c) => papersOf(c).length > 0).map((c) => c.id);
+      const linked = map.concepts.filter((c) => c.paperIds.length > 0).map((c) => c.id);
       expect(placed).toEqual(linked.sort());
     }
   });
@@ -45,6 +46,17 @@ describe("the map's hands and tags", () => {
     expect(threadEnd(box, flat, "top", false).y).toBe(200 + CARD.height);
     expect(threadEnd(box, flat, "top", true).y).toBeGreaterThan(200 + CARD.height);
     expect(threadEnd(box, { ...flat, turn: 10 }, "bottom", false).x).toBeGreaterThan(136);
+  });
+
+  it("puts a sheet's title towards the concepts, never over the controls or the sheet", () => {
+    const screen = { top: -300, bottom: 800 };
+    const sheet = { top: 10, bottom: 150 };
+    expect(noteTop(sheet, 100, "top", screen)).toBe(160);
+    expect(noteTop({ top: 500, bottom: 640 }, 100, "bottom", screen)).toBe(390);
+    // No room there: the other side, unless that would lie over the controls above the desk.
+    expect(noteTop({ top: 500, bottom: 640 }, 100, "bottom", { top: 450, bottom: 900 })).toBe(650);
+    expect(noteTop({ top: 400, bottom: 540 }, 100, "top", { top: 0, bottom: 600 })).toBe(290);
+    expect(noteTop(sheet, 100, "top", { top: -300, bottom: 200 })).toBe(160);
   });
 
   it("writes a topic's name as a title", () => {

@@ -23,7 +23,7 @@ const LENSES = [
   ["timeline", (p: Page) => p.getByRole("figure", { name: "Papers by year" })],
   ["problems", (p: Page) => p.locator("blockquote").first()],
   ["coverage", (p: Page) => p.getByRole("region", { name: "What this map leaves out" })],
-  ["map?view=list", (p: Page) => p.getByRole("region", { name: "Concepts and their papers" })],
+  ["map?view=list", (p: Page) => p.getByRole("region", { name: "Shared concepts" })],
   [
     "map?view=drawing",
     (p: Page) => p.getByRole("group", { name: "Concepts that several papers share" }),
@@ -59,7 +59,7 @@ test.describe("The analysis screens", () => {
         .map((e) => e.source),
     );
     await page.goto("/l/rag/map");
-    await page.getByRole("button", { name: /^question answering\W+5/ }).click();
+    await page.getByRole("button", { name: /^question answering\W+Task\W+5/ }).click();
     await expect(page).toHaveURL(
       new RegExp(`concept=${concept?.id.replace("concept:", "") ?? ""}$`),
     );
@@ -180,11 +180,16 @@ test.describe("The analysis screens", () => {
 
   test("concept to paper by keyboard, in the list", async ({ page, guard }) => {
     await page.goto("/l/rag/map?view=list");
-    const concept = page.getByRole("button", { name: "GraphRAG", exact: true });
+    // A group has the same name: the concept is the one among the shared concepts.
+    const concept = page
+      .getByRole("region", { name: "Shared concepts" })
+      .getByRole("button", { name: "GraphRAG", exact: true });
     await concept.focus();
     await page.keyboard.press("Enter");
     const close = page.getByRole("button", { name: "Close inspector" });
     await expect(close).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Compare with…" })).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/paper=/);

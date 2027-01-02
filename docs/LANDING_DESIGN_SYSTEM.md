@@ -101,6 +101,28 @@ The Map uses this look since 2027-01-01 (`frontend/src/features/map/`): the same
 pen colours, dark menu and type, with five more pen colours for topics of up to eight groups and
 a dark version, which the landing page does not have. The rest of this section is not built.
 
+What the Map adds to the look (2027-01-02):
+
+- **Controls:** pills for Map or List, the concept types and the year, one search field (Find on
+  map), then one line of counts whose last figure leads to the names behind it. The guide ("How to
+  read this map") and the three lists of papers open under that line and are closed at first.
+- **What a thing is, before it is chosen:** a small "Group" over a hand's name; the type and the
+  number of papers on a tag.
+- **Lines:** grey for every link, orange for what is chosen, dotted for "often appears with", and
+  dark dashes for the second of two compared concepts, which also carry the letters A and B. Never
+  colour alone.
+- **Dashed tag:** a concept of one paper, there only while it is chosen.
+- **A sheet's title** goes towards the concepts, never over the controls or the sheet itself, and
+  cannot be clicked. The button of a sheet is the strip that the next sheet leaves in sight.
+- **Under 640px of desk** the tags come first, the hands follow one under another, and no threads
+  are drawn; the Inspector is a sheet from the bottom and holds everything the threads say. The
+  drawing is what a phone opens with.
+- **Guide and tour:** "How to read this map" opens with what the map is for and a button, "Take the
+  tour". The tour is a card at the foot of the window and an orange ring around one real thing at a
+  time; the card never covers what it points at. It waits for the reader, never starts by itself,
+  and the map stays usable behind it.
+- **Nothing is said by position:** the guide says so, and that size counts only the papers chosen.
+
 1. Move the tokens to `src/styles/tokens.css` and design the dark theme, which this page does not
    have. That is the first decision to make.
 2. **Atlas:** topics as the card index or drawn topic panels, in place of plain rows.

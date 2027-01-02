@@ -7,6 +7,7 @@ import {
   type PaperLink,
 } from "../../data/graphModel";
 import type { LandscapeModel } from "../../data/landscapeModel";
+import { count } from "../../lib/count";
 import type { Selection } from "../workspace/workspaceUrl";
 import { PaperList } from "./PaperList";
 import { PickButton } from "./PickButton";
@@ -19,20 +20,26 @@ export function ConceptPapers({
   selection,
   select,
   under,
+  counted = false,
 }: {
-  concept: Concept;
+  concept: Pick<Concept, "papers" | "related">;
   model: LandscapeModel;
   graph: GraphModel;
   selection: Selection | null;
   select: (selection: Selection) => void;
   /** Shown under a linked paper's title. */
   under?: (link: PaperLink) => ReactNode;
+  /** Gives each relation's number of papers. */
+  counted?: boolean;
 }) {
   return (
     <dl className="grid gap-2 text-sm">
       {byRelation(concept.papers).map(({ relation, links }) => (
         <div key={relation} className="grid gap-1">
-          <dt className="text-muted">{relationWords(relation, "concept")}</dt>
+          <dt className="text-muted">
+            {relationWords(relation, "concept")}
+            {counted && ` · ${count(links.length, "paper")}`}
+          </dt>
           <dd className="m-0">
             <PaperList
               ids={links.map((l) => l.paperId)}

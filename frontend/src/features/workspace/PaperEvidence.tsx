@@ -1,10 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { courseQuery, graphEvidenceQuery, paperQuery } from "../../api/queries";
 import type { PaperDetail } from "../../api/types";
 import { Failure } from "../../components/ui/Failure";
-import { byRelation, relationWords, type GraphModel } from "../../data/graphModel";
+import {
+  byRelation,
+  relationWords,
+  type ConceptLink,
+  type GraphModel,
+} from "../../data/graphModel";
 import { abstractSpan, conceptsReadFrom, linkEvidence } from "../../data/linkEvidence";
 import { Eyebrow } from "../../design/primitives";
 import { slicePoints } from "../../lib/points";
@@ -37,6 +42,9 @@ export function PaperEvidence({
   span,
   problems = NO_QUOTES,
   graph,
+  links: shownLinks,
+  note,
+  more,
   select,
 }: {
   slug: string;
@@ -46,11 +54,17 @@ export function PaperEvidence({
   /** Words of this paper listed under Open problems; marked when no sentence is asked for. */
   problems?: readonly string[];
   graph: GraphModel | undefined;
+  /** The links to list, when a filter leaves some out; every one by default. */
+  links?: readonly ConceptLink[];
+  /** What to say about the source's own formatting, if anything. */
+  note?: (text: string) => string | null;
+  /** More about the paper, after its links. */
+  more?: ReactNode;
   select: (selection: Selection) => void;
 }) {
   const detail = useQuery(paperQuery(arxivId));
   const course = useQuery({ ...courseQuery(slug), enabled: span !== null });
-  const concepts = graph?.conceptsByPaper.get(arxivId) ?? [];
+  const concepts = shownLinks ?? graph?.conceptsByPaper.get(arxivId) ?? [];
   const links = useQuery({
     ...graphEvidenceQuery(slug, version),
     enabled: span !== null || concepts.length > 0,
@@ -138,6 +152,7 @@ export function PaperEvidence({
             )
           )}
         </p>
+        {note?.(abstract) != null && <p className="text-[13px] text-muted">{note(abstract)}</p>}
       </section>
       {concepts.length > 0 && (
         <section aria-labelledby="paper-links" className="grid gap-2">
@@ -184,6 +199,7 @@ export function PaperEvidence({
           </dl>
         </section>
       )}
+      {more}
       {url !== null && (
         <p>
           <a

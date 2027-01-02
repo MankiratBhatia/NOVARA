@@ -21,6 +21,7 @@ import { ProblemsLens } from "../lenses/ProblemsLens";
 import { ThemesLens } from "../lenses/ThemesLens";
 import { TimelineLens } from "../lenses/TimelineLens";
 import { topicTitle } from "../map/hands";
+import { useMapView } from "../map/useMapView";
 import { Inspector } from "./Inspector";
 import { LENS_INFO, STAGE_NAMES } from "./lenses";
 import { LensRail } from "./LensRail";
@@ -28,10 +29,9 @@ import { ThemeKey } from "./ThemeKey";
 import { useWorkspaceView } from "./useWorkspaceView";
 import type { Lens } from "./workspaceUrl";
 
-/** The analysis lenses built so far; each reads only the landscape document. */
+/** The analysis lenses but the Map, which has view state of its own. */
 const DOCUMENT_LENSES: Partial<Record<Lens, ComponentType<LensProps>>> = {
   overview: OverviewLens,
-  map: MapLens,
   themes: ThemesLens,
   timeline: TimelineLens,
   papers: PapersLens,
@@ -76,6 +76,7 @@ export function WorkspaceLayout({
     [model],
   );
   const DocumentLens = DOCUMENT_LENSES[lens];
+  const mapView = useMapView({ on: lens === "map", slug, model, graph, view });
   // The Map has the landing page's look: a menu on top in place of the rail, and its own key.
   const onMap = lens === "map";
 
@@ -212,8 +213,20 @@ export function WorkspaceLayout({
               selection={view.selection}
               select={view.select}
             />
-          ) : DocumentLens !== undefined ? (
-            model !== undefined && graph !== undefined ? (
+          ) : DocumentLens !== undefined || onMap ? (
+            model !== undefined && graph !== undefined && mapView !== null ? (
+              <MapLens
+                key={slug}
+                slug={slug}
+                version={version}
+                view={mapView}
+                model={model}
+                graph={graph}
+                params={view.params}
+                selection={view.selection}
+                setParams={view.setParams}
+              />
+            ) : model !== undefined && graph !== undefined && DocumentLens !== undefined ? (
               <DocumentLens
                 // Another topic starts with its own filters.
                 key={slug}
@@ -250,6 +263,8 @@ export function WorkspaceLayout({
             model={model}
             graph={graph}
             markProblems={lens === "problems"}
+            onMap={onMap}
+            mapView={mapView}
             variant={wide ? "pane" : "sheet"}
           />
         )}

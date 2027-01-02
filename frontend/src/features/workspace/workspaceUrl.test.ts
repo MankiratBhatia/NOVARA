@@ -26,6 +26,8 @@ const FULL: WorkspaceParams = {
   level: null,
   step: null,
   view: null,
+  hide: [],
+  compare: null,
 };
 
 describe("lens", () => {
@@ -79,6 +81,49 @@ describe("parseParams", () => {
     for (const bad of ["view=List", "view=", "view=<b>"]) {
       expect(parseParams(bad)).toEqual(EMPTY_PARAMS);
     }
+  });
+
+  it("reads the Map's hidden kinds from a fixed list, in one order", () => {
+    expect(parseParams("hide=dataset.method").hide).toEqual(["method", "dataset"]);
+    expect(buildSearch(parseParams("hide=dataset.method.dataset&view=list"))).toBe(
+      "?view=list&hide=method.dataset",
+    );
+    // Every kind off is a state of its own; what is not a kind is dropped.
+    expect(parseParams("hide=method.technique.task.dataset").hide).toHaveLength(4);
+    for (const bad of ["hide=", "hide=Dataset", "hide=<b>", "hide=method,task", "hide=all"]) {
+      expect(parseParams(bad)).toEqual(EMPTY_PARAMS);
+    }
+  });
+
+  it("reads a comparison of two different concepts and drops anything else", () => {
+    expect(parseParams("concept=12&compare=12.40").compare).toEqual([12, 40]);
+    expect(buildSearch({ ...EMPTY_PARAMS, concept: 12, compare: [12, 40] })).toBe(
+      "?concept=12&compare=12.40",
+    );
+    for (const bad of [
+      "12",
+      "12.12",
+      "12.",
+      ".40",
+      "12.40.3",
+      "0.4",
+      "-1.4",
+      "1,4",
+      "a.b",
+      "1e3.4",
+    ])
+      expect(parseParams(`compare=${bad}`)).toEqual(EMPTY_PARAMS);
+  });
+
+  it("carries a comparison in the Map's address only, and not without a selection", () => {
+    const params = { ...EMPTY_PARAMS, concept: 12, compare: [12, 40] as const, year: 2025 };
+    for (const lens of LENSES) {
+      expect(workspaceHref("rag", lens, params).includes("compare")).toBe(lens === "map");
+    }
+    expect(withSelection(params, null)).toEqual({ ...EMPTY_PARAMS, year: 2025 });
+    expect(withSelection(params, { kind: "paper", arxivId: "2507.05714" }).compare).toEqual([
+      12, 40,
+    ]);
   });
 
   it("returns empty params for an empty query", () => {

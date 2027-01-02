@@ -3,6 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import type { GraphEvidence, Landscape, PaperDetail } from "../../api/types";
+import { buildGraphModel, KIND_NAMES, type ConceptKind } from "../../data/graphModel";
+import { buildLandscapeModel } from "../../data/landscapeModel";
+import { mapModel } from "../../data/mapModel";
 import { timelineRows } from "../../data/timeline";
 import { landscapeRecording, paperRecording, recorded } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
@@ -11,6 +14,8 @@ import { replay, server } from "../../test/server";
 const SLUGS = recorded.topics.body.map((t) => t.slug);
 const docOf = (slug: string) => landscapeRecording("landscape", slug).body as Landscape;
 const rag = docOf("rag");
+const model = buildLandscapeModel(rag);
+const graph = buildGraphModel(rag.graph, model);
 const byRank = [...rag.papers].sort((a, b) => a.rank - b.rank);
 const lens = async (name: string) => await screen.findByRole("region", { name });
 
@@ -152,12 +157,24 @@ describe("Map", () => {
   it.each(SLUGS)("%s: the list holds every concept, paper and link", async (slug) => {
     const doc = docOf(slug);
     renderRoute(`/l/${slug}/map?view=list`);
-    const concepts = await screen.findByRole("region", { name: "Concepts and their papers" });
+    const shared = await screen.findByRole("region", { name: "Shared concepts" });
+    const single = screen.getByRole("region", { name: "Single-paper concepts" });
     const stored = doc.graph.nodes.filter((n) => n.type === "concept");
-    expect(within(concepts).getAllByRole("heading", { level: 4 })).toHaveLength(stored.length);
     for (const n of stored) {
-      expect(within(concepts).getAllByRole("button", { name: n.label })[0]).toBeVisible();
+      const papers = new Set(
+        doc.graph.edges
+          .filter((e) => e.target === n.id && e.source.startsWith("paper:"))
+          .map((e) => e.source),
+      );
+      const part = papers.size > 1 ? shared : single;
+      const heading = within(part)
+        .getAllByRole("heading", { level: 4 })
+        .find((h) => within(h).getByRole("button").textContent === n.label);
+      expect(heading, n.label).toHaveTextContent(
+        papers.size === 1 ? "· 1 paper" : `· ${String(papers.size)} papers`,
+      );
     }
+    expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(stored.length);
     const canvas = await lens("Map");
     for (const p of doc.papers) {
       expect(within(canvas).getAllByRole("button", { name: p.title }).length).toBeGreaterThan(0);
@@ -175,8 +192,8 @@ describe("Map", () => {
       const heading = within(canvas).getByTitle(theme.title);
       const hand = heading.closest("section");
       if (hand === null) throw new Error("no hand");
-      const sheets = [...hand.querySelectorAll(".sheet")].map(
-        (e) => e.querySelector(".sr-only")?.textContent,
+      const sheets = [...hand.querySelectorAll(".sheet")].map((e) =>
+        e.querySelector(".sr-only")?.textContent.replace(/, \d+ single-paper concepts?$/, ""),
       );
       const papers = doc.papers.filter((p) => p.theme_id === theme.id);
       expect(sheets.sort()).toEqual(papers.map((p) => `${p.title}, ${String(p.year)}`).sort());
@@ -188,6 +205,7 @@ describe("Map", () => {
       .filter((n) => n.type === "concept")
       .map((n) => ({
         label: n.label,
+        kind: KIND_NAMES[n.kind as ConceptKind].one,
         papers: new Set(
           doc.graph.edges
             .filter((e) => e.target === n.id && e.source.startsWith("paper:"))
@@ -200,7 +218,7 @@ describe("Map", () => {
         .getAllByRole("button")
         .map((b) => b.textContent)
         .sort(),
-    ).toEqual(shared.map((c) => `${c.label}, ${String(c.papers.size)} papers`).sort());
+    ).toEqual(shared.map((c) => `${c.label}, ${c.kind}, ${String(c.papers.size)} papers`).sort());
     const flagged = new Set(
       linked.filter((c) => c.papers.size === 1).flatMap((c) => [...c.papers]),
     );
@@ -211,7 +229,9 @@ describe("Map", () => {
     const user = userEvent.setup();
     const { router } = renderRoute("/l/rag/map");
     const canvas = await deskOf();
-    await user.click(within(canvas).getByRole("button", { name: /^question answering\W+5/ }));
+    await user.click(
+      within(canvas).getByRole("button", { name: /^question answering\W*Task\W*5\W*papers/ }),
+    );
     expect(router.state.location.search).toMatch(/^\?concept=\d+$/);
     const concept = rag.graph.nodes.find((n) => n.label === "question answering");
     const ids = rag.graph.edges
@@ -263,13 +283,24 @@ describe("Map", () => {
   it("hides a kind of concept, and keeps one year", async () => {
     const user = userEvent.setup();
     const { router } = renderRoute("/l/rag/map?view=list&year=2024");
-    expect(await screen.findByText(/^8 papers from 2024 and \d+ concepts$/)).toBeVisible();
+    expect(await screen.findByText(/^8 papers from 2024 · \d+ shared concepts?$/)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Year 2024, clear filter" }));
     expect(router.state.location.search).toBe("?view=list");
-    expect(await screen.findByText("40 papers and 31 concepts")).toBeVisible();
+    expect(await screen.findByText("40 papers · 10 shared concepts")).toBeVisible();
+    expect(screen.getByRole("button", { name: "21 single-paper concepts" })).toBeVisible();
     const kinds = screen.getByRole("group", { name: "Concepts shown" });
     await user.click(within(kinds).getByRole("button", { name: "Methods" }));
-    expect(screen.getByText("40 papers and 10 concepts")).toBeVisible();
+    const left = mapModel(graph, model, { hiddenKinds: new Set(["method"]), year: null });
+    expect(
+      screen.getByText(`40 papers · ${String(left.shared.length)} shared concepts`),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", {
+        name: `${String(left.single.length)} single-paper concepts`,
+      }),
+    ).toBeVisible();
+    // The choice is in the address, so it survives a reload and the switch to the drawing.
+    expect(router.state.location.search).toBe("?view=list&hide=method");
   });
 });
 
@@ -589,7 +620,7 @@ describe("the Inspector's concept and theme", () => {
     renderRoute("/l/rag/map?view=list&concept=54");
     const inspector = await screen.findByRole("complementary", { name: "Inspector" });
     const alert = await within(inspector).findByRole("alert");
-    expect(within(inspector).getByText("Addressed by")).toBeVisible();
+    expect(within(inspector).getByText(/^Addressed by · \d papers$/)).toBeVisible();
     await user.click(within(alert).getByRole("button", { name: /again|retry/i }));
     await waitFor(() => {
       expect(inspector.querySelectorAll("blockquote").length).toBeGreaterThan(0);
