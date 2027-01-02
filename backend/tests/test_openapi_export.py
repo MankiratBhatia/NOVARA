@@ -31,6 +31,7 @@ def test_every_api_path_is_in_the_schema() -> None:
         "/api/landscapes/{slug}",
         "/api/landscapes/{slug}/graph",
         "/api/landscapes/{slug}/graph/evidence",
+        "/api/landscapes/{slug}/history",
         "/api/landscapes/{slug}/papers",
         "/api/jobs/{job_id}",
         "/api/papers/{arxiv_id}",

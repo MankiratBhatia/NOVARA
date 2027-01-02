@@ -68,7 +68,7 @@ def _fields(
     return out
 
 
-def _sentence(span: EvidenceSpan, paper: Paper) -> LinkSentenceDTO | None:
+def sentence_around(span: EvidenceSpan, paper: Paper) -> LinkSentenceDTO | None:
     """The whole sentence(s) of the stored text around `span`; None if it is not in it."""
     if span.source is EvidenceSource.TITLE:
         text, parts = paper.title, [(0, len(paper.title))]
@@ -141,7 +141,7 @@ def link_evidence(session: Session, graph: GraphDTO, aliases_path: Path) -> Grap
             row = insights[insight_id]
             names = {field for field, _ in fields}
             for span in sorted(row.spans, key=lambda s: (s.source.value, s.char_start, s.id)):
-                shown = _sentence(span, papers[row.paper_id]) if span.field in names else None
+                shown = sentence_around(span, papers[row.paper_id]) if span.field in names else None
                 if shown is not None:
                     key = (shown.source, shown.char_start, shown.char_end)
                     sentences.setdefault(key, shown)
