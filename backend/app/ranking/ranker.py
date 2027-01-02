@@ -37,6 +37,9 @@ from app.ranking.scoring import (
 )
 from app.storage.models import PaperRole
 
+# Stored as the paper's `foundation` reason in its score breakdown.
+PINNED_REASON = "ruled in by hand (data/topic_papers.yaml)"
+
 _SURVEY_TITLE = re.compile(r"\b(survey|review|overview|systematic)\b", re.IGNORECASE)
 
 
@@ -152,6 +155,7 @@ class Ranker:
         now: datetime | None = None,
         k: int | None = None,
         diversify: bool = True,
+        pinned: Sequence[str] = (),
     ) -> RankResult:
         """Rank `candidates` for a topic.
 
@@ -159,7 +163,9 @@ class Ranker:
         syntax) and `query_vectors` their query-mode embeddings, one row per variant. The
         semantic score is the best cosine over the variants. `k` defaults to the config's
         `top_k`; pass `k=len(candidates)` for a full ordering. `diversify=False` skips MMR
-        (a plain sort by fused score), which the evaluation uses as a baseline.
+        (a plain sort by fused score), which the evaluation uses as a baseline. `pinned`
+        papers (ruled in by a person) take the first places in the order given; ids that are
+        not candidates are ignored.
         """
         cfg = self._config
         n = len(candidates)
@@ -211,8 +217,11 @@ class Ranker:
             threshold=threshold,
             config=cfg,
         )[:want]
-        reserved = [f.index for f in foundations]
         reasons = {f.index: f.reason for f in foundations}
+        places = {c.id: i for i, c in enumerate(candidates)}
+        by_hand = [places[p] for p in pinned if p in places]
+        reserved = list(dict.fromkeys([*by_hand, *(f.index for f in foundations)]))[:want]
+        reasons.update(dict.fromkeys(by_hand, PINNED_REASON))
 
         if diversify:
             mmr_vectors = centre_vectors(vectors) if cfg.mmr_center else vectors

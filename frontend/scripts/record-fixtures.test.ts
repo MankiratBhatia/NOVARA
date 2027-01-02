@@ -6,6 +6,7 @@ import {
   journeyPaperIds,
   journeyRecordings,
   landscapeRecordings,
+  citedPaperIds,
   coursePaperIds,
   paperIds,
   ON_REQUEST,
@@ -13,7 +14,7 @@ import {
 } from "./record-fixtures.ts";
 
 const READ_ONLY =
-  /^\/api\/(health|topics|landscapes\/[^/?]+(\/(graph(\/evidence)?|course))?|papers\/[^/?]+|journeys(\/[^/?]+(\/lessons\/[^/?]+)?)?)(\?|$)/;
+  /^\/api\/(health|topics|landscapes\/[^/?]+(\/(graph(\/evidence)?|history|course))?|papers\/[^/?]+|journeys(\/[^/?]+(\/lessons\/[^/?]+)?)?)(\?|$)/;
 
 describe("fixture recorder safety", () => {
   it("records from loopback addresses only", () => {
@@ -50,6 +51,7 @@ describe("landscape reading set", () => {
       "landscape-text-to-motion": "/api/landscapes/text-to-motion",
       "graph-text-to-motion": "/api/landscapes/text-to-motion/graph",
       "evidence-text-to-motion": "/api/landscapes/text-to-motion/graph/evidence",
+      "history-text-to-motion": "/api/landscapes/text-to-motion/history",
       "course-text-to-motion": "/api/landscapes/text-to-motion/course",
     });
   });
@@ -65,6 +67,12 @@ describe("landscape reading set", () => {
     };
     expect(paperIds(doc)).toEqual(["2005.11401", "1706.03762"]);
     expect(paperIds({})).toEqual([]);
+  });
+
+  it("takes the cited works that have a stored paper", () => {
+    const works = [{ arxiv_id: "2005.11401" }, { arxiv_id: null }, {}];
+    expect(citedPaperIds({ cited_works: works })).toEqual(["2005.11401"]);
+    expect(citedPaperIds({})).toEqual([]);
   });
 
   it("collects every paper a course quotes, each once", () => {

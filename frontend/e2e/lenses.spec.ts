@@ -4,6 +4,7 @@ import type { components } from "../src/api/schema.gen.ts";
 import { a11yViolations, expect, recordedBody, test } from "./fixtures.ts";
 
 type Landscape = components["schemas"]["LandscapeDTO"];
+type History = components["schemas"]["HistoryDTO"];
 type Topic = components["schemas"]["TopicSummary"];
 
 /** The analysis screens on recorded responses, in the built app under its CSP. */
@@ -20,11 +21,14 @@ const LENSES = [
   ["overview", (p: Page) => p.getByRole("region", { name: "Summary" })],
   ["papers", (p: Page) => p.getByRole("table")],
   ["themes", (p: Page) => p.getByRole("heading", { level: 4, name: "Papers" }).first()],
-  ["timeline", (p: Page) => p.getByRole("figure", { name: "Papers by year" })],
+  ["timeline", (p: Page) => p.getByText(/^What it says/).first()],
   ["problems", (p: Page) => p.locator("blockquote").first()],
   ["coverage", (p: Page) => p.getByRole("region", { name: "What this map leaves out" })],
-  ["map?view=list", (p: Page) => p.getByRole("region", { name: "Concepts and their papers" })],
-  ["map?view=drawing", (p: Page) => p.getByRole("img", { name: /^Drawing of/ })],
+  ["map?view=list", (p: Page) => p.getByRole("region", { name: "Shared concepts" })],
+  [
+    "map?view=drawing",
+    (p: Page) => p.getByRole("group", { name: "Concepts that several papers share" }),
+  ],
 ] as const;
 
 test.describe("The analysis screens", () => {
@@ -37,7 +41,6 @@ test.describe("The analysis screens", () => {
       for (const [path, content] of LENSES) {
         await page.goto(`/l/${slug}/${path}`);
         await expect(content(page)).toBeVisible();
-        await expect(page.getByText("Drawing the map…")).toBeHidden();
         expect(await sidewaysOverflow(page), path).toBeLessThanOrEqual(0);
         for (const colorScheme of ["light", "dark"] as const) {
           await page.emulateMedia({ colorScheme });
@@ -48,44 +51,133 @@ test.describe("The analysis screens", () => {
     });
   }
 
-  test("a paper on the drawing opens when it is clicked", async ({ page, guard }) => {
-    await page.goto("/l/rag/map?view=drawing");
-    const drawing = page.getByRole("img", { name: /^Drawing of 40 papers and 31 concepts/ });
-    await expect(page.getByText("Drawing the map…")).toBeHidden();
-    await drawing.scrollIntoViewIfNeeded();
-    // Finds a dot by its colour: the middle of a run of pixels in theme 1's colour.
-    const find = () =>
-      drawing.evaluate((box) => {
-        const colour = getComputedStyle(box).getPropertyValue("--t1").trim();
-        const rgb = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
-        for (const canvas of Array.from(box.querySelectorAll("canvas"))) {
-          const { width, height } = canvas;
-          const data = canvas.getContext("2d")?.getImageData(0, 0, width, height).data;
-          if (data === undefined) continue;
-          const is = (x: number, y: number) =>
-            rgb.every((v, i) => Math.abs((data[(y * width + x) * 4 + i] ?? 0) - v) < 3) &&
-            data[(y * width + x) * 4 + 3] === 255;
-          for (let y = 3; y < height - 3; y++) {
-            for (let x = 3; x < width - 3; x++) {
-              if (is(x, y) && is(x + 2, y) && is(x, y + 2) && is(x + 2, y + 2)) {
-                const scale = canvas.getBoundingClientRect().width / width;
-                return { x: (x + 1) * scale, y: (y + 1) * scale };
-              }
-            }
-          }
-        }
-        return null;
+  test("a concept pulls out its papers, and one of them opens", async ({ page, guard }, info) => {
+    const { graph, papers } = doc("rag");
+    const concept = graph.nodes.find((n) => n.label === "question answering");
+    const ids = new Set(
+      graph.edges
+        .filter((e) => e.target === concept?.id && e.source.startsWith("paper:"))
+        .map((e) => e.source),
+    );
+    await page.goto("/l/rag/map");
+    await page.getByRole("button", { name: /^question answering\W+Task\W+5/ }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`concept=${concept?.id.replace("concept:", "") ?? ""}$`),
+    );
+    await expect(page.locator(".sheet[data-pulled]")).toHaveCount(ids.size);
+    // What slides under a pointer that has not moved does not take over.
+    await expect(page.locator(".desk-tag[aria-pressed=true]")).toHaveAttribute("data-lit", "true");
+    const threads = page.locator(".desk-tight");
+    if (info.project.name === "phone") {
+      await expect(threads.first()).toBeHidden();
+      await page.getByRole("button", { name: "Close inspector" }).click();
+    } else await expect(threads).toHaveCount(ids.size);
+
+    const id = [...ids][0]?.replace("paper:", "") ?? "";
+    await page.locator(`[data-spot="paper:${id}"]`).click({ position: { x: 8, y: 50 } });
+    await expect(page).toHaveURL(new RegExp(`paper=${id}$`));
+    const title = papers.find((p) => p.paper_id === id)?.title;
+    await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+    expect(guard.errors).toEqual([]);
+  });
+
+  test("the timeline leads from a year to a paper's own words", async ({ page, guard }, info) => {
+    const history = recordedBody<History>("GET /api/landscapes/rag/history");
+    const first = doc("rag")
+      .papers.filter((p) => p.year === 2024)
+      .sort((a, b) => (a.published_at ?? "").localeCompare(b.published_at ?? ""))[0];
+    const claim = history.claims.find((c) => c.paper_id === first?.paper_id)?.new;
+    await page.goto("/l/rag/timeline");
+    const year = page.getByRole("region", { name: "2024" });
+    await expect(year.getByText(claim?.text ?? "?")).toBeVisible();
+    const line = page.locator(".line-grid");
+    if (info.project.name === "phone") await expect(line).toBeHidden();
+    else {
+      // Every sheet of the line has one size, and none lies over another.
+      const sheets = await line.locator(".line-sheet").evaluateAll((all) =>
+        all.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height };
+        }),
+      );
+      expect(sheets).toHaveLength(doc("rag").papers.length + history.cited_works.length);
+      const widths = sheets.map((s) => s.w);
+      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+      for (const [i, a] of sheets.entries())
+        for (const b of sheets.slice(i + 1))
+          expect(
+            a.x + a.w <= b.x + 0.5 ||
+              b.x + b.w <= a.x + 0.5 ||
+              a.y + a.h <= b.y + 0.5 ||
+              b.y + b.h <= a.y + 0.5,
+          ).toBe(true);
+      await page.getByRole("button", { name: "Go to 2024" }).click();
+      await expect(page.getByRole("heading", { name: "2024", exact: true })).toBeInViewport();
+      await expect(page.getByRole("heading", { name: "2024", exact: true })).toBeFocused();
+    }
+    await year.locator("summary").first().click();
+    await year
+      .getByRole("button", { name: /^Read it in its abstract/ })
+      .last()
+      .click();
+    await expect(page.locator("mark")).toHaveText(claim?.sentences[0]?.text ?? "?");
+    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+    expect(guard.errors).toEqual([]);
+  });
+
+  test("the timeline walks through the years and shows who cites whom", async ({
+    page,
+    guard,
+  }, info) => {
+    await page.goto("/l/hyperspectral-image-fusion/timeline");
+    await page.getByRole("button", { name: "Who cites whom" }).click();
+    const threads = page.locator(".line-threads");
+    if (info.project.name === "phone") await expect(threads).toBeHidden();
+    else {
+      // A thread starts and ends at the top of the sheets it joins.
+      const history = recordedBody<History>(
+        "GET /api/landscapes/hyperspectral-image-fusion/history",
+      );
+      await expect(threads.locator("path")).toHaveCount(history.map_citations.length);
+      const off = await page.evaluate(() => {
+        const svg = document.querySelector(".line-threads")!.getBoundingClientRect();
+        const tops = Array.from(document.querySelectorAll('[data-spot^="line:"]')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2 - svg.left, y: r.top - svg.top };
+        });
+        return Array.from(document.querySelectorAll<SVGPathElement>(".line-threads path"))
+          .flatMap((p) => [p.getPointAtLength(0), p.getPointAtLength(p.getTotalLength())])
+          .filter((e) => !tops.some((t) => Math.hypot(t.x - e.x, t.y - e.y) < 2)).length;
       });
-    await expect.poll(find).not.toBeNull();
-    const at = await find();
-    if (at === null) throw new Error("no paper was drawn");
-    await drawing.click({ position: at });
-    await expect(page).toHaveURL(/paper=/);
-    const id = new URL(page.url()).searchParams.get("paper");
-    const paper = doc("rag").papers.find((p) => p.paper_id === id);
-    const theme = doc("rag").themes.find((t) => t.rank === 1);
-    expect(paper?.theme_id).toBe(theme?.id);
-    await expect(page.getByRole("heading", { level: 2, name: paper?.title })).toBeVisible();
+      expect(off).toBe(0);
+    }
+    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+
+    await page.getByRole("button", { name: "Where to start reading" }).click();
+    expect(await a11yViolations(page)).toEqual([]);
+    await page.getByRole("button", { name: "Walk through them" }).click();
+    const card = page.getByRole("region", { name: "Walk through the years" });
+    const stops = Number(/of (\d+)/.exec((await card.textContent()) ?? "")?.[1]);
+    for (let i = 1; i <= stops; i++) {
+      await expect(card.getByText(`Stop ${String(i)} of ${String(stops)}`)).toBeVisible();
+      // What the stop is about is in view, clear of the card.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const ring = document.querySelector("[data-tour]")?.getBoundingClientRect();
+            const at = document.querySelector(".desk-tour")?.getBoundingClientRect();
+            if (ring === undefined || at === undefined) return "missing";
+            const beside = ring.left >= at.right || ring.right <= at.left;
+            return ring.top >= 0 && (beside ? ring.bottom <= innerHeight : ring.top < at.top);
+          }),
+        )
+        .toBe(true);
+      if (i < stops) await card.getByRole("button", { name: "Next" }).click();
+    }
+    expect(await a11yViolations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    await expect(page.getByRole("button", { name: "Where to start reading" })).toBeFocused();
     expect(guard.errors).toEqual([]);
   });
 
@@ -133,29 +225,33 @@ test.describe("The analysis screens", () => {
     expect(guard.errors).toEqual([]);
   });
 
-  test("the drawing is the same on every visit, and zooms by its buttons", async ({
+  test("the map is the same on every visit, and no paper hides another", async ({
     page,
     guard,
   }) => {
-    const drawing = page.getByRole("img", { name: /^Drawing of/ });
-    // The canvases' own pixels, so the buttons lying over the drawing are not part of it.
-    const pixels = () =>
-      drawing.evaluate((box) =>
-        Array.from(box.querySelectorAll("canvas"), (c) => c.toDataURL()).join("\n"),
-      );
-    const picture = async () => {
-      await page.goto("/l/transformers/map?view=drawing");
-      await expect(page.getByText("Drawing the map…")).toBeHidden();
+    const places = async (slug: string) => {
+      await page.goto(`/l/${slug}/map`);
+      await expect(page.locator(".sheet").first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(300);
-      return await pixels();
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+      return await page
+        .locator(".sheets")
+        .evaluateAll((hands) =>
+          hands.map((hand) =>
+            Array.from(hand.querySelectorAll<HTMLElement>(".sheet"), (s) => s.offsetLeft),
+          ),
+        );
     };
-    const first = await picture();
-    expect((await picture()) === first).toBe(true);
-    await page.getByRole("button", { name: "Zoom in" }).click();
-    await expect.poll(async () => (await pixels()) === first).toBe(false);
-    await page.getByRole("button", { name: "Show the whole map" }).click();
-    await expect.poll(async () => (await pixels()) === first).toBe(true);
+    for (const slug of SLUGS) {
+      const hands = await places(slug);
+      expect(hands.flat()).toHaveLength(doc(slug).papers.length);
+      for (const lefts of hands) {
+        lefts.slice(1).forEach((left, i) => {
+          expect(left - (lefts[i] ?? 0), slug).toBeGreaterThanOrEqual(11);
+        });
+      }
+    }
+    expect(await places("rag")).toEqual(await places("rag"));
     expect(guard.errors).toEqual([]);
   });
 
@@ -185,11 +281,16 @@ test.describe("The analysis screens", () => {
 
   test("concept to paper by keyboard, in the list", async ({ page, guard }) => {
     await page.goto("/l/rag/map?view=list");
-    const concept = page.getByRole("button", { name: "GraphRAG", exact: true });
+    // A group has the same name: the concept is the one among the shared concepts.
+    const concept = page
+      .getByRole("region", { name: "Shared concepts" })
+      .getByRole("button", { name: "GraphRAG", exact: true });
     await concept.focus();
     await page.keyboard.press("Enter");
     const close = page.getByRole("button", { name: "Close inspector" });
     await expect(close).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Compare with…" })).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/paper=/);

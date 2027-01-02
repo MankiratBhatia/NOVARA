@@ -35,6 +35,9 @@ function openedInspector(state: unknown): InspectorState | null {
  * that opened it, but only when nothing else changed since: if a filter or the version changed
  * while it was open, closing clears the selection in place so those changes are kept. A link
  * that arrived already open also clears in place.
+ *
+ * `select` can change filters in the same step (the Map's "show it" actions). The entry still
+ * remembers the filters from before, so closing keeps the new ones.
  */
 export function useWorkspaceView(slug: string) {
   const { lens: segment } = useParams();
@@ -42,7 +45,13 @@ export function useWorkspaceView(slug: string) {
   const navigate = useNavigate();
 
   const lens: Lens | null = parseLens(segment);
-  const params = useMemo(() => parseParams(location.search), [location.search]);
+  const params = useMemo(() => {
+    const found = parseParams(location.search);
+    if (found.compare === null) return found;
+    if (lens !== "map") return { ...found, compare: null };
+    // A comparison is shown on its first concept when the address selects nothing.
+    return selectionOf(found) === null ? { ...found, concept: found.compare[0] } : found;
+  }, [location.search, lens]);
   const selection = selectionOf(params);
   const opened = openedInspector(location.state);
 
@@ -52,7 +61,7 @@ export function useWorkspaceView(slug: string) {
     [slug, lens, params],
   );
 
-  /** Change filters (version, year) without adding a history entry. */
+  /** Change filters (version, year, the Map's view and kinds) without adding a history entry. */
   const setParams = useCallback(
     (patch: Partial<WorkspaceParams>) => {
       void navigate(href(patch), { replace: true, state: location.state as unknown });
@@ -62,8 +71,8 @@ export function useWorkspaceView(slug: string) {
 
   /** Show `next` in the Inspector. The first selection pushes an entry; later ones replace it. */
   const select = useCallback(
-    (next: Selection) => {
-      const nextParams = withSelection(params, next);
+    (next: Selection, patch: Partial<WorkspaceParams> = {}) => {
+      const nextParams = withSelection({ ...params, ...patch }, next);
       const url = workspaceHref(slug, lens ?? DEFAULT_LENS, nextParams);
       if (selection === null) {
         const state: InspectorState = {

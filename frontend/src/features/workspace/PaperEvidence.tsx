@@ -1,10 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { courseQuery, graphEvidenceQuery, paperQuery } from "../../api/queries";
-import type { PaperDetail } from "../../api/types";
+import type { LinkEvidence, PaperDetail } from "../../api/types";
 import { Failure } from "../../components/ui/Failure";
-import { byRelation, relationWords, type GraphModel } from "../../data/graphModel";
+import {
+  byRelation,
+  relationWords,
+  type ConceptLink,
+  type GraphModel,
+} from "../../data/graphModel";
 import { abstractSpan, conceptsReadFrom, linkEvidence } from "../../data/linkEvidence";
 import { Eyebrow } from "../../design/primitives";
 import { slicePoints } from "../../lib/points";
@@ -14,6 +19,7 @@ import { arxivUrl, type Selection, type Span } from "./workspaceUrl";
 
 const AUTHORS_SHOWN = 3;
 const NO_QUOTES: readonly string[] = [];
+const NO_SENTENCES: LinkEvidence["sentences"] = [];
 const MARK =
   "rounded-[2px] bg-nova-soft px-0.5 text-ink underline decoration-nova decoration-2 underline-offset-2";
 
@@ -37,6 +43,11 @@ export function PaperEvidence({
   span,
   problems = NO_QUOTES,
   graph,
+  links: shownLinks,
+  note,
+  quotes = NO_SENTENCES,
+  lead,
+  more,
   select,
 }: {
   slug: string;
@@ -46,11 +57,21 @@ export function PaperEvidence({
   /** Words of this paper listed under Open problems; marked when no sentence is asked for. */
   problems?: readonly string[];
   graph: GraphModel | undefined;
+  /** The links to list, when a filter leaves some out; every one by default. */
+  links?: readonly ConceptLink[];
+  /** What to say about the source's own formatting, if anything. */
+  note?: (text: string) => string | null;
+  /** Other sentences of it that the screen shows, so the address may name one; null: loading. */
+  quotes?: LinkEvidence["sentences"] | null;
+  /** About the paper, before its abstract. */
+  lead?: ReactNode;
+  /** More about the paper, after its links. */
+  more?: ReactNode;
   select: (selection: Selection) => void;
 }) {
   const detail = useQuery(paperQuery(arxivId));
   const course = useQuery({ ...courseQuery(slug), enabled: span !== null });
-  const concepts = graph?.conceptsByPaper.get(arxivId) ?? [];
+  const concepts = shownLinks ?? graph?.conceptsByPaper.get(arxivId) ?? [];
   const links = useQuery({
     ...graphEvidenceQuery(slug, version),
     enabled: span !== null || concepts.length > 0,
@@ -68,10 +89,19 @@ export function PaperEvidence({
       : conceptsReadFrom(links.data, arxivId, span, abstract).flatMap(
           (id) => graph?.conceptById.get(id)?.label ?? [],
         );
-  const confirmed = quoted || readFrom.length > 0;
+  const shownQuote =
+    span !== null &&
+    quotes?.some(
+      (s) =>
+        s.source === "abstract" &&
+        s.char_start === span.start &&
+        s.char_end === span.end &&
+        slicePoints(abstract, span.start, span.end) === s.text,
+    ) === true;
+  const confirmed = quoted || shownQuote || readFrom.length > 0;
   const parts = markQuotes(abstract, span === null ? problems : NO_QUOTES);
   const firstMark = parts.findIndex((p) => p.marked);
-  const checked = !course.isPending && !links.isPending && graph !== undefined;
+  const checked = quotes !== null && !course.isPending && !links.isPending && graph !== undefined;
   const checkFailed = course.data === undefined || links.data === undefined;
 
   useEffect(() => {
@@ -95,6 +125,7 @@ export function PaperEvidence({
       <p className="text-muted">
         {data.paper.year ?? "Year not stated"} · {authors(data.paper.authors)}
       </p>
+      {lead}
       <section aria-labelledby="paper-evidence" className="grid gap-2">
         <Eyebrow id="paper-evidence">Evidence: the abstract</Eyebrow>
         {span !== null && checked && !confirmed && (
@@ -111,6 +142,9 @@ export function PaperEvidence({
         )}
         {quoted && (
           <p className="text-muted">The highlighted sentence is the one the course quotes.</p>
+        )}
+        {shownQuote && (
+          <p className="text-muted">The highlighted sentence is the one shown above.</p>
         )}
         {readFrom.length > 0 && (
           <p className="[overflow-wrap:anywhere] text-muted">
@@ -138,6 +172,7 @@ export function PaperEvidence({
             )
           )}
         </p>
+        {note?.(abstract) != null && <p className="text-[13px] text-muted">{note(abstract)}</p>}
       </section>
       {concepts.length > 0 && (
         <section aria-labelledby="paper-links" className="grid gap-2">
@@ -184,6 +219,7 @@ export function PaperEvidence({
           </dl>
         </section>
       )}
+      {more}
       {url !== null && (
         <p>
           <a

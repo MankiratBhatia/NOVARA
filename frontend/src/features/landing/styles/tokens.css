@@ -1,0 +1,97 @@
+/*
+ * The landing page's design tokens ("Modern Academic Editorial"), scoped to .landing: nothing
+ * here reaches the app. docs/LANDING_DESIGN_SYSTEM.md explains them; tokens.test.ts checks the
+ * contrast of every text pair.
+ */
+/*
+ * Stand-ins shown until the real typefaces arrive: fonts of the reader's own system, scaled to
+ * the same width (measured on the page's own text), so that no line moves when they are replaced.
+ */
+@font-face {
+  font-family: "Landing Serif Georgia";
+  src: local("Georgia");
+  size-adjust: 97%;
+}
+@font-face {
+  font-family: "Landing Serif Times";
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "Landing Serif DejaVu";
+  src: local("DejaVu Serif");
+  size-adjust: 83%;
+}
+@font-face {
+  font-family: "Landing Sans Arial";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: "Landing Sans DejaVu";
+  src: local("DejaVu Sans");
+  size-adjust: 90%;
+}
+
+.landing {
+  /* Surfaces */
+  --desk: #f5f4f1;
+  --sheet: #ffffff;
+  --sunk: #faf9f7;
+  --line: #e6e4df;
+  --line-strong: #cfcbc2;
+  --night: #1c1b1a;
+  --night-2: #2b2927;
+
+  /* Text */
+  --ink: #1c1b1a;
+  --soft: #65635f;
+  --on-night: #f5f4f1;
+  --on-night-soft: #b9b5ac;
+
+  /* Accents: the plain one for shapes and large type, -text for small type, -wash for fills */
+  --orange: #d9682b;
+  --orange-text: #a8480f;
+  --orange-wash: #fbe7da;
+  --orange-night: #f2a172;
+  --violet: #6b58d3;
+  --violet-text: #5643bd;
+  --violet-wash: #eeebfb;
+  --sage: #527567;
+  --sage-text: #42604f;
+  --sage-wash: #e5ece8;
+
+  /* Type */
+  --serif:
+    "Newsreader Variable", "Landing Serif Georgia", "Landing Serif Times", "Landing Serif DejaVu",
+    serif;
+  --sans: "Instrument Sans Variable", "Landing Sans Arial", "Landing Sans DejaVu", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --t-hero: clamp(2.6rem, 6.35vw, 5.6rem);
+  --t-section: clamp(2.15rem, 4.3vw, 3.65rem);
+  --t-feature: clamp(1.6rem, 2.7vw, 2.15rem);
+  --t-lede: clamp(1.06rem, 1.45vw, 1.25rem);
+  --t-body: 1.0625rem;
+  --t-ui: 0.9375rem;
+  --t-meta: 0.8125rem;
+
+  /* Space and shape */
+  --gutter: clamp(12px, 2vw, 24px);
+  --sheet-max: 1312px;
+  --content-max: 1200px;
+  --gap-section: clamp(88px, 10vw, 144px);
+  --r-sheet: clamp(20px, 2.2vw, 30px);
+  --r-demo: clamp(16px, 1.6vw, 20px);
+  --r-s: 10px;
+  --r-xs: 6px;
+  --shadow-sheet: 0 1px 2px rgb(28 27 26 / 4%), 0 12px 40px -24px rgb(28 27 26 / 14%);
+  --shadow-paper: 0 1px 2px rgb(28 27 26 / 5%), 0 10px 24px -14px rgb(28 27 26 / 20%);
+  --shadow-demo: 0 1px 2px rgb(28 27 26 / 6%), 0 28px 60px -32px rgb(28 27 26 / 30%);
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 180ms;
+  --nav: 320ms;
+  --move: 420ms;
+  --rise: 600ms;
+}

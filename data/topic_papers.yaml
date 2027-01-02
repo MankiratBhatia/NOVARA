@@ -1,0 +1,16 @@
+# Papers a person has ruled in or out of one topic's map (app/core/topic_papers.py).
+#
+# For topics whose name is also an everyday or technical word elsewhere: arXiv matches words, not
+# meanings. Keys are topic slugs. Applied when the topic's pool is ranked:
+#   include: always on the map, ahead of the ranking, when the paper is stored
+#   exclude: never on the map, whatever its score
+# Give the reason for every entry. This is a correction by hand, not evidence about the ranker.
+transformers:
+  include:
+    - "1706.03762"  # Attention Is All You Need: introduced the Transformer; the search misses it
+  exclude:
+    - "0908.2901"   # electrical power transformers
+    - "2512.22189"  # electrical transformer condition monitoring, part II
+    - "2512.22190"  # electrical transformer condition monitoring, part I
+    - "2408.04040"  # abstract transformers in program analysis
+    - "2512.06442"  # abstract transformers in program analysis (MLIR)

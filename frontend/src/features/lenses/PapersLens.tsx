@@ -3,7 +3,7 @@ import { useId, useState, type ReactNode } from "react";
 import type { LandscapePaper } from "../../api/types";
 import { csvHref, toCsv } from "../../data/csv";
 import type { GraphModel } from "../../data/graphModel";
-import type { LandscapeModel } from "../../data/landscapeModel";
+import { yearOptions, type LandscapeModel } from "../../data/landscapeModel";
 import { roleName } from "../../data/roles";
 import { buttonClass, themeSwatch } from "../../design/classes";
 import { Swatch } from "../../design/primitives";
@@ -98,11 +98,7 @@ export function PapersLens({ model, graph, params, selection, select, setParams 
     .filter((p) => matches(p, words, graph))
     .sort(compare(sort, model));
   const total = model.doc.papers.length;
-  // A year from the address may have no paper here; it is still listed, so the control is true.
-  const years = [
-    ...new Set([...model.years.map((y) => y.year), ...(params.year === null ? [] : [params.year])]),
-  ];
-  years.sort((a, b) => b - a);
+  const years = yearOptions(model, params.year);
 
   const csv = toCsv([
     ["Rank", "Title", "Year", "Theme", "Kind", "Introduces", "arXiv id", "Address"],

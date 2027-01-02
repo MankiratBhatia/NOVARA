@@ -1,0 +1,35 @@
+{
+  "name": "paper-1502.03121",
+  "recorded_at": "2027-01-02T13:51:43.673Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1502.03121"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1502.03121",
+      "title": "Fast Fusion of Multi-Band Images Based on Solving a Sylvester Equation",
+      "abstract": "This paper proposes a fast multi-band image fusion algorithm, which combines a high-spatial low-spectral resolution image and a low-spatial high-spectral resolution image. The well admitted forward model is explored to form the likelihoods of the observations. Maximizing the likelihoods leads to solving a Sylvester equation. By exploiting the properties of the circulant and downsampling matrices associated with the fusion problem, a closed-form solution for the corresponding Sylvester equation is obtained explicitly, getting rid of any iterative update step. Coupled with the alternating direction method of multipliers and the block coordinate descent method, the proposed algorithm can be easily generalized to incorporate prior information for the fusion problem, allowing a Bayesian estimator. Simulation results show that the proposed algorithm achieves the same performance as existing algorithms with the advantage of significantly decreasing the computational complexity of these algorithms.",
+      "authors": [
+        "Qi Wei",
+        "Nicolas Dobigeon",
+        "Jean-Yves Tourneret"
+      ],
+      "published_at": "2015-02-10T21:18:54Z",
+      "year": 2015,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/1502.03121v1",
+      "pdf_url": "https://arxiv.org/pdf/1502.03121v1",
+      "doi": "10.1109/TIP.2015.2458572"
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

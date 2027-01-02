@@ -149,6 +149,110 @@
         "title": "CheckDTO",
         "type": "object"
       },
+      "CitedWorkDTO": {
+        "additionalProperties": false,
+        "description": "A work outside the map that several of its papers cite.",
+        "properties": {
+          "arxiv_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when NOVARA holds the work's abstract.",
+            "title": "Arxiv Id"
+          },
+          "cited_by": {
+            "description": "Papers of this map whose known list has it, by rank.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Cited By",
+            "type": "array"
+          },
+          "id": {
+            "description": "OpenAlex work id.",
+            "title": "Id",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "arXiv's date; null when not on arXiv.",
+            "title": "Published At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "arxiv_id",
+          "title",
+          "published_at",
+          "year",
+          "cited_by"
+        ],
+        "title": "CitedWorkDTO",
+        "type": "object"
+      },
+      "ClaimDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "enum": [
+              "problem",
+              "novelty_claim",
+              "contribution"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "sentences": {
+            "description": "The paper's own sentences it was read from.",
+            "items": {
+              "$ref": "#/components/schemas/LinkSentenceDTO"
+            },
+            "minItems": 1,
+            "title": "Sentences",
+            "type": "array"
+          },
+          "text": {
+            "description": "The statement as extracted, in the model's words.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "text",
+          "sentences"
+        ],
+        "title": "ClaimDTO",
+        "type": "object"
+      },
       "ClusteringDTO": {
         "additionalProperties": false,
         "description": "How the themes were found. Ward linkage on the unit vectors; silhouettes use cosine\ndistance and are computed on the assignment after singleton clusters were merged.\n\nFor every k in [3, 8] (k <= papers - 1) the dendrogram is cut at k and singletons are\nmerged. The chosen k has the best silhouette among the candidates that leave at least\n3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k.\nA single remaining theme has silhouette 0.0 by convention.",
@@ -1684,6 +1788,61 @@
           "generation"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HistoryDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "cited_works": {
+            "description": "Most cited by these papers first.",
+            "items": {
+              "$ref": "#/components/schemas/CitedWorkDTO"
+            },
+            "title": "Cited Works",
+            "type": "array"
+          },
+          "claims": {
+            "description": "One entry per paper of the map, by rank.",
+            "items": {
+              "$ref": "#/components/schemas/PaperClaimsDTO"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "map_citations": {
+            "description": "Papers of this map that cite another, by the citing paper's rank.",
+            "items": {
+              "$ref": "#/components/schemas/MapCitationDTO"
+            },
+            "title": "Map Citations",
+            "type": "array"
+          },
+          "papers_with_references": {
+            "description": "Papers of this map whose reference list is known, by rank.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Papers With References",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "version",
+          "papers_with_references",
+          "cited_works",
+          "map_citations",
+          "claims"
+        ],
+        "title": "HistoryDTO",
         "type": "object"
       },
       "InsightDTO": {
@@ -3812,6 +3971,26 @@
         "title": "LinkSentenceDTO",
         "type": "object"
       },
+      "MapCitationDTO": {
+        "additionalProperties": false,
+        "description": "One paper of the map citing another.",
+        "properties": {
+          "cited": {
+            "title": "Cited",
+            "type": "string"
+          },
+          "citing": {
+            "title": "Citing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citing",
+          "cited"
+        ],
+        "title": "MapCitationDTO",
+        "type": "object"
+      },
       "MathDTO": {
         "additionalProperties": false,
         "properties": {
@@ -3998,6 +4177,42 @@
           "gap"
         ],
         "title": "OutlinePart",
+        "type": "object"
+      },
+      "PaperClaimsDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "new": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "paper_id",
+          "problem",
+          "new"
+        ],
+        "title": "PaperClaimsDTO",
         "type": "object"
       },
       "PaperDTO": {
@@ -7391,6 +7606,91 @@
           }
         },
         "summary": "The sentence of the paper behind each link of the graph",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/landscapes/{slug}/history": {
+      "get": {
+        "operationId": "get_history_api_landscapes__slug__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A past version; default: current.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A past version; default: current.",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "The works the papers cite most, and what each paper says is new",
         "tags": [
           "landscapes"
         ]

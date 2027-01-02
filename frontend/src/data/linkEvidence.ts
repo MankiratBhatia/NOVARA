@@ -11,6 +11,18 @@ interface Place {
   end: number;
 }
 
+/** A part of a sentence, in code points from its start. */
+export interface Range {
+  from: number;
+  to: number;
+}
+
+/** The part of a stored sentence its link was read from. */
+export const quotedRange = (s: LinkEvidence["sentences"][number]): Range => ({
+  from: s.quote_start - s.char_start,
+  to: s.quote_end - s.char_start,
+});
+
 export function linkEvidence(
   evidence: GraphEvidence,
   paperId: string,

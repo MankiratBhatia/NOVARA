@@ -1,12 +1,16 @@
 /**
  * The workspace URL is the whole view state: `/l/:slug/:lens?` plus the search parameters
- * `v`, `paper`, `span`, `concept`, `theme`, `year`, `course`, `lesson`, `level`, `step` and
- * `view`. Everything here is pure. A parameter that does not validate is dropped (never echoed anywhere), so a hostile or
- * stale link degrades to the default view instead of reaching the page.
+ * `v`, `paper`, `span`, `concept`, `theme`, `year`, `course`, `lesson`, `level`, `step`,
+ * `view`, `hide`, `compare`, `follow` and `cites`. Everything here is pure. A parameter that does not validate is
+ * dropped (never echoed anywhere), so a hostile or stale link degrades to the default view
+ * instead of reaching the page.
  *
  * Lenses follow the learning order of R3.2 (R4): Learn (the course) first, then the Tour, then
  * the eight analysis lenses.
  */
+
+import { CONCEPT_KINDS, type ConceptKind } from "../../data/graphModel";
+import type { Follow } from "../../data/timelineModel";
 
 export const LENSES = [
   "learn",
@@ -82,6 +86,33 @@ function parseSpan(value: string | null): Span | null {
   return start < end ? { start, end } : null;
 }
 
+/** Two different concept ids, `12.40`: the Map's comparison. */
+export type Pair = readonly [number, number];
+
+function parsePair(value: string | null): Pair | null {
+  const [a, b, ...rest] = value?.split(".") ?? [];
+  const first = positive(a ?? null);
+  const second = positive(b ?? null);
+  return rest.length > 0 || first === null || second === null || first === second
+    ? null
+    : [first, second];
+}
+
+/** `theme.2` (by rank) or `concept.12`: what the Timeline follows. */
+function parseFollow(value: string | null): Follow | null {
+  const [kind, id, ...rest] = value?.split(".") ?? [];
+  const n = positive(id ?? null);
+  if (rest.length > 0 || n === null) return null;
+  if (kind === "theme") return { kind, rank: n };
+  return kind === "concept" ? { kind, id: n } : null;
+}
+
+/** Known kinds only, each once, in the one order (`method.dataset`). */
+function parseKinds(value: string | null): ConceptKind[] {
+  const named = value?.split(".") ?? [];
+  return CONCEPT_KINDS.filter((kind) => named.includes(kind));
+}
+
 /** What the URL holds besides the lens. `null` means the parameter is absent. */
 export interface WorkspaceParams {
   /** Landscape version. */
@@ -109,6 +140,17 @@ export interface WorkspaceParams {
   step: number | null;
   /** Map: the drawing or the list; absent means the one that suits the screen's width. */
   view: MapView | null;
+  /** Map: the kinds of concept switched off, in the one order; empty means none. */
+  hide: readonly ConceptKind[];
+  /**
+   * Map: two concepts compared. It is context beside the one selection, so a paper opened from
+   * the comparison can lead back to it; no other lens's address carries it.
+   */
+  compare: Pair | null;
+  /** Timeline: the one group or idea whose papers are shown. No other lens's address has it. */
+  follow: Follow | null;
+  /** Timeline: shows which papers of the map cite each other. No other lens's address has it. */
+  cites: boolean;
 }
 
 export const EMPTY_PARAMS: WorkspaceParams = {
@@ -123,6 +165,10 @@ export const EMPTY_PARAMS: WorkspaceParams = {
   level: null,
   step: null,
   view: null,
+  hide: [],
+  compare: null,
+  follow: null,
+  cites: false,
 };
 
 function positive(value: string | null): number | null {
@@ -159,6 +205,10 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
       : null,
     step: step !== null && STEP.test(step) ? Number(step) : null,
     view: (MAP_VIEWS as readonly (string | null)[]).includes(view) ? (view as MapView) : null,
+    hide: parseKinds(q.get("hide")),
+    compare: parsePair(q.get("compare")),
+    follow: parseFollow(q.get("follow")),
+    cites: q.get("cites") === "on",
   };
 }
 
@@ -177,6 +227,14 @@ export function buildSearch(params: WorkspaceParams): string {
   if (params.level !== null) q.set("level", params.level);
   if (params.step !== null) q.set("step", String(params.step));
   if (params.view !== null) q.set("view", params.view);
+  if (params.hide.length > 0) q.set("hide", params.hide.join("."));
+  if (params.compare !== null) q.set("compare", params.compare.join("."));
+  if (params.follow !== null)
+    q.set(
+      "follow",
+      `${params.follow.kind}.${String(params.follow.kind === "theme" ? params.follow.rank : params.follow.id)}`,
+    );
+  if (params.cites) q.set("cites", "on");
   const text = q.toString();
   return text === "" ? "" : `?${text}`;
 }
@@ -184,7 +242,13 @@ export function buildSearch(params: WorkspaceParams): string {
 /** `/l/<slug>[/<lens>][?…]`; the default lens is left out so the shortest address wins. */
 export function workspaceHref(slug: string, lens: Lens, params: WorkspaceParams): string {
   const path = `/l/${encodeURIComponent(slug)}${lens === DEFAULT_LENS ? "" : `/${lens}`}`;
-  return `${path}${buildSearch(params)}`;
+  const own = {
+    ...params,
+    compare: lens === "map" ? params.compare : null,
+    follow: lens === "timeline" ? params.follow : null,
+    cites: lens === "timeline" && params.cites,
+  };
+  return `${path}${buildSearch(own)}`;
 }
 
 export type Selection =
@@ -200,13 +264,16 @@ export function selectionOf(params: WorkspaceParams): Selection | null {
   return null;
 }
 
-/** Params with exactly this selection set (the other two cleared). */
+/**
+ * Params with exactly this selection set (the other two cleared). Without a selection there is
+ * no comparison either: it is shown in the Inspector.
+ */
 export function withSelection(
   params: WorkspaceParams,
   selection: Selection | null,
 ): WorkspaceParams {
   const base = { ...params, paper: null, span: null, concept: null, theme: null };
-  if (selection === null) return base;
+  if (selection === null) return { ...base, compare: null };
   switch (selection.kind) {
     case "paper":
       return { ...base, paper: selection.arxivId, span: selection.span ?? null };

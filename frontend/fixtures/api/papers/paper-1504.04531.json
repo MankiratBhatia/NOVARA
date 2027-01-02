@@ -1,0 +1,49 @@
+{
+  "name": "paper-1504.04531",
+  "recorded_at": "2027-01-02T13:51:43.684Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1504.04531"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1504.04531",
+      "title": "Hyperspectral pansharpening: a review",
+      "abstract": "Pansharpening aims at fusing a panchromatic image with a multispectral one, to generate an image with the high spatial resolution of the former and the high spectral resolution of the latter. In the last decade, many algorithms have been presented in the literature for pansharpening using multispectral data. With the increasing availability of hyperspectral systems, these methods are now being adapted to hyperspectral images. In this work, we compare new pansharpening techniques designed for hyperspectral data with some of the state of the art methods for multispectral pansharpening, which have been adapted for hyperspectral data. Eleven methods from different classes (component substitution, multiresolution analysis, hybrid, Bayesian and matrix factorization) are analyzed. These methods are applied to three datasets and their effectiveness and robustness are evaluated with widely used performance indicators. In addition, all the pansharpening techniques considered in this paper have been implemented in a MATLAB toolbox that is made available to the community.",
+      "authors": [
+        "Laetitia Loncan",
+        "Luis B. Almeida",
+        "José M. Bioucas-Dias",
+        "Xavier Briottet",
+        "Jocelyn Chanussot",
+        "Nicolas Dobigeon",
+        "Sophie Fabre",
+        "Wenzhi Liao",
+        "Giorgio A. Licciardi",
+        "Miguel Simões",
+        "Jean-Yves Tourneret",
+        "Miguel A. Veganzones",
+        "Gemine Vivone",
+        "Qi Wei",
+        "Naoto Yokoya"
+      ],
+      "published_at": "2015-04-17T15:07:11Z",
+      "year": 2015,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "physics.data-an",
+        "stat.AP"
+      ],
+      "abs_url": "https://arxiv.org/abs/1504.04531v1",
+      "pdf_url": "https://arxiv.org/pdf/1504.04531v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

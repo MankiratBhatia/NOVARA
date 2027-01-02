@@ -3,6 +3,7 @@ import { Navigate, useLocation, type RouteObject } from "react-router";
 import { Atlas } from "../features/atlas/Atlas";
 import { BuildPage } from "../features/build/BuildPage";
 import { StatusPage } from "../features/status/StatusPage";
+import { loadLanding } from "../features/landing/load";
 import { MakeCourse } from "../features/own-key/MakeCourse";
 import { OwnKeyBuildPage } from "../features/own-key/OwnKeyBuildPage";
 import { Workspace } from "../features/workspace/Workspace";
@@ -10,10 +11,8 @@ import { AppShell } from "./AppShell";
 import { RouteError } from "./RouteError";
 import { NotFound } from "./pages/NotFound";
 
-// Loaded on its own, so the app's pages never pay for the film and its styles.
-const Landing = lazy(() =>
-  import("../features/landing/Landing").then((m) => ({ default: m.Landing })),
-);
+// Loaded on its own, so the app's pages never pay for the landing page and its styles.
+const Landing = lazy(loadLanding);
 
 /** The front page. Atlas addresses from before it existed (`/?topic=…`) still reach the Atlas. */
 function FrontPage() {

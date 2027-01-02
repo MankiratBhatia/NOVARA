@@ -1,0 +1,42 @@
+{
+  "name": "paper-1405.0312",
+  "recorded_at": "2027-01-02T13:51:43.650Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1405.0312"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1405.0312",
+      "title": "Microsoft COCO: Common Objects in Context",
+      "abstract": "We present a new dataset with the goal of advancing the state-of-the-art in object recognition by placing the question of object recognition in the context of the broader question of scene understanding. This is achieved by gathering images of complex everyday scenes containing common objects in their natural context. Objects are labeled using per-instance segmentations to aid in precise object localization. Our dataset contains photos of 91 objects types that would be easily recognizable by a 4 year old. With a total of 2.5 million labeled instances in 328k images, the creation of our dataset drew upon extensive crowd worker involvement via novel user interfaces for category detection, instance spotting and instance segmentation. We present a detailed statistical analysis of the dataset in comparison to PASCAL, ImageNet, and SUN. Finally, we provide baseline performance analysis for bounding box and segmentation detection results using a Deformable Parts Model.",
+      "authors": [
+        "Tsung-Yi Lin",
+        "Michael Maire",
+        "Serge Belongie",
+        "Lubomir Bourdev",
+        "Ross Girshick",
+        "James Hays",
+        "Pietro Perona",
+        "Deva Ramanan",
+        "C. Lawrence Zitnick",
+        "Piotr Dollár"
+      ],
+      "published_at": "2014-05-01T21:43:32Z",
+      "year": 2014,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/1405.0312v3",
+      "pdf_url": "https://arxiv.org/pdf/1405.0312v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

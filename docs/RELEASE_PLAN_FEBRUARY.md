@@ -56,10 +56,18 @@ Transformers journeys; Overview, Papers and the Map (drawing and list) were buil
 each link between a paper and a concept shows the paper's sentence it was read from.
 Themes, Timeline, Open problems and Coverage followed the same evening. Tour and Matrix are not built and are in no step
 of this plan.
+**2 January 2027:** at the owner's request the Timeline got its new functions and the Map's look: every paper in date
+order with what it says is new and the sentence behind it, the works the papers cite most, and following one group or
+idea. Part two followed the same day: a reading list and walk through the years, made by rules that it states, and which
+papers of the map cite each other, where enough of it is known. No model was asked and nothing was spent.
 
 **Found while building them: the stored Transformers map has papers that do not belong.** `0908.2901` is about electrical
 power transformers and `2408.04040` about abstract transformers in program analysis, and "Attention Is All You Need" is
-missing. The course is not affected. To be corrected before the launch; the change to the stored map needs the owner's yes.
+missing. The course is not affected.
+**Corrected on 1 January 2027** with the owner's yes: `data/topic_papers.yaml` lists papers ruled in or out of a topic by hand,
+with the reason, and the ranking applies it. Map version 2 has neither paper and starts with "Attention Is All You Need"; a
+survey on remote sensing (`2209.01206`) filled the free place. The model read the two new papers for $0.0015 (step N3);
+labels are still the automatic ones. This is a correction by hand and says nothing about the ranker's quality.
 
 ## 3. Work by date
 

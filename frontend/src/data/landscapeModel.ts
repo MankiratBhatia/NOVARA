@@ -83,3 +83,13 @@ export function buildLandscapeModel(doc: Landscape): LandscapeModel {
     shortTitle: shortThemeTitles(themes),
   };
 }
+
+/**
+ * The years to choose from, newest first. A year from the address may have no paper here; it is
+ * still listed, so the control is true.
+ */
+export function yearOptions(model: LandscapeModel, selected: number | null): number[] {
+  const years = new Set(model.years.map((y) => y.year));
+  if (selected !== null) years.add(selected);
+  return [...years].sort((a, b) => b - a);
+}

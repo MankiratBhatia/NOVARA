@@ -1,0 +1,407 @@
+/*
+ * The Timeline, in the Map's look (features/map/map.css gives the colours and the controls).
+ * A solid sheet is a paper of the map, a dashed one a work it cites, on the line of years and in
+ * the story under it alike.
+ */
+.look-desk {
+  /* ---- One small sheet ---- */
+  .line-sheet {
+    display: block;
+    flex: none;
+    width: 2.1rem;
+    aspect-ratio: 72 / 94;
+    border: 1.25px solid var(--sheet-edge);
+    border-radius: 3px;
+    background:
+      linear-gradient(var(--c, var(--sheet-edge)), var(--c, var(--sheet-edge))) 22% 16% / 45% 3px
+        no-repeat,
+      repeating-linear-gradient(var(--print) 0 1.5px, transparent 1.5px 5px) 50% 62% / 70% 42%
+        no-repeat,
+      var(--surface);
+  }
+  .line-work {
+    border-style: dashed;
+    border-color: var(--muted);
+    background: transparent;
+  }
+
+  .desk-follow select {
+    width: 17rem;
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+
+  .desk-small a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ---- The line of years ---- */
+  .line {
+    position: relative;
+    container: line / inline-size;
+  }
+  .line-years {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+    padding-top: 0.5rem;
+  }
+  .line-grid {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    column-gap: 0.35rem;
+  }
+  .line-stop {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    min-width: 0;
+  }
+  .line-pile {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    place-content: flex-start center;
+    gap: 5px;
+    padding-bottom: 0.7rem;
+  }
+  .line-pile .line-sheet {
+    /* One size for every sheet on the line, and never wider than its own pile allows. */
+    width: min(
+      2.6rem,
+      (100cqw - var(--stops) * 0.55rem) / var(--all) - 5px,
+      (100% - (var(--piles) - 1) * 5px) / var(--piles)
+    );
+    cursor: pointer;
+    transition:
+      transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 240ms,
+      border-color 180ms;
+  }
+  .line-pile.line-works {
+    flex-wrap: wrap;
+    padding-block: 0.7rem 0;
+  }
+  .line-pile .line-sheet:hover {
+    border-color: var(--c, var(--ink));
+    transform: translateY(-4px);
+  }
+  .line-pile.line-works .line-sheet:hover {
+    transform: translateY(4px);
+  }
+  .line-pile .line-sheet[aria-pressed="true"] {
+    outline: 2px solid var(--nova);
+    outline-offset: 2px;
+  }
+  .line-pile .line-sheet[data-faint] {
+    opacity: 0.22;
+  }
+  .line-year,
+  .line-gap > span {
+    grid-row: 2;
+    display: block;
+    margin-inline: -0.175rem;
+    border-top: 2px solid var(--ink);
+    padding-block: 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  .line-year {
+    cursor: pointer;
+  }
+  .line-year:hover:not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .line-year:disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+  .line-gap > span {
+    border-top-style: dotted;
+    color: var(--muted);
+    overflow: hidden;
+  }
+
+  /* ---- Who cites whom ---- */
+  .line[data-threads] .line-grid {
+    padding-top: 5.5rem;
+  }
+  .line-threads {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .line-slack {
+    stroke: var(--muted);
+    stroke-width: 1;
+    opacity: 0.55;
+    transition: opacity 240ms;
+  }
+  .line-threads[data-busy] .line-slack {
+    opacity: 0.12;
+  }
+  .line-cites,
+  .line-cited {
+    stroke: var(--nova);
+    stroke-width: 2;
+  }
+  .line-cited {
+    stroke: var(--ink);
+    stroke-dasharray: 6 5;
+  }
+  .line-pile .line-sheet[data-linked] {
+    border-color: var(--c);
+    outline: 1.5px solid var(--c);
+  }
+  .line-thread {
+    flex: none;
+    width: 1.6rem;
+    height: 0.75rem;
+    fill: none;
+  }
+
+  /* ---- What the sheets mean ---- */
+  .line-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .line-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .line-key .line-sheet {
+    --c: var(--muted);
+
+    width: 1rem;
+    background-size:
+      45% 2px,
+      0 0,
+      auto;
+  }
+  /* Too narrow for its years, the line gives way to the story, which says the same (fit.ts). */
+  @container line (max-width: 32.5rem) {
+    .line-grid,
+    .line-threads,
+    .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+  @container line (max-width: 37.5rem) {
+    .line[data-needs="37.5"] .line-grid,
+    .line[data-needs="37.5"] .line-threads,
+    .line[data-needs="37.5"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+  @container line (max-width: 42.5rem) {
+    .line[data-needs="42.5"] .line-grid,
+    .line[data-needs="42.5"] .line-threads,
+    .line[data-needs="42.5"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+  @container line (max-width: 47.2rem) {
+    .line[data-needs="47.2"] .line-grid,
+    .line[data-needs="47.2"] .line-threads,
+    .line[data-needs="47.2"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+  @container line (max-width: 54rem) {
+    .line[data-needs="54"] .line-grid,
+    .line[data-needs="54"] .line-threads,
+    .line[data-needs="54"] .line-key span:has(.line-thread) {
+      display: none;
+    }
+  }
+
+  /* ---- Where to start reading ---- */
+  .walk-list {
+    display: grid;
+    gap: 1rem;
+    max-width: 62rem;
+  }
+  .walk-list > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .walk-year {
+    padding-top: 0.25rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+
+  /* ---- The story ---- */
+  .story {
+    display: grid;
+    max-width: 68rem;
+  }
+  .story > li {
+    position: relative;
+    padding: 0 0 2.25rem 1.5rem;
+    border-left: 2px solid var(--line-strong);
+  }
+  .story > li:last-child {
+    border-left-color: transparent;
+  }
+  .story > li::before {
+    content: "";
+    position: absolute;
+    top: 0.85rem;
+    left: calc(-0.45rem - 1px);
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .story > li.story-gap {
+    border-left-style: dotted;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .story > li.story-gap::before {
+    display: none;
+  }
+  .story-year {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .story-year > header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .story-year > header a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.22em;
+  }
+  .story-year h3 {
+    scroll-margin-top: 6rem;
+    color: var(--ink);
+    font-size: 2.1rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .story-year h3.story-undated {
+    font-size: 1.3rem;
+  }
+  .story-papers {
+    display: grid;
+    padding: 0.35rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: var(--surface);
+    box-shadow: var(--lift);
+  }
+  .story-papers > li {
+    display: grid;
+    grid-template-columns: 2.1rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.1rem;
+  }
+  .story-papers > li + li {
+    border-top: 1px solid var(--line-2);
+  }
+  .story-title {
+    font-family: var(--display);
+    font-size: 1.1875rem;
+    line-height: 1.28;
+  }
+  .story-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.9rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .story-claim {
+    max-width: 70ch;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .story-words {
+    max-width: 70ch;
+    font-size: 0.9375rem;
+  }
+  .story-words summary {
+    width: fit-content;
+    color: var(--muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .story-words summary:hover {
+    color: var(--ink);
+  }
+  .story-ideas {
+    display: grid;
+    gap: 0.3rem;
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
+  }
+  .story-year h4 {
+    font-family: var(--body);
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .story-works {
+    display: grid;
+    gap: 0.8rem;
+    padding: 1rem 1.25rem;
+    border: 1.25px dashed var(--line-strong);
+    border-radius: 1.1rem;
+  }
+  .story-works ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 0.9rem 1.75rem;
+  }
+  .story-works li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .story-works .line-sheet {
+    width: 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .story > li {
+      padding-left: 2rem;
+    }
+    .story-year {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .story-year > header {
+      position: sticky;
+      top: 5rem;
+      flex-direction: column;
+      gap: 0.1rem;
+      align-self: start;
+    }
+  }
+}

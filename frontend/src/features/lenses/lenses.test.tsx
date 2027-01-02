@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import type { GraphEvidence, Landscape, PaperDetail } from "../../api/types";
-import { timelineRows } from "../../data/timeline";
+import { buildGraphModel, KIND_NAMES, type ConceptKind } from "../../data/graphModel";
+import { buildLandscapeModel } from "../../data/landscapeModel";
+import { mapModel } from "../../data/mapModel";
 import { landscapeRecording, paperRecording, recorded } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
 import { replay, server } from "../../test/server";
@@ -11,6 +13,8 @@ import { replay, server } from "../../test/server";
 const SLUGS = recorded.topics.body.map((t) => t.slug);
 const docOf = (slug: string) => landscapeRecording("landscape", slug).body as Landscape;
 const rag = docOf("rag");
+const model = buildLandscapeModel(rag);
+const graph = buildGraphModel(rag.graph, model);
 const byRank = [...rag.papers].sort((a, b) => a.rank - b.rank);
 const lens = async (name: string) => await screen.findByRole("region", { name });
 
@@ -19,6 +23,12 @@ const canvasOf = async (name: string) => {
   const [region] = (await screen.findAllByRole("region", { name })).filter((r) => r.id === "lens");
   if (region === undefined) throw new Error(`no ${name} screen`);
   return region;
+};
+
+/** The Map's screen, once its desk is there. */
+const deskOf = async () => {
+  await screen.findByRole("group", { name: "Concepts that several papers share" });
+  return await canvasOf("Map");
 };
 
 const WIDTH = window.innerWidth;
@@ -146,48 +156,150 @@ describe("Map", () => {
   it.each(SLUGS)("%s: the list holds every concept, paper and link", async (slug) => {
     const doc = docOf(slug);
     renderRoute(`/l/${slug}/map?view=list`);
-    const concepts = await screen.findByRole("region", { name: "Concepts and their papers" });
+    const shared = await screen.findByRole("region", { name: "Shared concepts" });
+    const single = screen.getByRole("region", { name: "Single-paper concepts" });
     const stored = doc.graph.nodes.filter((n) => n.type === "concept");
-    expect(within(concepts).getAllByRole("heading", { level: 4 })).toHaveLength(stored.length);
     for (const n of stored) {
-      expect(within(concepts).getAllByRole("button", { name: n.label })[0]).toBeVisible();
+      const papers = new Set(
+        doc.graph.edges
+          .filter((e) => e.target === n.id && e.source.startsWith("paper:"))
+          .map((e) => e.source),
+      );
+      const part = papers.size > 1 ? shared : single;
+      const heading = within(part)
+        .getAllByRole("heading", { level: 4 })
+        .find((h) => within(h).getByRole("button").textContent === n.label);
+      expect(heading, n.label).toHaveTextContent(
+        papers.size === 1 ? "· 1 paper" : `· ${String(papers.size)} papers`,
+      );
     }
+    expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(stored.length);
     const canvas = await lens("Map");
     for (const p of doc.papers) {
       expect(within(canvas).getAllByRole("button", { name: p.title }).length).toBeGreaterThan(0);
     }
   });
 
-  it("falls back to the list, and says so, where nothing can be drawn", async () => {
-    // jsdom has no canvas, like a browser with canvas switched off.
-    renderRoute("/l/rag/map");
-    expect(await screen.findByText(/could not show the drawing/)).toBeVisible();
-    expect(screen.getByRole("region", { name: "Concepts and their papers" })).toBeVisible();
+  it.each(SLUGS)("%s: the desk holds every paper, theme and concept", async (slug) => {
+    const doc = docOf(slug);
+    renderRoute(`/l/${slug}/map`);
+    const canvas = await deskOf();
+    const tags = within(canvas).getByRole("group", {
+      name: "Concepts that several papers share",
+    });
+    for (const theme of doc.themes) {
+      const heading = within(canvas).getByTitle(theme.title);
+      const hand = heading.closest("section");
+      if (hand === null) throw new Error("no hand");
+      const sheets = [...hand.querySelectorAll(".sheet")].map((e) =>
+        e.querySelector(".sr-only")?.textContent.replace(/, \d+ single-paper concepts?$/, ""),
+      );
+      const papers = doc.papers.filter((p) => p.theme_id === theme.id);
+      expect(sheets.sort()).toEqual(papers.map((p) => `${p.title}, ${String(p.year)}`).sort());
+      // One stop for Tab in each hand; the arrow keys do the rest.
+      expect(hand.querySelectorAll('.sheet[tabindex="0"]')).toHaveLength(1);
+    }
+    // A concept of several papers is a tag; one of a single paper is a flag on its sheet.
+    const linked = doc.graph.nodes
+      .filter((n) => n.type === "concept")
+      .map((n) => ({
+        label: n.label,
+        kind: KIND_NAMES[n.kind as ConceptKind].one,
+        papers: new Set(
+          doc.graph.edges
+            .filter((e) => e.target === n.id && e.source.startsWith("paper:"))
+            .map((e) => e.source),
+        ),
+      }));
+    const shared = linked.filter((c) => c.papers.size > 1);
+    expect(
+      within(tags)
+        .getAllByRole("button")
+        .map((b) => b.textContent)
+        .sort(),
+    ).toEqual(shared.map((c) => `${c.label}, ${c.kind}, ${String(c.papers.size)} papers`).sort());
+    const flagged = new Set(
+      linked.filter((c) => c.papers.size === 1).flatMap((c) => [...c.papers]),
+    );
+    expect(canvas.querySelectorAll(".sheet-flag")).toHaveLength(flagged.size);
   });
 
-  it("opens on the list on a phone, and the choice is in the address", async () => {
+  it("pulls out a concept's papers, and a theme's", async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute("/l/rag/map");
+    const canvas = await deskOf();
+    await user.click(
+      within(canvas).getByRole("button", { name: /^question answering\W*Task\W*5\W*papers/ }),
+    );
+    expect(router.state.location.search).toMatch(/^\?concept=\d+$/);
+    const concept = rag.graph.nodes.find((n) => n.label === "question answering");
+    const ids = rag.graph.edges
+      .filter((e) => e.target === concept?.id && e.source.startsWith("paper:"))
+      .map((e) => e.source);
+    const pulled = [...canvas.querySelectorAll<HTMLElement>("[data-pulled]")];
+    expect(pulled.map((e) => e.dataset.spot).sort()).toEqual([...new Set(ids)].sort());
+
+    const theme = rag.themes[1];
+    if (theme === undefined) throw new Error("rag has one theme");
+    await user.click(within(canvas).getByTitle(theme.title));
+    expect(router.state.location.search).toBe(`?theme=${String(theme.rank)}`);
+    expect(canvas.querySelectorAll("[data-pulled]")).toHaveLength(0);
+    expect(canvas.querySelectorAll("section[data-lit]")).toHaveLength(1);
+  });
+
+  it("walks a hand with the arrow keys and opens a sheet", async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute("/l/rag/map");
+    const canvas = await deskOf();
+    const sheets = [
+      ...(canvas.querySelector("section.hand")?.querySelectorAll("button.sheet") ?? []),
+    ];
+    act(() => {
+      (sheets[0] as HTMLElement).focus();
+    });
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}");
+    expect(sheets[1]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(sheets.at(-1)).toHaveFocus();
+    await user.keyboard("{Enter}");
+    const id = (sheets.at(-1) as HTMLElement).dataset.spot?.replace("paper:", "") ?? "";
+    expect(router.state.location.search).toBe(`?paper=${id}`);
+  });
+
+  it("opens as the map on a phone too, and the choice is in the address", async () => {
     window.innerWidth = 390;
     const user = userEvent.setup();
     const { router } = renderRoute("/l/rag/map");
     const view = await screen.findByRole("group", { name: "View" });
-    expect(within(view).getByRole("button", { name: "List" })).toHaveAttribute(
+    expect(within(view).getByRole("button", { name: "Map" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await user.click(within(view).getByRole("button", { name: "Drawing" }));
-    expect(router.state.location.search).toBe("?view=drawing");
+    await user.click(within(view).getByRole("button", { name: "List" }));
+    expect(router.state.location.search).toBe("?view=list");
   });
 
   it("hides a kind of concept, and keeps one year", async () => {
     const user = userEvent.setup();
     const { router } = renderRoute("/l/rag/map?view=list&year=2024");
-    expect(await screen.findByText(/^8 papers from 2024 and \d+ concepts$/)).toBeVisible();
+    expect(await screen.findByText(/^8 papers from 2024 · \d+ shared concepts?$/)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Year 2024, clear filter" }));
     expect(router.state.location.search).toBe("?view=list");
-    expect(await screen.findByText("40 papers and 31 concepts")).toBeVisible();
+    expect(await screen.findByText("40 papers · 10 shared concepts")).toBeVisible();
+    expect(screen.getByRole("button", { name: "21 single-paper concepts" })).toBeVisible();
     const kinds = screen.getByRole("group", { name: "Concepts shown" });
     await user.click(within(kinds).getByRole("button", { name: "Methods" }));
-    expect(screen.getByText("40 papers and 10 concepts")).toBeVisible();
+    const left = mapModel(graph, model, { hiddenKinds: new Set(["method"]), year: null });
+    expect(
+      screen.getByText(`40 papers · ${String(left.shared.length)} shared concepts`),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", {
+        name: `${String(left.single.length)} single-paper concepts`,
+      }),
+    ).toBeVisible();
+    // The choice is in the address, so it survives a reload and the switch to the drawing.
+    expect(router.state.location.search).toBe("?view=list&hide=method");
   });
 });
 
@@ -239,46 +351,6 @@ describe("Themes", () => {
     expect(await screen.findByText("Description 2")).toBeVisible();
     expect(screen.queryByText("Description 1")).not.toBeInTheDocument();
     expect(screen.getByText(/A model wrote .*, except 1 name made by rule\./)).toBeVisible();
-  });
-});
-
-describe("Timeline", () => {
-  it.each(SLUGS)("%s: shows every year with papers, and what is new in it", async (slug) => {
-    const doc = docOf(slug);
-    renderRoute(`/l/${slug}/timeline`);
-    const canvas = await lens("Timeline");
-    for (const bucket of doc.timeline.filter((b) => b.count > 0)) {
-      const year = await within(canvas).findByRole("region", { name: String(bucket.year) });
-      const papers = `${String(bucket.count)} ${bucket.count === 1 ? "paper" : "papers"}`;
-      expect(
-        within(year).getByRole("link", { name: `${papers} from ${String(bucket.year)}` }),
-      ).toHaveAttribute("href", `/l/${slug}/papers?year=${String(bucket.year)}`);
-      for (const id of bucket.top_paper_ids) {
-        expect(year).toHaveTextContent(doc.papers.find((p) => p.paper_id === id)?.title ?? "?");
-      }
-      for (const { label } of bucket.new_concepts) {
-        expect(within(year).getByRole("button", { name: label })).toBeInTheDocument();
-      }
-    }
-    expect(canvas).toHaveTextContent("not everything published");
-    expect(canvas).toHaveTextContent("It may be much older than that.");
-  });
-
-  it("closes a run of years without a paper into one line, and never hides it", async () => {
-    renderRoute("/l/transformers/timeline");
-    expect(await screen.findByText("2010–2018: none of these papers")).toBeVisible();
-    expect(
-      timelineRows([2010, 2011, 2013].map((year) => ({ ...rag.timeline[0]!, year, count: 0 }))),
-    ).toHaveLength(1);
-  });
-
-  it("keeps the year in the address, and says when it has no paper", async () => {
-    const view = renderRoute("/l/rag/timeline?year=2024");
-    const canvas = await lens("Timeline");
-    expect(await within(canvas).findAllByRole("region")).toHaveLength(1);
-    view.unmount();
-    renderRoute("/l/rag/timeline?year=2023");
-    expect(await screen.findByText("None of these papers is from 2023.")).toBeVisible();
   });
 });
 
@@ -507,7 +579,7 @@ describe("the Inspector's concept and theme", () => {
     renderRoute("/l/rag/map?view=list&concept=54");
     const inspector = await screen.findByRole("complementary", { name: "Inspector" });
     const alert = await within(inspector).findByRole("alert");
-    expect(within(inspector).getByText("Addressed by")).toBeVisible();
+    expect(within(inspector).getByText(/^Addressed by · \d papers$/)).toBeVisible();
     await user.click(within(alert).getByRole("button", { name: /again|retry/i }));
     await waitFor(() => {
       expect(inspector.querySelectorAll("blockquote").length).toBeGreaterThan(0);

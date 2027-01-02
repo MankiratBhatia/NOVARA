@@ -14,7 +14,8 @@
 
 The read routes reload the stored landscape document (`load_landscape_row`); `/graph` and
 `/papers` are views of that document, and `/graph/evidence` adds the sentence behind each of
-its links (`app.pipeline.link_evidence`).
+its links (`app.pipeline.link_evidence`). `/history` adds what the Timeline shows beside it: the
+works these papers cite most and what each paper says is new (`app.pipeline.history`).
 
 Layering: api.
 """
@@ -50,6 +51,7 @@ from app.graph.dto import GraphDTO, GraphEvidenceDTO
 from app.landscape.dto import LandscapeDTO
 from app.learn.dto import CourseDTO
 from app.pipeline.course import load_course
+from app.pipeline.history import HistoryDTO, landscape_history
 from app.pipeline.landscape import CHECKPOINT as MAP_CHECKPOINT
 from app.pipeline.landscape import LandscapeError, load_landscape_row
 from app.pipeline.link_evidence import link_evidence
@@ -307,6 +309,16 @@ def get_graph_evidence(
 ) -> GraphEvidenceDTO:
     graph = load(session, slug, version).graph
     return link_evidence(session, graph, settings.concept_aliases_path)
+
+
+@router.get(
+    "/{slug}/history",
+    response_model=HistoryDTO,
+    summary="The works the papers cite most, and what each paper says is new",
+    responses=problems(404, 410, 422),
+)
+def get_history(slug: str, session: SessionDep, version: Version = None) -> HistoryDTO:
+    return landscape_history(session, load(session, slug, version))
 
 
 @router.get(

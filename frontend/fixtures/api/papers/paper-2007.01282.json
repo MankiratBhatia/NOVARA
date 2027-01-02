@@ -1,0 +1,35 @@
+{
+  "name": "paper-2007.01282",
+  "recorded_at": "2027-01-02T13:51:43.762Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2007.01282"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "abstract": "Generative models for open domain question answering have proven to be competitive, without resorting to external knowledge. While promising, this approach requires to use models with billions of parameters, which are expensive to train and query. In this paper, we investigate how much these models can benefit from retrieving text passages, potentially containing evidence. We obtain state-of-the-art results on the Natural Questions and TriviaQA open benchmarks. Interestingly, we observe that the performance of this method significantly improves when increasing the number of retrieved passages. This is evidence that generative models are good at aggregating and combining evidence from multiple passages.",
+      "authors": [
+        "Gautier Izacard",
+        "Edouard Grave"
+      ],
+      "published_at": "2020-07-02T17:44:57Z",
+      "year": 2020,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2007.01282v2",
+      "pdf_url": "https://arxiv.org/pdf/2007.01282v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

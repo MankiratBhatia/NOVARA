@@ -39,6 +39,7 @@ Thumbs.db
 data/*
 !data/.gitkeep
 !data/topic_aliases.yaml
+!data/topic_papers.yaml
 !data/concept_aliases.yaml
 !data/primers/
 !data/reference_sources.yaml

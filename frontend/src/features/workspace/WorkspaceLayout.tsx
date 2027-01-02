@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListFilter, X } from "lucide-react";
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { landscapeQuery } from "../../api/queries";
 import type { TopicSummary } from "../../api/types";
 import { Failure } from "../../components/ui/Failure";
@@ -20,6 +20,8 @@ import { PapersLens } from "../lenses/PapersLens";
 import { ProblemsLens } from "../lenses/ProblemsLens";
 import { ThemesLens } from "../lenses/ThemesLens";
 import { TimelineLens } from "../lenses/TimelineLens";
+import { topicTitle } from "../map/hands";
+import { useMapView } from "../map/useMapView";
 import { Inspector } from "./Inspector";
 import { LENS_INFO, STAGE_NAMES } from "./lenses";
 import { LensRail } from "./LensRail";
@@ -27,10 +29,9 @@ import { ThemeKey } from "./ThemeKey";
 import { useWorkspaceView } from "./useWorkspaceView";
 import type { Lens } from "./workspaceUrl";
 
-/** The analysis lenses built so far; each reads only the landscape document. */
+/** The analysis lenses but the Map, which has view state of its own. */
 const DOCUMENT_LENSES: Partial<Record<Lens, ComponentType<LensProps>>> = {
   overview: OverviewLens,
-  map: MapLens,
   themes: ThemesLens,
   timeline: TimelineLens,
   papers: PapersLens,
@@ -75,6 +76,29 @@ export function WorkspaceLayout({
     [model],
   );
   const DocumentLens = DOCUMENT_LENSES[lens];
+  const mapView = useMapView({ on: lens === "map", slug, model, graph, view });
+  // The Map and the Timeline have the landing page's look: a menu on top in place of the rail,
+  // and controls of their own.
+  const onMap = lens === "map";
+  const desk = onMap || lens === "timeline";
+
+  // Changing between the two frames replaces the links that led here, and the focus with them: it
+  // goes to this screen's link in the new one. A frame later, when the palette's dialog is closed.
+  const frame = useRef<HTMLDivElement>(null);
+  const drawn = useRef(desk);
+  useEffect(() => {
+    if (drawn.current === desk) return;
+    drawn.current = desk;
+    const wait = requestAnimationFrame(() => {
+      if (document.activeElement !== null && document.activeElement !== document.body) return;
+      frame.current
+        ?.querySelector<HTMLElement>('nav a[aria-current="page"]')
+        ?.focus({ preventScroll: true });
+    });
+    return () => {
+      cancelAnimationFrame(wait);
+    };
+  }, [desk]);
 
   const key = (
     <ThemeKey
@@ -100,43 +124,73 @@ export function WorkspaceLayout({
       : `${String(years[0]?.year)}–${String(years[years.length - 1]?.year)}`;
 
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="grid grid-cols-[minmax(0,1fr)] gap-1 border-b border-line bg-surface px-4 pt-4 min-[720px]:px-(--pad) min-[720px]:pb-4">
-        <Eyebrow>Landscape</Eyebrow>
-        <h1 className="text-2xl leading-tight font-bold min-[720px]:text-[28px]">{topic.topic}</h1>
-        <p className="text-[13.5px] text-muted">
-          {current ? (
-            <>
-              Version {topic.version} · {topic.paper_count} papers
+    <div ref={frame} className="flex flex-1 flex-col">
+      {desk ? (
+        <header className="desk-head">
+          <LensRail current={lens} hrefFor={view.href} menu />
+          <div>
+            <h1>{topicTitle(topic.topic)}</h1>
+            <p className="desk-lede">
+              {current ? topic.paper_count : "The"} papers
               {model !== undefined && (
                 <>
-                  {" "}
-                  · {model.themes.length} themes{span !== null && <> · {span}</>}
+                  {span !== null && <> from {span.replace("–", " to ")}</>}, sorted into{" "}
+                  {model.themes.length} groups
                 </>
               )}
-            </>
-          ) : (
-            <>Version {view.params.version} requested</>
+              .{" "}
+              {onMap
+                ? "Pick a concept to pull out every paper that is linked to it."
+                : "See what each one says is new, and the works they cite most."}
+            </p>
+          </div>
+        </header>
+      ) : (
+        <header className="grid grid-cols-[minmax(0,1fr)] gap-1 border-b border-line bg-surface px-4 pt-4 min-[720px]:px-(--pad) min-[720px]:pb-4">
+          <Eyebrow>Landscape</Eyebrow>
+          <h1 className="text-2xl leading-tight font-bold min-[720px]:text-[28px]">
+            {topic.topic}
+          </h1>
+          <p className="text-[13.5px] text-muted">
+            {current ? (
+              <>
+                Version {topic.version} · {topic.paper_count} papers
+                {model !== undefined && (
+                  <>
+                    {" "}
+                    · {model.themes.length} themes{span !== null && <> · {span}</>}
+                  </>
+                )}
+              </>
+            ) : (
+              <>Version {view.params.version} requested</>
+            )}
+          </p>
+          {model !== undefined && (
+            <div className="mt-1 max-w-xl">
+              <SignatureStrip model={model} label="Papers by theme" />
+            </div>
           )}
-        </p>
-        {model !== undefined && (
-          <div className="mt-1 max-w-xl">
-            <SignatureStrip model={model} label="Papers by theme" />
-          </div>
-        )}
-        {!wide && (
-          <div className="mt-1">
-            <LensRail current={lens} hrefFor={view.href} />
-          </div>
-        )}
-      </header>
+          {!wide && (
+            <div className="mt-1">
+              <LensRail current={lens} hrefFor={view.href} />
+            </div>
+          )}
+        </header>
+      )}
 
       <div
-        className={`grid flex-1 min-[720px]:grid-cols-[15rem_minmax(0,1fr)] ${
-          view.selection === null ? "" : "min-[1100px]:grid-cols-[15rem_minmax(0,1fr)_23rem]"
+        className={`grid flex-1 ${
+          desk
+            ? view.selection === null
+              ? ""
+              : "min-[1100px]:grid-cols-[minmax(0,1fr)_25rem]"
+            : `min-[720px]:grid-cols-[15rem_minmax(0,1fr)] ${
+                view.selection === null ? "" : "min-[1100px]:grid-cols-[15rem_minmax(0,1fr)_23rem]"
+              }`
         }`}
       >
-        {wide && (
+        {wide && !desk && (
           <aside
             aria-label="Workspace rail"
             className="grid content-start gap-6 border-r border-line bg-surface p-3"
@@ -149,16 +203,18 @@ export function WorkspaceLayout({
         <section
           id="lens"
           aria-labelledby="lens-title"
-          className="grid min-w-0 content-start gap-3 p-4 min-[720px]:p-6"
+          className={`grid min-w-0 content-start gap-3 ${
+            desk ? "px-4 pt-3 pb-12 min-[720px]:px-8 min-[1100px]:px-11" : "p-4 min-[720px]:p-6"
+          }`}
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className={desk ? "sr-only" : "flex items-center justify-between gap-3"}>
             <div className="grid gap-0.5">
               {info !== undefined && <Eyebrow>{STAGE_NAMES[info.stage]}</Eyebrow>}
               <h2 id="lens-title" className="text-xl font-semibold">
                 {info?.label}
               </h2>
             </div>
-            {!wide && (
+            {!wide && !desk && (
               <Button
                 size="sm"
                 onClick={() => {
@@ -180,13 +236,26 @@ export function WorkspaceLayout({
               selection={view.selection}
               select={view.select}
             />
-          ) : DocumentLens !== undefined ? (
-            model !== undefined && graph !== undefined ? (
+          ) : DocumentLens !== undefined || onMap ? (
+            model !== undefined && graph !== undefined && mapView !== null ? (
+              <MapLens
+                key={slug}
+                slug={slug}
+                version={version}
+                view={mapView}
+                model={model}
+                graph={graph}
+                params={view.params}
+                selection={view.selection}
+                setParams={view.setParams}
+              />
+            ) : model !== undefined && graph !== undefined && DocumentLens !== undefined ? (
               <DocumentLens
                 // Another topic starts with its own filters.
                 key={slug}
                 model={model}
                 graph={graph}
+                version={version}
                 params={view.params}
                 selection={view.selection}
                 select={view.select}
@@ -218,6 +287,18 @@ export function WorkspaceLayout({
             model={model}
             graph={graph}
             markProblems={lens === "problems"}
+            onMap={onMap}
+            mapView={mapView}
+            timeline={
+              lens === "timeline"
+                ? {
+                    follow: view.params.follow,
+                    setFollow: (follow) => {
+                      view.setParams({ follow });
+                    },
+                  }
+                : null
+            }
             variant={wide ? "pane" : "sheet"}
           />
         )}

@@ -1,0 +1,1499 @@
+{
+  "name": "history-transformers",
+  "recorded_at": "2027-01-02T14:21:17.906Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/transformers/history"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "transformers",
+    "version": 1,
+    "papers_with_references": [
+      "2610.36795",
+      "2601.03117",
+      "2603.22801",
+      "2207.03041",
+      "2506.12220",
+      "2307.00067",
+      "2307.05979",
+      "2211.13184",
+      "2312.04231",
+      "2506.22084",
+      "2402.15478",
+      "2311.17633",
+      "2411.03855",
+      "2311.07184",
+      "2506.16055",
+      "2404.00672",
+      "2201.09873",
+      "2011.04006",
+      "2202.07125",
+      "2305.18699",
+      "2408.04040",
+      "2603.19272",
+      "1910.03771",
+      "2101.01169",
+      "2403.06925",
+      "2507.17501",
+      "2111.05464",
+      "2502.11467",
+      "2505.15270",
+      "2205.07417",
+      "2603.19954",
+      "2110.08037",
+      "2602.08857",
+      "2209.07474",
+      "2105.14424",
+      "0908.2901",
+      "2210.05675",
+      "2605.30523",
+      "2601.01754"
+    ],
+    "cited_works": [
+      {
+        "id": "W3094502228",
+        "arxiv_id": "2010.11929",
+        "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+        "published_at": "2020-10-22T17:55:59Z",
+        "year": 2020,
+        "cited_by": [
+          "2603.22801",
+          "2207.03041",
+          "2506.12220",
+          "2307.00067",
+          "2307.05979",
+          "2312.04231",
+          "2506.22084",
+          "2311.17633",
+          "2411.03855",
+          "2404.00672",
+          "2201.09873",
+          "2202.07125",
+          "2305.18699",
+          "2101.01169",
+          "2403.06925",
+          "2507.17501",
+          "2111.05464",
+          "2502.11467",
+          "2505.15270",
+          "2205.07417",
+          "2209.07474",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W2896457183",
+        "arxiv_id": "1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "published_at": "2018-10-11T00:50:01Z",
+        "year": 2018,
+        "cited_by": [
+          "2603.22801",
+          "2207.03041",
+          "2307.00067",
+          "2307.05979",
+          "2312.04231",
+          "2402.15478",
+          "2311.17633",
+          "2506.16055",
+          "2404.00672",
+          "2201.09873",
+          "2011.04006",
+          "2202.07125",
+          "2305.18699",
+          "1910.03771",
+          "2101.01169",
+          "2111.05464",
+          "2502.11467",
+          "2205.07417",
+          "2110.08037",
+          "2209.07474",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W2194775991",
+        "arxiv_id": "1512.03385",
+        "title": "Deep Residual Learning for Image Recognition",
+        "published_at": "2015-12-10T19:51:55Z",
+        "year": 2015,
+        "cited_by": [
+          "2207.03041",
+          "2307.00067",
+          "2506.22084",
+          "2311.17633",
+          "2404.00672",
+          "2201.09873",
+          "2101.01169",
+          "2403.06925",
+          "2507.17501",
+          "2111.05464",
+          "2205.07417",
+          "2209.07474",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W3037932933",
+        "arxiv_id": "1607.06450",
+        "title": "Layer Normalization",
+        "published_at": "2016-07-21T19:57:52Z",
+        "year": 2016,
+        "cited_by": [
+          "2207.03041",
+          "2307.00067",
+          "2506.22084",
+          "2311.17633",
+          "2101.01169",
+          "2403.06925",
+          "2507.17501",
+          "2110.08037",
+          "2105.14424",
+          "2605.30523"
+        ]
+      },
+      {
+        "id": "W3030163527",
+        "arxiv_id": "2005.14165",
+        "title": "Language Models are Few-Shot Learners",
+        "published_at": "2020-05-28T17:29:03Z",
+        "year": 2020,
+        "cited_by": [
+          "2307.00067",
+          "2307.05979",
+          "2402.15478",
+          "2404.00672",
+          "2202.07125",
+          "2101.01169",
+          "2403.06925",
+          "2110.08037",
+          "2210.05675"
+        ]
+      },
+      {
+        "id": "W3030520226",
+        "arxiv_id": "2005.12872",
+        "title": "End-to-End Object Detection with Transformers",
+        "published_at": "2020-05-26T17:06:38Z",
+        "year": 2020,
+        "cited_by": [
+          "2207.03041",
+          "2506.12220",
+          "2404.00672",
+          "2201.09873",
+          "2101.01169",
+          "2205.07417",
+          "2209.07474",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W3085139254",
+        "arxiv_id": "2009.06732",
+        "title": "Efficient Transformers: A Survey",
+        "published_at": "2020-09-14T20:38:14Z",
+        "year": 2020,
+        "cited_by": [
+          "2506.12220",
+          "2307.00067",
+          "2402.15478",
+          "2311.17633",
+          "2201.09873",
+          "2011.04006",
+          "2202.07125",
+          "2101.01169"
+        ]
+      },
+      {
+        "id": "W3116489684",
+        "arxiv_id": "2012.12877",
+        "title": "Training data-efficient image transformers & distillation through attention",
+        "published_at": "2020-12-23T18:42:10Z",
+        "year": 2020,
+        "cited_by": [
+          "2207.03041",
+          "2411.03855",
+          "2404.00672",
+          "2201.09873",
+          "2101.01169",
+          "2111.05464",
+          "2209.07474",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W3138516171",
+        "arxiv_id": "2103.14030",
+        "title": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows",
+        "published_at": "2021-03-25T17:59:31Z",
+        "year": 2021,
+        "cited_by": [
+          "2207.03041",
+          "2307.00067",
+          "2201.09873",
+          "2101.01169",
+          "2111.05464",
+          "2205.07417",
+          "2209.07474",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W2108598243",
+        "arxiv_id": null,
+        "title": "ImageNet: A large-scale hierarchical image database",
+        "published_at": null,
+        "year": 2009,
+        "cited_by": [
+          "2411.03855",
+          "2404.00672",
+          "2201.09873",
+          "2101.01169",
+          "2505.15270",
+          "2209.07474",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W2981852735",
+        "arxiv_id": "1910.10683",
+        "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+        "published_at": "2019-10-23T17:37:36Z",
+        "year": 2019,
+        "cited_by": [
+          "2307.00067",
+          "2506.22084",
+          "2311.17633",
+          "2011.04006",
+          "1910.03771",
+          "2101.01169",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W3015468748",
+        "arxiv_id": "2004.05150",
+        "title": "Longformer: The Long-Document Transformer",
+        "published_at": "2020-04-10T17:54:09Z",
+        "year": 2020,
+        "cited_by": [
+          "2506.12220",
+          "2402.15478",
+          "2311.17633",
+          "2011.04006",
+          "2305.18699",
+          "1910.03771",
+          "2101.01169"
+        ]
+      },
+      {
+        "id": "W1861492603",
+        "arxiv_id": "1405.0312",
+        "title": "Microsoft COCO: Common Objects in Context",
+        "published_at": "2014-05-01T21:43:32Z",
+        "year": 2014,
+        "cited_by": [
+          "2312.04231",
+          "2404.00672",
+          "2101.01169",
+          "2111.05464",
+          "2505.15270",
+          "2105.14424"
+        ]
+      },
+      {
+        "id": "W2064675550",
+        "arxiv_id": null,
+        "title": "Long Short-Term Memory",
+        "published_at": null,
+        "year": 1997,
+        "cited_by": [
+          "2307.05979",
+          "2506.22084",
+          "2402.15478",
+          "2101.01169",
+          "2403.06925",
+          "2505.15270"
+        ]
+      },
+      {
+        "id": "W2626778328",
+        "arxiv_id": "1706.03762",
+        "title": "Attention Is All You Need",
+        "published_at": "2017-06-12T17:57:34Z",
+        "year": 2017,
+        "cited_by": [
+          "2610.36795",
+          "2603.22801",
+          "2411.03855",
+          "2404.00672",
+          "2110.08037",
+          "2105.14424"
+        ]
+      }
+    ],
+    "map_citations": [
+      {
+        "citing": "2307.00067",
+        "cited": "2201.09873"
+      },
+      {
+        "citing": "2307.00067",
+        "cited": "2202.07125"
+      },
+      {
+        "citing": "2307.00067",
+        "cited": "2101.01169"
+      },
+      {
+        "citing": "2307.05979",
+        "cited": "2101.01169"
+      },
+      {
+        "citing": "2312.04231",
+        "cited": "2111.05464"
+      },
+      {
+        "citing": "2201.09873",
+        "cited": "2101.01169"
+      },
+      {
+        "citing": "2502.11467",
+        "cited": "2305.18699"
+      },
+      {
+        "citing": "2603.19954",
+        "cited": "2506.16055"
+      },
+      {
+        "citing": "2602.08857",
+        "cited": "2506.16055"
+      },
+      {
+        "citing": "2605.30523",
+        "cited": "2506.16055"
+      },
+      {
+        "citing": "2605.30523",
+        "cited": "2601.01754"
+      },
+      {
+        "citing": "2601.01754",
+        "cited": "2605.30523"
+      }
+    ],
+    "claims": [
+      {
+        "paper_id": "2610.36795",
+        "problem": {
+          "field": "problem",
+          "text": "Existing theoretical analyses of transformers focus mainly on computability, not logical reasoning.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "On the theoretic analyses on transforms, they mainly focus on the computability analysis, such the Turing-completeness of unbounded precision transformers, the advantage of parallelizability of unbounded precision transformers and the limitations of bounded precision transformers.",
+              "char_start": 0,
+              "char_end": 281,
+              "quote_start": 41,
+              "quote_end": 88
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "First attempt to model transformers logically.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "As we know, it is the first attempt to model transformers logically and can be used to verify the correctness of transformer based applications.",
+              "char_start": 594,
+              "char_end": 738,
+              "quote_start": 606,
+              "quote_end": 661
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.03117",
+        "problem": {
+          "field": "problem",
+          "text": "Transformers are trained on data that is not biologically plausible, unlike brains' prenatal experience.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Brains are initially \"trained\" on prenatal sensory experiences (e.g., retinal waves), whereas transformers are typically trained on large datasets that are not biologically plausible.",
+              "char_start": 156,
+              "char_end": 339,
+              "quote_start": 250,
+              "quote_end": 338
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Shows transformers trained on prenatal retinal waves develop newborn-like visual structure.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "During training, the transformers spontaneously developed the same structure as newborn visual systems: (1) early layers became sensitive to edges, (2) later layers became sensitive to shapes, and (3) the models developed larger receptive fields across layers.",
+              "char_start": 690,
+              "char_end": 950,
+              "quote_start": 707,
+              "quote_end": 792
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2509.24024",
+        "problem": {
+          "field": "problem",
+          "text": "Understanding the capabilities of transformers is still meager.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Despite this, our understanding on the capability of transformers is still meager.",
+              "char_start": 111,
+              "char_end": 193,
+              "quote_start": 111,
+              "quote_end": 192
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Recounts recent progress on what transformers can do.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this invited contribution, we recount the rapid progress in the last few years to the question of what transformers can do.",
+              "char_start": 194,
+              "char_end": 320,
+              "quote_start": 194,
+              "quote_end": 319
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2603.22801",
+        "problem": {
+          "field": "problem",
+          "text": "Theoretical foundations underlying transformers' success remain largely unexplored.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Transformers have achieved great success across a wide range of applications, yet the theoretical foundations underlying their success remain largely unexplored.",
+              "char_start": 0,
+              "char_end": 161,
+              "quote_start": 78,
+              "quote_end": 160
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Identifies a fundamental bilinear structure shared by various learning tasks as teachers.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "The key in our analysis is to identify a fundamental bilinear structure shared by various learning tasks, which enables us to establish unified learning guarantees for these tasks when treating them as teachers for transformers.",
+              "char_start": 1141,
+              "char_end": 1369,
+              "quote_start": 1141,
+              "quote_end": 1245
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2207.03041",
+        "problem": {
+          "field": "problem",
+          "text": "Surveying architecture designs and training tricks for vision transformers across computer vision tasks",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents a comprehensive overview of the literature on different architecture designs and training tricks (including self-supervised learning) for vision transformers.",
+              "char_start": 338,
+              "char_end": 516,
+              "quote_start": 338,
+              "quote_end": 515
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Comprehensive overview of vision transformer architecture designs and training tricks",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper presents a comprehensive overview of the literature on different architecture designs and training tricks (including self-supervised learning) for vision transformers.",
+              "char_start": 338,
+              "char_end": 516,
+              "quote_start": 338,
+              "quote_end": 515
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2506.12220",
+        "problem": {
+          "field": "problem",
+          "text": "Quadratic complexity of self-attention prevents transformers from scaling to long input sequences.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "The quadratic complexity of self-attention prevents transformers from scaling effectively to long input sequences.",
+              "char_start": 0,
+              "char_end": 114,
+              "quote_start": 0,
+              "quote_end": 113
+            }
+          ]
+        },
+        "new": null
+      },
+      {
+        "paper_id": "2307.00067",
+        "problem": {
+          "field": "problem",
+          "text": "Transformers are rapidly changing many healthcare applications, but their adoption has not been surveyed.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "With Artificial Intelligence (AI) increasingly permeating various aspects of society, including healthcare, the adoption of the Transformers neural network architecture is rapidly changing many applications.",
+              "char_start": 0,
+              "char_end": 207,
+              "quote_start": 108,
+              "quote_end": 206
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Discussion of benefits and limitations of Transformers in healthcare.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We also discuss the benefits and limitations of using transformers in healthcare and examine issues such as computational cost, model interpretability, fairness, alignment with human values, ethical implications, and environmental impact.",
+              "char_start": 935,
+              "char_end": 1173,
+              "quote_start": 935,
+              "quote_end": 1015
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2307.05979",
+        "problem": {
+          "field": "problem",
+          "text": "Classical RL algorithms face unstable training, credit assignment, interpretability, and partial observability.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This survey explores how transformers are used in reinforcement learning (RL), where they are seen as a promising solution for addressing challenges such as unstable training, credit assignment, lack of interpretability, and partial observability.",
+              "char_start": 180,
+              "char_end": 427,
+              "quote_start": 307,
+              "quote_end": 426
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Surveys how transformers are used in reinforcement learning across representation, modeling, and policy optimization.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We examine the application of transformers to various aspects of RL, including representation learning, transition and reward function modeling, and policy optimization.",
+              "char_start": 724,
+              "char_end": 893,
+              "quote_start": 724,
+              "quote_end": 892
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2211.13184",
+        "problem": {
+          "field": "problem",
+          "text": "Most open-source libraries on scaling Transformers focus on improving training or inference with better parallelization.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Most open-source libraries on scaling Transformers focus on improving training or inference with better parallelization.",
+              "char_start": 81,
+              "char_end": 201,
+              "quote_start": 81,
+              "quote_end": 200
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Open-source toolkit for scaling Transformers with several modeling techniques.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "TorchScale has the implementation of several modeling techniques, which can improve modeling generality and capability, as well as training stability and efficiency.",
+              "char_start": 355,
+              "char_end": 520,
+              "quote_start": 355,
+              "quote_end": 519
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2312.04231",
+        "problem": null,
+        "new": null
+      },
+      {
+        "paper_id": "2506.22084",
+        "problem": {
+          "field": "problem",
+          "text": "Connections between Transformers and GNNs for representation learning on graphs are unclear",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We establish connections between the Transformer architecture, originally introduced for natural language processing, and Graph Neural Networks (GNNs) for representation learning on graphs.",
+              "char_start": 0,
+              "char_end": 189,
+              "quote_start": 0,
+              "quote_end": 116
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Perspective that Transformers are GNNs currently winning the hardware lottery",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This leads to the perspective that Transformers are GNNs currently winning the hardware lottery.",
+              "char_start": 817,
+              "char_end": 913,
+              "quote_start": 817,
+              "quote_end": 912
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2402.15478",
+        "problem": {
+          "field": "problem",
+          "text": "Whether Transformers are universal function approximators, especially for smooth functions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Contrary to existing claims, our findings reveal that Transformers struggle to reliably approximate smooth functions, relying on piecewise constant approximations with sizable intervals.",
+              "char_start": 482,
+              "char_end": 668,
+              "quote_start": 482,
+              "quote_end": 598
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Proves Transformer Encoders cannot approximate smooth functions.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Theoretically, we prove that Transformer Encoders cannot approximate smooth functions.",
+              "char_start": 893,
+              "char_end": 979,
+              "quote_start": 893,
+              "quote_end": 978
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2311.17633",
+        "problem": {
+          "field": "problem",
+          "text": "Understanding Transformers and their variants for natural language processing",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we introduce basic concepts of Transformers and present key techniques that form the recent advances of these models.",
+              "char_start": 94,
+              "char_end": 226,
+              "quote_start": 109,
+              "quote_end": 225
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Introduces basic concepts of Transformers and key techniques behind recent advances",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we introduce basic concepts of Transformers and present key techniques that form the recent advances of these models.",
+              "char_start": 94,
+              "char_end": 226,
+              "quote_start": 109,
+              "quote_end": 225
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2411.03855",
+        "problem": {
+          "field": "problem",
+          "text": "Efficiently adapting pre-trained Mamba-based models to downstream tasks remains unexplored.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "While many large-scale Mamba-based models have been proposed, efficiently adapting pre-trained Mamba-based models to downstream tasks remains unexplored.",
+              "char_start": 399,
+              "char_end": 552,
+              "quote_start": 461,
+              "quote_end": 551
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Proposes new Mamba-specific PEFT methods leveraging Mamba's distinctive structure.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Additionally, we propose new Mamba-specific PEFT methods that leverage the distinctive structure of Mamba.",
+              "char_start": 802,
+              "char_end": 908,
+              "quote_start": 816,
+              "quote_end": 907
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2311.07184",
+        "problem": null,
+        "new": {
+          "field": "novelty_claim",
+          "text": "Claims faster and more accurate convergence than the Vision Transformers it replaces.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "CAT is a model inspired by both Axial Transformers, and Microsoft's recent Retentive Network, that drastically reduces the required number of floating point operations required to process an image, while simultaneously converging faster and more accurately than the Vision Transformers it replaces.",
+              "char_start": 404,
+              "char_end": 702,
+              "quote_start": 602,
+              "quote_end": 701
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2506.16055",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Shows fixed-precision transformers (exact inside attention) are expressively equivalent to C-RASP, preserving depth.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We show that this subclass of transformers is expressively equivalent to the programming language C-RASP and this equivalence preserves depth.",
+              "char_start": 334,
+              "char_end": 476,
+              "quote_start": 334,
+              "quote_end": 475
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2404.00672",
+        "problem": {
+          "field": "problem",
+          "text": "Existing ViT training acceleration methods lose accuracy and break training consistency.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Existing methods have attempted to accelerate the training of ViTs, yet typically disregard method universality with accuracy dropping.",
+              "char_start": 110,
+              "char_end": 245,
+              "quote_start": 110,
+              "quote_end": 244
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Novel token growth scheme that keeps original training consistency.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we propose a novel token growth scheme Token Expansion (termed ToE) to achieve consistent training acceleration for ViTs.",
+              "char_start": 479,
+              "char_end": 615,
+              "quote_start": 494,
+              "quote_end": 560
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2201.09873",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Comprehensive review of Transformer applications in medical imaging across many tasks",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Inspired from this transition, in this survey, we attempt to provide a comprehensive review of the applications of Transformers in medical imaging covering various aspects, ranging from recently proposed architectural designs to unsolved issues.",
+              "char_start": 506,
+              "char_end": 751,
+              "quote_start": 553,
+              "quote_end": 652
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2011.04006",
+        "problem": {
+          "field": "problem",
+          "text": "Transformers do not scale well to long sequences due to quadratic self-attention complexity.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Transformers do not scale very well to long sequence lengths largely because of quadratic self-attention complexity.",
+              "char_start": 0,
+              "char_end": 116,
+              "quote_start": 0,
+              "quote_end": 115
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Unified benchmark suite for evaluating efficient long-sequence Transformers.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This paper proposes a systematic and unified benchmark, LRA, specifically focused on evaluating model quality under long-context scenarios.",
+              "char_start": 571,
+              "char_end": 710,
+              "quote_start": 571,
+              "quote_end": 709
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2202.07125",
+        "problem": {
+          "field": "problem",
+          "text": "Transformer schemes for time series modeling have not been systematically reviewed.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we systematically review Transformer schemes for time series modeling by highlighting their strengths as well as limitations.",
+              "char_start": 405,
+              "char_end": 545,
+              "quote_start": 420,
+              "quote_end": 544
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Reviews time series Transformers by network structure and by application tasks.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "From the perspective of applications, we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification.",
+              "char_start": 827,
+              "char_end": 987,
+              "quote_start": 865,
+              "quote_end": 986
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2305.18699",
+        "problem": {
+          "field": "problem",
+          "text": "Theoretical aspects of Transformers are not well understood.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Despite the great success of Transformer networks in various applications such as natural language processing and computer vision, their theoretical aspects are not well understood.",
+              "char_start": 0,
+              "char_end": 181,
+              "quote_start": 131,
+              "quote_end": 180
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Shows Transformers avoid the curse of dimensionality under anisotropic smoothness of the target.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Although inputs and outputs are both infinite dimensional, we show that when the target function has anisotropic smoothness, Transformers can avoid the curse of dimensionality due to their feature extraction ability and parameter sharing property.",
+              "char_start": 331,
+              "char_end": 578,
+              "quote_start": 403,
+              "quote_end": 577
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2408.04040",
+        "problem": {
+          "field": "problem",
+          "text": "Synthesis of reduced-product abstract transformers blows up the search space when applied to product domains.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, we found that the algorithm of Kalita et al. does not succeed when applied to reduced-product domains: the need to synthesize transformers for all of the domains simultaneously blows up the search space.",
+              "char_start": 173,
+              "char_end": 385,
+              "quote_start": 285,
+              "quote_end": 384
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Implementation in tool Amurth2 applied to SAFE and JSAI product domains.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We implemented our algorithm in a tool, Amurth2, and used it to synthesize abstract transformers for two product domains -- SAFE and JSAI -- available within the SAFEstr framework for JavaScript program analysis.",
+              "char_start": 1226,
+              "char_end": 1438,
+              "quote_start": 1226,
+              "quote_end": 1363
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2603.19272",
+        "problem": {
+          "field": "problem",
+          "text": "Transformers are nominally feedforward, while DNCs are recurrent memory architectures; their relationship is unclear.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Differentiable Neural Computers (DNCs) were introduced as recurrent architectures equipped with an addressable external memory supporting differentiable read and write operations.",
+              "char_start": 0,
+              "char_end": 179,
+              "quote_start": 0,
+              "quote_end": 126
+            },
+            {
+              "source": "abstract",
+              "text": "Transformers, in contrast, are nominally feedforward architectures based on multi-head self-attention.",
+              "char_start": 180,
+              "char_end": 282,
+              "quote_start": 180,
+              "quote_end": 281
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Provides a unified memory-centric interpretation of Transformers as stateless DNCs.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Our results provide a unified memory-centric interpretation of Transformers and contribute to the ongoing effort to place modern large language models in a principled computational framework.",
+              "char_start": 846,
+              "char_end": 1037,
+              "quote_start": 846,
+              "quote_end": 921
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "1910.03771",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Open-source library of carefully engineered Transformer architectures under a unified API.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Transformer architectures have facilitated building higher-capacity models and pretraining has made it possible to effectively utilize this capacity for a wide variety of tasks. \\textit{Transformers} is an open-source library with the goal of opening up these advances to the wider machine learning community.",
+              "char_start": 125,
+              "char_end": 434,
+              "quote_start": 311,
+              "quote_end": 433
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2101.01169",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Comprehensive overview of Transformer models in the computer vision discipline.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This survey aims to provide a comprehensive overview of the Transformer models in the computer vision discipline.",
+              "char_start": 888,
+              "char_end": 1001,
+              "quote_start": 888,
+              "quote_end": 1000
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2403.06925",
+        "problem": {
+          "field": "problem",
+          "text": "Understanding the inductive biases of transformers and how they differ from other architectures remains elusive.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Transformers achieve state-of-the-art accuracy and robustness across many tasks, but an understanding of their inductive biases and how those biases differ from other neural network architectures remains elusive.",
+              "char_start": 0,
+              "char_end": 212,
+              "quote_start": 85,
+              "quote_end": 211
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Shows transformers have lower sensitivity than MLPs, CNNs, ConvMixers and LSTMs.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We show that transformers have lower sensitivity than MLPs, CNNs, ConvMixers and LSTMs, across both vision and language tasks.",
+              "char_start": 468,
+              "char_end": 594,
+              "quote_start": 468,
+              "quote_end": 593
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2507.17501",
+        "problem": null,
+        "new": {
+          "field": "novelty_claim",
+          "text": "DNT can be effectively trained with vanilla mSGDW, unlike standard Transformers needing AdamW.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We provide both theoretical justifications of the normalization technique used in our DNT and extensive empirical evaluation on two popular Transformer architectures to validate that: a) DNT outperforms its counterparts (\\ie, ViT and GPT), and b) DNT can be effectively trained with vanilla mSGDW.",
+              "char_start": 859,
+              "char_end": 1156,
+              "quote_start": 1103,
+              "quote_end": 1155
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2111.05464",
+        "problem": {
+          "field": "problem",
+          "text": "Prior conclusions that Transformers are more robust than CNNs may stem from unfair experimental settings.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In addition to demonstrating competitive performance on a broad range of visual benchmarks, recent works also argue that Transformers are much more robust than Convolutions Neural Networks (CNNs).",
+              "char_start": 63,
+              "char_end": 259,
+              "quote_start": 155,
+              "quote_end": 257
+            },
+            {
+              "source": "abstract",
+              "text": "Nonetheless, surprisingly, we find these conclusions are drawn from unfair experimental settings, where Transformers and CNNs are compared at different scales and are applied with distinct training frameworks.",
+              "char_start": 260,
+              "char_end": 469,
+              "quote_start": 287,
+              "quote_end": 418
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Claims to provide the first fair and in-depth Transformer versus CNN robustness comparison.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this paper, we aim to provide the first fair & in-depth comparisons between Transformers and CNNs, focusing on robustness evaluations.",
+              "char_start": 470,
+              "char_end": 607,
+              "quote_start": 485,
+              "quote_end": 606
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2502.11467",
+        "problem": {
+          "field": "problem",
+          "text": "Approximating column-symmetric polynomials with transformers is not well understood.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this study, we investigate the ability of transformers to approximate column-symmetric polynomials, an extension of symmetric polynomials that take matrices as input.",
+              "char_start": 430,
+              "char_end": 599,
+              "quote_start": 460,
+              "quote_end": 531
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Extends symmetric polynomial approximation analysis to column-symmetric polynomials taking matrices as input.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this study, we investigate the ability of transformers to approximate column-symmetric polynomials, an extension of symmetric polynomials that take matrices as input.",
+              "char_start": 430,
+              "char_end": 599,
+              "quote_start": 533,
+              "quote_end": 598
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2505.15270",
+        "problem": {
+          "field": "problem",
+          "text": "Diffusion Transformers' scalability is limited by the high cost of hyperparameter tuning at large scales.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Diffusion Transformers have emerged as the foundation for vision generative models, but their scalability is limited by the high cost of hyperparameter (HP) tuning at large scales.",
+              "char_start": 0,
+              "char_end": 180,
+              "quote_start": 88,
+              "quote_end": 179
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Generalizes μP to diffusion Transformers, proving alignment with vanilla Transformer μP.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this work, we generalize standard $μ$P to diffusion Transformers and validate its effectiveness through large-scale experiments.",
+              "char_start": 523,
+              "char_end": 654,
+              "quote_start": 537,
+              "quote_end": 590
+            },
+            {
+              "source": "abstract",
+              "text": "First, we rigorously prove that $μ$P of mainstream diffusion Transformers, including U-ViT, DiT, PixArt-$α$, and MMDiT, aligns with that of the vanilla Transformer, enabling the direct application of existing $μ$P methodologies.",
+              "char_start": 655,
+              "char_end": 883,
+              "quote_start": 662,
+              "quote_end": 728
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2205.07417",
+        "problem": {
+          "field": "problem",
+          "text": "No systematic survey exists on how Transformers handle 3D point cloud analysis.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "As of now, there is still no systematic survey of the research on these issues.",
+              "char_start": 475,
+              "char_end": 554,
+              "quote_start": 475,
+              "quote_end": 553
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "First systematic survey of Transformers for 3D point cloud analysis.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "For the first time, we provided a comprehensive overview of increasingly popular Transformers for 3D point cloud analysis.",
+              "char_start": 555,
+              "char_end": 677,
+              "quote_start": 555,
+              "quote_end": 676
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2603.19954",
+        "problem": {
+          "field": "problem",
+          "text": "Transformers show inconsistent success in AI planning tasks, with limited theory on generalization.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Transformers have shown inconsistent success in AI planning tasks, and theoretical understanding of when generalization should be expected has been limited.",
+              "char_start": 0,
+              "char_end": 156,
+              "quote_start": 0,
+              "quote_end": 155
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Identifies a large class of classical planning domains where transformers provably learn to verify long plans.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Our results identify a large class of classical planning domains for which transformers can provably learn to verify long plans, and structural properties that significantly affects the learnability of length generalizable solutions.",
+              "char_start": 642,
+              "char_end": 875,
+              "quote_start": 642,
+              "quote_end": 769
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2110.08037",
+        "problem": null,
+        "new": null
+      },
+      {
+        "paper_id": "2602.08857",
+        "problem": {
+          "field": "problem",
+          "text": "Whether trained Transformers actually implement simple interpretable RASP programs remains open.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, it remains open whether trained models actually implement simple interpretable programs.",
+              "char_start": 367,
+              "char_end": 464,
+              "quote_start": 367,
+              "quote_end": 463
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "Provides the most direct evidence so far that Transformers internally implement simple RASP programs.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Our results provide the most direct evidence so far that Transformers internally implement simple RASP programs.",
+              "char_start": 918,
+              "char_end": 1030,
+              "quote_start": 918,
+              "quote_end": 1029
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2209.07474",
+        "problem": {
+          "field": "problem",
+          "text": "Transformers' sample efficiency for video classification in low-labeled or semi-supervised settings is unexplored.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This notion has carried over to video where transformers have not yet been explored for video classification in the low-labeled or semi-supervised settings.",
+              "char_start": 429,
+              "char_end": 585,
+              "quote_start": 473,
+              "quote_end": 584
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "First exploration of transformers for low-labeled and semi-supervised video classification.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "This notion has carried over to video where transformers have not yet been explored for video classification in the low-labeled or semi-supervised settings.",
+              "char_start": 429,
+              "char_end": 585,
+              "quote_start": 473,
+              "quote_end": 584
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2105.14424",
+        "problem": {
+          "field": "problem",
+          "text": "The performance of transformers in gaze estimation is still unexplored.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "However, the performance of transformers in gaze estimation is still unexplored.",
+              "char_start": 88,
+              "char_end": 168,
+              "quote_start": 88,
+              "quote_end": 167
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Compares pure and hybrid transformers for gaze estimation, with hybrid performing better.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "The Hybrid transformer significantly outperforms the pure transformer in all evaluation datasets with less parameters.",
+              "char_start": 677,
+              "char_end": 795,
+              "quote_start": 677,
+              "quote_end": 794
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "0908.2901",
+        "problem": null,
+        "new": {
+          "field": "contribution",
+          "text": "Statistical procedure for prediction intervals of remaining life for individual transformers",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "We develop a statistical procedure, based on age-adjusted life distributions, for computing a prediction interval for remaining life for individual transformers now in service.",
+              "char_start": 947,
+              "char_end": 1123,
+              "quote_start": 947,
+              "quote_end": 1122
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2210.05675",
+        "problem": {
+          "field": "problem",
+          "text": "Whether transformers generalize from in-context versus weight-stored information in different ways.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In this work, we show that transformers exhibit different inductive biases in how they represent and generalize from the information in these two sources.",
+              "char_start": 183,
+              "char_end": 337,
+              "quote_start": 197,
+              "quote_end": 336
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Generalization from weights is more rule-based while generalization from context is largely exemplar-based.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In transformers trained on controlled stimuli, we find that generalization from weights is more rule-based whereas generalization from context is largely exemplar-based.",
+              "char_start": 696,
+              "char_end": 865,
+              "quote_start": 743,
+              "quote_end": 864
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2605.30523",
+        "problem": {
+          "field": "problem",
+          "text": "Existing transformer expressivity results lack exact characterizations and are sensitive to modeling choices.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Recent work describes what transformers can and cannot compute through connections to boolean circuits, but existing results lack exact characterizations and are sensitive to modeling choices.",
+              "char_start": 0,
+              "char_end": 192,
+              "quote_start": 104,
+              "quote_end": 191
+            }
+          ]
+        },
+        "new": {
+          "field": "contribution",
+          "text": "Proves polynomially padded L-uniform constant-precision transformers are equivalent to L-uniform AC^0.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Concretely, we prove that polynomially padded $\\text{L-uniform}$ constant-precision transformers are equivalent to $\\text{L-uniform AC}^0$, while growing-precision ones achieve $\\text{L-uniform TC}^0$ regardless of width.",
+              "char_start": 807,
+              "char_end": 1028,
+              "quote_start": 819,
+              "quote_end": 945
+            }
+          ]
+        }
+      },
+      {
+        "paper_id": "2601.01754",
+        "problem": {
+          "field": "problem",
+          "text": "Standard transformers cannot recognize context-free languages under standard complexity conjectures.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "In fact, under standard complexity conjectures, standard transformers cannot recognize context-free languages (CFLs), a canonical formalism to describe syntax, or even regular languages, a subclass of CFLs.",
+              "char_start": 203,
+              "char_end": 409,
+              "quote_start": 212,
+              "quote_end": 318
+            }
+          ]
+        },
+        "new": {
+          "field": "novelty_claim",
+          "text": "First showing looped transformers with padding can recognize all context-free languages.",
+          "sentences": [
+            {
+              "source": "abstract",
+              "text": "Past work has shown that $\\mathcal{O}(\\log(N))$ looping layers (w.r.t. input length $N$) allow transformers to recognize regular languages, but the question of context-free recognition with looped transformers remained open. In this work, we show that looped transformers with $\\mathcal{O}(\\log(N))$ looping layers and $\\mathcal{O}(N^6)$ padding symbols can recognize all CFLs.",
+              "char_start": 410,
+              "char_end": 787,
+              "quote_start": 554,
+              "quote_end": 681
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

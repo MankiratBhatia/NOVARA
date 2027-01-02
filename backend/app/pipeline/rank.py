@@ -24,6 +24,7 @@ import structlog
 from sqlalchemy.orm import Session
 
 from app.core.topic import expand_topic
+from app.core.topic_papers import topic_papers
 from app.ml.embedder import Embedder, get_embedder, paper_text, text_hash
 from app.ranking.config import RankingConfig, load_ranking_config
 from app.ranking.models import Candidate, RankResult
@@ -141,6 +142,9 @@ def stored_pool(
         if not ids:
             raise RankError(f"topic '{expanded.slug}' has no completed ingest with papers")
 
+    # Papers a person ruled in or out of this topic (`data/topic_papers.yaml`).
+    ruled = topic_papers(expanded.slug)
+    ids = [i for i in dict.fromkeys((*ids, *ruled.include)) if i not in ruled.exclude]
     papers = sorted(PaperRepository(session).get_by_ids(ids), key=lambda p: p.id)
     if not papers:
         raise RankError(f"none of the {len(ids)} pooled papers are in the database")
@@ -184,7 +188,12 @@ def rank_topic(
         for p in papers
     ]
     result = Ranker(config or load_ranking_config()).rank(
-        variants, query_vectors, candidates, now=now, k=k
+        variants,
+        query_vectors,
+        candidates,
+        now=now,
+        k=k,
+        pinned=topic_papers(topic.slug).include,
     )
     done = time.monotonic()
     log.info(
